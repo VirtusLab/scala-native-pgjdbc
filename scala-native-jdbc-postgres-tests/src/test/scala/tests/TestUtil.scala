@@ -90,6 +90,11 @@ object TestUtil:
     try stmt.executeUpdate(s"DROP TABLE IF EXISTS $name")
     finally stmt.close()
 
+  def dropSequence(con: Connection, name: String): Unit =
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"DROP SEQUENCE IF EXISTS $name")
+    finally stmt.close()
+
   def insertSQL(table: String, values: String): String =
     s"INSERT INTO $table VALUES ($values)"
 
