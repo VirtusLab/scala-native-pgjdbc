@@ -227,7 +227,7 @@ These test JDBC objects that compose leaf functionality.
 | pgjdbc test | Our test | Tests for |
 |-------------|----------|-----------|
 | `test/jdbc2/StatementTest` | `StatementTests.scala` ✅ | Statement execution, updates, timeouts, cancellation, concurrent close, warnings, escape processing, dollar quoting (43 tests) |
-| `test/jdbc2/PreparedStatementTest` | `PreparedStatementTests.scala` | Parameterized queries |
+| `test/jdbc2/PreparedStatementTest` | `PreparedStatementTests.scala` ✅ | Parameterized queries: setBinaryStream, setAsciiStream, executeString, binaryStreamErrors, toString, trailingSpaces, binds, setNull, singleQuotes, doubleQuotes, dollarQuotes, comments, doubleQuestionMark, numeric, double, float, NaN/Infinity literals, specialSetDoubleFloat, specialSetObject, boolean, badBoolean, setFloatInteger/String/BigDecimal, setTinyInt/SmallInt/IntFloat, setBooleanDouble/Numeric/Decimal, setObjectBigDecimal, numberFallback, unknownSetObject, setObjectCharacter, statementDescribe, batchThreshold, inappropriateStatementSharing, alternatingBindType, noParametersNPE × 2 binary modes (98 pass, 4 skipped = 102 tests) |
 | `test/jdbc2/ResultSetTest` | `ResultSetTests.scala` | Result iteration, column access |
 | `test/jdbc2/ResultSetMetaDataTest` | `ResultSetMetaDataTests.scala` | Column metadata |
 | `test/jdbc2/BatchExecuteTest` | `BatchExecuteTests.scala` | Batch operations |
