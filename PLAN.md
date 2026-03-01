@@ -226,14 +226,14 @@ These test JDBC objects that compose leaf functionality.
 
 | pgjdbc test | Our test | Tests for |
 |-------------|----------|-----------|
-| `test/jdbc2/StatementTest` | `StatementTests.scala` | Statement execution, updates |
+| `test/jdbc2/StatementTest` | `StatementTests.scala` ✅ | Statement execution, updates, timeouts, cancellation, concurrent close, warnings, escape processing, dollar quoting (43 tests) |
 | `test/jdbc2/PreparedStatementTest` | `PreparedStatementTests.scala` | Parameterized queries |
 | `test/jdbc2/ResultSetTest` | `ResultSetTests.scala` | Result iteration, column access |
 | `test/jdbc2/ResultSetMetaDataTest` | `ResultSetMetaDataTests.scala` | Column metadata |
 | `test/jdbc2/BatchExecuteTest` | `BatchExecuteTests.scala` | Batch operations |
 | `test/jdbc2/ArrayTest` | `ArrayTests.scala` | PostgreSQL array types |
 | `test/jdbc2/BlobTest` | `BlobTests.scala` | Binary large objects |
-| `test/jdbc2/ConnectionTest` | `ConnectionTests.scala` | Connection properties, transactions |
+| `test/jdbc2/ConnectionTest` | `ConnectionTests.scala` ✅ | Connection lifecycle (15): createStatement (1), prepareStatement (1), prepareCall (1), nativeSQL (1), transactions (1), readOnly always/ignore/transaction (3), isClosed (1), warnings (1), transactionIsolation (1), typeMaps (1), doubleClose (1), getTypeMapEmpty (1), pGStreamSettings (1) |
 | `test/jdbc2/CopyTest` | `CopyTests.scala` | COPY protocol |
 
 **Round 3 — Root tests:**

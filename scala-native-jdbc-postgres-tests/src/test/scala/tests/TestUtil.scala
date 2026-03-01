@@ -62,6 +62,15 @@ object TestUtil:
     props.putAll(extraProps)
     DriverManager.getConnection(getURL(), props)
 
+  def openDB(host: String, port: Int, extraProps: java.util.Properties): Connection =
+    ensurePostgresRunning()
+    val url = s"jdbc:postgresql://$host:$port/${getDatabase()}"
+    val props = new java.util.Properties()
+    props.setProperty("user", getUser())
+    props.setProperty("password", getPassword())
+    props.putAll(extraProps)
+    DriverManager.getConnection(url, props)
+
   def closeDB(con: Connection): Unit =
     if con != null then con.close()
 
@@ -112,6 +121,23 @@ object TestUtil:
       case pg: org.postgresql.jdbc.PgConnection =>
         pg.haveMinimumServerVersion(version)
       case _ => false
+
+  def execute(con: Connection, sql: String): Unit =
+    val stmt = con.createStatement()
+    try stmt.execute(sql)
+    finally stmt.close()
+
+  def closeQuietly(rs: ResultSet): Unit =
+    try if rs != null then rs.close()
+    catch case _: Exception => ()
+
+  def closeQuietly(stmt: Statement): Unit =
+    try if stmt != null then stmt.close()
+    catch case _: Exception => ()
+
+  def closeQuietly(ps: PreparedStatement): Unit =
+    try if ps != null then ps.close()
+    catch case _: Exception => ()
 
   private def isPostgresReachable(): Boolean =
     Try {
