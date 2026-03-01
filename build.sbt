@@ -87,6 +87,16 @@ lazy val `scala-native-jdbc-duckdb` = project
   .enablePlugins(ScalaNativePlugin)
   .dependsOn(`scala-native-jdbc`)
 
+lazy val `scala-native-jdbc-postgres` = project
+  .in(file("scala-native-jdbc-postgres"))
+  .enablePlugins(ScalaNativePlugin, VcpkgNativePlugin)
+  .settings(
+    name := "scala-native-jdbc-postgres",
+    vcpkgDependencies := VcpkgDependencies("libpq"),
+    Test / test := {}
+  )
+  .dependsOn(`scala-native-jdbc`)
+
 lazy val `scala-native-jdbc-sqlite-tests` =
   crossProject(JVMPlatform, NativePlatform)
     .crossType(CrossType.Pure)
@@ -155,6 +165,40 @@ lazy val `scala-native-jdbc-duckdb-tests` = crossProject(
     )
   )
 
+lazy val `scala-native-jdbc-postgres-tests` = crossProject(
+  JVMPlatform,
+  NativePlatform
+)
+  .crossType(CrossType.Pure)
+  .in(file("scala-native-jdbc-postgres-tests"))
+  .settings(
+    name := "scala-native-jdbc-postgres-tests",
+    noPublishSettings,
+    libraryDependencies ++= Seq(
+      "org.scalameta" %%% "munit" % "1.0.0" % Test
+    )
+  )
+  .nativeSettings(
+    nativeConfig ~= { c =>
+      c.withServiceProviders(
+        Map(
+          "java.sql.Driver" -> Seq(
+            "com.github.lolgab.jdbc.postgres.PostgresDriver"
+          )
+        )
+      )
+    }
+  )
+  .nativeConfigure(
+    _.dependsOn(`scala-native-jdbc-postgres`)
+  )
+  .jvmSettings(
+    Test / fork := true,
+    libraryDependencies ++= Seq(
+      "org.postgresql" % "postgresql" % "42.7.10"
+    )
+  )
+
 lazy val root = project
   .in(file("."))
   .settings(
@@ -165,10 +209,13 @@ lazy val root = project
     `scala-native-jdbc`,
     `scala-native-jdbc-sqlite`,
     `scala-native-jdbc-duckdb`,
+    `scala-native-jdbc-postgres`,
     `scala-native-jdbc-sqlite-tests`.jvm,
     `scala-native-jdbc-sqlite-tests`.native,
     `scala-native-jdbc-duckdb-tests`.jvm,
-    `scala-native-jdbc-duckdb-tests`.native
+    `scala-native-jdbc-duckdb-tests`.native,
+    `scala-native-jdbc-postgres-tests`.jvm,
+    `scala-native-jdbc-postgres-tests`.native
   )
 
 lazy val noPublishSettings = Seq(

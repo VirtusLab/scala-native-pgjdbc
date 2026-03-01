@@ -1,0 +1,152 @@
+package tests
+
+import java.sql.*
+import scala.util.Try
+import scala.concurrent.duration.*
+
+enum BinaryMode:
+  case Regular, Force
+
+  def connProps: java.util.Properties =
+    val props = new java.util.Properties()
+    this match
+      case Force =>
+        props.setProperty("prepareThreshold", "-1")
+        props.setProperty("binaryTransferEnable", "16") // Oid.BOOL
+      case Regular => // defaults
+    props
+
+object TestUtil:
+  def getURL(): String =
+    sys.env.getOrElse("PG_TEST_URL", "jdbc:postgresql://localhost:5432/test")
+
+  def getUser(): String =
+    sys.env.getOrElse("PG_TEST_USER", "test")
+
+  def getPassword(): String =
+    sys.env.getOrElse("PG_TEST_PASSWORD", "test")
+
+  /** Extract host from JDBC URL, e.g. "localhost" from "jdbc:postgresql://localhost:5432/test" */
+  def getServer(): String =
+    val url = getURL()
+    val afterScheme = url.stripPrefix("jdbc:postgresql://")
+    val hostPort = afterScheme.takeWhile(c => c != '/' && c != '?')
+    val host = if hostPort.contains(":") then hostPort.takeWhile(_ != ':') else hostPort
+    if host.isEmpty then "localhost" else host
+
+  /** Extract port from JDBC URL, e.g. "5432" from "jdbc:postgresql://localhost:5432/test" */
+  def getPort(): String =
+    val url = getURL()
+    val afterScheme = url.stripPrefix("jdbc:postgresql://")
+    val hostPort = afterScheme.takeWhile(c => c != '/' && c != '?')
+    if hostPort.contains(":") then hostPort.split(":").last
+    else "5432"
+
+  /** Extract database name from JDBC URL, e.g. "test" from "jdbc:postgresql://localhost:5432/test" */
+  def getDatabase(): String =
+    val url = getURL()
+    val afterScheme = url.stripPrefix("jdbc:postgresql://")
+    val afterHost = afterScheme.dropWhile(c => c != '/' && c != '?')
+    val dbPart = if afterHost.startsWith("/") then afterHost.drop(1) else afterHost
+    dbPart.takeWhile(c => c != '?' && c != '&')
+
+  def openDB(): Connection =
+    ensurePostgresRunning()
+    DriverManager.getConnection(getURL(), getUser(), getPassword())
+
+  def openDB(extraProps: java.util.Properties): Connection =
+    ensurePostgresRunning()
+    val props = new java.util.Properties()
+    props.setProperty("user", getUser())
+    props.setProperty("password", getPassword())
+    props.putAll(extraProps)
+    DriverManager.getConnection(getURL(), props)
+
+  def closeDB(con: Connection): Unit =
+    if con != null then con.close()
+
+  def createTable(con: Connection, name: String, columns: String): Unit =
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"CREATE TABLE $name ($columns)")
+    finally stmt.close()
+
+  def createTempTable(con: Connection, name: String, columns: String): Unit =
+    dropTable(con, name)
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"CREATE TEMP TABLE $name ($columns)")
+    finally stmt.close()
+
+  def dropTable(con: Connection, name: String): Unit =
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"DROP TABLE IF EXISTS $name")
+    finally stmt.close()
+
+  def insertSQL(table: String, values: String): String =
+    s"INSERT INTO $table VALUES ($values)"
+
+  def insertSQL(table: String, columns: String, values: String): String =
+    s"INSERT INTO $table ($columns) VALUES ($values)"
+
+  def selectSQL(table: String, columns: String): String =
+    s"SELECT $columns FROM $table"
+
+  def selectSQL(table: String, columns: String, where: String): String =
+    s"SELECT $columns FROM $table WHERE $where"
+
+  def selectSQL(table: String, columns: String, where: String, other: String): String =
+    val s = s"SELECT $columns FROM $table WHERE $where"
+    s"$s $other"
+
+  def fix(v: Int, l: Int): String =
+    val s = "0000000000".substring(0, l) + v.toString
+    s.substring(s.length - l)
+
+  def haveIntegerDateTimes(con: Connection): Boolean =
+    con match
+      case pg: org.postgresql.jdbc.PgConnection =>
+        pg.getQueryExecutor.getIntegerDateTimes
+      case _ => false
+
+  def haveMinimumServerVersion(con: Connection, version: org.postgresql.core.Version): Boolean =
+    con match
+      case pg: org.postgresql.jdbc.PgConnection =>
+        pg.haveMinimumServerVersion(version)
+      case _ => false
+
+  private def isPostgresReachable(): Boolean =
+    Try {
+      val conn = DriverManager.getConnection(getURL(), getUser(), getPassword())
+      conn.close()
+      true
+    }.getOrElse(false)
+
+  private def ensurePostgresRunning(): Unit =
+    if !isPostgresReachable() then
+      startDockerCompose()
+      waitForPostgres()
+
+  private def startDockerCompose(): Unit =
+    val pb = new ProcessBuilder("docker", "compose", "up", "-d")
+    pb.directory(new java.io.File(repoRoot()))
+    pb.inheritIO()
+    val process = pb.start()
+    process.waitFor()
+
+  private def waitForPostgres(maxAttempts: Int = 30, delayMs: Long = 1000): Unit =
+    var attempts = 0
+    while attempts < maxAttempts && !isPostgresReachable() do
+      Thread.sleep(delayMs)
+      attempts += 1
+    if attempts >= maxAttempts then
+      throw new RuntimeException(
+        s"PostgreSQL not reachable after $maxAttempts attempts. " +
+        "Make sure docker-compose is running or set PG_TEST_URL/PG_TEST_USER/PG_TEST_PASSWORD."
+      )
+
+  private def repoRoot(): String =
+    // Walk up from CWD looking for docker-compose.yml
+    var dir = new java.io.File(System.getProperty("user.dir"))
+    while dir != null && !new java.io.File(dir, "docker-compose.yml").exists() do
+      dir = dir.getParentFile()
+    if dir != null then dir.getAbsolutePath()
+    else System.getProperty("user.dir")

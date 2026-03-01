@@ -1,0 +1,6 @@
+[submodule "vendor/pgjdbc"]
+	path = vendor/pgjdbc
+	url = git@github.com:pgjdbc/pgjdbc.git
+[submodule "vendor/sn-bindgen-examples"]
+	path = vendor/sn-bindgen-examples
+	url = git@github.com:indoorvivants/sn-bindgen-examples.git
