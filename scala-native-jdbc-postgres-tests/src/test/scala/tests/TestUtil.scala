@@ -174,6 +174,48 @@ object TestUtil:
         "Make sure docker-compose is running or set PG_TEST_URL/PG_TEST_USER/PG_TEST_PASSWORD."
       )
 
+  def queryForString(conn: Connection, sql: String): String =
+    val stmt = conn.createStatement()
+    val rs = stmt.executeQuery(sql)
+    assert(rs.next(), s"Query should have returned exactly one row but none was found: $sql")
+    val value = rs.getString(1)
+    assert(!rs.next(), s"Query should have returned exactly one row but more than one found: $sql")
+    rs.close()
+    stmt.close()
+    value
+
+  def terminateBackend(conn: Connection): Boolean =
+    val pgConn = conn.unwrap(classOf[org.postgresql.PGConnection])
+    val pid = pgConn.getBackendPID()
+    // Open a separate connection to terminate the backend
+    val privConn = openDB()
+    try
+      val stmt = privConn.prepareStatement("SELECT pg_terminate_backend(?)")
+      stmt.setInt(1, pid)
+      val rs = stmt.executeQuery()
+      rs.next()
+      val terminated = rs.getBoolean(1)
+      rs.close()
+      stmt.close()
+      if !terminated then return false
+      // Wait for backend to actually terminate
+      val started = System.currentTimeMillis()
+      while System.currentTimeMillis() - started < 30000 do
+        val checkStmt = privConn.prepareStatement(
+          "SELECT EXISTS (SELECT * FROM pg_stat_activity WHERE pid = ?)"
+        )
+        checkStmt.setInt(1, pid)
+        val checkRs = checkStmt.executeQuery()
+        checkRs.next()
+        val alive = checkRs.getBoolean(1)
+        checkRs.close()
+        checkStmt.close()
+        if !alive then return true
+        Thread.sleep(10)
+      false
+    finally
+      privConn.close()
+
   private def repoRoot(): String =
     // Walk up from CWD looking for docker-compose.yml
     var dir = new java.io.File(System.getProperty("user.dir"))
