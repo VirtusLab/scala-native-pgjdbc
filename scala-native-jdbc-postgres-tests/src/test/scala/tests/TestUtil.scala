@@ -132,6 +132,34 @@ object TestUtil:
     try stmt.execute(sql)
     finally stmt.close()
 
+  def createView(con: Connection, name: String, sql: String): Unit =
+    execute(con, s"CREATE OR REPLACE VIEW $name AS $sql")
+
+  def dropView(con: Connection, name: String): Unit =
+    execute(con, s"DROP VIEW IF EXISTS $name")
+
+  def createMaterializedView(con: Connection, name: String, sql: String): Unit =
+    execute(con, s"CREATE MATERIALIZED VIEW $name AS $sql")
+
+  def dropMaterializedView(con: Connection, name: String): Unit =
+    execute(con, s"DROP MATERIALIZED VIEW IF EXISTS $name")
+
+  def createCompositeType(con: Connection, name: String, columns: String, shouldDrop: Boolean = true): Unit =
+    if shouldDrop then dropType(con, name)
+    execute(con, s"CREATE TYPE $name AS ($columns)")
+
+  def dropType(con: Connection, name: String): Unit =
+    execute(con, s"DROP TYPE IF EXISTS $name CASCADE")
+
+  def createDomain(con: Connection, name: String, definition: String): Unit =
+    execute(con, s"CREATE DOMAIN $name AS $definition")
+
+  def dropDomain(con: Connection, name: String): Unit =
+    execute(con, s"DROP DOMAIN IF EXISTS $name CASCADE")
+
+  def openPrivilegedDB(): Connection =
+    openDB()
+
   def closeQuietly(rs: ResultSet): Unit =
     try if rs != null then rs.close()
     catch case _: Exception => ()

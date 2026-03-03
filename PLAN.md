@@ -241,7 +241,7 @@ These test the complete driver stack.
 
 | pgjdbc test | Our test | Tests for |
 |-------------|----------|-----------|
-| `test/jdbc2/DatabaseMetaDataTest` | `DatabaseMetaDataTests.scala` | Schema introspection |
+| `test/jdbc2/DatabaseMetaDataTest` | `DatabaseMetaDataTests.scala` ✅ | Schema introspection: arrayTypeInfo, customArrayTypeInfo, tables (empty catalog/schema/wrong catalog), crossReference, foreignKeyActions, foreignKeysToUniqueIndexes, multiColumnForeignKeys, sameTableForeignKeys, foreignKeys, numericPrecision, columns, droppedColumns, serialColumns, columnPrivileges, tablePrivileges, viewPrivileges, materializedViewPrivileges, noTablePrivileges, primaryKeys, indexInfo (basic/columnOrder/columnCase/ascDesc/partial/remark), domainColumns (notNull/size), tableTypes, funcWithoutNames/WithNames/WithDirection/ReturningComposite/ReturningTable, versionColumns, bestRowIdentifier, procedures, catalogs, schemas, escaping, searchStringEscape, getUDT1-5/Qualified, types, typeInfoSigned/Quoting, informationAboutArrayTypes, primaryKeysWithIncludeColumns, partitionedTables/Index, identityColumns, generatedColumns, getSQLKeywords, functionColumns, smallSerialColumns/SequenceLike, upperCaseMetaDataLabels × 2 binary modes (154 tests) |
 | `test/jdbc2/MiscTest` | `MiscTests.scala` | Miscellaneous integration |
 | `test/jdbc2/CallableStmtTest` | `CallableStmtTests.scala` | Stored procedures |
 | `test/jdbc2/CursorFetchTest` | `CursorFetchTests.scala` | Server-side cursors |
