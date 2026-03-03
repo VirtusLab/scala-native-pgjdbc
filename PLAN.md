@@ -152,115 +152,66 @@ Write `STRUCTURE.md` with:
 
 ## Phase 3: Port Test Suite to Scala/munit
 
-**Goal:** Port pgjdbc's JUnit 5 tests to Scala munit, validate them against the real pgjdbc jar on JVM.
+**Goal:** Port ALL pgjdbc JUnit 5 tests to Scala munit, validate them against the real pgjdbc jar on JVM.
+
+**Tracking:** `PGJDBC_TESTS_TO_MIGRATE.md` is the single source of truth for what's done and what remains. Each line is a pgjdbc test file path; lines ending with `DONE` have been ported and verified.
+
+**Scope:** All test files under `vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/` except `ssl/`, `sspi/`, `gss/`, `osgi/`, and `plugin/` directories.
 
 ### 3.1 Test infrastructure ✅ DONE
 
-Created `TestUtil.scala` (getURL/getUser/getPassword/openDB/closeDB/createTable/dropTable + auto docker-compose start),
-`BaseTest.scala` (abstract munit FunSuite with `conn` FunFixture), and `SmokeTest.scala` (2 smoke tests verifying infra).
-All in `scala-native-jdbc-postgres-tests/src/test/scala/tests/`.
+Created `TestUtil.scala`, `BaseTest.scala`, and `SmokeTest.scala` in `scala-native-jdbc-postgres-tests/src/test/scala/tests/`.
 
-### 3.1 Test infrastructure (original plan)
+### 3.2 How to port a test file
 
-Create shared test utilities:
+1. **Read the original Java test** in its entirety. Understand every `@Test` method, helper method, setup/teardown, and parameterization.
 
-```scala
-// TestUtil.scala - inspired by pgjdbc's TestUtil.java
-object TestUtil:
-  def getURL(): String = sys.env.getOrElse("PG_TEST_URL", "jdbc:postgresql://localhost:5432/test")
-  def getUser(): String = sys.env.getOrElse("PG_TEST_USER", "test")
-  def getPassword(): String = sys.env.getOrElse("PG_TEST_PASSWORD", "test")
-  def openDB(): Connection = DriverManager.getConnection(getURL(), getUser(), getPassword())
-  def closeDB(con: Connection): Unit = if con != null then con.close()
-  def createTable(con: Connection, name: String, columns: String): Unit = ...
-  def dropTable(con: Connection, name: String): Unit = ...
-  // etc.
-```
+2. **Translate to Scala/munit** following the pattern mapping below. Port ALL tests — never skip a test because it uses pgjdbc internals.
 
-**Note:** `TestUtil.openDB()` (or a test suite setup hook) should verify that PostgreSQL is
-reachable. If it's not, attempt to start docker-compose in the background
-(`docker compose up -d` from the repo root) and wait for the database to become available
-before proceeding. This way developers don't need to remember to start the database manually.
+3. **Verify against pgjdbc on JVM:** `sbtn "scala-native-jdbc-postgres-testsJVM/testOnly tests.FooTests"`
 
-```scala
-// BaseTest.scala - base munit suite
-abstract class BaseTest extends munit.FunSuite:
-  val conn = FunFixture[Connection](
-    setup = _ => TestUtil.openDB(),
-    teardown = c => TestUtil.closeDB(c)
-  )
-```
+4. **Mark DONE** in `PGJDBC_TESTS_TO_MIGRATE.md` by appending ` DONE` to the line.
 
-### 3.2 Porting strategy: inverted assertions first
+### 3.3 Where to put ported tests
 
-For each test file being ported:
+- Each pgjdbc test file becomes a Scala file in `scala-native-jdbc-postgres-tests/src/test/scala/tests/`.
+- Naming: `FooTest.java` → `FooTests.scala` (add trailing `s`).
+- Related tests from different JDBC levels (jdbc2/jdbc3/jdbc4/jdbc42) that test the same concept MAY be merged into one Scala file (e.g. `jdbc2/BlobTest` + `jdbc4/BlobTest` → `BlobTests.scala`). When merging, mark ALL source files as DONE.
+- Tests from `jdbc2/optional/` subdirectory should keep their logical grouping.
 
-1. **Translate** the Java test class to Scala/munit syntax
-2. **Invert all assertions**: `assertEquals(a, b)` → `assertNotEquals(a, b)`, `assertTrue(x)` → `assert(!x)`, etc.
-3. **Compile and run** against the pgjdbc jar on JVM
-4. **Verify all tests FAIL** (since assertions are inverted, correct behavior should cause failures)
-5. **If any inverted test PASSES** → STOP immediately and report (this means the test logic is wrong)
-6. **Uninvert assertions** back to correct form
-7. **Run again** → all tests should now PASS against the pgjdbc jar
-
-This approach ensures our ported tests are actually testing what they claim.
-
-### 3.3 Porting order (leaves → branches → roots)
-
-**Round 1 — Leaf tests:**
-These test utility classes and simple types with few or no cross-dependencies.
-
-| pgjdbc test | Our test | Tests for |
-|-------------|----------|-----------|
-| `test/util/*` | `UtilTests.scala` ✅ | ServerVersion (7), ServerVersionParse (39), HostSpec (10), ExpressionProperties (5), LruCache (6), MaxResultBufferParser (11) = 78 tests |
-| `test/jdbc2/DriverTest` | `DriverTests.scala` ✅ | URL parsing (2), acceptsURL valid/invalid (2), connect (2), pg_service.conf (5), password precedence (4), failover (1), readOnly (3), registration (2), System.err (1) = 22 tests |
-| `test/jdbc2/GetXXXTest` | `GetXXXTests.scala` ✅ | Interval getObject/getString (2 tests) |
-| `test/jdbc2/TimeTest` | `TimeTests.scala` ✅ | Time type handling: getTimeZone, getTime, setTime (3 tests) |
-| `test/jdbc2/DateTest` | `DateTests.scala` ✅ | Date type handling: getDate/setDate across 3 types × 16 timezones × 2 binary modes (178 pass, 28 skipped = 192 tests) |
-| `test/jdbc2/TimestampTest` | `TimestampTests.scala` ✅ | Timestamp handling: calendar modification, infinity, get/set WTZ & WOTZ, nanosecond accuracy × 2 binary modes (14 tests) |
-| `test/jdbc2/TimezoneTest` | `TimezoneTests.scala` ✅ | Timezone conversions: get/set timestamp/date/time across UTC/GMT+03/GMT-05/GMT+13, half-hour TZ, DST transitions across 26 timezones + 6 named zones (41 tests) |
-| `test/jdbc2/EncodingTest` | `EncodingTests.scala` ✅ | Character encoding (10 EncodingTests + 145 UTF8EncodingTests = 155 tests) |
-
-**Round 2 — Branch tests:**
-These test JDBC objects that compose leaf functionality.
-
-| pgjdbc test | Our test | Tests for |
-|-------------|----------|-----------|
-| `test/jdbc2/StatementTest` | `StatementTests.scala` ✅ | Statement execution, updates, timeouts, cancellation, concurrent close, warnings, escape processing, dollar quoting (43 tests) |
-| `test/jdbc2/PreparedStatementTest` | `PreparedStatementTests.scala` ✅ | Parameterized queries: setBinaryStream, setAsciiStream, executeString, binaryStreamErrors, toString, trailingSpaces, binds, setNull, singleQuotes, doubleQuotes, dollarQuotes, comments, doubleQuestionMark, numeric, double, float, NaN/Infinity literals, specialSetDoubleFloat, specialSetObject, boolean, badBoolean, setFloatInteger/String/BigDecimal, setTinyInt/SmallInt/IntFloat, setBooleanDouble/Numeric/Decimal, setObjectBigDecimal, numberFallback, unknownSetObject, setObjectCharacter, statementDescribe, batchThreshold, inappropriateStatementSharing, alternatingBindType, noParametersNPE × 2 binary modes (98 pass, 4 skipped = 102 tests) |
-| `test/jdbc2/ResultSetTest` + `test/jdbc3/ResultSetTest` | `ResultSetTests.scala` ✅ | Result iteration, column access, scrolling (backward/absolute/relative), empty results, maxFieldSize, boolean conversions (bool/string/float/int/JDBC compliance/bad values), getByte/getShort/getInt/getLong/getBigDecimal from numeric, parameters, invalid ResultSet params (9 variants), zero/one-row positioning, forward-only exceptions, case-insensitive findColumn, out-of-bounds, closed result ops, duplicate column names, Turkish locale, updateWithPGobject, column mapping cache (statement/prepared/named), concurrent timestamp, boolean-to-numeric conversion (enabled/disabled), holdable result set × 2 binary modes (86 tests) |
-| `test/jdbc2/ResultSetMetaDataTest` | `ResultSetMetaDataTests.scala` ✅ | ResultSet column metadata: standard result set, prepared result set, prepared update, database metadata names, timestamp info, column display size, isAutoIncrement, classes match, composite, unexecuted statement, closed result set, identity column, cache, small serial columns/sequence-like × 4 cache param combos (60 tests) |
-| `test/jdbc2/BatchExecuteTest` | `BatchExecuteTests.scala` ✅ | Batch operations: supportsBatchUpdates, emptyClearBatch, executeEmptyBatch, executeEmptyPreparedBatch, preparedNoParameters, clearBatch, clearPreparedNoArgBatch, clearPreparedEmptyBatch, selectInBatch, selectInBatchThrowsAutoCommit, selectInBatchThrows, stringAddBatchOnPreparedStatement, preparedStatement, transactionalBehaviour, warningsAreCleared, batchEscapeProcessing, batchWithEmbeddedNulls, mixedBatch, batchReturningMixedNulls, batchWithAlternatingAndUnknownTypes×7, batchWithAlternatingTypes, smallBatchUpdateFailureSimple, batchWithRepeatedInsertStatement, batchWithMultiInsert, batchWithTwoMultiInsertStatements, serverPrepareMultipleRows, noServerPrepareOneRow × 4 param combos (binary×insertRewrite) (132 tests) |
-| `test/jdbc2/ArrayTest` | `ArrayTests.scala` ✅ | PostgreSQL array types: setNull, setPrimitiveObjects, indexAccess (1D/2D/3D primitive+object arrays), setPrimitiveArraysObjects, setArraysWithAnsiTypeNames (double precision/real/varchar/time/timestamp/timestamptz), setNullArrays, retrieveArrays, retrieveResultSets (with scrolling), multiDimensionalArrayRetrieveResultSets (3D), setArray, nonStandardBounds, multiDimensionalArray, nullValues, nullFieldString, directFieldString, stringEscaping, unknownArrayType (aclitem), recursiveResultSets, nullString, escaping, writeMultiDimensional, nonStandardDelimiter (box type), emptyArray × 2 binary modes (46 tests) |
-| `test/jdbc2/BlobTest` + `test/jdbc4/BlobTest` | `BlobTests.scala` ✅ | Binary large objects: setNull (6 variants), set (blob/clob × setObject/setBlob/setClob), setBlobMinusOneLengthAndGivenByteContents × 4 lengths, setClobMinusOneLengthAndGivenByteContents × 4 lengths, uploadBlob_LOOP, uploadBlob_NATIVE, markResetStream, getBytesOffset, multipleStreams, parallelStreams, largeLargeObject, largeObjectRead, largeObjectRead1, JDBC4: setBlobWithStream, setBlobWithStreamAndLength, getBinaryStreamWithBoundaries, getBinaryStreamWithBoundaries2, free (27 tests) |
-| `test/jdbc2/ConnectionTest` | `ConnectionTests.scala` ✅ | Connection lifecycle (15): createStatement (1), prepareStatement (1), prepareCall (1), nativeSQL (1), transactions (1), readOnly always/ignore/transaction (3), isClosed (1), warnings (1), transactionIsolation (1), typeMaps (1), doubleClose (1), getTypeMapEmpty (1), pGStreamSettings (1) |
-| `test/jdbc2/CopyTest` | `CopyTests.scala` ✅ | COPY protocol (20): copyInByRow, copyInAsOutputStream, copyInAsOutputStreamClosesAfterEndCopy, copyInAsOutputStreamFailsOnFlushAfterEndCopy, copyInFromInputStream, copyInFromStreamFail, copyInFromReader, copyInFromByteStreamWriter, copyMultiApi, skipping, copyOutByRow, copyOut, nonCopyOut, nonCopyIn, statementCopyIn, statementCopyOut, copyQuery, copyRollback, changeDateStyle, lockReleaseOnCancelFailure (20 tests) |
-
-**Round 3 — Root tests:**
-These test the complete driver stack.
-
-| pgjdbc test | Our test | Tests for |
-|-------------|----------|-----------|
-| `test/jdbc2/DatabaseMetaDataTest` | `DatabaseMetaDataTests.scala` ✅ | Schema introspection: arrayTypeInfo, customArrayTypeInfo, tables (empty catalog/schema/wrong catalog), crossReference, foreignKeyActions, foreignKeysToUniqueIndexes, multiColumnForeignKeys, sameTableForeignKeys, foreignKeys, numericPrecision, columns, droppedColumns, serialColumns, columnPrivileges, tablePrivileges, viewPrivileges, materializedViewPrivileges, noTablePrivileges, primaryKeys, indexInfo (basic/columnOrder/columnCase/ascDesc/partial/remark), domainColumns (notNull/size), tableTypes, funcWithoutNames/WithNames/WithDirection/ReturningComposite/ReturningTable, versionColumns, bestRowIdentifier, procedures, catalogs, schemas, escaping, searchStringEscape, getUDT1-5/Qualified, types, typeInfoSigned/Quoting, informationAboutArrayTypes, primaryKeysWithIncludeColumns, partitionedTables/Index, identityColumns, generatedColumns, getSQLKeywords, functionColumns, smallSerialColumns/SequenceLike, upperCaseMetaDataLabels × 2 binary modes (154 tests) |
-| `test/jdbc2/MiscTest` | `MiscTests.scala` ✅ | Miscellaneous integration (5 tests) |
-| `test/jdbc2/CallableStmtTest` | `CallableStmtTests.scala` ✅ | Callable statements: getUpdateCount, getDouble, getInt, getShort, getNumeric, getNumericWithoutArg, getString, getArray, raiseNotice, wasNullBeforeFetch, fetchBeforeExecute, fetchWithNoResults, badStmt, batchCall (14 tests) |
-| `test/jdbc2/CursorFetchTest` | `CursorFetchTests.scala` ✅ | Server-side cursors: basicFetch, scrollableFetch, scrollableAbsoluteFetch, resultSetFetchSizeOne-Four, singleRowResultPositioning, multiRowResultPositioning, insert, multistatement, noCursorWithAutoCommit, getRow, rowResultPositioningWithoutIsLast, noRowResultPositioning, scrollableNoRowResultPositioning × 2 binary modes (32 tests) |
-| `test/jdbc2/UpdateableResultTest` | `UpdateableResultTests.scala` | Updatable result sets |
-| `test/jdbc2/UpsertTest` | `UpsertTests.scala` | INSERT ON CONFLICT |
-| `test/jdbc2/NotifyTest` | `NotifyTests.scala` | LISTEN/NOTIFY |
-
-### 3.4 Handling pgjdbc-specific test patterns in munit
+### 3.4 Pattern mapping: JUnit 5 → munit
 
 | pgjdbc pattern | munit equivalent |
 |---------------|------------------|
 | `@Test` | `test("name") { ... }` |
 | `@BeforeEach` / `@AfterEach` | `FunFixture` or `override def beforeEach/afterEach` |
+| `@BeforeAll` / `@AfterAll` | `override def beforeAll/afterAll` |
 | `@ParameterizedClass` + `@MethodSource` | Generate test variants: `for mode <- List("regular", "binary") do test(s"name ($mode)") { ... }` |
 | `Assumptions.assumeTrue(cond)` | `assume(cond, "reason")` |
 | `@EnabledForServerVersionRange` | `assume(serverVersion >= ...)` at test start |
-| `assertEquals(expected, actual)` | `assertEquals(actual, expected)` (note: munit swaps argument order!) |
+| `assertEquals(expected, actual)` | `assertEquals(actual, expected)` — **munit swaps argument order!** |
+| `assertTrue(x)` | `assert(x)` |
+| `assertFalse(x)` | `assert(!x)` |
+| `assertNull(x)` | `assert(x == null)` or `assertEquals(x, null)` |
+| `assertNotNull(x)` | `assert(x != null)` |
+| `assertArrayEquals(a, b)` | `assert(java.util.Arrays.equals(a, b))` |
 | `assertThrows[T] { ... }` | `intercept[T] { ... }` |
-| `try { ...; fail() } catch { case e: SQLException => ... }` | `intercept[SQLException] { ... }` |
+| `try { ...; fail() } catch { case e: T => ... }` | `intercept[T] { ... }` |
+| `BaseTest4` (extends with connection) | `extends BaseTest` with `conn` or custom `FunFixture` |
+
+### 3.5 Verification checklist for each ported file
+
+Before marking a test DONE, verify:
+
+- Every `@Test` method has a corresponding `test(...)` — count them
+- Every assertion is preserved (not weakened or dropped)
+- `assertEquals` argument order is swapped (munit: obtained first, expected second)
+- `assertFalse` → `assert(!x)`, not `assert(x)`
+- Exception expectations use `intercept[T]`
+- Setup/teardown logic is fully ported
+- Parameterized variants generate the correct number of test cases
+- Resource cleanup (try-finally, close calls) is preserved
+- All tests pass on JVM: `sbtn "scala-native-jdbc-postgres-testsJVM/testOnly tests.XxxTests"`
 
 ---
 
