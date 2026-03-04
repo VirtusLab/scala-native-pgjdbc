@@ -1,30 +1,30 @@
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/FixedLengthOutputStreamTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/JavaVersionTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/LogServerMessagePropertyTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/NativeQueryBindLengthTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/OptionsPropertyTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/QueryExecutorTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/FixedLengthOutputStreamTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/JavaVersionTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/LogServerMessagePropertyTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/NativeQueryBindLengthTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/OptionsPropertyTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/core/QueryExecutorTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ArrayTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/AutoRollbackTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BatchedInsertReWriteEnabledTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/AutoRollbackTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BatchedInsertReWriteEnabledTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BatchExecuteTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BatchFailureTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BatchFailureTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BlobTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BlobTransactionTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BlobTransactionTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CallableStmtTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CleanupSavepointsWithFastpathTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ClientEncodingTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ColumnSanitiserDisabledTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ColumnSanitiserEnabledTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ConcurrentStatementFetchTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CleanupSavepointsWithFastpathTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ClientEncodingTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ColumnSanitiserDisabledTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ColumnSanitiserEnabledTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ConcurrentStatementFetchTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ConnectionTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ConnectTimeoutTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CopyLargeFileTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ConnectTimeoutTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CopyLargeFileTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CopyTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CursorFetchTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CustomTypeWithBinaryTransferTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseEncodingTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataCacheTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CustomTypeWithBinaryTransferTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseEncodingTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataCacheTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataPropertiesTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataTransactionIsolationTest.java

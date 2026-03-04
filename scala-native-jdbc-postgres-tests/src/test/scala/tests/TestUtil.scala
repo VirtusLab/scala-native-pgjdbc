@@ -244,6 +244,17 @@ object TestUtil:
     finally
       privConn.close()
 
+  def assertNumberOfRows(con: Connection, tableName: String, expectedRows: Int, message: String): Unit =
+    val ps = con.prepareStatement(s"select count(*) from $tableName as t")
+    try
+      val rs = ps.executeQuery()
+      assert(rs.next(), s"count(*) from $tableName should return a row")
+      val actual = rs.getInt(1)
+      assert(actual == expectedRows, s"$message: expected $expectedRows rows but got $actual")
+      rs.close()
+    finally
+      ps.close()
+
   private def repoRoot(): String =
     // Walk up from CWD looking for docker-compose.yml
     var dir = new java.io.File(System.getProperty("user.dir"))
