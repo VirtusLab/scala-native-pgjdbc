@@ -75,6 +75,7 @@ object TestUtil:
     if con != null then con.close()
 
   def createTable(con: Connection, name: String, columns: String): Unit =
+    dropTable(con, name)
     val stmt = con.createStatement()
     try stmt.executeUpdate(s"CREATE TABLE $name ($columns)")
     finally stmt.close()
@@ -143,6 +144,10 @@ object TestUtil:
 
   def dropMaterializedView(con: Connection, name: String): Unit =
     execute(con, s"DROP MATERIALIZED VIEW IF EXISTS $name")
+
+  def createEnumType(con: Connection, name: String, values: String): Unit =
+    dropType(con, name)
+    execute(con, s"CREATE TYPE $name AS ENUM ($values)")
 
   def createCompositeType(con: Connection, name: String, columns: String, shouldDrop: Boolean = true): Unit =
     if shouldDrop then dropType(con, name)
@@ -254,6 +259,50 @@ object TestUtil:
       rs.close()
     finally
       ps.close()
+
+  def getPrepareThreshold(): Int = 5
+
+  def getProtocolVersion(): Int = 0
+
+  def executeQuery(con: Connection, sql: String): ResultSet =
+    val stmt = con.createStatement()
+    stmt.executeQuery(sql)
+
+  def findColumn(stmt: PreparedStatement, label: String): Int =
+    val rs = stmt.executeQuery()
+    try
+      if !rs.next() then return 0
+      try
+        rs.findColumn(label)
+      catch
+        case _: SQLException => 0
+    finally rs.close()
+
+  def join(list: java.util.List[String]): String =
+    val sb = new StringBuilder()
+    var first = true
+    val it = list.iterator()
+    while it.hasNext() do
+      if !first then sb.append("\n")
+      sb.append(it.next())
+      first = false
+    sb.toString()
+
+  def resultSetToLines(rs: ResultSet): java.util.List[String] =
+    val result = new java.util.ArrayList[String]()
+    val md = rs.getMetaData()
+    val colCount = md.getColumnCount()
+    while rs.next() do
+      val sb = new StringBuilder()
+      var i = 1
+      while i <= colCount do
+        if i > 1 then sb.append(",")
+        val value = rs.getString(i)
+        if value == null then sb.append("null")
+        else sb.append(value)
+        i += 1
+      result.add(sb.toString())
+    result
 
   private def repoRoot(): String =
     // Walk up from CWD looking for docker-compose.yml

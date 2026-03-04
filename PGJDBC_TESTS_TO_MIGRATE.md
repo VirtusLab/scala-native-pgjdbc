@@ -25,32 +25,32 @@ vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CursorFetchTest.jav
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CustomTypeWithBinaryTransferTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseEncodingTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataCacheTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataPropertiesTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataPropertiesTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataTransactionIsolationTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DateStyleTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DatabaseMetaDataTransactionIsolationTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DateStyleTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DateTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/DriverTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/EncodingTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/EnumTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/GeometricTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/EnumTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/GeometricTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/GetXXXTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/IntervalTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/JBuilderTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/LoginTimeoutTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/IntervalTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/JBuilderTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/LoginTimeoutTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/MiscTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NotifyTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NumericTransfer2Test.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NumericTransferTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/BaseDataSourceFailoverUrlsTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/BaseDataSourceTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/CaseOptimiserDataSourceTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/ConnectionPoolTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/PoolingDataSourceTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithSetURLTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithUrlTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/OuterJoinSyntaxTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NotifyTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NumericTransfer2Test.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/NumericTransferTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/BaseDataSourceFailoverUrlsTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/BaseDataSourceTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/CaseOptimiserDataSourceTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/ConnectionPoolTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/PoolingDataSourceTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithSetURLTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithUrlTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/OuterJoinSyntaxTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ParameterStatusTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectGetTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectSetTest.java
