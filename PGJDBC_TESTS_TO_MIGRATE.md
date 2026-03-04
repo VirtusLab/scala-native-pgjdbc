@@ -51,17 +51,17 @@ vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleData
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithSetURLTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/optional/SimpleDataSourceWithUrlTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/OuterJoinSyntaxTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ParameterStatusTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectGetTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectSetTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGPropertyTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGTimestampTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGTimeTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ParameterStatusTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectGetTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGObjectSetTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGPropertyTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGTimestampTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PGTimeTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/PreparedStatementTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/QuotationTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorFetchTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ReplaceProcessingTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/QuotationTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorFetchTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ReplaceProcessingTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetMetaDataTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetRefreshTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetTest.java DONE

@@ -128,6 +128,14 @@ object TestUtil:
         pg.haveMinimumServerVersion(version)
       case _ => false
 
+  /** Throws AssumptionViolatedException if callable statements are not supported (simple mode). */
+  def assumeCallableStatementsSupported(con: Connection): Unit =
+    val preferQueryMode = con.unwrap(classOf[org.postgresql.PGConnection]).getPreferQueryMode()
+    munit.Assertions.assume(
+      preferQueryMode != org.postgresql.jdbc.PreferQueryMode.SIMPLE,
+      "callable statements are not fully supported in simple protocol execution mode"
+    )
+
   def execute(con: Connection, sql: String): Unit =
     val stmt = con.createStatement()
     try stmt.execute(sql)
