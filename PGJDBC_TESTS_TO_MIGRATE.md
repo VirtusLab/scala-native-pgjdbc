@@ -63,57 +63,57 @@ vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorFetchTest.
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/RefCursorTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ReplaceProcessingTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetMetaDataTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetRefreshTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetRefreshTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ResultSetTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/SearchPathLookupTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerCursorTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerErrorTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerPreparedStmtTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/SocketTimeoutTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/SearchPathLookupTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerCursorTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerErrorTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/ServerPreparedStmtTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/SocketTimeoutTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/StatementTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/StringTypeUnspecifiedArrayTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/StringTypeUnspecifiedArrayTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TimestampTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TimeTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TimezoneCachingTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TimezoneCachingTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TimezoneTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TypeCacheDLLStressTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TypeCacheDLLStressTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/UpdateableResultTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/UpsertTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/CompositeQueryParseTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/CompositeTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/UpsertTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/CompositeQueryParseTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/CompositeTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/DatabaseMetaDataTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeBaseTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeCallIfNoReturnTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeCallTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeSelectTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/GeneratedKeysTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3BlobTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3CallableStatementTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3SavepointTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/ParameterMetaDataTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/ProcedureTransactionTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeBaseTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeCallIfNoReturnTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeCallTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/EscapeSyntaxCallModeSelectTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/GeneratedKeysTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3BlobTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3CallableStatementTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/Jdbc3SavepointTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/ParameterMetaDataTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/ProcedureTransactionTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/ResultSetTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/SendRecvBufferSizeTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/SqlCommandParseTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/StringTypeParameterTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/TestReturningTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/TypesTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/SendRecvBufferSizeTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/SqlCommandParseTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/StringTypeParameterTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/TestReturningTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc3/TypesTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/ArrayTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/BinaryStreamTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/BinaryTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/BinaryStreamTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/BinaryTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/BlobTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/CharacterStreamTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/ClientInfoTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/ConnectionValidTimeoutTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/DatabaseMetaDataHideUnprivilegedObjectsTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/CharacterStreamTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/ClientInfoTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/ConnectionValidTimeoutTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/DatabaseMetaDataHideUnprivilegedObjectsTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/DatabaseMetaDataTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/IsValidTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/AbortTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/CloseOnCompletionTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/GetObjectTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/NetworkTimeoutTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/SchemaTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/JsonbTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/IsValidTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/AbortTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/CloseOnCompletionTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/GetObjectTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/NetworkTimeoutTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/SchemaTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/JsonbTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/PGCopyInputStreamTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/UUIDTest.java
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/WrapperTest.java

@@ -21,10 +21,16 @@ object TestUtil:
     sys.env.getOrElse("PG_TEST_URL", "jdbc:postgresql://localhost:5432/test")
 
   def getUser(): String =
-    sys.env.getOrElse("PG_TEST_USER", "test")
+    sys.env.getOrElse("PG_TEST_USER", "testuser")
 
   def getPassword(): String =
-    sys.env.getOrElse("PG_TEST_PASSWORD", "test")
+    sys.env.getOrElse("PG_TEST_PASSWORD", "testpass")
+
+  def getPrivilegedUser(): String =
+    sys.env.getOrElse("PG_TEST_PRIVILEGED_USER", "test")
+
+  def getPrivilegedPassword(): String =
+    sys.env.getOrElse("PG_TEST_PRIVILEGED_PASSWORD", "test")
 
   /** Extract host from JDBC URL, e.g. "localhost" from "jdbc:postgresql://localhost:5432/test" */
   def getServer(): String =
@@ -89,6 +95,17 @@ object TestUtil:
   def dropTable(con: Connection, name: String): Unit =
     val stmt = con.createStatement()
     try stmt.executeUpdate(s"DROP TABLE IF EXISTS $name")
+    finally stmt.close()
+
+  def createSchema(con: Connection, schema: String): Unit =
+    dropSchema(con, schema)
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"CREATE SCHEMA $schema")
+    finally stmt.close()
+
+  def dropSchema(con: Connection, schema: String): Unit =
+    val stmt = con.createStatement()
+    try stmt.executeUpdate(s"DROP SCHEMA IF EXISTS $schema CASCADE")
     finally stmt.close()
 
   def dropSequence(con: Connection, name: String): Unit =
@@ -171,7 +188,8 @@ object TestUtil:
     execute(con, s"DROP DOMAIN IF EXISTS $name CASCADE")
 
   def openPrivilegedDB(): Connection =
-    openDB()
+    ensurePostgresRunning()
+    DriverManager.getConnection(getURL(), getPrivilegedUser(), getPrivilegedPassword())
 
   def closeQuietly(rs: ResultSet): Unit =
     try if rs != null then rs.close()
@@ -187,7 +205,7 @@ object TestUtil:
 
   private def isPostgresReachable(): Boolean =
     Try {
-      val conn = DriverManager.getConnection(getURL(), getUser(), getPassword())
+      val conn = DriverManager.getConnection(getURL(), getPrivilegedUser(), getPrivilegedPassword())
       conn.close()
       true
     }.getOrElse(false)
@@ -267,6 +285,13 @@ object TestUtil:
       rs.close()
     finally
       ps.close()
+
+  def getTransactionState(con: Connection): org.postgresql.core.TransactionState =
+    con.unwrap(classOf[org.postgresql.jdbc.PgConnection]).getTransactionState()
+
+  def assertTransactionState(message: String, con: Connection, expected: org.postgresql.core.TransactionState): Unit =
+    val actual = getTransactionState(con)
+    assert(actual == expected, s"$message: expected $expected but got $actual")
 
   def getPrepareThreshold(): Int = 5
 
