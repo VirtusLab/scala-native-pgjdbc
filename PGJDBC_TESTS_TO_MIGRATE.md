@@ -114,27 +114,27 @@ vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/GetObjectTes
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/NetworkTimeoutTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/jdbc41/SchemaTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/JsonbTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/PGCopyInputStreamTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/UUIDTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/WrapperTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/XmlTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/AdaptiveFetchSizeTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/CustomizeDefaultFetchSizeTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/PGCopyInputStreamTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/UUIDTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/WrapperTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc4/XmlTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/AdaptiveFetchSizeTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/CustomizeDefaultFetchSizeTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/DatabaseMetaDataTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/GetObject310InfinityTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/GetObject310Test.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/Jdbc42CallableStatementTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/LargeCountJdbc42Test.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/PreparedStatement64KBindsTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/GetObject310InfinityTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/GetObject310Test.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/Jdbc42CallableStatementTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/LargeCountJdbc42Test.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/PreparedStatement64KBindsTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/PreparedStatementTest.java DONE
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SetObject310InfinityTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SetObject310Test.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SimpleJdbc42Test.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/TimestampUtilsTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/CommonNameVerifierTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/LibPQFactoryHostNameTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PEMKeyManagerTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyManagerTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SingleCertValidatingFactoryTest.java
-vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SslTest.java
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SetObject310InfinityTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SetObject310Test.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/SimpleJdbc42Test.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc42/TimestampUtilsTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/CommonNameVerifierTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/LibPQFactoryHostNameTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PEMKeyManagerTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyManagerTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SingleCertValidatingFactoryTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SslTest.java DONE

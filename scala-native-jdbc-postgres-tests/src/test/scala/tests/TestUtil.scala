@@ -337,6 +337,41 @@ object TestUtil:
       result.add(sb.toString())
     result
 
+  val TEST_URL_PROPERTY_PREFIX = "test.url."
+
+  def setTestUrlProperty(props: java.util.Properties, property: org.postgresql.PGProperty, value: String): Unit =
+    props.setProperty(TEST_URL_PROPERTY_PREFIX + property.getName(), value)
+
+  def getTestUrlProperty(props: java.util.Properties, property: org.postgresql.PGProperty): String =
+    props.getProperty(TEST_URL_PROPERTY_PREFIX + property.getName(), property.getDefaultValue())
+
+  def getSslTestCertPath(filename: String): String =
+    val certDir = sys.env.getOrElse("PG_SSL_TEST_CERT_PATH",
+      repoRoot() + "/vendor/pgjdbc/certdir")
+    certDir + "/" + filename
+
+  def assumeHaveMinimumServerVersion(version: org.postgresql.core.Version): Unit =
+    val conn = openDB()
+    try
+      val have = haveMinimumServerVersion(conn, version)
+      munit.Assertions.assume(have, s"Server version must be at least $version")
+    finally
+      closeDB(conn)
+
+  def assumeSslTestsEnabled(): Unit =
+    val enabled = sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "false").toBoolean
+    munit.Assertions.assume(enabled, "SSL tests are not enabled (set PG_SSL_TESTS_ENABLED=true)")
+
+  def queryForBoolean(conn: Connection, sql: String): Boolean =
+    val stmt = conn.createStatement()
+    val rs = stmt.executeQuery(sql)
+    assert(rs.next(), s"Query should have returned exactly one row but none was found: $sql")
+    val value = rs.getBoolean(1)
+    assert(!rs.next(), s"Query should have returned exactly one row but more than one found: $sql")
+    rs.close()
+    stmt.close()
+    value
+
   private def repoRoot(): String =
     // Walk up from CWD looking for docker-compose.yml
     var dir = new java.io.File(System.getProperty("user.dir"))

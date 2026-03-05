@@ -6,6 +6,18 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
 
   // Ported from pgjdbc's DatabaseMetaDataTransactionIsolationTest.java
 
+  // Reset to defaults before each test (mirrors Java @BeforeEach resetTransactionIsolation)
+  override def beforeEach(context: BeforeEach): Unit =
+    val c = TestUtil.openPrivilegedDB()
+    try
+      c.setAutoCommit(true)
+      val st = c.createStatement()
+      try st.execute(
+        s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
+      )
+      finally st.close()
+    finally TestUtil.closeDB(c)
+
   private def mapJdbcIsolationToPg(isolationLevel: Int): String =
     isolationLevel match
       case Connection.TRANSACTION_READ_COMMITTED  => "read committed"
@@ -47,7 +59,8 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
 
   // Parameterized: alterDatabaseDefaultTransactionIsolation
   for isolationLevel <- List("read committed", "read uncommitted", "repeatable read", "serializable") do
-    conn.test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel") { c =>
+    test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel") {
+      val c = TestUtil.openPrivilegedDB()
       try
         c.setAutoCommit(true)
         val st = c.createStatement()
@@ -68,6 +81,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
           s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
         )
         finally st.close()
+        TestUtil.closeDB(c)
     }
 
   // Parameterized: alterConnectionTransactionIsolation
