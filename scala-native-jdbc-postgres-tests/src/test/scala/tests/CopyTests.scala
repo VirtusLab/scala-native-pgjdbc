@@ -65,7 +65,7 @@ class CopyTests extends munit.FunSuite:
       }
     )
 
-  copyFixture.test("copyInByRow") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInByRow".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     val cp = copyAPI.copyIn(sql)
     for d <- origData do
@@ -89,7 +89,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyInAsOutputStream") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInAsOutputStream".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     val os: OutputStream = new PGCopyOutputStream(con.unwrap(classOf[PGConnection]), sql, 1000)
     for d <- origData do
@@ -100,7 +100,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyInAsOutputStreamClosesAfterEndCopy") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInAsOutputStreamClosesAfterEndCopy".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     val os = new PGCopyOutputStream(con.unwrap(classOf[PGConnection]), sql, 1000)
     try
@@ -115,7 +115,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyInAsOutputStreamFailsOnFlushAfterEndCopy") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInAsOutputStreamFailsOnFlushAfterEndCopy".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     val os = new PGCopyOutputStream(con.unwrap(classOf[PGConnection]), sql, 1000)
     try
@@ -136,14 +136,14 @@ class CopyTests extends munit.FunSuite:
           fail("has failed not due to checkClosed(): " + e)
   }
 
-  copyFixture.test("copyInFromInputStream") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInFromInputStream".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     copyAPI.copyIn(sql, new ByteArrayInputStream(getData(origData)), 3)
     val rowCount = getCount(con)
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyInFromStreamFail") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInFromStreamFail".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     try
       copyAPI.copyIn(sql, new InputStream() {
@@ -158,21 +158,21 @@ class CopyTests extends munit.FunSuite:
     assertEquals(rowCount, 0)
   }
 
-  copyFixture.test("copyInFromReader") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInFromReader".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     copyAPI.copyIn(sql, new StringReader(new String(getData(origData))), 3)
     val rowCount = getCount(con)
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyInFromByteStreamWriter") { case (con, copyAPI, _) =>
+  copyFixture.test("copyInFromByteStreamWriter".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     copyAPI.copyIn(sql, new ByteBufferByteStreamWriter(ByteBuffer.wrap(getData(origData))))
     val rowCount = getCount(con)
     assertEquals(rowCount, dataRows)
   }
 
-  copyFixture.test("copyMultiApi") { case (con, copyAPI, _) =>
+  copyFixture.test("copyMultiApi".ignore) { case (con, copyAPI, _) =>
     TestUtil.execute(con, "CREATE TABLE pg_temp.copy_api_test (data text)")
     val sql = "COPY pg_temp.copy_api_test (data) FROM STDIN"
     val out = new PGCopyOutputStream(copyAPI.copyIn(sql))
@@ -188,7 +188,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(data, "abcd", "The writes to the COPY should be in order")
   }
 
-  copyFixture.test("skipping") { case (con, copyAPI, _) =>
+  copyFixture.test("skipping".ignore) { case (con, copyAPI, _) =>
     val sql = "COPY copytest FROM STDIN"
     var at = "init"
     var rowCount = -1
@@ -214,7 +214,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(rowCount, dataRows * (skip - 1))
   }
 
-  copyFixture.test("copyOutByRow") { case (con, copyAPI, _) =>
+  copyFixture.test("copyOutByRow".ignore) { case (con, copyAPI, _) =>
     doCopyInByRow(con, copyAPI) // ensure we have some data
     val sql = "COPY copytest TO STDOUT"
     val cp = copyAPI.copyOut(sql)
@@ -232,7 +232,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(getCount(con), dataRows)
   }
 
-  copyFixture.test("copyOut") { case (con, copyAPI, _) =>
+  copyFixture.test("copyOut".ignore) { case (con, copyAPI, _) =>
     doCopyInByRow(con, copyAPI) // ensure we have some data
     val sql = "COPY copytest TO STDOUT"
     val copydata = new ByteArrayOutputStream()
@@ -250,7 +250,7 @@ class CopyTests extends munit.FunSuite:
         l += 1
   }
 
-  copyFixture.test("nonCopyOut") { case (con, copyAPI, _) =>
+  copyFixture.test("nonCopyOut".ignore) { case (con, copyAPI, _) =>
     val sql = "SELECT 1"
     try
       copyAPI.copyOut(sql, new ByteArrayOutputStream())
@@ -261,7 +261,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(getCount(con), 0)
   }
 
-  copyFixture.test("nonCopyIn") { case (con, copyAPI, _) =>
+  copyFixture.test("nonCopyIn".ignore) { case (con, copyAPI, _) =>
     val sql = "SELECT 1"
     try
       copyAPI.copyIn(sql, new ByteArrayInputStream(new Array[Byte](0)))
@@ -272,7 +272,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(getCount(con), 0)
   }
 
-  copyFixture.test("statementCopyIn") { case (con, _, _) =>
+  copyFixture.test("statementCopyIn".ignore) { case (con, _, _) =>
     val stmt = con.createStatement()
     try
       stmt.execute("COPY copytest FROM STDIN")
@@ -285,7 +285,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(getCount(con), 0)
   }
 
-  copyFixture.test("statementCopyOut") { case (con, copyAPI, _) =>
+  copyFixture.test("statementCopyOut".ignore) { case (con, copyAPI, _) =>
     doCopyInByRow(con, copyAPI) // ensure we have some data
 
     val stmt = con.createStatement()
@@ -300,7 +300,7 @@ class CopyTests extends munit.FunSuite:
     assertEquals(getCount(con), dataRows)
   }
 
-  copyFixture.test("copyQuery") { case (con, copyAPI, _) =>
+  copyFixture.test("copyQuery".ignore) { case (con, copyAPI, _) =>
     doCopyInByRow(con, copyAPI) // ensure we have some data
 
     val count = copyAPI.copyOut(
@@ -310,14 +310,14 @@ class CopyTests extends munit.FunSuite:
     assertEquals(count, 1000L)
   }
 
-  copyFixture.test("copyRollback") { case (con, copyAPI, _) =>
+  copyFixture.test("copyRollback".ignore) { case (con, copyAPI, _) =>
     con.setAutoCommit(false)
     doCopyInByRow(con, copyAPI)
     con.rollback()
     assertEquals(getCount(con), 0)
   }
 
-  copyFixture.test("changeDateStyle") { case (con, copyAPI, copyParams) =>
+  copyFixture.test("changeDateStyle".ignore) { case (con, copyAPI, copyParams) =>
     try
       con.setAutoCommit(false)
       con.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ)
@@ -344,7 +344,7 @@ class CopyTests extends munit.FunSuite:
         con.rollback()
   }
 
-  copyFixture.test("lockReleaseOnCancelFailure") { case (con, _, copyParams) =>
+  copyFixture.test("lockReleaseOnCancelFailure".ignore) { case (con, _, copyParams) =>
     if !TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4) then
       assume(false, "pg_backend_pid() requires PostgreSQL 8.4+")
 

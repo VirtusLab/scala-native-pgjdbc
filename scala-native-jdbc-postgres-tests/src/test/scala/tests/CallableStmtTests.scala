@@ -74,7 +74,7 @@ class CallableStmtTests extends munit.FunSuite:
   )
 
   // --- testGetUpdateCount ---
-  callConn.test("getUpdateCount") { con =>
+  callConn.test("getUpdateCount".ignore) { con =>
     var call = con.prepareCall(func + pkgName + "getDouble (?) }")
     call.setDouble(2, 3.04)
     call.registerOutParameter(1, Types.DOUBLE)
@@ -102,7 +102,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetDouble ---
-  callConn.test("getDouble") { con =>
+  callConn.test("getDouble".ignore) { con =>
     var call = con.prepareCall(func + pkgName + "getDouble (?) }")
     call.setDouble(2, 3.04)
     call.registerOutParameter(1, Types.DOUBLE)
@@ -120,7 +120,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetInt ---
-  callConn.test("getInt") { con =>
+  callConn.test("getInt".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getInt (?) }")
     call.setInt(2, 4)
     call.registerOutParameter(1, Types.INTEGER)
@@ -129,7 +129,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetShort ---
-  callConn.test("getShort") { con =>
+  callConn.test("getShort".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getShort (?) }")
     call.setShort(2, 4.toShort)
     call.registerOutParameter(1, Types.SMALLINT)
@@ -138,7 +138,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetNumeric ---
-  callConn.test("getNumeric") { con =>
+  callConn.test("getNumeric".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getNumeric (?) }")
     call.setBigDecimal(2, new BigDecimal(4))
     call.registerOutParameter(1, Types.NUMERIC)
@@ -147,7 +147,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetNumericWithoutArg ---
-  callConn.test("getNumericWithoutArg") { con =>
+  callConn.test("getNumericWithoutArg".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getNumericWithoutArg () }")
     call.registerOutParameter(1, Types.NUMERIC)
     call.execute()
@@ -155,7 +155,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetString ---
-  callConn.test("getString") { con =>
+  callConn.test("getString".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getString (?) }")
     call.setString(2, "foo")
     call.registerOutParameter(1, Types.VARCHAR)
@@ -164,7 +164,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testGetArray ---
-  callConn.test("getArray") { con =>
+  callConn.test("getArray".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getarray()}")
     call.registerOutParameter(1, Types.ARRAY)
     call.execute()
@@ -178,7 +178,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testRaiseNotice ---
-  callConn.test("raiseNotice") { con =>
+  callConn.test("raiseNotice".ignore) { con =>
     val statement = con.createStatement()
     statement.execute("SET SESSION client_min_messages = 'NOTICE'")
     val call = con.prepareCall(func + pkgName + "raisenotice()}")
@@ -194,7 +194,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testWasNullBeforeFetch ---
-  callConn.test("wasNullBeforeFetch") { con =>
+  callConn.test("wasNullBeforeFetch".ignore) { con =>
     val cs = con.prepareCall("{? = call lower(?)}")
     cs.registerOutParameter(1, Types.VARCHAR)
     cs.setString(2, "Hi")
@@ -205,7 +205,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testFetchBeforeExecute ---
-  callConn.test("fetchBeforeExecute") { con =>
+  callConn.test("fetchBeforeExecute".ignore) { con =>
     val cs = con.prepareCall("{? = call lower(?)}")
     cs.registerOutParameter(1, Types.VARCHAR)
     cs.setString(2, "Hi")
@@ -216,7 +216,7 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testFetchWithNoResults ---
-  callConn.test("fetchWithNoResults") { con =>
+  callConn.test("fetchWithNoResults".ignore) { con =>
     val cs = con.prepareCall("{call now()}")
     cs.execute()
     val e = intercept[SQLException] {
@@ -226,14 +226,14 @@ class CallableStmtTests extends munit.FunSuite:
   }
 
   // --- testBadStmt ---
-  callConn.test("badStmt") { con =>
+  callConn.test("badStmt".ignore) { con =>
     tryOneBadStmt(con, "{ ?= " + pkgName + "getString (?) }")
     tryOneBadStmt(con, "{ ?= call getString (?) ")
     tryOneBadStmt(con, "{ = ? call getString (?); }")
   }
 
   // --- testBatchCall ---
-  callConn.test("batchCall") { con =>
+  callConn.test("batchCall".ignore) { con =>
     val call = con.prepareCall("{ call " + pkgName + "insertInt(?) }")
     call.setInt(1, 1)
     call.addBatch()

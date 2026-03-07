@@ -63,7 +63,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   // --- CALL_IF_NO_RETURN mode ---
 
   modeFixture(EscapeSyntaxCallMode.CALL_IF_NO_RETURN).test(
-    "callIfNoReturn - testInvokeFunction"
+    "callIfNoReturn - testInvokeFunction".ignore
   ) { con =>
     // escapeSyntaxCallMode=callIfNoReturn will cause a CALL statement to be used for the JDBC escape call
     // syntax used below (since no return parameter is specified). "myiofunc" is a function, so the
@@ -85,7 +85,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.CALL_IF_NO_RETURN).test(
-    "callIfNoReturn - testInvokeFunctionHavingReturnParameter"
+    "callIfNoReturn - testInvokeFunctionHavingReturnParameter".ignore
   ) { con =>
     // escapeSyntaxCallMode=callIfNoReturn will cause a SELECT statement to be used for the JDBC escape call
     // syntax used below (since a return parameter is specified). "mysumfunc" is a function, so the
@@ -101,7 +101,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.CALL_IF_NO_RETURN).test(
-    "callIfNoReturn - testInvokeProcedure"
+    "callIfNoReturn - testInvokeProcedure".ignore
   ) { con =>
     // escapeSyntaxCallMode=callIfNoReturn will cause a CALL statement to be used for the JDBC escape call
     // syntax used below (since there is no return parameter specified). "myioproc" is a procedure, so the
@@ -123,7 +123,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   // --- CALL mode ---
 
   modeFixture(EscapeSyntaxCallMode.CALL).test(
-    "call - testInvokeFunction"
+    "call - testInvokeFunction".ignore
   ) { con =>
     // escapeSyntaxCallMode=call will cause a CALL statement to be used for the JDBC escape call
     // syntax used below. "myiofunc" is a function, so the attempted invocation should fail.
@@ -144,7 +144,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.CALL).test(
-    "call - testInvokeFunctionHavingReturnParameter"
+    "call - testInvokeFunctionHavingReturnParameter".ignore
   ) { con =>
     // escapeSyntaxCallMode=call will cause a CALL statement to be used for the JDBC escape call
     // syntax used below. "mysumfunc" is a function, so the attempted invocation should fail.
@@ -170,7 +170,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.CALL).test(
-    "call - testInvokeProcedure"
+    "call - testInvokeProcedure".ignore
   ) { con =>
     // escapeSyntaxCallMode=call will cause a CALL statement to be used for the JDBC escape call
     // syntax used below. "myioproc" is a procedure, so the invocation should succeed.
@@ -191,7 +191,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   // --- SELECT mode ---
 
   modeFixture(EscapeSyntaxCallMode.SELECT).test(
-    "select - testInvokeFunction"
+    "select - testInvokeFunction".ignore
   ) { con =>
     // escapeSyntaxCallMode=select will cause a SELECT statement to be used for the JDBC escape call
     // syntax used below. "myiofunc" is a function, so the invocation should succeed.
@@ -208,7 +208,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.SELECT).test(
-    "select - testInvokeFunctionHavingReturnParameter"
+    "select - testInvokeFunctionHavingReturnParameter".ignore
   ) { con =>
     // escapeSyntaxCallMode=select will cause a SELECT statement to be used for the JDBC escape call
     // syntax used below. "mysumfunc" is a function, so the invocation should succeed.
@@ -223,7 +223,7 @@ class EscapeSyntaxCallModeTests extends munit.FunSuite:
   }
 
   modeFixture(EscapeSyntaxCallMode.SELECT).test(
-    "select - testInvokeProcedure"
+    "select - testInvokeProcedure".ignore
   ) { con =>
     // escapeSyntaxCallMode=select will cause a SELECT statement to be used for the JDBC escape call
     // syntax used below. "myioproc" is a procedure, so the attempted invocation should fail.

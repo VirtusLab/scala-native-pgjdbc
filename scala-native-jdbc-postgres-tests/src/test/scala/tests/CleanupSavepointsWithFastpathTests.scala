@@ -36,7 +36,7 @@ class CleanupSavepointsWithFastpathTests extends munit.FunSuite:
   )
 
   for params <- allParams do
-    fixture(params).test(s"testLargeObjectWithCleanupSavepoints ($params)") { con =>
+    fixture(params).test(s"testLargeObjectWithCleanupSavepoints ($params)".ignore) { con =>
       val stmt = con.createStatement()
       try stmt.execute("SELECT 1")
       finally stmt.close()
@@ -55,7 +55,7 @@ class CleanupSavepointsWithFastpathTests extends munit.FunSuite:
       finally lom.delete(oid)
     }
 
-    fixture(params).test(s"testMultipleQueriesThenLargeObject ($params)") { con =>
+    fixture(params).test(s"testMultipleQueriesThenLargeObject ($params)".ignore) { con =>
       val stmt = con.createStatement()
       try
         for i <- 0 until 5 do
@@ -71,7 +71,7 @@ class CleanupSavepointsWithFastpathTests extends munit.FunSuite:
       finally lom.delete(oid)
     }
 
-    fixture(params).test(s"testInterleavedQueriesAndLargeObjects ($params)") { con =>
+    fixture(params).test(s"testInterleavedQueriesAndLargeObjects ($params)".ignore) { con =>
       val lom = con.unwrap(classOf[PGConnection]).getLargeObjectAPI()
       for i <- 0 until 3 do
         val stmt = con.createStatement()
@@ -89,7 +89,7 @@ class CleanupSavepointsWithFastpathTests extends munit.FunSuite:
         finally lom.delete(oid)
     }
 
-    fixture(params).test(s"testPreparedStatementThenLargeObject ($params)") { con =>
+    fixture(params).test(s"testPreparedStatementThenLargeObject ($params)".ignore) { con =>
       val ps = con.prepareStatement("SELECT ?")
       try
         ps.setInt(1, 42)
@@ -111,7 +111,7 @@ class CleanupSavepointsWithFastpathTests extends munit.FunSuite:
       finally lom.delete(oid)
     }
 
-    fixture(params).test(s"testLargeObjectWithoutCleanupSavepoints ($params)") { con =>
+    fixture(params).test(s"testLargeObjectWithoutCleanupSavepoints ($params)".ignore) { con =>
       val stmt = con.createStatement()
       try stmt.execute("SELECT 1")
       finally stmt.close()

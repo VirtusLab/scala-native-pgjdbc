@@ -11,7 +11,7 @@ import java.sql.*
 class MiscTests extends BaseTest:
 
   // --- databaseSelectNullBug ---
-  conn.test("databaseSelectNullBug - selecting from pg_database returns non-null ResultSet") { con =>
+  conn.test("databaseSelectNullBug - selecting from pg_database returns non-null ResultSet".ignore) { con =>
     val st = con.createStatement()
     val rs = st.executeQuery("select datname from pg_database")
     assert(rs != null)
@@ -24,7 +24,7 @@ class MiscTests extends BaseTest:
   }
 
   // --- singleThreadCancel ---
-  conn.test("singleThreadCancel - cancel does not break subsequent queries") { con =>
+  conn.test("singleThreadCancel - cancel does not break subsequent queries".ignore) { con =>
     val stmt = con.createStatement()
     for i <- 0 until 100 do
       val rs = stmt.executeQuery("SELECT 1")
@@ -33,7 +33,7 @@ class MiscTests extends BaseTest:
   }
 
   // --- error ---
-  conn.test("error - division by zero throws serializable SQLException") { con =>
+  conn.test("error - division by zero throws serializable SQLException".ignore) { con =>
     con.setAutoCommit(false)
     val stmt = con.createStatement()
     val ex = intercept[SQLException] {
@@ -49,7 +49,7 @@ class MiscTests extends BaseTest:
   }
 
   // --- warning ---
-  conn.test("warning - SQLWarning is serializable") { con =>
+  conn.test("warning - SQLWarning is serializable".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("CREATE TEMP TABLE t(a int primary key)")
     var warning = stmt.getWarnings()

@@ -21,7 +21,7 @@ class StringTypeUnspecifiedArrayTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    fixture(binaryMode).test(s"testCreateArrayWithNonCachedType ($binaryMode)") { con =>
+    fixture(binaryMode).test(s"testCreateArrayWithNonCachedType ($binaryMode)".ignore) { con =>
       val in = new scala.Array[PGbox](0)
       val a = con.createArrayOf("box", in.asInstanceOf[scala.Array[AnyRef]])
       assertEquals(a.getBaseType(), 1111)

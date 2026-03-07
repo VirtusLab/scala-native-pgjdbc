@@ -71,7 +71,7 @@ class PGObjectSetTests extends munit.FunSuite:
 
     for tc <- testCases do
       // --- setNullAsPGobject ---
-      fix.test(s"setNullAsPGobject ${tc.typeName} $suffix") { con =>
+      fix.test(s"setNullAsPGobject ${tc.typeName} $suffix".ignore) { con =>
         val obj = new PGobject()
         obj.setType(tc.typeName)
         obj.setValue(null)
@@ -81,7 +81,7 @@ class PGObjectSetTests extends munit.FunSuite:
 
       // --- setNullAsPGobjectSubtype ---
       if tc.tpe != classOf[PGobject] then
-        fix.test(s"setNullAsPGobjectSubtype ${tc.typeName} $suffix") { con =>
+        fix.test(s"setNullAsPGobjectSubtype ${tc.typeName} $suffix".ignore) { con =>
           val obj = tc.tpe.getConstructor().newInstance()
           obj.setValue(null)
           testSet(con, obj, tc.expected, tc.tpe)

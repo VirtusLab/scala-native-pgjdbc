@@ -162,7 +162,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   )
 
   // --- testSomeInOut ---
-  connFixture.test("someInOut") { con =>
+  connFixture.test("someInOut".ignore) { con =>
     val call = con.prepareCall("{ call test_somein_someout(?,?,?) }")
     call.registerOutParameter(2, Types.VARCHAR)
     call.registerOutParameter(3, Types.BIGINT)
@@ -171,7 +171,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testNotEnoughParameters ---
-  connFixture.test("notEnoughParameters") { con =>
+  connFixture.test("notEnoughParameters".ignore) { con =>
     val cs = con.prepareCall("{call myiofunc(?,?)}")
     cs.setInt(1, 2)
     cs.registerOutParameter(2, Types.INTEGER)
@@ -184,7 +184,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testTooManyParameters ---
-  connFixture.test("tooManyParameters") { con =>
+  connFixture.test("tooManyParameters".ignore) { con =>
     val cs = con.prepareCall("{call myif(?,?)}")
     try
       cs.setInt(1, 1)
@@ -199,7 +199,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testAllInOut ---
-  connFixture.test("allInOut") { con =>
+  connFixture.test("allInOut".ignore) { con =>
     val call = con.prepareCall("{ call test_allinout(?,?,?) }")
     call.registerOutParameter(1, Types.INTEGER)
     call.registerOutParameter(2, Types.VARCHAR)
@@ -214,7 +214,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testNumeric ---
-  connFixture.test("numeric") { con =>
+  connFixture.test("numeric".ignore) { con =>
     val call = con.prepareCall("{ call Numeric_Proc(?,?,?) }")
     call.registerOutParameter(1, Types.NUMERIC, 15)
     call.registerOutParameter(2, Types.NUMERIC, 15)
@@ -234,7 +234,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetObjectDecimal ---
-  connFixture.test("getObjectDecimal") { con =>
+  connFixture.test("getObjectDecimal".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(
@@ -277,7 +277,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testVarcharBool ---
-  connFixture.test("varcharBool") { con =>
+  connFixture.test("varcharBool".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table vartab( max_val text, min_val text)")
@@ -318,7 +318,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testInOut ---
-  connFixture.test("inOut") { con =>
+  connFixture.test("inOut".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createBitTab)
@@ -358,7 +358,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testSetObjectBit ---
-  connFixture.test("setObjectBit") { con =>
+  connFixture.test("setObjectBit".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createBitTab)
@@ -401,7 +401,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBit1WithoutArg ---
-  connFixture.test("getBit1WithoutArg") { con =>
+  connFixture.test("getBit1WithoutArg".ignore) { con =>
     val preferQueryMode = con.unwrap(classOf[org.postgresql.PGConnection]).getPreferQueryMode()
     assume(
       preferQueryMode != org.postgresql.jdbc.PreferQueryMode.SIMPLE,
@@ -416,7 +416,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBit2WithoutArg ---
-  connFixture.test("getBit2WithoutArg") { con =>
+  connFixture.test("getBit2WithoutArg".ignore) { con =>
     val preferQueryMode = con.unwrap(classOf[org.postgresql.PGConnection]).getPreferQueryMode()
     assume(
       preferQueryMode != org.postgresql.jdbc.PreferQueryMode.SIMPLE,
@@ -436,7 +436,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetObjectLongVarchar ---
-  connFixture.test("getObjectLongVarchar") { con =>
+  connFixture.test("getObjectLongVarchar".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table longvarchar_tab ( t text, null_val text )")
@@ -493,7 +493,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBytes01 ---
-  connFixture.test("getBytes01") { con =>
+  connFixture.test("getBytes01".ignore) { con =>
     val testdata = "TestData".getBytes()
     try
       val stmt = con.createStatement()
@@ -537,7 +537,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBytes02 ---
-  connFixture.test("getBytes02") { con =>
+  connFixture.test("getBytes02".ignore) { con =>
     val testdata = "TestData".getBytes()
     try
       val stmt = con.createStatement()
@@ -581,7 +581,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetObjectFloat ---
-  connFixture.test("getObjectFloat") { con =>
+  connFixture.test("getObjectFloat".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createDecimalTab)
@@ -615,7 +615,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetDouble01 ---
-  connFixture.test("getDouble01") { con =>
+  connFixture.test("getDouble01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table d_tab ( max_val float, min_val float, null_val float )")
@@ -654,7 +654,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetDoubleAsReal ---
-  connFixture.test("getDoubleAsReal") { con =>
+  connFixture.test("getDoubleAsReal".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table d_tab ( max_val float, min_val float, null_val float )")
@@ -693,7 +693,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetShort01 ---
-  connFixture.test("getShort01") { con =>
+  connFixture.test("getShort01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table short_tab ( max_val int2, min_val int2, null_val int2 )")
@@ -732,7 +732,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetInt01 ---
-  connFixture.test("getInt01") { con =>
+  connFixture.test("getInt01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table i_tab ( max_val int, min_val int, null_val int )")
@@ -771,7 +771,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetLong01 ---
-  connFixture.test("getLong01") { con =>
+  connFixture.test("getLong01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table l_tab ( max_val int8, min_val int8, null_val int8 )")
@@ -810,7 +810,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBoolean01 ---
-  connFixture.test("getBoolean01") { con =>
+  connFixture.test("getBoolean01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createBitTab)
@@ -849,7 +849,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetBooleanWithoutArg ---
-  connFixture.test("getBooleanWithoutArg") { con =>
+  connFixture.test("getBooleanWithoutArg".ignore) { con =>
     val preferQueryMode = con.unwrap(classOf[org.postgresql.PGConnection]).getPreferQueryMode()
     assume(
       preferQueryMode != org.postgresql.jdbc.PreferQueryMode.SIMPLE,
@@ -864,7 +864,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testGetByte01 ---
-  connFixture.test("getByte01") { con =>
+  connFixture.test("getByte01".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute("create temp table byte_tab ( max_val int2, min_val int2, null_val int2 )")
@@ -903,7 +903,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testMultipleOutExecutions ---
-  connFixture.test("multipleOutExecutions") { con =>
+  connFixture.test("multipleOutExecutions".ignore) { con =>
     val cs = con.prepareCall("{call myiofunc(?, ?)}")
     for i <- 0 until 10 do
       cs.registerOutParameter(1, Types.INTEGER)
@@ -916,7 +916,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testSum ---
-  connFixture.test("sum") { con =>
+  connFixture.test("sum".ignore) { con =>
     val cs = con.prepareCall("{?= call mysum(?, ?)}")
     cs.registerOutParameter(1, Types.INTEGER)
     cs.setInt(2, 2)
@@ -926,7 +926,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testFunctionNoParametersWithParentheses ---
-  connFixture.test("functionNoParametersWithParentheses") { con =>
+  connFixture.test("functionNoParametersWithParentheses".ignore) { con =>
     val cs = con.prepareCall("{?= call mynoparams()}")
     cs.registerOutParameter(1, Types.INTEGER)
     cs.execute()
@@ -935,7 +935,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testFunctionNoParametersWithoutParentheses ---
-  connFixture.test("functionNoParametersWithoutParentheses") { con =>
+  connFixture.test("functionNoParametersWithoutParentheses".ignore) { con =>
     val cs = con.prepareCall("{?= call mynoparams}")
     cs.registerOutParameter(1, Types.INTEGER)
     cs.execute()
@@ -944,21 +944,21 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testProcedureNoParametersWithParentheses ---
-  connFixture.test("procedureNoParametersWithParentheses") { con =>
+  connFixture.test("procedureNoParametersWithParentheses".ignore) { con =>
     val cs = con.prepareCall("{ call mynoparamsproc()}")
     cs.execute()
     TestUtil.closeQuietly(cs)
   }
 
   // --- testProcedureNoParametersWithoutParentheses ---
-  connFixture.test("procedureNoParametersWithoutParentheses") { con =>
+  connFixture.test("procedureNoParametersWithoutParentheses".ignore) { con =>
     val cs = con.prepareCall("{ call mynoparamsproc}")
     cs.execute()
     TestUtil.closeQuietly(cs)
   }
 
   // --- testProcedureInOnlyNativeCall ---
-  connFixture.test("procedureInOnlyNativeCall") { con =>
+  connFixture.test("procedureInOnlyNativeCall".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v11))
     val cs = con.prepareCall("call inonlyprocedure(?)")
     cs.setInt(1, 5)
@@ -967,7 +967,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testProcedureInOutNativeCall ---
-  connFixture.test("procedureInOutNativeCall") { con =>
+  connFixture.test("procedureInOutNativeCall".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v11))
     val cs = con.prepareCall("call inoutprocedure(?)")
     cs.setInt(1, 5)
@@ -981,7 +981,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testCall5Times ---
-  connFixture.test("call5Times") { con =>
+  connFixture.test("call5Times".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v14))
     // call this enough times to change to binary mode
     for i <- 0 until 6 do
@@ -1001,7 +1001,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testUpdateReal ---
-  connFixture.test("updateReal") { con =>
+  connFixture.test("updateReal".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createRealTab)
@@ -1042,7 +1042,7 @@ class Jdbc3CallableStatementTests extends munit.FunSuite:
   }
 
   // --- testUpdateDecimal ---
-  connFixture.test("updateDecimal") { con =>
+  connFixture.test("updateDecimal".ignore) { con =>
     try
       val stmt = con.createStatement()
       stmt.execute(createDecimalTab)

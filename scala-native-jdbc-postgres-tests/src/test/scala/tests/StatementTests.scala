@@ -46,7 +46,7 @@ class StatementTests extends BaseTest:
   )
 
   // --- close ---
-  stmtConn.test("close - statements should not be re-used after close") { con =>
+  stmtConn.test("close - statements should not be re-used after close".ignore) { con =>
     val stmt = con.createStatement()
     stmt.close()
     intercept[SQLException] {
@@ -55,7 +55,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- resultSetClosed ---
-  stmtConn.test("resultSetClosed - closing statement closes its result set") { con =>
+  stmtConn.test("resultSetClosed - closing statement closes its result set".ignore) { con =>
     val stmt = con.createStatement()
     val rs = stmt.executeQuery("select 1")
     stmt.close()
@@ -63,14 +63,14 @@ class StatementTests extends BaseTest:
   }
 
   // --- doubleClose ---
-  stmtConn.test("doubleClose - closing a Statement twice is not an error") { con =>
+  stmtConn.test("doubleClose - closing a Statement twice is not an error".ignore) { con =>
     val stmt = con.createStatement()
     stmt.close()
     stmt.close()
   }
 
   // --- multiExecute ---
-  stmtConn.test("multiExecute - execute with multiple statements") { con =>
+  stmtConn.test("multiExecute - execute with multiple statements".ignore) { con =>
     val stmt = con.createStatement()
     assert(stmt.execute("SELECT 1 as a; UPDATE test_statement SET i=1; SELECT 2 as b, 3 as c"))
 
@@ -94,7 +94,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- emptyQuery ---
-  stmtConn.test("emptyQuery - execute empty string") { con =>
+  stmtConn.test("emptyQuery - execute empty string".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("")
     assertEquals(stmt.getResultSet(), null)
@@ -102,7 +102,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- updateCount ---
-  stmtConn.test("updateCount - various update counts") { con =>
+  stmtConn.test("updateCount - various update counts".ignore) { con =>
     val stmt = con.createStatement()
 
     var count = stmt.executeUpdate("INSERT INTO test_statement VALUES (3)")
@@ -122,7 +122,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- escapeProcessing ---
-  stmtConn.test("escapeProcessing - JDBC escape syntax") { con =>
+  stmtConn.test("escapeProcessing - JDBC escape syntax".ignore) { con =>
     val stmt = con.createStatement()
 
     var count = stmt.executeUpdate("insert into escapetest (ts) values ({ts '1900-01-01 00:00:00'})")
@@ -174,7 +174,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- preparedFunction ---
-  stmtConn.test("preparedFunction - prepared statement with escape function") { con =>
+  stmtConn.test("preparedFunction - prepared statement with escape function".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT {fn concat('a', ?)}")
     pstmt.setInt(1, 5)
     val rs = pstmt.executeQuery()
@@ -183,7 +183,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- dollarInComment ---
-  stmtConn.test("dollarInComment - dollar sign in comment with escape function") { con =>
+  stmtConn.test("dollarInComment - dollar sign in comment with escape function".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT /* $ */ {fn curdate()}")
     val rs = pstmt.executeQuery()
     assert(rs.next())
@@ -191,7 +191,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- dollarInCommentTwoComments ---
-  stmtConn.test("dollarInCommentTwoComments - two dollar comments with escape function") { con =>
+  stmtConn.test("dollarInCommentTwoComments - two dollar comments with escape function".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT /* $ *//* $ */ {fn curdate()}")
     val rs = pstmt.executeQuery()
     assert(rs.next())
@@ -199,7 +199,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- numericFunctions ---
-  stmtConn.test("numericFunctions - JDBC numeric escape functions") { con =>
+  stmtConn.test("numericFunctions - JDBC numeric escape functions".ignore) { con =>
     val stmt = con.createStatement()
 
     var rs = stmt.executeQuery("select {fn abs(-2.3)} as abs ")
@@ -266,7 +266,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- stringFunctions ---
-  stmtConn.test("stringFunctions - JDBC string escape functions") { con =>
+  stmtConn.test("stringFunctions - JDBC string escape functions".ignore) { con =>
     val stmt = con.createStatement()
     var rs = stmt.executeQuery(
       "select {fn ascii(' test')},{fn char(32)}"
@@ -306,7 +306,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- dateFuncWithParam ---
-  stmtConn.test("dateFuncWithParam - timestampadd with parameters") { con =>
+  stmtConn.test("dateFuncWithParam - timestampadd with parameters".ignore) { con =>
     val ps = con.prepareStatement(
       "SELECT {fn timestampadd(SQL_TSI_QUARTER, ? ,{fn now()})}, {fn timestampadd(SQL_TSI_MONTH, ?, {fn now()})} ")
     ps.setInt(1, 4)
@@ -317,7 +317,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- dateFunctions ---
-  stmtConn.test("dateFunctions - JDBC date/time escape functions") { con =>
+  stmtConn.test("dateFunctions - JDBC date/time escape functions".ignore) { con =>
     val stmt = con.createStatement()
     var rs = stmt.executeQuery(
       "select {fn curdate()},{fn curtime()}"
@@ -361,7 +361,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- systemFunctions ---
-  stmtConn.test("systemFunctions - JDBC system escape functions") { con =>
+  stmtConn.test("systemFunctions - JDBC system escape functions".ignore) { con =>
     val stmt = con.createStatement()
     var rs = stmt.executeQuery(
       "select {fn ifnull(null,'2')}"
@@ -376,7 +376,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- warningsAreCleared ---
-  stmtConn.test("warningsAreCleared - executing another query clears warnings") { con =>
+  stmtConn.test("warningsAreCleared - executing another query clears warnings".ignore) { con =>
     val stmt = con.createStatement()
     // Will generate a NOTICE: for primary key index creation
     stmt.execute("CREATE TEMP TABLE unused (a int primary key)")
@@ -387,7 +387,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- parsingSemiColons ---
-  stmtConn.test("parsingSemiColons - multiple rule actions in one statement") { con =>
+  stmtConn.test("parsingSemiColons - multiple rule actions in one statement".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute(
       "CREATE RULE r1 AS ON INSERT TO escapetest DO (DELETE FROM test_statement ; INSERT INTO test_statement VALUES (1); INSERT INTO test_statement VALUES (2); );")
@@ -401,7 +401,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- parsingDollarQuotes ---
-  stmtConn.test("parsingDollarQuotes - dollar-quoted strings") { con =>
+  stmtConn.test("parsingDollarQuotes - dollar-quoted strings".ignore) { con =>
     val st = con.createStatement()
 
     var rs = st.executeQuery("SELECT '$a$ ; $a$'")
@@ -443,7 +443,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- unbalancedParensParseError ---
-  stmtConn.test("unbalancedParensParseError - unbalanced parentheses cause parse error") { con =>
+  stmtConn.test("unbalancedParensParseError - unbalanced parentheses cause parse error".ignore) { con =>
     val stmt = con.createStatement()
     intercept[SQLException] {
       stmt.executeQuery("SELECT i FROM test_statement WHERE (1 > 0)) ORDER BY i")
@@ -451,7 +451,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- executeUpdateFailsOnSelect ---
-  stmtConn.test("executeUpdateFailsOnSelect - executeUpdate with SELECT throws") { con =>
+  stmtConn.test("executeUpdateFailsOnSelect - executeUpdate with SELECT throws".ignore) { con =>
     val stmt = con.createStatement()
     intercept[SQLException] {
       stmt.executeUpdate("SELECT 1")
@@ -459,7 +459,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- executeUpdateFailsOnMultiStatementSelect ---
-  stmtConn.test("executeUpdateFailsOnMultiStatementSelect - executeUpdate with multi-statement SELECT throws") { con =>
+  stmtConn.test("executeUpdateFailsOnMultiStatementSelect - executeUpdate with multi-statement SELECT throws".ignore) { con =>
     val stmt = con.createStatement()
     intercept[SQLException] {
       stmt.executeUpdate("/* */; SELECT 1")
@@ -467,7 +467,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- setQueryTimeout ---
-  stmtConn.test("setQueryTimeout - query is cancelled after timeout") { con =>
+  stmtConn.test("setQueryTimeout - query is cancelled after timeout".ignore) { con =>
     val stmt = con.createStatement()
     var cancelReceived = false
     val start = System.nanoTime()
@@ -486,7 +486,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- longQueryTimeout ---
-  stmtConn.test("longQueryTimeout - setQueryTimeout with MAX_VALUE") { con =>
+  stmtConn.test("longQueryTimeout - setQueryTimeout with MAX_VALUE".ignore) { con =>
     val stmt = con.createStatement()
     stmt.setQueryTimeout(Integer.MAX_VALUE)
     assertEquals(stmt.getQueryTimeout(), Integer.MAX_VALUE,
@@ -497,7 +497,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- setQueryTimeoutWithSleep ---
-  stmtConn.test("setQueryTimeoutWithSleep - timeout starts at execute not at setQueryTimeout") { con =>
+  stmtConn.test("setQueryTimeoutWithSleep - timeout starts at execute not at setQueryTimeout".ignore) { con =>
     val stmt = con.createStatement()
     try {
       stmt.setQueryTimeout(1)
@@ -512,7 +512,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- setQueryTimeoutOnPrepared ---
-  stmtConn.test("setQueryTimeoutOnPrepared - timeout works on every execution of prepared statement") { con =>
+  stmtConn.test("setQueryTimeoutOnPrepared - timeout works on every execution of prepared statement".ignore) { con =>
     val pstmt = con.prepareStatement("select pg_sleep(5)")
     pstmt.setQueryTimeout(1)
     for i <- 1 to 3 do
@@ -527,7 +527,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- setQueryTimeoutWithoutExecute ---
-  stmtConn.test("setQueryTimeoutWithoutExecute - timeout on one statement does not affect another") { con =>
+  stmtConn.test("setQueryTimeoutWithoutExecute - timeout on one statement does not affect another".ignore) { con =>
     val stmt1 = con.createStatement()
     stmt1.setQueryTimeout(1)
     val stmt2 = con.createStatement()
@@ -536,7 +536,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- resultSetTwice ---
-  stmtConn.test("resultSetTwice - getResultSet returns same result set") { con =>
+  stmtConn.test("resultSetTwice - getResultSet returns same result set".ignore) { con =>
     val stmt = con.createStatement()
     val rs = stmt.executeQuery("select {fn abs(-2.3)} as abs ")
     assertNotEquals(rs, null)
@@ -545,7 +545,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- javaScriptFunction ---
-  stmtConn.test("javaScriptFunction - dollar-quoted JavaScript protects curly braces") { con =>
+  stmtConn.test("javaScriptFunction - dollar-quoted JavaScript protects curly braces".ignore) { con =>
     val str = "  var _modules = {};\n" +
       "  var _current_stack = [];\n" +
       "\n" +
@@ -568,37 +568,37 @@ class StatementTests extends BaseTest:
   }
 
   // --- unterminatedDollarQuotes ---
-  stmtConn.test("unterminatedDollarQuotes - unterminated dollar quotes cause syntax error") { con =>
+  stmtConn.test("unterminatedDollarQuotes - unterminated dollar quotes cause syntax error".ignore) { con =>
     ensureSyntaxException(con, "dollar quotes",
       "CREATE OR REPLACE FUNCTION update_on_change() RETURNS TRIGGER AS $$\nBEGIN")
   }
 
   // --- unterminatedNamedDollarQuotes ---
-  stmtConn.test("unterminatedNamedDollarQuotes - unterminated named dollar quotes cause syntax error") { con =>
+  stmtConn.test("unterminatedNamedDollarQuotes - unterminated named dollar quotes cause syntax error".ignore) { con =>
     ensureSyntaxException(con, "dollar quotes",
       "CREATE OR REPLACE FUNCTION update_on_change() RETURNS TRIGGER AS $ABC$\nBEGIN")
   }
 
   // --- unterminatedComment ---
-  stmtConn.test("unterminatedComment - unterminated block comment causes syntax error") { con =>
+  stmtConn.test("unterminatedComment - unterminated block comment causes syntax error".ignore) { con =>
     ensureSyntaxException(con, "block comment",
       "CREATE OR REPLACE FUNCTION update_on_change() RETURNS TRIGGER AS /* $$\nBEGIN $$")
   }
 
   // --- unterminatedLiteral ---
-  stmtConn.test("unterminatedLiteral - unterminated string literal causes syntax error") { con =>
+  stmtConn.test("unterminatedLiteral - unterminated string literal causes syntax error".ignore) { con =>
     ensureSyntaxException(con, "string literal",
       "CREATE OR REPLACE FUNCTION update_on_change() 'RETURNS TRIGGER AS $$\nBEGIN $$")
   }
 
   // --- unterminatedIdentifier ---
-  stmtConn.test("unterminatedIdentifier - unterminated identifier causes syntax error") { con =>
+  stmtConn.test("unterminatedIdentifier - unterminated identifier causes syntax error".ignore) { con =>
     ensureSyntaxException(con, "string literal",
       "CREATE OR REPLACE FUNCTION \"update_on_change() RETURNS TRIGGER AS $$\nBEGIN $$")
   }
 
   // --- shortQueryTimeout ---
-  stmtConn.test("shortQueryTimeout - millisecond timeout does not break subsequent queries") { con =>
+  stmtConn.test("shortQueryTimeout - millisecond timeout does not break subsequent queries".ignore) { con =>
     val deadLine = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
     val stmt = con.createStatement()
     stmt.asInstanceOf[PgStatement].setQueryTimeoutMs(1)
@@ -616,7 +616,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- multipleCancels ---
-  stmtConn.test("multipleCancels - multiple statements with timeouts share timer correctly") { _ =>
+  stmtConn.test("multipleCancels - multiple statements with timeouts share timer correctly".ignore) { _ =>
     val sharedTimer = Driver.getSharedTimer()
 
     val connA = TestUtil.openDB()
@@ -657,7 +657,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- cancelQueryWithBrokenNetwork ---
-  stmtConn.test("cancelQueryWithBrokenNetwork - cancel does not hang when network is broken") { _ =>
+  stmtConn.test("cancelQueryWithBrokenNetwork - cancel does not hang when network is broken".ignore) { _ =>
     val executor = Executors.newCachedThreadPool()
     val proxyServer = new StrangeProxyServer(TestUtil.getServer(), TestUtil.getPort().toInt)
     try {
@@ -685,12 +685,12 @@ class StatementTests extends BaseTest:
   }
 
   // --- closeInProgressStatement ---
-  stmtConn.test("closeInProgressStatement - closing statement from another thread cancels it") { con =>
+  stmtConn.test("closeInProgressStatement - closing statement from another thread cancels it".ignore) { con =>
     closeInProgressStatementImpl(con)
   }
 
   // --- closeInProgressStatementProtocol32 ---
-  stmtConn.test("closeInProgressStatementProtocol32 - close in progress works with protocol 3.2") { con =>
+  stmtConn.test("closeInProgressStatementProtocol32 - close in progress works with protocol 3.2".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v11),
       "Requires server version >= 11")
 
@@ -705,7 +705,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- concurrentIsValid ---
-  stmtConn.test("concurrentIsValid - concurrent isValid and queries from multiple threads") { con =>
+  stmtConn.test("concurrentIsValid - concurrent isValid and queries from multiple threads".ignore) { con =>
     val executor = Executors.newCachedThreadPool()
     try {
       val results = new java.util.ArrayList[Future[_]]()
@@ -754,7 +754,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- fastCloses ---
-  stmtConn.test("fastCloses - racing close from another thread does not crash") { con =>
+  stmtConn.test("fastCloses - racing close from another thread does not crash".ignore) { con =>
     val executor = Executors.newSingleThreadExecutor()
     con.createStatement().execute("SET SESSION client_min_messages = 'NOTICE'")
     con.createStatement()
@@ -806,7 +806,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- sideStatementFinalizers ---
-  stmtConn.test("sideStatementFinalizers - concurrent GC-triggered close does not cause ConcurrentModificationException") { con =>
+  stmtConn.test("sideStatementFinalizers - concurrent GC-triggered close does not cause ConcurrentModificationException".ignore) { con =>
     val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
 
     val leaks = new AtomicInteger()
@@ -840,7 +840,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- warningsAreAvailableAsap ---
-  stmtConn.test("warningsAreAvailableAsap - warnings are readable while statement executes") { con =>
+  stmtConn.test("warningsAreAvailableAsap - warnings are readable while statement executes".ignore) { con =>
     val outerLockCon = TestUtil.openDB()
     try {
       outerLockCon.setAutoCommit(false)
@@ -889,7 +889,7 @@ class StatementTests extends BaseTest:
   }
 
   // --- concurrentWarningReadAndClear ---
-  stmtConn.test("concurrentWarningReadAndClear - concurrent warning read and clear works correctly") { con =>
+  stmtConn.test("concurrentWarningReadAndClear - concurrent warning read and clear works correctly".ignore) { con =>
     val iterations = 1000
     con.createStatement()
       .execute("CREATE OR REPLACE FUNCTION notify_loop() RETURNS VOID AS "

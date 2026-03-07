@@ -24,23 +24,23 @@ class LoginTimeoutTests extends munit.FunSuite:
     finally
       TestUtil.closeDB(conn)
 
-  test("intTimeout") {
+  test("intTimeout".ignore) {
     testWithLoginTimeout("10")
   }
 
-  test("floatTimeout") {
+  test("floatTimeout".ignore) {
     testWithLoginTimeout("10.0")
   }
 
-  test("zeroTimeout") {
+  test("zeroTimeout".ignore) {
     testWithLoginTimeout("0")
   }
 
-  test("negativeTimeout") {
+  test("negativeTimeout".ignore) {
     testWithLoginTimeout("-1")
   }
 
-  test("badTimeout") {
+  test("badTimeout".ignore) {
     testWithLoginTimeout("zzzz")
   }
 
@@ -75,7 +75,7 @@ class LoginTimeoutTests extends munit.FunSuite:
       catch case _: IOException => ()
   end TimeoutHelper
 
-  test("timeoutOccurs") {
+  test("timeoutOccurs".ignore) {
     // Spawn a helper thread to accept a connection and do nothing with it;
     // this should trigger a timeout.
     val helper = new TimeoutHelper()

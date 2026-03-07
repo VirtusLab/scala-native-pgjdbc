@@ -23,7 +23,7 @@ class EnumTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)") { conn =>
+    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)".ignore) { conn =>
       val pstmt = conn.prepareStatement("SELECT '{duplicate,new}'::flag[]")
       val rs = pstmt.executeQuery()
       assert(rs.next())
@@ -44,7 +44,7 @@ class EnumTests extends munit.FunSuite:
       pstmt.close()
     }
 
-    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)") { conn =>
+    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)".ignore) { conn =>
       val value = "{{duplicate,new},{spike,spike}}"
       val pstmt = conn.prepareStatement(s"SELECT '$value'::flag[][]")
       val rs = pstmt.executeQuery()

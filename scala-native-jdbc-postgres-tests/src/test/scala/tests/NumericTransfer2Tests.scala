@@ -76,7 +76,7 @@ class NumericTransfer2Tests extends munit.FunSuite:
   )
 
   for params <- allParams do
-    fixture(params).test(s"receiveValue ($params)") { con =>
+    fixture(params).test(s"receiveValue ($params)".ignore) { con =>
       val valString = params.value.toPlainString
       val st = con.createStatement()
       try
@@ -91,7 +91,7 @@ class NumericTransfer2Tests extends munit.FunSuite:
     }
 
   for params <- allParams do
-    fixture(params).test(s"sendReceiveValue ($params)") { con =>
+    fixture(params).test(s"sendReceiveValue ($params)".ignore) { con =>
       val valString = params.value.toPlainString
       val pst = con.prepareStatement("select ?::numeric")
       try

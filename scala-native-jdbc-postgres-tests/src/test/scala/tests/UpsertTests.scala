@@ -66,35 +66,35 @@ class UpsertTests extends munit.FunSuite:
     val fix = upsertFixture(params)
     val suffix = s" ($params)"
 
-    fix.test(s"upsertDoNothingConflict$suffix") { con =>
+    fix.test(s"upsertDoNothingConflict$suffix".ignore) { con =>
       val count = executeUpdate(con,
         "INSERT INTO test_statement(i, t) VALUES (42, '42') ON CONFLICT DO NOTHING")
       assertEquals(count, 0,
         "insert on CONFLICT DO NOTHING should report 0 modified rows on CONFLICT")
     }
 
-    fix.test(s"upsertDoNothingNoConflict$suffix") { con =>
+    fix.test(s"upsertDoNothingNoConflict$suffix".ignore) { con =>
       val count = executeUpdate(con,
         "INSERT INTO test_statement(i, t) VALUES (43, '43') ON CONFLICT DO NOTHING")
       assertEquals(count, 1,
         "insert on conflict DO NOTHING should report 1 modified row on plain insert")
     }
 
-    fix.test(s"upsertDoUpdateConflict$suffix") { con =>
+    fix.test(s"upsertDoUpdateConflict$suffix".ignore) { con =>
       val count = executeUpdate(con,
         "INSERT INTO test_statement(i, t) VALUES (42, '42') ON CONFLICT(i) DO UPDATE SET t='43'")
       assertEquals(count, 1,
         "insert ON CONFLICT DO UPDATE should report 1 modified row on CONFLICT")
     }
 
-    fix.test(s"upsertDoUpdateNoConflict$suffix") { con =>
+    fix.test(s"upsertDoUpdateNoConflict$suffix".ignore) { con =>
       val count = executeUpdate(con,
         "INSERT INTO test_statement(i, t) VALUES (43, '43') ON CONFLICT(i) DO UPDATE SET t='43'")
       assertEquals(count, 1,
         "insert on conflict do update should report 1 modified row on plain insert")
     }
 
-    fix.test(s"singleValuedUpsertBatch$suffix") { con =>
+    fix.test(s"singleValuedUpsertBatch$suffix".ignore) { con =>
       var ps: PreparedStatement = null
       try
         ps = con.prepareStatement(
@@ -111,7 +111,7 @@ class UpsertTests extends munit.FunSuite:
         TestUtil.closeQuietly(ps)
     }
 
-    fix.test(s"multiValuedUpsertBatch$suffix") { con =>
+    fix.test(s"multiValuedUpsertBatch$suffix".ignore) { con =>
       var ps: PreparedStatement = null
       try
         ps = con.prepareStatement(
@@ -138,7 +138,7 @@ class UpsertTests extends munit.FunSuite:
         TestUtil.closeQuietly(ps)
     }
 
-    fix.test(s"singleValuedUpsertUpdateBatch$suffix") { con =>
+    fix.test(s"singleValuedUpsertUpdateBatch$suffix".ignore) { con =>
       var ps: PreparedStatement = null
       try
         ps = con.prepareStatement(
@@ -157,7 +157,7 @@ class UpsertTests extends munit.FunSuite:
         TestUtil.closeQuietly(ps)
     }
 
-    fix.test(s"singleValuedUpsertUpdateConstantBatch$suffix") { con =>
+    fix.test(s"singleValuedUpsertUpdateConstantBatch$suffix".ignore) { con =>
       var ps: PreparedStatement = null
       try
         // For reWriteBatchedInserts=YES the following is expected

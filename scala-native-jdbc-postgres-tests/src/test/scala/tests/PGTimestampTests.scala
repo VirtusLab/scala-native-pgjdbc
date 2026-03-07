@@ -132,7 +132,7 @@ class PGTimestampTests extends BaseTest:
     pstmt1.close()
 
   // --- timestampWithInterval ---
-  tsConn.test("timestampWithInterval - PGTimestamp with PGInterval") { con =>
+  tsConn.test("timestampWithInterval - PGTimestamp with PGInterval".ignore) { con =>
     assume(TestUtil.haveIntegerDateTimes(con), "Test requires integer date/times")
 
     var timestamp = new PGTimestamp(System.currentTimeMillis())
@@ -158,7 +158,7 @@ class PGTimestampTests extends BaseTest:
   }
 
   // --- timeInsertAndSelect ---
-  tsConn.test("timeInsertAndSelect - insert and select PGTimestamp objects") { con =>
+  tsConn.test("timeInsertAndSelect - insert and select PGTimestamp objects".ignore) { con =>
     val now = System.currentTimeMillis()
 
     verifyInsertAndSelect(con, new PGTimestamp(now), useSetObject = true)

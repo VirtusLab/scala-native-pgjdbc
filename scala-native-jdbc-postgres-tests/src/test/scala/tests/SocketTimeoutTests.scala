@@ -9,7 +9,7 @@ import org.postgresql.PGProperty
 class SocketTimeoutTests extends BaseTest:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
-  test("socketTimeoutEnforcement - socket timeout causes connection close on long query") {
+  test("socketTimeoutEnforcement - socket timeout causes connection close on long query".ignore) {
     val properties = new Properties()
     PGProperty.SOCKET_TIMEOUT.set(properties, 1)
 

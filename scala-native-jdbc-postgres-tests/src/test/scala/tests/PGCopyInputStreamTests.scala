@@ -53,7 +53,7 @@ class PGCopyInputStreamTests extends munit.FunSuite:
     chunks.foreach(chunk => out.write(chunk, 0, chunk.length))
     new String(out.toByteArray, StandardCharsets.UTF_8)
 
-  fixture.test("readBytesCorrectlyHandlesEof") { con =>
+  fixture.test("readBytesCorrectlyHandlesEof".ignore) { con =>
     val pgConn = con.unwrap(classOf[PGConnection])
     val in = new PGCopyInputStream(pgConn, CopySql)
     try
@@ -65,7 +65,7 @@ class PGCopyInputStreamTests extends munit.FunSuite:
       in.close()
   }
 
-  fixture.test("readBytesCorrectlyReadsDataInChunks") { con =>
+  fixture.test("readBytesCorrectlyReadsDataInChunks".ignore) { con =>
     val pgConn = con.unwrap(classOf[PGConnection])
     val in = new PGCopyInputStream(pgConn, CopySql)
     try
@@ -77,7 +77,7 @@ class PGCopyInputStreamTests extends munit.FunSuite:
       in.close()
   }
 
-  fixture.test("copyAPI") { con =>
+  fixture.test("copyAPI".ignore) { con =>
     val pgConn = con.unwrap(classOf[PGConnection])
     val in = new PGCopyInputStream(pgConn, CopySql)
     try
@@ -88,7 +88,7 @@ class PGCopyInputStreamTests extends munit.FunSuite:
       in.close()
   }
 
-  fixture.test("mixedAPI") { con =>
+  fixture.test("mixedAPI".ignore) { con =>
     val pgConn = con.unwrap(classOf[PGConnection])
     val in = new PGCopyInputStream(pgConn, CopySql)
     try

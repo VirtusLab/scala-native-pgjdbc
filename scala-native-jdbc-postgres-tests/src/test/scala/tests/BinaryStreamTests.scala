@@ -67,62 +67,62 @@ class BinaryStreamTests extends munit.FunSuite:
     data
 
   // Known length tests
-  fixture.test("testKnownLengthEmpty") { con =>
+  fixture.test("testKnownLengthEmpty".ignore) { con =>
     val data = new Array[Byte](0)
     insertStreamKnownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLength2Kb") { con =>
+  fixture.test("testKnownLength2Kb".ignore) { con =>
     val data = getTestData(2 * 1024)
     insertStreamKnownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLength10Kb") { con =>
+  fixture.test("testKnownLength10Kb".ignore) { con =>
     val data = getTestData(10 * 1024)
     insertStreamKnownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLength100Kb") { con =>
+  fixture.test("testKnownLength100Kb".ignore) { con =>
     val data = getTestData(100 * 1024)
     insertStreamKnownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLength200Kb") { con =>
+  fixture.test("testKnownLength200Kb".ignore) { con =>
     val data = getTestData(200 * 1024)
     insertStreamKnownLength(con, data)
     validateContent(con, data)
   }
 
   // Unknown length tests
-  fixture.test("testUnknownLengthEmpty") { con =>
+  fixture.test("testUnknownLengthEmpty".ignore) { con =>
     val data = getTestData(2 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength2Kb") { con =>
+  fixture.test("testUnknownLength2Kb".ignore) { con =>
     val data = getTestData(2 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength10Kb") { con =>
+  fixture.test("testUnknownLength10Kb".ignore) { con =>
     val data = getTestData(10 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength100Kb") { con =>
+  fixture.test("testUnknownLength100Kb".ignore) { con =>
     val data = getTestData(100 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength200Kb") { con =>
+  fixture.test("testUnknownLength200Kb".ignore) { con =>
     val data = getTestData(200 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)

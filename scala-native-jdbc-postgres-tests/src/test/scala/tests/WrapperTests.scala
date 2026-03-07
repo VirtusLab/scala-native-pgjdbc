@@ -36,27 +36,27 @@ class WrapperTests extends munit.FunSuite:
 
   // --- Connection.isWrapperFor ---
 
-  fixture.test("connectionIsWrapperForPrivate") { cs =>
+  fixture.test("connectionIsWrapperForPrivate".ignore) { cs =>
     assert(!cs.conn.isWrapperFor(classOf[PrivateInterface]))
   }
 
-  fixture.test("connectionIsWrapperForConnection") { cs =>
+  fixture.test("connectionIsWrapperForConnection".ignore) { cs =>
     assert(cs.conn.isWrapperFor(classOf[Connection]))
   }
 
-  fixture.test("connectionIsWrapperForPGConnection") { cs =>
+  fixture.test("connectionIsWrapperForPGConnection".ignore) { cs =>
     assert(cs.conn.isWrapperFor(classOf[PGConnection]))
   }
 
   // --- Connection.unwrap ---
 
-  fixture.test("connectionUnwrapPrivate") { cs =>
+  fixture.test("connectionUnwrapPrivate".ignore) { cs =>
     intercept[SQLException] {
       cs.conn.unwrap(classOf[PrivateInterface])
     }
   }
 
-  fixture.test("connectionUnwrapConnection") { cs =>
+  fixture.test("connectionUnwrapConnection".ignore) { cs =>
     val v = cs.conn.unwrap(classOf[Connection])
     assertNotEquals(v, null, "unwrap(Connection.class) should not return null")
     assert(
@@ -65,7 +65,7 @@ class WrapperTests extends munit.FunSuite:
     )
   }
 
-  fixture.test("connectionUnwrapPGConnection") { cs =>
+  fixture.test("connectionUnwrapPGConnection".ignore) { cs =>
     val v = cs.conn.unwrap(classOf[PGConnection])
     assertNotEquals(v, null, "unwrap(PGConnection.class) should not return null")
     assert(
@@ -74,7 +74,7 @@ class WrapperTests extends munit.FunSuite:
     )
   }
 
-  fixture.test("connectionUnwrapPGDataSource") { cs =>
+  fixture.test("connectionUnwrapPGDataSource".ignore) { cs =>
     val dataSource = new PGSimpleDataSource()
     dataSource.setDatabaseName(TestUtil.getDatabase())
     dataSource.setServerName(TestUtil.getServer())
@@ -93,21 +93,21 @@ class WrapperTests extends munit.FunSuite:
 
   // --- Statement.isWrapperFor ---
 
-  fixture.test("statementIsWrapperForPrivate") { cs =>
+  fixture.test("statementIsWrapperForPrivate".ignore) { cs =>
     assert(
       !cs.stmt.isWrapperFor(classOf[PrivateInterface]),
       "Should not be a wrapper for PrivateInterface"
     )
   }
 
-  fixture.test("statementIsWrapperForStatement") { cs =>
+  fixture.test("statementIsWrapperForStatement".ignore) { cs =>
     assert(
       cs.stmt.isWrapperFor(classOf[Statement]),
       "Should be a wrapper for Statement"
     )
   }
 
-  fixture.test("statementIsWrapperForPGStatement") { cs =>
+  fixture.test("statementIsWrapperForPGStatement".ignore) { cs =>
     assert(
       cs.stmt.isWrapperFor(classOf[PGStatement]),
       "Should be a wrapper for PGStatement"
@@ -116,13 +116,13 @@ class WrapperTests extends munit.FunSuite:
 
   // --- Statement.unwrap ---
 
-  fixture.test("statementUnwrapPrivate") { cs =>
+  fixture.test("statementUnwrapPrivate".ignore) { cs =>
     intercept[SQLException] {
       cs.stmt.unwrap(classOf[PrivateInterface])
     }
   }
 
-  fixture.test("statementUnwrapStatement") { cs =>
+  fixture.test("statementUnwrapStatement".ignore) { cs =>
     val v = cs.stmt.unwrap(classOf[Statement])
     assertNotEquals(v, null, "unwrap(Statement.class) should not return null")
     assert(
@@ -131,7 +131,7 @@ class WrapperTests extends munit.FunSuite:
     )
   }
 
-  fixture.test("statementUnwrapPGStatement") { cs =>
+  fixture.test("statementUnwrapPGStatement".ignore) { cs =>
     val v = cs.stmt.unwrap(classOf[PGStatement])
     assertNotEquals(v, null, "unwrap(PGStatement.class) should not return null")
     assert(

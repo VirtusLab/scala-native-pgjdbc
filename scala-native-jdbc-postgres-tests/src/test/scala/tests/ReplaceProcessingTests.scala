@@ -23,6 +23,6 @@ class ReplaceProcessingTests extends BaseTest:
 
   // --- run ---
   for (input, expected) <- testData do
-    conn.test(s"nativeSQL: $input") { con =>
+    conn.test(s"nativeSQL: $input".ignore) { con =>
       assertEquals(con.nativeSQL(input), expected)
     }

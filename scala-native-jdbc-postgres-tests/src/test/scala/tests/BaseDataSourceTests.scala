@@ -57,16 +57,16 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
       TestUtil.closeDB(c)
   )
 
-  dsFixture.test("testCreateDataSource") { _ =>
+  dsFixture.test("testCreateDataSource".ignore) { _ =>
     initializeDataSource()
   }
 
-  dsFixture.test("testGetConnection") { _ =>
+  dsFixture.test("testGetConnection".ignore) { _ =>
     con = getDataSourceConnection()
     con.close()
   }
 
-  dsFixture.test("testUseConnection") { _ =>
+  dsFixture.test("testUseConnection".ignore) { _ =>
     con = getDataSourceConnection()
     val st = con.createStatement()
     val rs = st.executeQuery("SELECT COUNT(*) FROM poolingtest")
@@ -79,7 +79,7 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
     con.close()
   }
 
-  dsFixture.test("testDdlOverConnection") { _ =>
+  dsFixture.test("testDdlOverConnection".ignore) { _ =>
     con = getDataSourceConnection()
     TestUtil.createTable(con, "poolingtest", "id int4 not null primary key, name varchar(50)")
     con.close()
@@ -88,7 +88,7 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
   protected def testNotPooledEnabled: Boolean = true
 
   if testNotPooledEnabled then
-    dsFixture.test("testNotPooledConnection") { _ =>
+    dsFixture.test("testNotPooledConnection".ignore) { _ =>
       val con1 = getDataSourceConnection()
       con1.close()
       val con2 = getDataSourceConnection()
@@ -96,7 +96,7 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
       assert(con1 ne con2)
     }
 
-  dsFixture.test("testPGConnection") { _ =>
+  dsFixture.test("testPGConnection".ignore) { _ =>
     con = getDataSourceConnection()
     try
       con.asInstanceOf[PGConnection].getNotifications()
@@ -106,7 +106,7 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
         fail(s"Unable to call PGConnection method on pooled connection due to ${e.getClass.getName} (${e.getMessage})")
   }
 
-  dsFixture.test("testJndi") { _ =>
+  dsFixture.test("testJndi".ignore) { _ =>
     initializeDataSource()
     val oldbds = bds
     val oldurl = bds.getURL()

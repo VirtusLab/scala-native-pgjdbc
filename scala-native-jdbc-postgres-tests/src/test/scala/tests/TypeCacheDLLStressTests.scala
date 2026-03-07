@@ -28,7 +28,7 @@ class TypeCacheDLLStressTests extends BaseTest:
     }
   )
 
-  stressFixture.test("createDropTableAndGetTypeInfo - concurrent type cache and DDL stress") { case (con, con2) =>
+  stressFixture.test("createDropTableAndGetTypeInfo - concurrent type cache and DDL stress".ignore) { case (con, con2) =>
     val executor = Executors.newFixedThreadPool(2)
 
     val typeInfoCache: Future[Void] = executor.submit(new Callable[Void] {

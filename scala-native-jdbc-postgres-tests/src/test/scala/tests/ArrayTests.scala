@@ -39,7 +39,7 @@ class ArrayTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    arrayFixture(binaryMode).test(s"testSetNull ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetNull ($binaryMode)".ignore) { conn =>
       val pstmt = conn.prepareStatement("INSERT INTO arrtest VALUES (?,?,?)")
       pstmt.setNull(1, Types.ARRAY)
       pstmt.setNull(2, Types.ARRAY)
@@ -59,7 +59,7 @@ class ArrayTests extends munit.FunSuite:
       pstmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testSetPrimitiveObjects ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetPrimitiveObjects ($binaryMode)".ignore) { conn =>
       val stringWithNonAsciiWhiteSpace = "a\u2001b"
       val pstmt = conn.prepareStatement("INSERT INTO arrtest VALUES (?,?,?)")
       pstmt.setObject(1, scala.Array(1, 2, 3), Types.ARRAY)
@@ -100,7 +100,7 @@ class ArrayTests extends munit.FunSuite:
       rs.close()
     }
 
-    arrayFixture(binaryMode).test(s"testIndexAccess ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testIndexAccess ($binaryMode)".ignore) { conn =>
       val origIntArray = scala.Array.ofDim[Int](2, 2, 2)
       val origDblArray = scala.Array.ofDim[Double](2, 2, 2)
       val origStringArray = scala.Array.ofDim[String](2, 2, 2)
@@ -258,7 +258,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testSetPrimitiveArraysObjects ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetPrimitiveArraysObjects ($binaryMode)".ignore) { conn =>
       val pstmt = conn.prepareStatement("INSERT INTO arrtest VALUES (?,?,?)")
 
       val arraySupport = conn.unwrap(classOf[PGConnection])
@@ -303,7 +303,7 @@ class ArrayTests extends munit.FunSuite:
       rs.close()
     }
 
-    arrayFixture(binaryMode).test(s"testSetArraysWithAnsiTypeNames ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetArraysWithAnsiTypeNames ($binaryMode)".ignore) { conn =>
       try
         TestUtil.createTempTable(
           conn,
@@ -385,7 +385,7 @@ class ArrayTests extends munit.FunSuite:
         TestUtil.dropTable(conn, "ansiarraytest")
     }
 
-    arrayFixture(binaryMode).test(s"testSetNullArrays ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetNullArrays ($binaryMode)".ignore) { conn =>
       val pstmt = conn.prepareStatement("INSERT INTO arrtest VALUES (?,?,?)")
 
       val arraySupport = conn.unwrap(classOf[PGConnection])
@@ -413,7 +413,7 @@ class ArrayTests extends munit.FunSuite:
       rs.close()
     }
 
-    arrayFixture(binaryMode).test(s"testRetrieveArrays ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testRetrieveArrays ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
 
       // you need a lot of backslashes to get a double quote in.
@@ -453,7 +453,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testRetrieveResultSets ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testRetrieveResultSets ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
 
       val stringWithNonAsciiWhiteSpace = "a\u2001b"
@@ -514,7 +514,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testMultiDimensionalArrayRetrieveResultSets ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testMultiDimensionalArrayRetrieveResultSets ($binaryMode)".ignore) { conn =>
       val origIntArray = scala.Array.ofDim[Int](3, 2, 1)
       var i = 0
       for x <- 0 until 3; y <- 0 until 2; z <- 0 until 1 do
@@ -624,7 +624,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testSetArray ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testSetArray ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val arrRS = stmt.executeQuery("SELECT '{1,2,3}'::int4[]")
       assert(arrRS.next())
@@ -661,7 +661,7 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(resultCount, 3)
     }
 
-    arrayFixture(binaryMode).test(s"testNonStandardBounds ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testNonStandardBounds ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       stmt.executeUpdate("INSERT INTO arrtest (intarr) VALUES ('{1,2,3}')")
       stmt.executeUpdate("UPDATE arrtest SET intarr[0] = 0")
@@ -674,7 +674,7 @@ class ArrayTests extends munit.FunSuite:
         assertEquals(intarr(i).intValue(), i)
     }
 
-    arrayFixture(binaryMode).test(s"testMultiDimensionalArray ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testMultiDimensionalArray ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT '{{1,2},{3,4}}'::int[]")
       assert(rs.next())
@@ -693,7 +693,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testNullValues ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testNullValues ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT ARRAY[1,NULL,3]")
       assert(rs.next())
@@ -705,12 +705,12 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(i(2).intValue(), 3)
     }
 
-    arrayFixture(binaryMode).test(s"testNullFieldString ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testNullFieldString ($binaryMode)".ignore) { conn =>
       val arr = new PgArray(conn.asInstanceOf[BaseConnection], 1, null.asInstanceOf[String])
       assert(arr.toString() == null)
     }
 
-    arrayFixture(binaryMode).test(s"testDirectFieldString ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testDirectFieldString ($binaryMode)".ignore) { conn =>
       val arr = new PgArray(conn.asInstanceOf[BaseConnection], Oid.VARCHAR_ARRAY,
         "{\" lead\t\",  unquot\u000B \u2001 \r, \" \fnew \n \"\t, \f\" \" }")
       val array = arr.getArray().asInstanceOf[scala.Array[String]]
@@ -723,7 +723,7 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(array(1), "unquot\u2001")
     }
 
-    arrayFixture(binaryMode).test(s"testStringEscaping ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testStringEscaping ($binaryMode)".ignore) { conn =>
       val stringArray = "{f'a,\"fa\\\"b\",def, un  quot\u000B \u2001 \r, someString }"
 
       val stmt = conn.createStatement()
@@ -759,7 +759,7 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(actual(3), "unquot\u2001")
     }
 
-    arrayFixture(binaryMode).test(s"testUnknownArrayType ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testUnknownArrayType ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT relacl FROM pg_class WHERE relacl IS NOT NULL LIMIT 1")
       val rsmd = rs.getMetaData()
@@ -774,7 +774,7 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(arrRSMD.getColumnTypeName(2), "aclitem")
     }
 
-    arrayFixture(binaryMode).test(s"testRecursiveResultSets ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testRecursiveResultSets ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT '{{1,2},{3,4}}'::int[]")
       assert(rs.next())
@@ -817,7 +817,7 @@ class ArrayTests extends munit.FunSuite:
       stmt.close()
     }
 
-    arrayFixture(binaryMode).test(s"testNullString ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testNullString ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT '{a,NULL}'::text[]")
       assert(rs.next())
@@ -829,7 +829,7 @@ class ArrayTests extends munit.FunSuite:
       assert(s(1) == null)
     }
 
-    arrayFixture(binaryMode).test(s"testEscaping ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testEscaping ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val sql = "SELECT E'{{c\\\\\"d, ''}, {\"\\\\\\\\\",\"''\"}}'::text[]"
 
@@ -864,7 +864,7 @@ class ArrayTests extends munit.FunSuite:
       assert(!rs2.next())
     }
 
-    arrayFixture(binaryMode).test(s"testWriteMultiDimensional ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testWriteMultiDimensional ($binaryMode)".ignore) { conn =>
       var stmt = conn.createStatement()
       var rs = stmt.executeQuery("SELECT '{{1,2},{3,4}}'::int[]")
       assert(rs.next())
@@ -887,7 +887,7 @@ class ArrayTests extends munit.FunSuite:
       assertEquals(i(1)(1).intValue(), 4)
     }
 
-    arrayFixture(binaryMode).test(s"testNonStandardDelimiter ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testNonStandardDelimiter ($binaryMode)".ignore) { conn =>
       val stmt = conn.createStatement()
       val rs = stmt.executeQuery("SELECT '{(3,4),(1,2);(7,8),(5,6)}'::box[]")
       assert(rs.next())
@@ -910,7 +910,7 @@ class ArrayTests extends munit.FunSuite:
       assert(!arrRS.next())
     }
 
-    arrayFixture(binaryMode).test(s"testEmptyArray ($binaryMode)") { conn =>
+    arrayFixture(binaryMode).test(s"testEmptyArray ($binaryMode)".ignore) { conn =>
       val pstmt = conn.prepareStatement("SELECT '{}'::int[]")
       val rs = pstmt.executeQuery()
 

@@ -89,7 +89,7 @@ class UpdateableResultTests extends BaseTest:
       rs.deleteRow()
     }
 
-  updConn.test("testDeleteRows") { con =>
+  updConn.test("testDeleteRows".ignore) { con =>
     val st = con.createStatement()
     st.executeUpdate("INSERT INTO second values (2,'two')")
     st.executeUpdate("INSERT INTO second values (3,'three')")
@@ -114,7 +114,7 @@ class UpdateableResultTests extends BaseTest:
     st2.close()
   }
 
-  updConn.test("testCancelRowUpdates") { con =>
+  updConn.test("testCancelRowUpdates".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("select * from second")
 
@@ -147,7 +147,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testPositioning") { con =>
+  updConn.test("testPositioning".ignore) { con =>
     val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = stmt.executeQuery("SELECT id1,name1 FROM second")
 
@@ -174,7 +174,7 @@ class UpdateableResultTests extends BaseTest:
     stmt.close()
   }
 
-  updConn.test("testReturnSerial") { con =>
+  updConn.test("testReturnSerial".ignore) { con =>
     val ole = "Ole"
 
     var st: Statement = null
@@ -241,7 +241,7 @@ class UpdateableResultTests extends BaseTest:
       TestUtil.closeQuietly(st)
   }
 
-  updConn.test("testUpdateTimestamp") { con =>
+  updConn.test("testUpdateTimestamp".ignore) { con =>
     val origTZ = TimeZone.getDefault
     try
       TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tehran"))
@@ -259,7 +259,7 @@ class UpdateableResultTests extends BaseTest:
       TimeZone.setDefault(origTZ)
   }
 
-  updConn.test("testUpdateStreams") { con =>
+  updConn.test("testUpdateStreams".ignore) { con =>
     val string = "Hello"
     val bytes = scala.Array[Byte](0, '\\'.toByte, 128.toByte, 255.toByte)
 
@@ -317,7 +317,7 @@ class UpdateableResultTests extends BaseTest:
     stmt.close()
   }
 
-  updConn.test("testZeroRowResult") { con =>
+  updConn.test("testZeroRowResult".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select * from updateable WHERE 0 > 1")
     assert(!rs.next())
@@ -325,7 +325,7 @@ class UpdateableResultTests extends BaseTest:
     rs.moveToCurrentRow()
   }
 
-  updConn.test("testUpdateable") { con =>
+  updConn.test("testUpdateable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("select * from updateable")
     assert(rs != null)
@@ -402,7 +402,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUpdateDate") { con =>
+  updConn.test("testUpdateDate".ignore) { con =>
     val testDate = Date.valueOf("2021-01-01")
     TestUtil.execute(con, "insert into hasdate values (1,'2021-01-01'::date)")
     con.setAutoCommit(false)
@@ -421,7 +421,7 @@ class UpdateableResultTests extends BaseTest:
     rs.close()
   }
 
-  updConn.test("test2193") { con =>
+  updConn.test("test2193".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select * from updateable")
     assert(rs != null)
@@ -439,7 +439,7 @@ class UpdateableResultTests extends BaseTest:
     rs.updateRow()
   }
 
-  updConn.test("testInsertRowIllegalMethods") { con =>
+  updConn.test("testInsertRowIllegalMethods".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select * from updateable")
     assert(rs != null)
@@ -462,7 +462,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUpdateablePreparedStatement") { con =>
+  updConn.test("testUpdateablePreparedStatement".ignore) { con =>
     // No args.
     var st = con.prepareStatement("select * from updateable",
       ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
@@ -481,7 +481,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUpdateSelectOnly") { con =>
+  updConn.test("testUpdateSelectOnly".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
 
     val rs = st.executeQuery("select * from only second")
@@ -490,7 +490,7 @@ class UpdateableResultTests extends BaseTest:
     rs.updateRow()
   }
 
-  updConn.test("testUpdateReadOnlyResultSet") { con =>
+  updConn.test("testUpdateReadOnlyResultSet".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)
     val rs = st.executeQuery("select * from updateable")
     intercept[SQLException] {
@@ -498,7 +498,7 @@ class UpdateableResultTests extends BaseTest:
     }
   }
 
-  updConn.test("testBadColumnIndexes") { con =>
+  updConn.test("testBadColumnIndexes".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select * from updateable")
     rs.moveToInsertRow()
@@ -513,7 +513,7 @@ class UpdateableResultTests extends BaseTest:
     }
   }
 
-  updConn.test("testArray") { con =>
+  updConn.test("testArray".ignore) { con =>
     val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     stmt.executeUpdate("INSERT INTO updateable (id, intarr) VALUES (1, '{1,2,3}'::int4[])")
     var rs = stmt.executeQuery("SELECT id, intarr FROM updateable")
@@ -544,7 +544,7 @@ class UpdateableResultTests extends BaseTest:
     stmt.close()
   }
 
-  updConn.test("testMultiColumnUpdateWithoutAllColumns") { con =>
+  updConn.test("testMultiColumnUpdateWithoutAllColumns".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select id1,val from multicol")
     val e = intercept[SQLException] {
@@ -555,7 +555,7 @@ class UpdateableResultTests extends BaseTest:
     TestUtil.closeQuietly(st)
   }
 
-  updConn.test("testMultiColumnUpdateWithoutPrimaryKey") { con =>
+  updConn.test("testMultiColumnUpdateWithoutPrimaryKey".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("select * from nopkmulticol")
     val e = intercept[SQLException] {
@@ -566,7 +566,7 @@ class UpdateableResultTests extends BaseTest:
     TestUtil.closeQuietly(st)
   }
 
-  updConn.test("testMultiColumnUpdate") { con =>
+  updConn.test("testMultiColumnUpdate".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     st.executeUpdate("INSERT INTO multicol (id1,id2,val) VALUES (1,2,'val')")
 
@@ -584,7 +584,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("simpleAndUpdateableSameQuery") { con =>
+  updConn.test("simpleAndUpdateableSameQuery".ignore) { con =>
     val unwrap = con.unwrap(classOf[PGConnection])
     assume(unwrap != null, "con.unwrap(PGConnection.class) should not be null")
     val prepareThreshold = unwrap.getPrepareThreshold
@@ -624,7 +624,7 @@ class UpdateableResultTests extends BaseTest:
       TestUtil.closeQuietly(ps)
   }
 
-  updConn.test("testUpdateBoolean") { con =>
+  updConn.test("testUpdateBoolean".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("SELECT * FROM booltable WHERE id=1")
     assert(rs.next())
@@ -634,7 +634,7 @@ class UpdateableResultTests extends BaseTest:
     assert(rs.getBoolean("b"))
   }
 
-  updConn.test("testOidUpdatable") { con =>
+  updConn.test("testOidUpdatable".ignore) { con =>
     val privilegedCon = TestUtil.openPrivilegedDB()
     try
       val st = privilegedCon.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
@@ -649,7 +649,7 @@ class UpdateableResultTests extends BaseTest:
       privilegedCon.close()
   }
 
-  updConn.test("testUniqueWithNullableColumnsNotUpdatable") { con =>
+  updConn.test("testUniqueWithNullableColumnsNotUpdatable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("SELECT u1, name1 from unique_null_constraint")
     assert(rs.next())
@@ -662,7 +662,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testPrimaryAndUniqueUpdateableByPrimary") { con =>
+  updConn.test("testPrimaryAndUniqueUpdateableByPrimary".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("SELECT id, dt from primaryunique")
     assert(rs.next())
@@ -679,7 +679,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testPrimaryAndUniqueUpdateableByUnique") { con =>
+  updConn.test("testPrimaryAndUniqueUpdateableByUnique".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("SELECT name, dt from primaryunique")
     assert(rs.next())
@@ -696,7 +696,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUniqueWithNullAndNotNullableColumnUpdateable") { con =>
+  updConn.test("testUniqueWithNullAndNotNullableColumnUpdateable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("SELECT id, id2, dt from uniquekeys")
     assert(rs.next())
@@ -714,7 +714,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUniqueWithNotNullableColumnUpdateable") { con =>
+  updConn.test("testUniqueWithNotNullableColumnUpdateable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     var rs = st.executeQuery("SELECT id, dt from uniquekeys")
     assert(rs.next())
@@ -731,7 +731,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testUniqueWithNullableColumnNotUpdateable") { con =>
+  updConn.test("testUniqueWithNullableColumnNotUpdateable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("SELECT id2, dt from uniquekeys")
     assert(rs.next())
@@ -744,7 +744,7 @@ class UpdateableResultTests extends BaseTest:
     st.close()
   }
 
-  updConn.test("testNoUniqueNotUpdateable") { con =>
+  updConn.test("testNoUniqueNotUpdateable".ignore) { con =>
     val st = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
     val rs = st.executeQuery("SELECT dt from uniquekeys")
     assert(rs.next())

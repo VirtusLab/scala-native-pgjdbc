@@ -80,7 +80,7 @@ class BlobTransactionTests extends munit.FunSuite:
       d = is.read()
     Arrays.copyOf(result, readPos)
 
-  test("concurrentReplace") {
+  test("concurrentReplace".ignore) {
     val pstmt = con.prepareStatement("INSERT INTO testblob(id, lo) VALUES(?,?)")
 
     val initialData = randomData()

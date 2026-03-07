@@ -37,7 +37,7 @@ class PreparedStatement64KBindsTests extends munit.FunSuite:
       }
     )
 
-    fixture.test(tc.name) { con =>
+    fixture.test(tc.name.ignore) { con =>
       val sql = Seq.fill(tc.numBinds)("?").mkString("select ARRAY[", ",", "]")
 
       try

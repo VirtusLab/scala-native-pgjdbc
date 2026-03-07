@@ -18,7 +18,7 @@ class ParameterMetaDataTests extends munit.FunSuite:
       c.close()
   )
 
-  fixture.test("testParameterMD") { con =>
+  fixture.test("testParameterMD".ignore) { con =>
     val pstmt = con.prepareStatement(
       "SELECT a FROM parametertest WHERE b = ? AND c = ? AND d >^ ? ")
     val pmd = pstmt.getParameterMetaData()
@@ -37,7 +37,7 @@ class ParameterMetaDataTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testFailsOnBadIndex") { con =>
+  fixture.test("testFailsOnBadIndex".ignore) { con =>
     val pstmt = con.prepareStatement(
       "SELECT a FROM parametertest WHERE b = ? AND c = ?")
     val pmd = pstmt.getParameterMetaData()
@@ -50,7 +50,7 @@ class ParameterMetaDataTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testMultiStatement") { con =>
+  fixture.test("testMultiStatement".ignore) { con =>
     val pstmt = con.prepareStatement(
       "SELECT a FROM parametertest WHERE b = ? AND c = ? ; SELECT b FROM parametertest WHERE a = ?")
     val pmd = pstmt.getParameterMetaData()
@@ -66,7 +66,7 @@ class ParameterMetaDataTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testTypeChangeWithUnknown") { con =>
+  fixture.test("testTypeChangeWithUnknown".ignore) { con =>
     val pstmt = con.prepareStatement(
       "SELECT a FROM parametertest WHERE c = ? AND e = ?")
     val pmd = pstmt.getParameterMetaData()

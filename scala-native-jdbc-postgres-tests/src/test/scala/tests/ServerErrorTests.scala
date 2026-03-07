@@ -32,7 +32,7 @@ class ServerErrorTests extends BaseTest:
     }
   )
 
-  serverErrConn.test("primaryKey - duplicate key returns correct error metadata") { con =>
+  serverErrConn.test("primaryKey - duplicate key returns correct error metadata".ignore) { con =>
     val stmt = con.createStatement()
     stmt.executeUpdate("INSERT INTO testerr (id, val) VALUES (1, 1)")
     try {
@@ -51,7 +51,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("column - not null constraint violation returns column name") { con =>
+  serverErrConn.test("column - not null constraint violation returns column name".ignore) { con =>
     val stmt = con.createStatement()
     try {
       stmt.executeUpdate("INSERT INTO testerr (id, val) VALUES (1, NULL)")
@@ -68,7 +68,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("datatype - domain check violation returns datatype info") { con =>
+  serverErrConn.test("datatype - domain check violation returns datatype info".ignore) { con =>
     val stmt = con.createStatement()
     try {
       stmt.executeUpdate("INSERT INTO testerr (id, val) VALUES (1, 20)")
@@ -83,7 +83,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("notNullConstraint - missing required column returns correct metadata") { con =>
+  serverErrConn.test("notNullConstraint - missing required column returns correct metadata".ignore) { con =>
     val stmt = con.createStatement()
     try {
       stmt.executeUpdate("INSERT INTO testerr (val) VALUES (1)")
@@ -100,7 +100,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("foreignKeyConstraint - FK violation returns correct metadata") { con =>
+  serverErrConn.test("foreignKeyConstraint - FK violation returns correct metadata".ignore) { con =>
     TestUtil.createTable(
       con, "testerr_foreign",
       "id int not null, testerr_id int, CONSTRAINT testerr FOREIGN KEY (testerr_id) references testerr(id)"
@@ -123,7 +123,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("checkConstraint - CHECK violation returns correct metadata") { con =>
+  serverErrConn.test("checkConstraint - CHECK violation returns correct metadata".ignore) { con =>
     TestUtil.createTable(con, "testerr_check", "id int not null, max10 int CHECK (max10 < 11)")
     val stmt = con.createStatement()
     stmt.executeUpdate("INSERT INTO testerr_check (id, max10) VALUES (1, 5)")
@@ -143,7 +143,7 @@ class ServerErrorTests extends BaseTest:
     stmt.close()
   }
 
-  serverErrConn.test("exclusionConstraint - EXCLUDE violation returns correct metadata") { con =>
+  serverErrConn.test("exclusionConstraint - EXCLUDE violation returns correct metadata".ignore) { con =>
     TestUtil.createTable(con, "testerr_exclude", "id int, EXCLUDE (id WITH =)")
     val stmt = con.createStatement()
     stmt.executeUpdate("INSERT INTO testerr_exclude (id) VALUES (1108)")

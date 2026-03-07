@@ -53,7 +53,7 @@ class DatabaseMetaDataCacheTests extends munit.FunSuite:
       f.driverLogger.setLevel(f.oldLevel)
   )
 
-  fixture.test("getSQLTypeQueryCache") { f =>
+  fixture.test("getSQLTypeQueryCache".ignore) { f =>
     val ti = f.con.getTypeInfo()
 
     var typeQueries = f.log.getRecordsMatching(SQL_TYPE_QUERY_LOG_FILTER)
@@ -68,7 +68,7 @@ class DatabaseMetaDataCacheTests extends munit.FunSuite:
     assertEquals(typeQueries.size, 1)
   }
 
-  fixture.test("getTypeInfoUsesCache") { f =>
+  fixture.test("getTypeInfoUsesCache".ignore) { f =>
     f.con.getMetaData().getTypeInfo()
 
     val typeCacheQuery = f.log.getRecordsMatching(SQL_TYPE_CACHE_LOG_FILTER)
@@ -80,7 +80,7 @@ class DatabaseMetaDataCacheTests extends munit.FunSuite:
       "PgDatabaseMetadata.getTypeInfo() resulted in individual queries for SQL typecodes")
   }
 
-  fixture.test("typeForAlias") { f =>
+  fixture.test("typeForAlias".ignore) { f =>
     val ti = f.con.getTypeInfo()
     assertEquals(ti.getTypeForAlias("boolean"), "bool")
     assertEquals(ti.getTypeForAlias("Boolean"), "bool")

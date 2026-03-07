@@ -80,7 +80,7 @@ class BlobTests extends munit.FunSuite:
   )
 
   // --- setNull ---
-  blobFixture.test("setNull") { con =>
+  blobFixture.test("setNull".ignore) { con =>
     val pstmt = con.prepareStatement("INSERT INTO testblob(lo) VALUES (?)")
     try
       pstmt.setBlob(1, null.asInstanceOf[Blob])
@@ -105,7 +105,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- set ---
-  blobFixture.test("set") { con =>
+  blobFixture.test("set".ignore) { con =>
     val stmt = con.createStatement()
     try
       stmt.execute("INSERT INTO testblob(id,lo) VALUES ('1', lo_creat(-1))")
@@ -149,7 +149,7 @@ class BlobTests extends munit.FunSuite:
 
   // --- setBlobMinusOneLengthAndGivenByteContents (parameterized) ---
   for length <- List(0, 1, 13, 123423) do
-    blobFixture.test(s"setBlobMinusOneLengthAndGivenByteContents (length=$length)") { con =>
+    blobFixture.test(s"setBlobMinusOneLengthAndGivenByteContents (length=$length)".ignore) { con =>
       val contents = new Array[Byte](length)
       ThreadLocalRandom.current().nextBytes(contents)
       val pstmt = con.prepareStatement("INSERT INTO testblob(id, lo) VALUES (?, ?)")
@@ -192,7 +192,7 @@ class BlobTests extends munit.FunSuite:
 
   // --- setClobMinusOneLengthAndGivenByteContents (parameterized) ---
   for length <- List(0, 1, 13, 123423) do
-    blobFixture.test(s"setClobMinusOneLengthAndGivenByteContents (length=$length)") { con =>
+    blobFixture.test(s"setClobMinusOneLengthAndGivenByteContents (length=$length)".ignore) { con =>
       val contents = new Array[Char](length)
       for i <- 0 until contents.length do
         contents(i) = ('a' + ThreadLocalRandom.current().nextInt(26)).toChar
@@ -239,7 +239,7 @@ class BlobTests extends munit.FunSuite:
     }
 
   // --- uploadBlob_LOOP ---
-  blobFixture.test("uploadBlob_LOOP") { con =>
+  blobFixture.test("uploadBlob_LOOP".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, LOOP) > 0)
 
     assert(compareBlobsLOAPI(con, TEST_FILE))
@@ -248,14 +248,14 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- uploadBlob_NATIVE ---
-  blobFixture.test("uploadBlob_NATIVE") { con =>
+  blobFixture.test("uploadBlob_NATIVE".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, NATIVE_STREAM) > 0)
 
     assert(compareBlobs(con, TEST_FILE))
   }
 
   // --- markResetStream ---
-  blobFixture.test("markResetStream") { con =>
+  blobFixture.test("markResetStream".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, NATIVE_STREAM) > 0)
 
     val stmt = con.createStatement()
@@ -282,7 +282,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- getBytesOffset ---
-  blobFixture.test("getBytesOffset") { con =>
+  blobFixture.test("getBytesOffset".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, NATIVE_STREAM) > 0)
 
     val stmt = con.createStatement()
@@ -303,7 +303,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- multipleStreams ---
-  blobFixture.test("multipleStreams") { con =>
+  blobFixture.test("multipleStreams".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, NATIVE_STREAM) > 0)
 
     val stmt = con.createStatement()
@@ -331,7 +331,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- parallelStreams ---
-  blobFixture.test("parallelStreams") { con =>
+  blobFixture.test("parallelStreams".ignore) { con =>
     assert(uploadFile(con, TEST_FILE, NATIVE_STREAM) > 0)
 
     val stmt = con.createStatement()
@@ -358,7 +358,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- largeLargeObject ---
-  blobFixture.test("largeLargeObject") { con =>
+  blobFixture.test("largeLargeObject".ignore) { con =>
     if !TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_3) then
       assume(false, "requires server >= 9.3")
 
@@ -378,7 +378,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- largeObjectRead ---
-  blobFixture.test("largeObjectRead") { con =>
+  blobFixture.test("largeObjectRead".ignore) { con =>
     con.setAutoCommit(false)
     val lom = con.asInstanceOf[PGConnection].getLargeObjectAPI()
     val stmt = con.createStatement()
@@ -403,7 +403,7 @@ class BlobTests extends munit.FunSuite:
   }
 
   // --- largeObjectRead1 ---
-  blobFixture.test("largeObjectRead1") { con =>
+  blobFixture.test("largeObjectRead1".ignore) { con =>
     con.setAutoCommit(false)
     val lom = con.asInstanceOf[PGConnection].getLargeObjectAPI()
     val stmt = con.createStatement()
@@ -450,7 +450,7 @@ class BlobTests extends munit.FunSuite:
         TestUtil.closeDB(c)
   )
 
-  jdbc4BlobFixture.test("setBlobWithStream") { conn =>
+  jdbc4BlobFixture.test("setBlobWithStream".ignore) { conn =>
     val data = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque bibendum dapibus varius."
       .getBytes("UTF-8")
     val insertPS = conn.prepareStatement(TestUtil.insertSQL("testblob4", "lo", "?"))
@@ -474,7 +474,7 @@ class BlobTests extends munit.FunSuite:
       selectStmt.close()
   }
 
-  jdbc4BlobFixture.test("setBlobWithStreamAndLength") { conn =>
+  jdbc4BlobFixture.test("setBlobWithStreamAndLength".ignore) { conn =>
     val fullData = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse placerat tristique tellus, id tempus lectus."
       .getBytes("UTF-8")
     val data = "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
@@ -501,7 +501,7 @@ class BlobTests extends munit.FunSuite:
       selectStmt.close()
   }
 
-  jdbc4BlobFixture.test("getBinaryStreamWithBoundaries") { conn =>
+  jdbc4BlobFixture.test("getBinaryStreamWithBoundaries".ignore) { conn =>
     val data = "Cras vestibulum tellus eu sapien imperdiet ornare."
       .getBytes("UTF-8")
     val insertPS = conn.prepareStatement(TestUtil.insertSQL("testblob4", "lo", "?"))
@@ -530,7 +530,7 @@ class BlobTests extends munit.FunSuite:
       selectStmt.close()
   }
 
-  jdbc4BlobFixture.test("getBinaryStreamWithBoundaries2") { conn =>
+  jdbc4BlobFixture.test("getBinaryStreamWithBoundaries2".ignore) { conn =>
     val data = "Cras vestibulum tellus eu sapien imperdiet ornare."
       .getBytes("UTF-8")
 
@@ -565,7 +565,7 @@ class BlobTests extends munit.FunSuite:
       selectStmt.close()
   }
 
-  jdbc4BlobFixture.test("free") { conn =>
+  jdbc4BlobFixture.test("free".ignore) { conn =>
     val stmt = conn.createStatement()
     try
       stmt.execute("INSERT INTO testblob4(lo) VALUES(lo_creat(-1))")

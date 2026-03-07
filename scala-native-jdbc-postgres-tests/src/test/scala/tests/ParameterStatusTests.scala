@@ -22,7 +22,7 @@ class ParameterStatusTests extends munit.FunSuite:
     TimeZone.setDefault(null)
 
   // --- expectedInitialParameters ---
-  test("expectedInitialParameters - server reports expected GUC params on connect") {
+  test("expectedInitialParameters - server reports expected GUC params on connect".ignore) {
     TimeZone.setDefault(tzPlus0800)
     val con = TestUtil.openDB()
     try
@@ -67,7 +67,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- expectedApplicationNameWithMinVersion ---
-  test("expectedApplicationNameWithMinVersion - application_name with assumeMinServerVersion=9.0") {
+  test("expectedApplicationNameWithMinVersion - application_name with assumeMinServerVersion=9.0".ignore) {
     val properties = new Properties()
     properties.put("assumeMinServerVersion", "9.0")
     val con = TestUtil.openDB(properties)
@@ -83,7 +83,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- expectedApplicationNameWithNullMinVersion ---
-  test("expectedApplicationNameWithNullMinVersion - application_name without assumeMinServerVersion") {
+  test("expectedApplicationNameWithNullMinVersion - application_name without assumeMinServerVersion".ignore) {
     val properties = new Properties()
     properties.remove("assumeMinServerVersion")
     val con = TestUtil.openDB(properties)
@@ -99,7 +99,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- reportUpdatedParameters ---
-  test("reportUpdatedParameters - SET updates parameter status immediately") {
+  test("reportUpdatedParameters - SET updates parameter status immediately".ignore) {
     val con = TestUtil.openDB()
     try
       assume(
@@ -150,7 +150,7 @@ class ParameterStatusTests extends munit.FunSuite:
     stmt.close()
 
   // --- transactionalParametersRollback ---
-  test("transactionalParametersRollback - SET unwinds on ROLLBACK") {
+  test("transactionalParametersRollback - SET unwinds on ROLLBACK".ignore) {
     val con = TestUtil.openDB()
     try
       assume(
@@ -174,7 +174,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- transactionalParametersCommit ---
-  test("transactionalParametersCommit - SET is retained on COMMIT, SET LOCAL is unwound") {
+  test("transactionalParametersCommit - SET is retained on COMMIT, SET LOCAL is unwound".ignore) {
     val con = TestUtil.openDB()
     try
       assume(
@@ -198,7 +198,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- transactionalParametersAutocommit ---
-  test("transactionalParametersAutocommit - SET LOCAL in autocommit has no visible effect") {
+  test("transactionalParametersAutocommit - SET LOCAL in autocommit has no visible effect".ignore) {
     val con = TestUtil.openDB()
     try
       assume(
@@ -226,7 +226,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- parameterMapReadOnly ---
-  test("parameterMapReadOnly - getParameterStatuses returns unmodifiable map") {
+  test("parameterMapReadOnly - getParameterStatuses returns unmodifiable map".ignore) {
     val con = TestUtil.openDB()
     try
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
@@ -238,7 +238,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // --- parameterMapIsView ---
-  test("parameterMapIsView - getParameterStatuses map reflects live updates") {
+  test("parameterMapIsView - getParameterStatuses map reflects live updates".ignore) {
     val con = TestUtil.openDB()
     try
       assume(

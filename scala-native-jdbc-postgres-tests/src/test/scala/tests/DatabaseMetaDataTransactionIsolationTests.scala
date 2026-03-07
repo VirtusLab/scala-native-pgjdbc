@@ -37,7 +37,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
     try c.getMetaData().getDefaultTransactionIsolation()
     finally TestUtil.closeDB(c)
 
-  conn.test("connectionTransactionIsolation") { _ =>
+  conn.test("connectionTransactionIsolation".ignore) { _ =>
     // Use a fresh connection to avoid side effects
     val c = TestUtil.openDB()
     try
@@ -49,7 +49,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
     finally TestUtil.closeDB(c)
   }
 
-  conn.test("metadataDefaultTransactionIsolation") { _ =>
+  conn.test("metadataDefaultTransactionIsolation".ignore) { _ =>
     assertIsolationEquals(
       "read committed",
       getDefaultTransactionIsolation(),
@@ -59,7 +59,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
 
   // Parameterized: alterDatabaseDefaultTransactionIsolation
   for isolationLevel <- List("read committed", "read uncommitted", "repeatable read", "serializable") do
-    test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel") {
+    test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel".ignore) {
       val c = TestUtil.openPrivilegedDB()
       try
         c.setAutoCommit(true)
@@ -86,7 +86,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
 
   // Parameterized: alterConnectionTransactionIsolation
   for isolationLevel <- List("read committed", "read uncommitted", "repeatable read", "serializable") do
-    conn.test(s"alterConnectionTransactionIsolation - $isolationLevel") { c =>
+    conn.test(s"alterConnectionTransactionIsolation - $isolationLevel".ignore) { c =>
       c.setAutoCommit(false)
       val st = c.createStatement()
       try st.execute(s"set transaction ISOLATION LEVEL $isolationLevel")
@@ -107,7 +107,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
     Connection.TRANSACTION_READ_COMMITTED,
     Connection.TRANSACTION_READ_UNCOMMITTED
   ) do
-    conn.test(s"setConnectionTransactionIsolation - ${mapJdbcIsolationToPg(isolationLevel)}") { c =>
+    conn.test(s"setConnectionTransactionIsolation - ${mapJdbcIsolationToPg(isolationLevel)}".ignore) { c =>
       c.setAutoCommit(false)
       c.setTransactionIsolation(isolationLevel)
 

@@ -79,7 +79,7 @@ class TimezoneTests extends munit.FunSuite:
       while millis > high do millis -= DAY
     millis
 
-  tzFixture.test("getTimestamp") { con =>
+  tzFixture.test("getTimestamp".ignore) { con =>
     con.createStatement().executeUpdate(
       "INSERT INTO testtimezone(tstz,ts,t,tz,d) VALUES(" +
       "'2005-01-01 15:00:00 +0300', '2005-01-01 15:00:00', '15:00:00', '15:00:00 +0300', '2005-01-01')")
@@ -162,7 +162,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("getDate") { con =>
+  tzFixture.test("getDate".ignore) { con =>
     con.createStatement().executeUpdate(
       "INSERT INTO testtimezone(tstz,ts,d) VALUES(" +
       "'2005-01-01 15:00:00 +0300', '2005-01-01 15:00:00', '2005-01-01')")
@@ -217,7 +217,7 @@ class TimezoneTests extends munit.FunSuite:
     ps.close()
   }
 
-  tzFixture.test("getTime") { con =>
+  tzFixture.test("getTime".ignore) { con =>
     con.createStatement().executeUpdate(
       "INSERT INTO testtimezone(tstz,ts,t,tz) VALUES(" +
       "'2005-01-01 15:00:00 +0300', '2005-01-01 15:00:00', '15:00:00', '15:00:00 +0300')")
@@ -282,7 +282,7 @@ class TimezoneTests extends munit.FunSuite:
     ps.close()
   }
 
-  tzFixture.test("setTimestampOnTime") { con =>
+  tzFixture.test("setTimestampOnTime".ignore) { con =>
     for i <- 0 until PREPARE_THRESHOLD do
       con.createStatement().execute("DELETE FROM testtimezone")
       val insertTimestamp = con.prepareStatement("INSERT INTO testtimezone(seq,t) VALUES (?,?)")
@@ -353,7 +353,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("setTimestamp") { con =>
+  tzFixture.test("setTimestamp".ignore) { con =>
     for i <- 0 until PREPARE_THRESHOLD do
       con.createStatement().execute("DELETE FROM testtimezone")
       val insertTimestamp =
@@ -467,7 +467,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("setDate") { con =>
+  tzFixture.test("setDate".ignore) { con =>
     for i <- 0 until PREPARE_THRESHOLD do
       con.createStatement().execute("DELETE FROM testtimezone")
       val insertTimestamp =
@@ -563,7 +563,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("setTime") { con =>
+  tzFixture.test("setTime".ignore) { con =>
     for i <- 0 until PREPARE_THRESHOLD do
       con.createStatement().execute("DELETE FROM testtimezone")
       val insertTimestamp =
@@ -649,7 +649,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("halfHourTimezone") { con =>
+  tzFixture.test("halfHourTimezone".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("SET TimeZone = 'GMT+3:30'")
     for i <- 0 until PREPARE_THRESHOLD do
@@ -660,7 +660,7 @@ class TimezoneTests extends munit.FunSuite:
       ps.close()
   }
 
-  tzFixture.test("timezoneWithSeconds") { con =>
+  tzFixture.test("timezoneWithSeconds".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("SET TimeZone = 'Europe/Paris'")
     for i <- 0 until PREPARE_THRESHOLD do
@@ -763,12 +763,12 @@ class TimezoneTests extends munit.FunSuite:
 
   for i <- -12 to 13 do
     val tz = f"GMT$i%+03d"
-    tzFixture.test(s"localTimestampsInNonDSTZones ($tz)") { con =>
+    tzFixture.test(s"localTimestampsInNonDSTZones ($tz)".ignore) { con =>
       localTimestamps(con, tz)
     }
 
   for tz <- List("Africa/Casablanca", "Atlantic/Azores", "Europe/Moscow",
                   "Pacific/Apia", "Pacific/Niue", "America/Adak") do
-    tzFixture.test(s"localTimestamps ($tz)") { con =>
+    tzFixture.test(s"localTimestamps ($tz)".ignore) { con =>
       localTimestamps(con, tz)
     }

@@ -105,34 +105,34 @@ class Jdbc3BlobTests extends munit.FunSuite:
 
   // --- Tests ---
 
-  connFixture.test("test1Byte") { conn =>
+  connFixture.test("test1Byte".ignore) { conn =>
     val data = Array[Byte]('a'.toByte)
     readWrite(conn, data)
   }
 
-  connFixture.test("manyBytes") { conn =>
+  connFixture.test("manyBytes".ignore) { conn =>
     val data = "aaaaaaaaaa".getBytes()
     readWrite(conn, data)
   }
 
-  connFixture.test("test1ByteOffset") { conn =>
+  connFixture.test("test1ByteOffset".ignore) { conn =>
     val data = Array[Byte]('a'.toByte)
     readWrite(conn, 10, data)
   }
 
-  connFixture.test("manyBytesOffset") { conn =>
+  connFixture.test("manyBytesOffset".ignore) { conn =>
     val data = "aaaaaaaaaa".getBytes()
     readWrite(conn, 10, data)
   }
 
-  connFixture.test("allBytes") { conn =>
+  connFixture.test("allBytes".ignore) { conn =>
     val data = new Array[Byte](256)
     for i <- 0 until data.length do
       data(i) = i.toByte
     readWrite(conn, data)
   }
 
-  connFixture.test("truncate") { conn =>
+  connFixture.test("truncate".ignore) { conn =>
     if !TestUtil.haveMinimumServerVersion(conn, ServerVersion.v8_3) then
       assume(false, "requires server >= 8.3")
 
@@ -167,34 +167,34 @@ class Jdbc3BlobTests extends munit.FunSuite:
     ps.close()
   }
 
-  connFixture.test("test1ByteStream") { conn =>
+  connFixture.test("test1ByteStream".ignore) { conn =>
     val data = Array[Byte]('a'.toByte)
     readWriteStream(conn, data)
   }
 
-  connFixture.test("manyBytesStream") { conn =>
+  connFixture.test("manyBytesStream".ignore) { conn =>
     val data = "aaaaaaaaaa".getBytes()
     readWriteStream(conn, data)
   }
 
-  connFixture.test("test1ByteOffsetStream") { conn =>
+  connFixture.test("test1ByteOffsetStream".ignore) { conn =>
     val data = Array[Byte]('a'.toByte)
     readWriteStream(conn, 10, data)
   }
 
-  connFixture.test("manyBytesOffsetStream") { conn =>
+  connFixture.test("manyBytesOffsetStream".ignore) { conn =>
     val data = "aaaaaaaaaa".getBytes()
     readWriteStream(conn, 10, data)
   }
 
-  connFixture.test("allBytesStream") { conn =>
+  connFixture.test("allBytesStream".ignore) { conn =>
     val data = new Array[Byte](256)
     for i <- 0 until data.length do
       data(i) = i.toByte
     readWriteStream(conn, data)
   }
 
-  connFixture.test("pattern") { conn =>
+  connFixture.test("pattern".ignore) { conn =>
     val data = "abcdefghijklmnopqrstuvwxyz0123456789".getBytes()
     val pattern = "def".getBytes()
 

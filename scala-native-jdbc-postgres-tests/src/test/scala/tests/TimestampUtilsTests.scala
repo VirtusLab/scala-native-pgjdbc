@@ -19,7 +19,7 @@ class TimestampUtilsTests extends munit.FunSuite:
 
   // --- toStringOfLocalTime ---
 
-  test("toStringOfLocalTime") {
+  test("toStringOfLocalTime".ignore) {
     assertToStringOfLocalTime("00:00:00")
     assertToStringOfLocalTime("00:00:00.1")
     assertToStringOfLocalTime("00:00:00.12")
@@ -54,7 +54,7 @@ class TimestampUtilsTests extends munit.FunSuite:
 
   // --- toLocalTime ---
 
-  test("toLocalTime") {
+  test("toLocalTime".ignore) {
     assertToLocalTime("00:00:00")
 
     assertToLocalTime("00:00:00.1")
@@ -87,7 +87,7 @@ class TimestampUtilsTests extends munit.FunSuite:
 
   // --- toLocalTimeBin ---
 
-  test("toLocalTimeBin") {
+  test("toLocalTimeBin".ignore) {
     assertToLocalTimeBin("00:00:00", 0L)
 
     assertToLocalTimeBin("00:00:00.1", 100_000L)
@@ -119,7 +119,7 @@ class TimestampUtilsTests extends munit.FunSuite:
 
   // --- toStringOfOffsetTime ---
 
-  test("toStringOfOffsetTime") {
+  test("toStringOfOffsetTime".ignore) {
     assertToStringOfOffsetTime("00:00:00+00", "00:00:00+00:00")
     assertToStringOfOffsetTime("00:00:00.1+01", "00:00:00.1+01:00")
     assertToStringOfOffsetTime("00:00:00.12+12", "00:00:00.12+12:00")
@@ -147,7 +147,7 @@ class TimestampUtilsTests extends munit.FunSuite:
 
   // --- toOffsetTime ---
 
-  test("toOffsetTime") {
+  test("toOffsetTime".ignore) {
     assertToOffsetTime("00:00:00+00:00", "00:00:00+00")
     assertToOffsetTime("00:00:00.1+01:00", "00:00:00.1+01")
     assertToOffsetTime("00:00:00.12+12:00", "00:00:00.12+12")

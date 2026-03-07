@@ -192,7 +192,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
       typeNames += rs.getString("TYPE_NAME")
     typeNames.toList
 
-  test("getSchemas") {
+  test("getSchemas".ignore) {
     val schemasWithHiding = getSchemaNames(hidingDatabaseMetaData)
     assert(schemasWithHiding.contains("pg_catalog"))
     assert(schemasWithHiding.contains("information_schema"))
@@ -208,7 +208,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
     assert(schemasWithNoHiding.contains("no_privileges_schema"))
   }
 
-  test("getTables") {
+  test("getTables".ignore) {
     var tablesWithHiding = getTableNames(hidingDatabaseMetaData, "high_privileges_schema")
     assert(tablesWithHiding.contains("owned_table"))
     assert(tablesWithHiding.contains("all_grants_table"))
@@ -253,7 +253,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
     assert(tablesWithNoHiding.contains("no_grants_table"))
   }
 
-  test("getViews") {
+  test("getViews".ignore) {
     var viewsWithHiding = getViewNames(hidingDatabaseMetaData, "high_privileges_schema")
     assert(viewsWithHiding.contains("select_granted_view"))
     assert(!viewsWithHiding.contains("no_grants_view"))
@@ -280,7 +280,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
     assert(viewsWithNoHiding.contains("no_grants_view"))
   }
 
-  test("getFunctions") {
+  test("getFunctions".ignore) {
     var functionsWithHiding = getFunctionNames(hidingDatabaseMetaData, "high_privileges_schema")
     assert(functionsWithHiding.contains("execute_granted_add_function"))
     assert(!functionsWithHiding.contains("no_grants_add_function"))
@@ -307,7 +307,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
     assert(functionsWithNoHiding.contains("no_grants_add_function"))
   }
 
-  test("getProcedures") {
+  test("getProcedures".ignore) {
     val executeGranted =
       if TestUtil.haveMinimumServerVersion(hidingCon, ServerVersion.v11) then "execute_granted_insert_procedure"
       else "execute_granted_add_function"
@@ -342,7 +342,7 @@ class DatabaseMetaDataHideUnprivilegedObjectsTests extends munit.FunSuite:
   }
 
   // According to the JDBC JavaDoc, the applicable UDTs are: JAVA_OBJECT, STRUCT, or DISTINCT.
-  test("getUDTs") {
+  test("getUDTs".ignore) {
     if pgConnection.haveMinimumServerVersion(ServerVersion.v9_2) then
       var typesWithHiding = getTypeNames(hidingDatabaseMetaData, "high_privileges_schema")
       assert(typesWithHiding.contains("usage_granted_composite_type"))

@@ -141,7 +141,7 @@ class XmlTests extends munit.FunSuite:
     xml.setString(content)
     xml
 
-  fixture.test("testUpdateRS") { con =>
+  fixture.test("testUpdateRS".ignore) { con =>
     val stmt = con.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE)
     val rs = stmt.executeQuery("SELECT id, val FROM xmltest")
     assert(rs.next())
@@ -150,7 +150,7 @@ class XmlTests extends munit.FunSuite:
     rs.updateRow()
   }
 
-  fixture.test("testDOMParse") { con =>
+  fixture.test("testDOMParse".ignore) { con =>
     val rs = getRS(con)
 
     assert(rs.next())
@@ -175,39 +175,39 @@ class XmlTests extends munit.FunSuite:
       case _: SQLException => // expected
   }
 
-  fixture.test("testDOMRead") { con =>
+  fixture.test("testDOMRead".ignore) { con =>
     testRead(con, classOf[DOMSource])
   }
 
-  fixture.test("testSAXRead") { con =>
+  fixture.test("testSAXRead".ignore) { con =>
     testRead(con, classOf[SAXSource])
   }
 
-  fixture.test("testStAXRead") { con =>
+  fixture.test("testStAXRead".ignore) { con =>
     testRead(con, classOf[StAXSource])
   }
 
-  fixture.test("testStreamRead") { con =>
+  fixture.test("testStreamRead".ignore) { con =>
     testRead(con, classOf[StreamSource])
   }
 
-  fixture.test("testDomWrite") { con =>
+  fixture.test("testDomWrite".ignore) { con =>
     testWrite(con, classOf[DOMResult])
   }
 
-  fixture.test("testStAXWrite") { con =>
+  fixture.test("testStAXWrite".ignore) { con =>
     testWrite(con, classOf[StAXResult])
   }
 
-  fixture.test("testStreamWrite") { con =>
+  fixture.test("testStreamWrite".ignore) { con =>
     testWrite(con, classOf[StreamResult])
   }
 
-  fixture.test("testSAXWrite") { con =>
+  fixture.test("testSAXWrite".ignore) { con =>
     testWrite(con, classOf[SAXResult])
   }
 
-  fixture.test("testFree") { con =>
+  fixture.test("testFree".ignore) { con =>
     val rs = getRS(con)
     assert(rs.next())
     val xml = rs.getSQLXML(1)
@@ -218,13 +218,13 @@ class XmlTests extends munit.FunSuite:
     }
   }
 
-  fixture.test("testGetObject") { con =>
+  fixture.test("testGetObject".ignore) { con =>
     val rs = getRS(con)
     assert(rs.next())
     val xml = rs.getObject(1).asInstanceOf[SQLXML]
   }
 
-  fixture.test("testSet") { con =>
+  fixture.test("testSet".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("DELETE FROM xmltest")
     stmt.close()
@@ -246,7 +246,7 @@ class XmlTests extends munit.FunSuite:
     assert(!rs.next())
   }
 
-  fixture.test("testSetNull") { con =>
+  fixture.test("testSetNull".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("DELETE FROM xmltest")
     stmt.close()
@@ -275,7 +275,7 @@ class XmlTests extends munit.FunSuite:
     assert(!rs.next())
   }
 
-  fixture.test("testEmpty") { con =>
+  fixture.test("testEmpty".ignore) { con =>
     val xml = con.createSQLXML()
 
     intercept[SQLException] {
@@ -287,7 +287,7 @@ class XmlTests extends munit.FunSuite:
     }
   }
 
-  fixture.test("testDoubleSet") { con =>
+  fixture.test("testDoubleSet".ignore) { con =>
     val xml = con.createSQLXML()
 
     xml.setString("")

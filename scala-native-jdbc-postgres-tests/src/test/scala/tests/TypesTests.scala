@@ -22,7 +22,7 @@ class TypesTests extends munit.FunSuite:
       c.close()
   )
 
-  fixture.test("testPreparedBoolean") { conn =>
+  fixture.test("testPreparedBoolean".ignore) { conn =>
     val pstmt = conn.prepareStatement("SELECT ?,?,?,?")
     pstmt.setNull(1, Types.BOOLEAN)
     pstmt.setObject(2, null, Types.BOOLEAN)
@@ -40,7 +40,7 @@ class TypesTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testPreparedByte") { conn =>
+  fixture.test("testPreparedByte".ignore) { conn =>
     val pstmt = conn.prepareStatement("SELECT ?,?")
     pstmt.setByte(1, 1.toByte)
     pstmt.setObject(2, 2.toByte)
@@ -54,7 +54,7 @@ class TypesTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testCallableBoolean") { conn =>
+  fixture.test("testCallableBoolean".ignore) { conn =>
     TestUtil.assumeCallableStatementsSupported(conn)
     val cs = conn.prepareCall("{? = call return_bool(?)}")
     cs.registerOutParameter(1, Types.BOOLEAN)
@@ -64,7 +64,7 @@ class TypesTests extends munit.FunSuite:
     cs.close()
   }
 
-  fixture.test("testUnknownType") { conn =>
+  fixture.test("testUnknownType".ignore) { conn =>
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery("select 'foo1' as icon1, 'foo2' as icon2 ")
     assert(rs.next())

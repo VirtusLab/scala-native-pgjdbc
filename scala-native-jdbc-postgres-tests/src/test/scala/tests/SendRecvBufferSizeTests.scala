@@ -26,7 +26,7 @@ class SendRecvBufferSizeTests extends munit.FunSuite:
       c.close()
   )
 
-  fixture.test("testSelect") { con =>
+  fixture.test("testSelect".ignore) { con =>
     val stmt = con.createStatement()
     stmt.execute("select * from hold")
     stmt.close()

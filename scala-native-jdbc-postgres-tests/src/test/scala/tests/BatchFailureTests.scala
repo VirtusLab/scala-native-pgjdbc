@@ -114,7 +114,7 @@ class BatchFailureTests extends munit.FunSuite:
         c.close()
     )
 
-    fix.test(s"batchFailure ($params)") { con =>
+    fix.test(s"batchFailure ($params)".ignore) { con =>
       val statement = createBatchStatement(con, params.batchType)
 
       var minBatchResults = 0

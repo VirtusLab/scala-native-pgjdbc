@@ -40,13 +40,13 @@ class ClientEncodingTests extends munit.FunSuite:
     TestUtil.closeQuietly(st)
 
   for params <- allParams do
-    fixture(params).test(s"setEncodingUtf8 ($params)") { con =>
+    fixture(params).test(s"setEncodingUtf8 ($params)".ignore) { con =>
       // UTF-8 is default encoding, so it should always be safe to set
       setEncoding(con, "UTF-8")
       checkConnectionSanity(con)
     }
 
-    fixture(params).test(s"setEncodingAscii ($params)") { con =>
+    fixture(params).test(s"setEncodingAscii ($params)".ignore) { con =>
       var encodingChanged = false
       try
         setEncoding(con, "sql_ascii")

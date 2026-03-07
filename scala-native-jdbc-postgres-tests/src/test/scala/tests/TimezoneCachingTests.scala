@@ -55,7 +55,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: PreparedStatement cached timezone instance ---
 
-  fixture.test("PreparedStatement - cached timezone instance is set/cleared as expected") { con =>
+  fixture.test("PreparedStatement - cached timezone instance is set/cleared as expected".ignore) { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     @SuppressWarnings(Array("deprecation"))
@@ -119,7 +119,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: PreparedStatement cached timezone usage ---
 
-  fixture.test("PreparedStatement - cached timezone is used correctly") { con =>
+  fixture.test("PreparedStatement - cached timezone is used correctly".ignore) { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     var stmt: Statement | Null = null
@@ -228,7 +228,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: ResultSet cached timezone instance ---
 
-  fixture.test("ResultSet - cached timezone instance is set/cleared as expected") { con =>
+  fixture.test("ResultSet - cached timezone instance is set/cleared as expected".ignore) { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     val tz = TimeZone.getDefault
@@ -276,7 +276,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: ResultSet cached timezone usage ---
 
-  fixture.test("ResultSet - cached timezone is used correctly") { con =>
+  fixture.test("ResultSet - cached timezone is used correctly".ignore) { con =>
     var stmt: Statement | Null = null
     var pstmt: PreparedStatement | Null = null
     var rs: ResultSet | Null = null

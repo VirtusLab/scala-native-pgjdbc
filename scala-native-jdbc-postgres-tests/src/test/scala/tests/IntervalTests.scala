@@ -40,7 +40,7 @@ class IntervalTests extends BaseTest:
     assertEqualsDouble(original.getSeconds, seconds, 0.00000051,
       s"PGInterval(seconds= $seconds).getSeconds()")
 
-  conn.test("onlineTests") { c =>
+  conn.test("onlineTests".ignore) { c =>
     TestUtil.createTable(c, "testinterval", "v interval")
     try
       val pstmt = c.prepareStatement("INSERT INTO testinterval VALUES (?)")
@@ -65,7 +65,7 @@ class IntervalTests extends BaseTest:
       TestUtil.dropTable(c, "testinterval")
   }
 
-  conn.test("stringToIntervalCoercion") { c =>
+  conn.test("stringToIntervalCoercion".ignore) { c =>
     TestUtil.createTable(c, "testdate", "v date")
     try
       val stmt = c.createStatement()
@@ -102,13 +102,13 @@ class IntervalTests extends BaseTest:
       TestUtil.dropTable(c, "testdate")
   }
 
-  test("intervalToStringCoercion") {
+  test("intervalToStringCoercion".ignore) {
     val interval = new PGInterval("1 year 3 months")
     val coercedStringValue = interval.toString
     assertEquals(coercedStringValue, "1 years 3 mons")
   }
 
-  test("checkCapitalization") {
+  test("checkCapitalization".ignore) {
     val pgi = new PGInterval("1 year 3 months 4 days 5 hours 6 minutes")
     val yCapital = new PGInterval("1 Year 3 months 4 days 5 hours 6 minutes")
     val mCapital = new PGInterval("1 year 3 Months 4 days 5 hours 6 minutes")
@@ -123,7 +123,7 @@ class IntervalTests extends BaseTest:
     assertEquals(minCapital, pgi)
   }
 
-  conn.test("daysHours") { c =>
+  conn.test("daysHours".ignore) { c =>
     val stmt = c.createStatement()
     val rs = stmt.executeQuery("SELECT '101:12:00'::interval")
     assert(rs.next())
@@ -134,7 +134,7 @@ class IntervalTests extends BaseTest:
     assertEquals(i.getMinutes, 12)
   }
 
-  test("addRounding") {
+  test("addRounding".ignore) {
     val pgi = new PGInterval(0, 0, 0, 0, 0, 0.6006)
     val cal = Calendar.getInstance()
     val origTime = cal.getTime.getTime
@@ -146,7 +146,7 @@ class IntervalTests extends BaseTest:
     assertEquals(cal.getTime.getTime, origTime)
   }
 
-  test("offlineTests") {
+  test("offlineTests".ignore) {
     var pgi = new PGInterval(2004, 4, 20, 15, 57, 12.1)
 
     assertEquals(pgi.getYears, 2004)
@@ -194,7 +194,7 @@ class IntervalTests extends BaseTest:
     assertEqualsDouble(pgi.getSeconds, 0.0, 0.0)
   }
 
-  test("calendar") {
+  test("calendar".ignore) {
     var cal = getStartCalendar()
 
     var pgi = new PGInterval("@ 1 year 1 mon 1 day 1 hour 1 minute 1 secs")
@@ -244,7 +244,7 @@ class IntervalTests extends BaseTest:
     assertEquals(cal.get(Calendar.MILLISECOND), 100)
   }
 
-  test("date") {
+  test("date".ignore) {
     val date = getStartCalendar().getTime
     val date2 = getStartCalendar().getTime
 
@@ -257,7 +257,7 @@ class IntervalTests extends BaseTest:
     assertEquals(date, date2)
   }
 
-  test("postgresDate") {
+  test("postgresDate".ignore) {
     val date = getStartCalendar().getTime
     val date2 = getStartCalendar().getTime
 
@@ -270,7 +270,7 @@ class IntervalTests extends BaseTest:
     assertEquals(date, date2)
   }
 
-  test("iSO8601") {
+  test("iSO8601".ignore) {
     var pgi = new PGInterval("P1Y2M3DT4H5M6S")
     assertEquals(pgi.getYears, 1)
     assertEquals(pgi.getMonths, 2)
@@ -306,7 +306,7 @@ class IntervalTests extends BaseTest:
     assertEquals(pgi.getMicroSeconds, -123456)
   }
 
-  conn.test("smallValue") { c =>
+  conn.test("smallValue".ignore) { c =>
     TestUtil.createTable(c, "testinterval", "v interval")
     try
       val pstmt = c.prepareStatement("INSERT INTO testinterval VALUES (?)")
@@ -332,13 +332,13 @@ class IntervalTests extends BaseTest:
       TestUtil.dropTable(c, "testinterval")
   }
 
-  test("getValueForSmallValue") {
+  test("getValueForSmallValue".ignore) {
     val orig = new PGInterval("0.0001 seconds")
     val copy = new PGInterval(orig.getValue())
     assertEquals(copy, orig)
   }
 
-  test("getValueForSmallValueWithCommaAsDecimalSeparatorInDefaultLocale") {
+  test("getValueForSmallValueWithCommaAsDecimalSeparatorInDefaultLocale".ignore) {
     val originalLocale = Locale.getDefault
     Locale.setDefault(Locale.GERMANY)
     try
@@ -349,12 +349,12 @@ class IntervalTests extends BaseTest:
       Locale.setDefault(originalLocale)
   }
 
-  test("getSecondsForSmallValue") {
+  test("getSecondsForSmallValue".ignore) {
     val pgi = new PGInterval("0.000001 seconds")
     assertEqualsDouble(pgi.getSeconds, 0.000001, 0.000000001)
   }
 
-  test("randomIntervalsRoundtripTest") {
+  test("randomIntervalsRoundtripTest".ignore) {
     val random = ThreadLocalRandom.current()
     for i <- 0 until 1000000 do
       val years = random.nextInt(-177000000, 177000000)
@@ -375,12 +375,12 @@ class IntervalTests extends BaseTest:
   }
 
   for seconds <- List(1.9999998, 1.9999997, 1.9999996, 1.9999995, 1.9999994) do
-    test(s"edgeCaseSecondsTest($seconds)") {
+    test(s"edgeCaseSecondsTest($seconds)".ignore) {
       assertIntervalGetValue(0, 0, 0, 0, 0, seconds)
       assertIntervalGetValue(0, 0, 0, 0, 0, -seconds)
     }
 
-  test("secondEdgeCasesTest") {
+  test("secondEdgeCasesTest".ignore) {
     for
       prefix <- 0 until 6
       suffix <- 0 until (6 - prefix)
@@ -399,7 +399,7 @@ class IntervalTests extends BaseTest:
       assertEquals(result, expectedValue, s"Input seconds: $seconds")
   }
 
-  test("microSecondsAreRoundedToNearest") {
+  test("microSecondsAreRoundedToNearest".ignore) {
     val pgi = new PGInterval("0.0000007 seconds")
     assertEquals(pgi.getMicroSeconds, 1)
   }

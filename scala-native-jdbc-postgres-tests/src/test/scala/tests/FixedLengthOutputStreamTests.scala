@@ -16,7 +16,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
       "Incorrect data written to target stream"
     )
 
-  test("singleByteWrites") {
+  test("singleByteWrites".ignore) {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     fixedLengthStream.write(1.toByte)
@@ -26,7 +26,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     verifyExpectedOutput(targetStream, Array[Byte](1, 2))
   }
 
-  test("multipleByteWrites") {
+  test("multipleByteWrites".ignore) {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     fixedLengthStream.write(Array[Byte](1, 2, 3, 4))
@@ -36,7 +36,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     verifyExpectedOutput(targetStream, Array[Byte](1, 2, 3, 4, 5, 6, 7, 8))
   }
 
-  test("singleByteOverLimit") {
+  test("singleByteOverLimit".ignore) {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     val data = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 0)
@@ -50,7 +50,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     verifyExpectedOutput(targetStream, data)
   }
 
-  test("multipleBytesOverLimit") {
+  test("multipleBytesOverLimit".ignore) {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     val data = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8)

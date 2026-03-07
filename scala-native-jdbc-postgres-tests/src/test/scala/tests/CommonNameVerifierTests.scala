@@ -17,7 +17,7 @@ class CommonNameVerifierTests extends munit.FunSuite:
   )
 
   for (a, b, expected) <- data do
-    test(s"comparePatterns: $a vs $b => $expected"):
+    test(s"comparePatterns: $a vs $b => $expected".ignore):
       val comparator = PGjdbcHostnameVerifier.HOSTNAME_PATTERN_COMPARATOR
       assertEquals(
         comparator.compare(a, b),

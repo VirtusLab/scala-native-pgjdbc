@@ -43,7 +43,7 @@ class CompositeTests extends munit.FunSuite:
       TestUtil.closeDB(conn)
   )
 
-  connFixture.test("simpleSelect") { conn =>
+  connFixture.test("simpleSelect".ignore) { conn =>
     val pstmt = conn.prepareStatement("SELECT '(1,2.2,)'::simplecompositetest")
     val rs = pstmt.executeQuery()
     assert(rs.next())
@@ -52,7 +52,7 @@ class CompositeTests extends munit.FunSuite:
     assertEquals(pgo.getValue, "(1,2.2,)")
   }
 
-  connFixture.test("complexSelect") { conn =>
+  connFixture.test("complexSelect".ignore) { conn =>
     val pstmt = conn.prepareStatement(
       "SELECT '(\"{1,2}\",{},\"(1,2.2,)\")'::\"Composites\".\"ComplexCompositeTest\"")
     val rs = pstmt.executeQuery()
@@ -62,7 +62,7 @@ class CompositeTests extends munit.FunSuite:
     assertEquals(pgo.getValue, "(\"{1,2}\",{},\"(1,2.2,)\")")
   }
 
-  connFixture.test("simpleArgumentSelect") { conn =>
+  connFixture.test("simpleArgumentSelect".ignore) { conn =>
     assume(
       conn.unwrap(classOf[PGConnection]).getPreferQueryMode() != PreferQueryMode.SIMPLE,
       "Skip if running in simple query mode"
@@ -78,7 +78,7 @@ class CompositeTests extends munit.FunSuite:
     assertEquals(pgo2, pgo)
   }
 
-  connFixture.test("complexArgumentSelect") { conn =>
+  connFixture.test("complexArgumentSelect".ignore) { conn =>
     assume(
       conn.unwrap(classOf[PGConnection]).getPreferQueryMode() != PreferQueryMode.SIMPLE,
       "Skip if running in simple query mode"
@@ -94,7 +94,7 @@ class CompositeTests extends munit.FunSuite:
     assertEquals(pgo2, pgo)
   }
 
-  connFixture.test("compositeFromTable") { conn =>
+  connFixture.test("compositeFromTable".ignore) { conn =>
     var pstmt = conn.prepareStatement("INSERT INTO compositetabletest VALUES(?, ?)")
     val pgo1 = new PGobject()
     pgo1.setType("public.simplecompositetest")
@@ -130,7 +130,7 @@ class CompositeTests extends munit.FunSuite:
       "(\"(1,2.2,)\",\"{\"\"(\\\\\"\"{1,2}\\\\\"\",{},\\\\\"\"(1,2.2,)\\\\\"\")\"\"}\")")
   }
 
-  connFixture.test("nullArrayElement") { conn =>
+  connFixture.test("nullArrayElement".ignore) { conn =>
     val pstmt = conn.prepareStatement("SELECT array[NULL, NULL]::compositetabletest[]")
     val rs = pstmt.executeQuery()
     assert(rs.next())
@@ -142,7 +142,7 @@ class CompositeTests extends munit.FunSuite:
     assert(items(1) == null)
   }
 
-  connFixture.test("tableMetadata") { conn =>
+  connFixture.test("tableMetadata".ignore) { conn =>
     var pstmt = conn.prepareStatement("INSERT INTO compositetabletest VALUES(?, ?)")
     val pgo1 = new PGobject()
     pgo1.setType("public.simplecompositetest")
@@ -162,7 +162,7 @@ class CompositeTests extends munit.FunSuite:
     assertEquals(name, "compositetabletest")
   }
 
-  connFixture.test("complexTableNameMetadata") { conn =>
+  connFixture.test("complexTableNameMetadata".ignore) { conn =>
     var pstmt = conn.prepareStatement("INSERT INTO \"Composites\".\"Table\" VALUES(?, ?)")
     val pgo1 = new PGobject()
     pgo1.setType("public.simplecompositetest")

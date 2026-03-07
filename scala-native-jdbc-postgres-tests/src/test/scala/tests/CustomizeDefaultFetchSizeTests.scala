@@ -10,7 +10,7 @@ class CustomizeDefaultFetchSizeTests extends munit.FunSuite:
 
   // Each test manages its own connection since they need different properties.
 
-  test("setPredefineDefaultFetchSizeOnStatement") {
+  test("setPredefineDefaultFetchSizeOnStatement".ignore) {
     val waitFetchSize = 13
     val properties = new Properties()
     PGProperty.DEFAULT_ROW_FETCH_SIZE.set(properties, waitFetchSize)
@@ -30,7 +30,7 @@ class CustomizeDefaultFetchSizeTests extends munit.FunSuite:
     finally TestUtil.closeDB(connection)
   }
 
-  test("setPredefineDefaultFetchSizeOnPreparedStatement") {
+  test("setPredefineDefaultFetchSizeOnPreparedStatement".ignore) {
     val waitFetchSize = 14
     val properties = new Properties()
     PGProperty.DEFAULT_ROW_FETCH_SIZE.set(properties, waitFetchSize)
@@ -49,7 +49,7 @@ class CustomizeDefaultFetchSizeTests extends munit.FunSuite:
     finally TestUtil.closeDB(connection)
   }
 
-  test("notAvailableSpecifyNegativeFetchSize") {
+  test("notAvailableSpecifyNegativeFetchSize".ignore) {
     intercept[SQLException] {
       val properties = new Properties()
       PGProperty.DEFAULT_ROW_FETCH_SIZE.set(properties, Integer.MIN_VALUE)

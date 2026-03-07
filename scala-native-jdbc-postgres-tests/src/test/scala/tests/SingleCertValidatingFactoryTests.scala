@@ -66,14 +66,14 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
             case se: SQLException     => throw se
             case _                    => throw new RuntimeException(e)
 
-  test("connectSSLWithValidationNoCert") {
+  test("connectSSLWithValidationNoCert".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.DefaultJavaSSLFactory")
     testConnect(info, true, classOf[SSLHandshakeException])
   }
 
-  test("connectSSLWithValidationWrongCert") {
+  test("connectSSLWithValidationWrongCert".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -81,7 +81,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[SSLHandshakeException])
   }
 
-  test("fileCertInvalid") {
+  test("fileCertInvalid".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -89,7 +89,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[FileNotFoundException])
   }
 
-  test("stringCertInvalid") {
+  test("stringCertInvalid".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -97,7 +97,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[GeneralSecurityException])
   }
 
-  test("connectSSLWithValidationProperCertFile") {
+  test("connectSSLWithValidationProperCertFile".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -105,7 +105,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationProperCertString") {
+  test("connectSSLWithValidationProperCertString".ignore) {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -113,7 +113,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationProperCertSysProp") {
+  test("connectSSLWithValidationProperCertSysProp".ignore) {
     val sysPropName = "org.postgresql.jdbc.test.sslcert"
     try
       System.setProperty(sysPropName, getGoodServerCert())
@@ -126,7 +126,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
       System.setProperty(sysPropName, "")
   }
 
-  test("connectSSLWithValidationProperCertEnvVar") {
+  test("connectSSLWithValidationProperCertEnvVar".ignore) {
     val envVarName = "DATASOURCE_SSL_CERT"
     assume(
       System.getenv(envVarName) != null,
@@ -139,7 +139,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationMissingSysProp") {
+  test("connectSSLWithValidationMissingSysProp".ignore) {
     val sysPropName = "org.postgresql.jdbc.test.sslcert"
     try
       System.setProperty(sysPropName, "")
@@ -152,7 +152,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
       System.setProperty(sysPropName, "")
   }
 
-  test("connectSSLWithValidationMissingEnvVar") {
+  test("connectSSLWithValidationMissingEnvVar".ignore) {
     val envVarName = "MISSING_DATASOURCE_SSL_CERT"
     assume(
       System.getenv(envVarName) == null,

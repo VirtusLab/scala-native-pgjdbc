@@ -76,17 +76,17 @@ class PGObjectGetTests extends munit.FunSuite:
       val typeName = data.tpe.getSimpleName
 
       // --- getAsPGobject ---
-      fixture.test(s"getAsPGobject: ${data.sqlExpression} ($binaryMode)") { con =>
+      fixture.test(s"getAsPGobject: ${data.sqlExpression} ($binaryMode)".ignore) { con =>
         testGet(con, data.sqlExpression, data.expected, classOf[PGobject])
       }
 
       // --- getAsPGobjectSubtype ---
-      fixture.test(s"getAsPGobjectSubtype: ${data.sqlExpression} as $typeName ($binaryMode)") { con =>
+      fixture.test(s"getAsPGobjectSubtype: ${data.sqlExpression} as $typeName ($binaryMode)".ignore) { con =>
         testGet(con, data.sqlExpression, data.expected, data.tpe)
       }
 
       // --- getAsString ---
-      fixture.test(s"getAsString: ${data.sqlExpression} ($binaryMode)") { con =>
+      fixture.test(s"getAsString: ${data.sqlExpression} ($binaryMode)".ignore) { con =>
         val ps = con.prepareStatement(s"select ${data.sqlExpression}")
         val rs = ps.executeQuery()
         rs.next()

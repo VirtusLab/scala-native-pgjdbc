@@ -45,7 +45,7 @@ class GeometricTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    geomFixture(binaryMode).test(s"testPGbox ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGbox ($binaryMode)".ignore) { con =>
       checkReadWrite(con, new PGbox(1.0, 2.0, 3.0, 4.0), "boxval")
       checkReadWrite(con, new PGbox(-1.0, 2.0, 3.0, 4.0), "boxval")
       checkReadWrite(con, new PGbox(1.0, -2.0, 3.0, 4.0), "boxval")
@@ -53,13 +53,13 @@ class GeometricTests extends munit.FunSuite:
       checkReadWrite(con, new PGbox(1.0, 2.0, 3.0, -4.0), "boxval")
     }
 
-    geomFixture(binaryMode).test(s"testPGcircle ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGcircle ($binaryMode)".ignore) { con =>
       checkReadWrite(con, new PGcircle(1.0, 2.0, 3.0), "circleval")
       checkReadWrite(con, new PGcircle(-1.0, 2.0, 3.0), "circleval")
       checkReadWrite(con, new PGcircle(1.0, -2.0, 3.0), "circleval")
     }
 
-    geomFixture(binaryMode).test(s"testPGlseg ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGlseg ($binaryMode)".ignore) { con =>
       checkReadWrite(con, new PGlseg(1.0, 2.0, 3.0, 4.0), "lsegval")
       checkReadWrite(con, new PGlseg(-1.0, 2.0, 3.0, 4.0), "lsegval")
       checkReadWrite(con, new PGlseg(1.0, -2.0, 3.0, 4.0), "lsegval")
@@ -67,7 +67,7 @@ class GeometricTests extends munit.FunSuite:
       checkReadWrite(con, new PGlseg(1.0, 2.0, 3.0, -4.0), "lsegval")
     }
 
-    geomFixture(binaryMode).test(s"testPGpath ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGpath ($binaryMode)".ignore) { con =>
       val points = scala.Array(
         new PGpoint(0.0, 0.0), new PGpoint(0.0, 5.0), new PGpoint(5.0, 5.0),
         new PGpoint(5.0, -5.0), new PGpoint(-5.0, -5.0), new PGpoint(-5.0, 5.0)
@@ -76,7 +76,7 @@ class GeometricTests extends munit.FunSuite:
       checkReadWrite(con, new PGpath(points, false), "pathval")
     }
 
-    geomFixture(binaryMode).test(s"testPGpolygon ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGpolygon ($binaryMode)".ignore) { con =>
       val points = scala.Array(
         new PGpoint(0.0, 0.0), new PGpoint(0.0, 5.0), new PGpoint(5.0, 5.0),
         new PGpoint(5.0, -5.0), new PGpoint(-5.0, -5.0), new PGpoint(-5.0, 5.0)
@@ -84,7 +84,7 @@ class GeometricTests extends munit.FunSuite:
       checkReadWrite(con, new PGpolygon(points), "polygonval")
     }
 
-    geomFixture(binaryMode).test(s"testPGline ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGline ($binaryMode)".ignore) { con =>
       val columnName = "lineval"
 
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_4) then
@@ -119,6 +119,6 @@ class GeometricTests extends munit.FunSuite:
           checkReadWrite(con, testLine, columnName)
     }
 
-    geomFixture(binaryMode).test(s"testPGpoint ($binaryMode)") { con =>
+    geomFixture(binaryMode).test(s"testPGpoint ($binaryMode)".ignore) { con =>
       checkReadWrite(con, new PGpoint(1.0, 2.0), "pointval")
     }

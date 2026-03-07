@@ -24,7 +24,7 @@ class ConnectionValidTimeoutTests extends munit.FunSuite:
 
   for p <- params do
     test(
-      s"isValidRespectsSmallerTimeout(networkTimeout=${p.networkTimeoutMillis}ms, validationTimeout=${p.validationTimeoutSeconds}s, expectedMax=${p.expectedMaxValidationTimeMillis}ms)"
+      s"isValidRespectsSmallerTimeout(networkTimeout=${p.networkTimeoutMillis}ms, validationTimeout=${p.validationTimeoutSeconds}s, expectedMax=${p.expectedMaxValidationTimeMillis}ms)".ignore
     ) {
       val proxyServer = new StrangeProxyServer(TestUtil.getServer(), TestUtil.getPort().toInt)
       try

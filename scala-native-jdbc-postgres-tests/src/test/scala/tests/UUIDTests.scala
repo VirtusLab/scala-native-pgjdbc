@@ -56,7 +56,7 @@ class UUIDTests extends munit.FunSuite:
     val fix = uuidFixture(params)
     val suffix = s" ($params)"
 
-    fix.test(s"testUUID$suffix") { con =>
+    fix.test(s"testUUID$suffix".ignore) { con =>
       val uuid = UUID.randomUUID()
       val ps = con.prepareStatement("INSERT INTO uuidtest VALUES (?)")
       ps.setObject(1, uuid, Types.OTHER)
@@ -75,7 +75,7 @@ class UUIDTests extends munit.FunSuite:
       stmt.close()
     }
 
-    fix.test(s"testUUIDString$suffix") { con =>
+    fix.test(s"testUUIDString$suffix".ignore) { con =>
       val uuid = "0dcdf03a-058c-4fa3-b210-8385cb6810d5"
       val ps = con.prepareStatement("INSERT INTO uuidtest VALUES (?)")
       ps.setString(1, uuid)

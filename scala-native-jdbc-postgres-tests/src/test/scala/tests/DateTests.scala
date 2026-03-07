@@ -59,7 +59,7 @@ class DateTests extends BaseTest:
     zoneId <- tzIds
     binaryMode <- BinaryMode.values.toList
   do
-    test(s"getDate ($typ, $zoneId, $binaryMode)") {
+    test(s"getDate ($typ, $zoneId, $binaryMode)".ignore) {
       val saveTZ = TimeZone.getDefault
       try
         TimeZone.setDefault(TimeZone.getTimeZone(zoneId))
@@ -109,7 +109,7 @@ class DateTests extends BaseTest:
         TimeZone.setDefault(saveTZ)
     }
 
-    test(s"setDate ($typ, $zoneId, $binaryMode)") {
+    test(s"setDate ($typ, $zoneId, $binaryMode)".ignore) {
       val saveTZ = TimeZone.getDefault
       try
         TimeZone.setDefault(TimeZone.getTimeZone(zoneId))

@@ -17,7 +17,7 @@ class ResultSetRefreshTests extends BaseTest:
       TestUtil.closeDB(c)
   )
 
-  refreshConn.test("refreshRow - with data column that requires escaping") { con =>
+  refreshConn.test("refreshRow - with data column that requires escaping".ignore) { con =>
     TestUtil.execute(con,
       "CREATE TABLE refresh_row_bad_ident (id int PRIMARY KEY, \"1 FROM refresh_row_bad_ident; SELECT 2; SELECT *\" int)")
     TestUtil.execute(con, "INSERT INTO refresh_row_bad_ident (id) VALUES (1), (2), (3)")
@@ -35,7 +35,7 @@ class ResultSetRefreshTests extends BaseTest:
     stmt.close()
   }
 
-  refreshConn.test("refreshRow - with key column that requires escaping") { con =>
+  refreshConn.test("refreshRow - with key column that requires escaping".ignore) { con =>
     TestUtil.execute(con,
       "CREATE TABLE refresh_row_bad_ident (\"my key\" int PRIMARY KEY)")
     TestUtil.execute(con, "INSERT INTO refresh_row_bad_ident VALUES (1), (2), (3)")

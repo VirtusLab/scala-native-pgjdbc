@@ -32,7 +32,7 @@ class ServerPreparedStmtTests extends BaseTest:
   )
 
   // --- testEmptyResults ---
-  spsFixture.test("emptyResults - server-prepared query returning no rows") { con =>
+  spsFixture.test("emptyResults - server-prepared query returning no rows".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = ?")
     setUseServerPrepare(pstmt, true)
     for i <- 0 until 10 do
@@ -44,7 +44,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testPreparedExecuteCount ---
-  spsFixture.test("preparedExecuteCount - server-prepared update returns correct count") { con =>
+  spsFixture.test("preparedExecuteCount - server-prepared update returns correct count".ignore) { con =>
     val pstmt = con.prepareStatement("UPDATE testsps SET id = id + 44")
     setUseServerPrepare(pstmt, true)
     val count = pstmt.executeUpdate()
@@ -53,7 +53,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testPreparedStatementsNoBinds ---
-  spsFixture.test("preparedStatementsNoBinds - server-prepared statement with no parameters") { con =>
+  spsFixture.test("preparedStatementsNoBinds - server-prepared statement with no parameters".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = 2")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -84,7 +84,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testPreparedStatementsWithOneBind ---
-  spsFixture.test("preparedStatementsWithOneBind - server-prepared statement with one parameter") { con =>
+  spsFixture.test("preparedStatementsWithOneBind - server-prepared statement with one parameter".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = ?")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -117,7 +117,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testBooleanObjectBind ---
-  spsFixture.test("booleanObjectBind - bind boolean-as-object with BIT type") { con =>
+  spsFixture.test("booleanObjectBind - bind boolean-as-object with BIT type".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE value = ?")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -130,7 +130,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testBooleanIntegerBind ---
-  spsFixture.test("booleanIntegerBind - bind boolean-as-integer") { con =>
+  spsFixture.test("booleanIntegerBind - bind boolean-as-integer".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = ?")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -143,7 +143,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testBooleanBind ---
-  spsFixture.test("booleanBind - bind native boolean type") { con =>
+  spsFixture.test("booleanBind - bind native boolean type".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE value = ?")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -156,7 +156,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testPreparedStatementsWithBinds ---
-  spsFixture.test("preparedStatementsWithBinds - server-prepared statement with multiple parameters") { con =>
+  spsFixture.test("preparedStatementsWithBinds - server-prepared statement with multiple parameters".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = ? or id = ?")
     setUseServerPrepare(pstmt, true)
     assert(pstmt.unwrap(classOf[PGStatement]).isUseServerPrepare())
@@ -179,7 +179,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testSPSToggle ---
-  spsFixture.test("spsToggle - toggle UseServerPrepare before query execution") { con =>
+  spsFixture.test("spsToggle - toggle UseServerPrepare before query execution".ignore) { con =>
     // Verify we can toggle UseServerPrepare safely before a query is executed.
     val pstmt = con.prepareStatement("SELECT * FROM testsps WHERE id = 2")
     setUseServerPrepare(pstmt, true)
@@ -188,7 +188,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testBytea ---
-  spsFixture.test("bytea - setBytes with server-prepared update") { con =>
+  spsFixture.test("bytea - setBytes with server-prepared update".ignore) { con =>
     // Verify we can use setBytes() with a server-prepared update.
     try
       TestUtil.createTempTable(con, "testsps_bytea", "data bytea")
@@ -202,7 +202,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testCreateTable ---
-  spsFixture.test("createTable - CREATE TABLE with server prepare does not error") { con =>
+  spsFixture.test("createTable - CREATE TABLE with server prepare does not error".ignore) { con =>
     // CREATE TABLE isn't supported by PREPARE; the driver should realize this and
     // still complete without error.
     val pstmt = con.prepareStatement("CREATE TABLE testsps_bad(data int)")
@@ -213,7 +213,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testMultistatement ---
-  spsFixture.test("multistatement - server-prepared multi-statement insert") { con =>
+  spsFixture.test("multistatement - server-prepared multi-statement insert".ignore) { con =>
     // Shouldn't try to PREPARE this one, if we do we get:
     // PREPARE x(int,int) AS INSERT .... $1 ; INSERT ... $2 -- syntax error
     try
@@ -240,7 +240,7 @@ class ServerPreparedStmtTests extends BaseTest:
   }
 
   // --- testTypeChange ---
-  spsFixture.test("typeChange - change parameter type between executions") { con =>
+  spsFixture.test("typeChange - change parameter type between executions".ignore) { con =>
     val pstmt = con.prepareStatement("SELECT CAST (? AS TEXT)")
     setUseServerPrepare(pstmt, true)
 

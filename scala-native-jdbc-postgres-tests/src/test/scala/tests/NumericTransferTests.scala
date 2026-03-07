@@ -24,7 +24,7 @@ class NumericTransferTests extends munit.FunSuite:
   )
 
   for binaryMode <- BinaryMode.values.toList do
-    fixture(binaryMode).test(s"receive100000 (binary=$binaryMode)") { con =>
+    fixture(binaryMode).test(s"receive100000 (binary=$binaryMode)".ignore) { con =>
       val statement = con.createStatement()
       try
         for sign <- List("", "-") do
@@ -43,7 +43,7 @@ class NumericTransferTests extends munit.FunSuite:
     }
 
   for binaryMode <- BinaryMode.values.toList do
-    fixture(binaryMode).test(s"sendReceive100000 (binary=$binaryMode)") { con =>
+    fixture(binaryMode).test(s"sendReceive100000 (binary=$binaryMode)".ignore) { con =>
       val statement = con.prepareStatement("select ?::numeric")
       try
         for sign <- List("", "-") do

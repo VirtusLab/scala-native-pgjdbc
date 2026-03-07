@@ -55,14 +55,14 @@ class LogServerMessagePropertyTests extends munit.FunSuite:
       s"Message must not contain text '$text': $message"
     )
 
-  test("withDefaults") {
+  test("withDefaults".ignore) {
     val props = new Properties()
     val message = testViolatePrimaryKey(props)
     assertMessageContains(message, PRIMARY_KEY_NAME)
     assertMessageContains(message, SECRET_VALUE)
   }
 
-  test("withExplicitlyEnabled") {
+  test("withExplicitlyEnabled".ignore) {
     val props = new Properties()
     props.setProperty(PGProperty.LOG_SERVER_ERROR_DETAIL.getName(), "true")
     val message = testViolatePrimaryKey(props)
@@ -70,7 +70,7 @@ class LogServerMessagePropertyTests extends munit.FunSuite:
     assertMessageContains(message, SECRET_VALUE)
   }
 
-  test("withLogServerErrorDetailDisabled") {
+  test("withLogServerErrorDetailDisabled".ignore) {
     val props = new Properties()
     props.setProperty(PGProperty.LOG_SERVER_ERROR_DETAIL.getName(), "false")
     val message = testViolatePrimaryKey(props)
@@ -79,14 +79,14 @@ class LogServerMessagePropertyTests extends munit.FunSuite:
     assertMessageDoesNotContain(message, SECRET_VALUE)
   }
 
-  test("batchWithDefaults") {
+  test("batchWithDefaults".ignore) {
     val props = new Properties()
     val message = testViolatePrimaryKey(props, batch = true)
     assertMessageContains(message, PRIMARY_KEY_NAME)
     assertMessageContains(message, SECRET_VALUE)
   }
 
-  test("batchExplicitlyEnabled") {
+  test("batchExplicitlyEnabled".ignore) {
     val props = new Properties()
     props.setProperty(PGProperty.LOG_SERVER_ERROR_DETAIL.getName(), "true")
     val message = testViolatePrimaryKey(props, batch = true)
@@ -94,7 +94,7 @@ class LogServerMessagePropertyTests extends munit.FunSuite:
     assertMessageContains(message, SECRET_VALUE)
   }
 
-  test("batchWithLogServerErrorDetailDisabled") {
+  test("batchWithLogServerErrorDetailDisabled".ignore) {
     val props = new Properties()
     props.setProperty(PGProperty.LOG_SERVER_ERROR_DETAIL.getName(), "false")
     val message = testViolatePrimaryKey(props, batch = true)

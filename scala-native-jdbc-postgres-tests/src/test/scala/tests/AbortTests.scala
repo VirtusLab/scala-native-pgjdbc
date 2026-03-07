@@ -15,7 +15,7 @@ class AbortTests extends BaseTest:
   private val SLEEP_SECONDS = 30
   private val SLEEP_MILLISECONDS = SLEEP_SECONDS * 1000
 
-  conn.test("testAbort") { con =>
+  conn.test("testAbort".ignore) { con =>
     val executor = Executors.newFixedThreadPool(2)
     val startTime = System.currentTimeMillis()
 
@@ -54,7 +54,7 @@ class AbortTests extends BaseTest:
     assert(con.isClosed())
   }
 
-  conn.test("testAbortOnClosedConnection") { con =>
+  conn.test("testAbortOnClosedConnection".ignore) { con =>
     con.close()
     try
       con.abort(Executors.newSingleThreadExecutor())
@@ -62,7 +62,7 @@ class AbortTests extends BaseTest:
       case e: SQLException => fail(e.getMessage())
   }
 
-  conn.test("abortWithNullExecutor") { con =>
+  conn.test("abortWithNullExecutor".ignore) { con =>
     intercept[SQLException] {
       con.abort(null)
     }

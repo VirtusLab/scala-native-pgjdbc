@@ -30,7 +30,7 @@ class QueryExecutorTests extends munit.FunSuite:
       s"$message, useBinaryForSend(oid=$oid)"
     )
 
-  conn.test("testBinaryTransferOids") { con =>
+  conn.test("testBinaryTransferOids".ignore) { con =>
     val queryExecutor = con.unwrap(classOf[BaseConnection]).getQueryExecutor
     // get current OIDs (make a copy of them)
     val oidsReceive = new java.util.HashSet(queryExecutor.getBinaryReceiveOids())

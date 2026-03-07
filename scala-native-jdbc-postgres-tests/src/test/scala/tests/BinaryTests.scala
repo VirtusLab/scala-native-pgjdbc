@@ -22,7 +22,7 @@ class BinaryTests extends munit.FunSuite:
   private def getFormat(rs: ResultSet): Int =
     rs.getMetaData().asInstanceOf[PGResultSetMetaData].getFormat(1)
 
-  fixture.test("testPreparedStatement_3") { con =>
+  fixture.test("testPreparedStatement_3".ignore) { con =>
     val stmt = con.prepareStatement("select 1")
     stmt.asInstanceOf[PGStatement].setPrepareThreshold(3)
 
@@ -38,7 +38,7 @@ class BinaryTests extends munit.FunSuite:
     stmt.close()
   }
 
-  fixture.test("testPreparedStatement_1") { con =>
+  fixture.test("testPreparedStatement_1".ignore) { con =>
     val stmt = con.prepareStatement("select 1")
     stmt.asInstanceOf[PGStatement].setPrepareThreshold(1)
 
@@ -54,7 +54,7 @@ class BinaryTests extends munit.FunSuite:
     stmt.close()
   }
 
-  fixture.test("testPreparedStatement_0") { con =>
+  fixture.test("testPreparedStatement_0".ignore) { con =>
     val stmt = con.prepareStatement("select 1")
     stmt.asInstanceOf[PGStatement].setPrepareThreshold(0)
 
@@ -70,7 +70,7 @@ class BinaryTests extends munit.FunSuite:
     stmt.close()
   }
 
-  fixture.test("testPreparedStatement_negative1") { con =>
+  fixture.test("testPreparedStatement_negative1".ignore) { con =>
     val stmt = con.prepareStatement("select 1")
     stmt.asInstanceOf[PGStatement].setPrepareThreshold(-1)
 
@@ -86,7 +86,7 @@ class BinaryTests extends munit.FunSuite:
     stmt.close()
   }
 
-  fixture.test("testReceiveBinary") { con =>
+  fixture.test("testReceiveBinary".ignore) { con =>
     val ps = con.prepareStatement("select ?")
     for i <- 0 until 10 do
       ps.setInt(1, 42 + i)
@@ -97,7 +97,7 @@ class BinaryTests extends munit.FunSuite:
     ps.close()
   }
 
-  fixture.test("testGetMetaDataBeforeExecuteQuery") { con =>
+  fixture.test("testGetMetaDataBeforeExecuteQuery".ignore) { con =>
     val ps = con.prepareStatement("select ?::int8")
     val unwrap = ps.unwrap(classOf[PgStatement])
     unwrap.setPrepareThreshold(-1)

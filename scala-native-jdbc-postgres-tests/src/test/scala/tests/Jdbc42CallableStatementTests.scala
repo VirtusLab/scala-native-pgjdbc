@@ -40,7 +40,7 @@ class Jdbc42CallableStatementTests extends munit.FunSuite:
         TestUtil.closeDB(con)
   )
 
-  connFixture.test("testGetResultSetWithoutArg") { con =>
+  connFixture.test("testGetResultSetWithoutArg".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getResultSetWithoutArg () }")
     try
       con.setAutoCommit(false) // ref cursors only work if auto commit is off
@@ -58,7 +58,7 @@ class Jdbc42CallableStatementTests extends munit.FunSuite:
       con.setAutoCommit(true)
   }
 
-  connFixture.test("testGetResultSetWithoutArgUnsupportedConversion") { con =>
+  connFixture.test("testGetResultSetWithoutArgUnsupportedConversion".ignore) { con =>
     val call = con.prepareCall(func + pkgName + "getResultSetWithoutArg () }")
     try
       con.setAutoCommit(false) // ref cursors only work if auto commit is off
@@ -73,7 +73,7 @@ class Jdbc42CallableStatementTests extends munit.FunSuite:
       con.setAutoCommit(true)
   }
 
-  connFixture.test("testRegisterOutParameter") { con =>
+  connFixture.test("testRegisterOutParameter".ignore) { con =>
     val cs = con.prepareCall("{ ? = call xxxx.yyyy (?,?,?,?)}")
     cs.registerOutParameter(1, Types.REF_CURSOR)
     cs.setLong(2, 1000L)
@@ -82,7 +82,7 @@ class Jdbc42CallableStatementTests extends munit.FunSuite:
     cs.setNull(5, Types.NUMERIC)
   }
 
-  connFixture.test("testRegisterInoutParameter") { con =>
+  connFixture.test("testRegisterInoutParameter".ignore) { con =>
     val cs = con.prepareCall("{call xxxx.yyyy (?)}")
     cs.setNull(1, Types.REF_CURSOR)
     cs.registerOutParameter(1, Types.REF_CURSOR)

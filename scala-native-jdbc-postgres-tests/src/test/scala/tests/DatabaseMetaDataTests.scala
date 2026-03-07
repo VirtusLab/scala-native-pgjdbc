@@ -146,7 +146,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
     val fixture = if mode == BinaryMode.Regular then connFixture else binaryConnFixture
     val suffix = s" ($mode)"
 
-    fixture.test("arrayTypeInfo" + suffix) { f =>
+    fixture.test(("arrayTypeInfo" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       var rs = dbmd.getColumns(null, null, "intarraytable", "a")
@@ -160,7 +160,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       TestUtil.closeQuietly(rs)
     }
 
-    fixture.test("arrayInt4DoubleDim" + suffix) { f =>
+    fixture.test(("arrayInt4DoubleDim" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       var rs = dbmd.getColumns(null, null, "intarraytable", "b")
@@ -172,7 +172,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assertEquals("_int4", rs.getString("TYPE_NAME"))
     }
 
-    fixture.test("customArrayTypeInfo" + suffix) { f =>
+    fixture.test(("customArrayTypeInfo" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       var res = dbmd.getColumns(null, null, "customtable", null)
@@ -204,7 +204,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
           assertEquals("___custom", res.getString("TYPE_NAME"))
     }
 
-    fixture.test("tables_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("tables_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -218,7 +218,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("tables_whenWrongCatalogGetMetaData_expectNoException" + suffix) { f =>
+    fixture.test(("tables_whenWrongCatalogGetMetaData_expectNoException" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -233,7 +233,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("tables" + suffix) { f =>
+    fixture.test(("tables" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -271,7 +271,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assertEquals(Types.TIMESTAMP, rs2.getInt("DATA_TYPE"))
     }
 
-    fixture.test("crossReference_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("crossReference_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       val con1 = TestUtil.openDB()
       try
@@ -293,7 +293,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("crossReference" + suffix) { f =>
+    fixture.test(("crossReference" + suffix).ignore) { f =>
       val con = f.con
       val con1 = TestUtil.openDB()
       try
@@ -344,7 +344,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("foreignKeyActions_whenSchemaArgEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("foreignKeyActions_whenSchemaArgEmpty_expectNoResults" + suffix).ignore) { f =>
       val conn = TestUtil.openDB()
       try
         TestUtil.dropTable(conn, "fkt2")
@@ -372,7 +372,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         conn.close()
     }
 
-    fixture.test("foreignKeyActions" + suffix) { f =>
+    fixture.test(("foreignKeyActions" + suffix).ignore) { f =>
       val conn = TestUtil.openDB()
       try
         TestUtil.dropTable(conn, "fkt2")
@@ -404,7 +404,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         conn.close()
     }
 
-    fixture.test("foreignKeysToUniqueIndexes_whenCatalogAndSchemaArgsEmpty" + suffix) { f =>
+    fixture.test(("foreignKeysToUniqueIndexes_whenCatalogAndSchemaArgsEmpty" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "fkt")
@@ -424,7 +424,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("foreignKeysToUniqueIndexes" + suffix) { f =>
+    fixture.test(("foreignKeysToUniqueIndexes" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "fkt")
@@ -451,7 +451,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("multiColumnForeignKeys_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("multiColumnForeignKeys_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "fkt")
@@ -471,7 +471,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("multiColumnForeignKeys" + suffix) { f =>
+    fixture.test(("multiColumnForeignKeys" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "fkt")
@@ -503,7 +503,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("sameTableForeignKeys_whenSchemaArgEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("sameTableForeignKeys_whenSchemaArgEmpty_expectNoResults" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "person")
@@ -532,7 +532,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("sameTableForeignKeys" + suffix) { f =>
+    fixture.test(("sameTableForeignKeys" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "person")
@@ -586,7 +586,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("foreignKeys_whenSchemaArgNull_expectNoResults" + suffix) { f =>
+    fixture.test(("foreignKeys_whenSchemaArgNull_expectNoResults" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "users")
@@ -617,7 +617,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("foreignKeys" + suffix) { f =>
+    fixture.test(("foreignKeys" + suffix).ignore) { f =>
       val con1 = TestUtil.openDB()
       try
         TestUtil.dropTable(con1, "users")
@@ -677,7 +677,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         con1.close()
     }
 
-    fixture.test("numericPrecision" + suffix) { f =>
+    fixture.test(("numericPrecision" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -687,7 +687,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!rs.next(), "It should have a single column")
     }
 
-    fixture.test("columns" + suffix) { f =>
+    fixture.test(("columns" + suffix).ignore) { f =>
       val con = f.con
       val metadataColumns = Array("TABLE_CAT", "TABLE_SCHEM", "TABLE_NAME", "COLUMN_NAME",
         "DATA_TYPE", "TYPE_NAME", "COLUMN_SIZE", "BUFFER_LENGTH",
@@ -705,7 +705,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("droppedColumns" + suffix) { f =>
+    fixture.test(("droppedColumns" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4))
 
@@ -748,7 +748,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs3.close()
     }
 
-    fixture.test("testGetFunctionColumnsBadCatalog" + suffix) { f =>
+    fixture.test(("testGetFunctionColumnsBadCatalog" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getColumns("nonsensecatalog", null, "sercoltest", null)
@@ -756,7 +756,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("serialColumns" + suffix) { f =>
+    fixture.test(("serialColumns" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getColumns(null, null, "sercoltest", null)
@@ -777,7 +777,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("columnPrivileges" + suffix) { f =>
+    fixture.test(("columnPrivileges" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -789,7 +789,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs2.close()
     }
 
-    fixture.test("tablePrivileges" + suffix) { f =>
+    fixture.test(("tablePrivileges" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -805,7 +805,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         s"Couldn't find SELECT priv on relation metadatatest for ${TestUtil.getUser()}")
     }
 
-    fixture.test("viewPrivileges" + suffix) { f =>
+    fixture.test(("viewPrivileges" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -821,7 +821,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         s"Couldn't find SELECT priv on relation viewtest for ${TestUtil.getUser()}")
     }
 
-    fixture.test("materializedViewPrivileges" + suffix) { f =>
+    fixture.test(("materializedViewPrivileges" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_3))
       TestUtil.createMaterializedView(con, "matviewtest", "SELECT id, quest FROM metadatatest")
@@ -842,7 +842,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         TestUtil.dropMaterializedView(con, "matviewtest")
     }
 
-    fixture.test("noTablePrivileges" + suffix) { f =>
+    fixture.test(("noTablePrivileges" + suffix).ignore) { f =>
       val con = f.con
       val stmt = con.createStatement()
       stmt.execute("REVOKE ALL ON metadatatest FROM PUBLIC")
@@ -852,7 +852,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    fixture.test("primaryKeys" + suffix) { f =>
+    fixture.test(("primaryKeys" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -860,7 +860,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("indexInfo" + suffix) { f =>
+    fixture.test(("indexInfo" + suffix).ignore) { f =>
       val con = f.con
       val stmt = con.createStatement()
       stmt.execute("create index idx_id on metadatatest (id)")
@@ -915,7 +915,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("indexInfoColumnOrder" + suffix) { f =>
+    fixture.test(("indexInfoColumnOrder" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -954,7 +954,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs2.close()
     }
 
-    fixture.test("indexInfoColumnCase" + suffix) { f =>
+    fixture.test(("indexInfoColumnCase" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -969,13 +969,13 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("notNullDomainColumn_whenCatalogAndSchemaAndColumnNameArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("notNullDomainColumn_whenCatalogAndSchemaAndColumnNameArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns("", "", "domaintable", "")
       assert(!rs.next())
     }
 
-    fixture.test("notNullDomainColumn" + suffix) { f =>
+    fixture.test(("notNullDomainColumn" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns(null, null, "domaintable", null)
       assert(rs.next())
@@ -986,13 +986,13 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    fixture.test("domainColumnSize_whenCatalogAndSchemaAndColumnNameArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("domainColumnSize_whenCatalogAndSchemaAndColumnNameArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns("", "", "domaintable", "")
       assert(!rs.next())
     }
 
-    fixture.test("domainColumnSize" + suffix) { f =>
+    fixture.test(("domainColumnSize" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns(null, null, "domaintable", null)
       assert(rs.next())
@@ -1007,7 +1007,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assertEquals(3, rs.getInt("DECIMAL_DIGITS"))
     }
 
-    fixture.test("ascDescIndexInfo" + suffix) { f =>
+    fixture.test(("ascDescIndexInfo" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_3))
 
@@ -1029,7 +1029,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assertEquals("D", rs.getString("ASC_OR_DESC"))
     }
 
-    fixture.test("partialIndexInfo" + suffix) { f =>
+    fixture.test(("partialIndexInfo" + suffix).ignore) { f =>
       val con = f.con
       val stmt = con.createStatement()
       stmt.execute("create index idx_p_name_id on metadatatest (name) where id > 5")
@@ -1048,7 +1048,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("remarkIndexInfo" + suffix) { f =>
+    fixture.test(("remarkIndexInfo" + suffix).ignore) { f =>
       val con = f.con
       val stmt = con.createStatement()
       stmt.execute("create index idx_name on metadatatest (name)")
@@ -1067,7 +1067,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("tableTypes" + suffix) { f =>
+    fixture.test(("tableTypes" + suffix).ignore) { f =>
       val con = f.con
       val expectedTableTypes = new ArrayList[String](Arrays.asList("FOREIGN TABLE", "INDEX", "PARTITIONED INDEX",
         "MATERIALIZED VIEW", "PARTITIONED TABLE", "SEQUENCE", "SYSTEM INDEX", "SYSTEM TABLE", "SYSTEM TOAST INDEX",
@@ -1089,7 +1089,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         "The table types received from DatabaseMetaData should match the 18 expected types")
     }
 
-    fixture.test("funcWithoutNames" + suffix) { f =>
+    fixture.test(("funcWithoutNames" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -1114,7 +1114,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("funcWithNames" + suffix) { f =>
+    fixture.test(("funcWithNames" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getProcedureColumns(null, null, "f2", null)
@@ -1132,7 +1132,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("funcWithDirection" + suffix) { f =>
+    fixture.test(("funcWithDirection" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getProcedureColumns(null, null, "f3", null)
@@ -1155,7 +1155,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("funcReturningComposite" + suffix) { f =>
+    fixture.test(("funcReturningComposite" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getProcedureColumns(null, null, "f4", null)
@@ -1194,7 +1194,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("funcReturningTable" + suffix) { f =>
+    fixture.test(("funcReturningTable" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4))
       val dbmd = con.getMetaData()
@@ -1211,7 +1211,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("versionColumns" + suffix) { f =>
+    fixture.test(("versionColumns" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -1219,7 +1219,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("bestRowIdentifier" + suffix) { f =>
+    fixture.test(("bestRowIdentifier" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -1231,7 +1231,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs2.close()
     }
 
-    fixture.test("procedures" + suffix) { f =>
+    fixture.test(("procedures" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -1239,7 +1239,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("catalogs" + suffix) { f =>
+    fixture.test(("catalogs" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getCatalogs()
@@ -1255,7 +1255,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assertEquals(sortedCatalogs, catalogs)
     }
 
-    fixture.test("schemas" + suffix) { f =>
+    fixture.test(("schemas" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       assert(dbmd != null)
@@ -1280,7 +1280,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!foundEmpty)
     }
 
-    fixture.test("escaping" + suffix) { f =>
+    fixture.test(("escaping" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_2))
       val dbmd = con.getMetaData()
@@ -1292,7 +1292,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    fixture.test("searchStringEscape" + suffix) { f =>
+    fixture.test(("searchStringEscape" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val pattern = dbmd.getSearchStringEscape() + "_"
@@ -1307,7 +1307,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       pstmt.close()
     }
 
-    fixture.test("getUDTQualified" + suffix) { f =>
+    fixture.test(("getUDTQualified" + suffix).ignore) { f =>
       val con = f.con
       var stmt: Statement = null
       try
@@ -1338,7 +1338,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("getUDT1" + suffix) { f =>
+    fixture.test(("getUDT1" + suffix).ignore) { f =>
       val con = f.con
       try
         val stmt = con.createStatement()
@@ -1363,7 +1363,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("getUDT2" + suffix) { f =>
+    fixture.test(("getUDT2" + suffix).ignore) { f =>
       val con = f.con
       try
         val stmt = con.createStatement()
@@ -1388,7 +1388,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("getUDT3" + suffix) { f =>
+    fixture.test(("getUDT3" + suffix).ignore) { f =>
       val con = f.con
       try
         val stmt = con.createStatement()
@@ -1413,7 +1413,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("getUDT4" + suffix) { f =>
+    fixture.test(("getUDT4" + suffix).ignore) { f =>
       val con = f.con
       try
         val stmt = con.createStatement()
@@ -1435,7 +1435,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("getUDT5" + suffix) { f =>
+    fixture.test(("getUDT5" + suffix).ignore) { f =>
       val con = f.con
       try
         val stmt = con.createStatement()
@@ -1458,7 +1458,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         catch case _: Exception => ()
     }
 
-    fixture.test("types" + suffix) { f =>
+    fixture.test(("types" + suffix).ignore) { f =>
       val con = f.con
       val stringTypeList = new ArrayList[String]()
       stringTypeList.addAll(Arrays.asList("bit", "bool", "box", "bytea", "char", "cidr", "circle",
@@ -1488,7 +1488,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         assert(types.contains(typeName))
     }
 
-    fixture.test("typeInfoSigned" + suffix) { f =>
+    fixture.test(("typeInfoSigned" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getTypeInfo()
@@ -1501,7 +1501,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
           assert(rs.getBoolean("UNSIGNED_ATTRIBUTE"))
     }
 
-    fixture.test("typeInfoQuoting" + suffix) { f =>
+    fixture.test(("typeInfoQuoting" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val rs = dbmd.getTypeInfo()
@@ -1513,13 +1513,13 @@ class DatabaseMetaDataTests extends munit.FunSuite:
           assertEquals("'", rs.getString("LITERAL_SUFFIX"))
     }
 
-    fixture.test("informationAboutArrayTypes_whenCatalogSchemaColumnNamePatternArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("informationAboutArrayTypes_whenCatalogSchemaColumnNamePatternArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns("", "", "arraytable", "")
       assert(!rs.next())
     }
 
-    fixture.test("informationAboutArrayTypes" + suffix) { f =>
+    fixture.test(("informationAboutArrayTypes" + suffix).ignore) { f =>
       val dbmd = f.con.getMetaData()
       val rs = dbmd.getColumns(null, null, "arraytable", null)
       assert(rs.next())
@@ -1532,7 +1532,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    fixture.test("primaryKeysWithIncludeColumns_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("primaryKeysWithIncludeColumns_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       val tableName = "pk_include_column"
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
@@ -1541,7 +1541,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         assert(!rs.next())
     }
 
-    fixture.test("primaryKeysWithIncludeColumns" + suffix) { f =>
+    fixture.test(("primaryKeysWithIncludeColumns" + suffix).ignore) { f =>
       val con = f.con
       val tableName = "pk_include_column"
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
@@ -1558,7 +1558,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         assert(!rs.next())
     }
 
-    fixture.test("partitionedTablesIndex_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("partitionedTablesIndex_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
         val stmt = con.createStatement()
@@ -1572,7 +1572,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("partitionedTablesIndex" + suffix) { f =>
+    fixture.test(("partitionedTablesIndex" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
         val stmt = con.createStatement()
@@ -1587,7 +1587,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("partitionedTables_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("partitionedTables_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
         val stmt = con.createStatement()
@@ -1604,7 +1604,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("partitionedTables" + suffix) { f =>
+    fixture.test(("partitionedTables" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v11) then
         val stmt = con.createStatement()
@@ -1623,7 +1623,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("identityColumns_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix) { f =>
+    fixture.test(("identityColumns_whenCatalogAndSchemaArgsEmpty_expectNoResults" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v10) then
         val stmt = con.createStatement()
@@ -1637,7 +1637,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("identityColumns" + suffix) { f =>
+    fixture.test(("identityColumns" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v10) then
         val stmt = con.createStatement()
@@ -1653,7 +1653,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test("generatedColumns" + suffix) { f =>
+    fixture.test(("generatedColumns" + suffix).ignore) { f =>
       val con = f.con
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v12) then
         val dbmd = con.getMetaData()
@@ -1663,7 +1663,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         assert(rs.getBoolean("IS_GENERATEDCOLUMN"))
     }
 
-    fixture.test("getSQLKeywords" + suffix) { f =>
+    fixture.test(("getSQLKeywords" + suffix).ignore) { f =>
       val con = f.con
       val dbmd = con.getMetaData()
       val keywords = dbmd.getSQLKeywords()
@@ -1730,7 +1730,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
         assert(returnedSet.contains("reindex"), "reindex should be in keywords")
     }
 
-    fixture.test("functionColumns" + suffix) { f =>
+    fixture.test(("functionColumns" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4))
 
@@ -1792,7 +1792,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       rs.close()
     }
 
-    fixture.test("smallSerialColumns" + suffix) { f =>
+    fixture.test(("smallSerialColumns" + suffix).ignore) { f =>
       val con = f.con
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_2))
       TestUtil.dropTable(con, "smallserial_test")
@@ -1813,7 +1813,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       TestUtil.dropTable(con, "smallserial_test")
     }
 
-    fixture.test("smallSerialSequenceLikeColumns" + suffix) { f =>
+    fixture.test(("smallSerialSequenceLikeColumns" + suffix).ignore) { f =>
       val con = f.con
       val stmt = con.createStatement()
       TestUtil.dropTable(con, "smallserial_test")
@@ -1843,7 +1843,7 @@ class DatabaseMetaDataTests extends munit.FunSuite:
       stmt.close()
     }
 
-    fixture.test("upperCaseMetaDataLabels" + suffix) { f =>
+    fixture.test(("upperCaseMetaDataLabels" + suffix).ignore) { f =>
       val con = f.con
       val rs = con.getMetaData().getTables(null, null, null, null)
       val rsmd = rs.getMetaData()

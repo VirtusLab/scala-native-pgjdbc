@@ -20,7 +20,7 @@ class SearchPathLookupTests extends BaseTest:
 
   // This usecase is most common: the object we are searching for is in the
   // current_schema (the first schema in the search_path).
-  fixture.test("searchPath - normal lookup in current_schema") { con =>
+  fixture.test("searchPath - normal lookup in current_schema".ignore) { con =>
     val stmt = con.createStatement()
     try
       TestUtil.createSchema(con, "first_schema")
@@ -49,7 +49,7 @@ class SearchPathLookupTests extends BaseTest:
   // This usecase is for situations when an object is located in a schema that
   // is in the search_path but not in the current_schema, e.g. public or a
   // utility schema.
-  fixture.test("searchPath - hidden lookup in non-current schema on search_path") { con =>
+  fixture.test("searchPath - hidden lookup in non-current schema on search_path".ignore) { con =>
     val stmt = con.createStatement()
     try
       TestUtil.createSchema(con, "first_schema")
@@ -77,7 +77,7 @@ class SearchPathLookupTests extends BaseTest:
 
   // Backwards-compatible lookup: when search_path is not explicitly set,
   // falls back to pg_type catalog lookup.
-  fixture.test("searchPath - backwards compatible lookup without explicit search_path") { con =>
+  fixture.test("searchPath - backwards compatible lookup without explicit search_path".ignore) { con =>
     val stmt = con.createStatement()
     try
       TestUtil.createSchema(con, "first_schema")
