@@ -3,18 +3,19 @@ package tests
 import java.sql.*
 import java.util.{Calendar, TimeZone}
 
-/**
- * Ported from pgjdbc's TimeTest.java.
- *
- * Tests time type handling via ResultSet and PreparedStatement.
- */
+/** Ported from pgjdbc's TimeTest.java.
+  *
+  * Tests time type handling via ResultSet and PreparedStatement.
+  */
 class TimeTests extends BaseTest:
 
   private def extractMillis(time: Long): Long =
     if time >= 0 then time % 1000 else time % 1000 + 1000
 
   private def makeTime(h: Int, m: Int, s: Int): Time =
-    Time.valueOf(s"${TestUtil.fix(h, 2)}:${TestUtil.fix(m, 2)}:${TestUtil.fix(s, 2)}")
+    Time.valueOf(
+      s"${TestUtil.fix(h, 2)}:${TestUtil.fix(m, 2)}:${TestUtil.fix(s, 2)}"
+    )
 
   private val tableFixture = FunFixture[Connection](
     setup = { _ =>
@@ -28,7 +29,9 @@ class TimeTests extends BaseTest:
     }
   )
 
-  /** Helper — verifies expected time values in the db. If testSetTime is true, checks extra TZ rows. */
+  /** Helper — verifies expected time values in the db. If testSetTime is true,
+    * checks extra TZ rows.
+    */
   private def timeTest(con: Connection, testSetTime: Boolean): Unit =
     val st = con.createStatement()
     val rs = st.executeQuery(TestUtil.selectSQL("testtime", "tm"))
@@ -79,36 +82,62 @@ class TimeTests extends BaseTest:
       t = rs.getTime(1)
       assertNotEquals(t, null)
       var tmpTime = Time.valueOf("05:01:02")
-      val localOffset1 = Calendar.getInstance().getTimeZone.getOffset(tmpTime.getTime)
+      val localOffset1 =
+        Calendar.getInstance().getTimeZone.getOffset(tmpTime.getTime)
       val timeOffset1 = 3 * 60 * 60 * 1000
       tmpTime.setTime(tmpTime.getTime + timeOffset1 + localOffset1)
-      assertEquals(makeTime(tmpTime.getHours, tmpTime.getMinutes, tmpTime.getSeconds), t)
+      assertEquals(
+        makeTime(tmpTime.getHours, tmpTime.getMinutes, tmpTime.getSeconds),
+        t
+      )
 
       assert(rs.next())
       t = rs.getTime(1)
       assertNotEquals(t, null)
       tmpTime = Time.valueOf("23:59:59")
-      val localOffset2 = Calendar.getInstance().getTimeZone.getOffset(tmpTime.getTime)
+      val localOffset2 =
+        Calendar.getInstance().getTimeZone.getOffset(tmpTime.getTime)
       val timeOffset2 = -11 * 60 * 60 * 1000
       tmpTime.setTime(tmpTime.getTime + timeOffset2 + localOffset2)
-      assertEquals(makeTime(tmpTime.getHours, tmpTime.getMinutes, tmpTime.getSeconds), t)
+      assertEquals(
+        makeTime(tmpTime.getHours, tmpTime.getMinutes, tmpTime.getSeconds),
+        t
+      )
 
     assert(!rs.next())
 
     rs.close()
 
-  tableFixture.test("getTimeZone".ignore) { con =>
+  tableFixture.test("getTimeZone") { con =>
     val midnight = new Time(0, 0, 0)
     val stmt = con.createStatement()
     val cal = Calendar.getInstance()
     cal.setTimeZone(TimeZone.getTimeZone("GMT"))
 
-    val localOffset = Calendar.getInstance().getTimeZone.getOffset(midnight.getTime)
+    val localOffset =
+      Calendar.getInstance().getTimeZone.getOffset(midnight.getTime)
 
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'00:00:00','00:00:00'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'00:00:00.1','00:00:00.01'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime",
-      "CAST(CAST(now() AS timestamp without time zone) AS time),now()")))
+    assertEquals(
+      1,
+      stmt.executeUpdate(
+        TestUtil.insertSQL("testtime", "'00:00:00','00:00:00'")
+      )
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(
+        TestUtil.insertSQL("testtime", "'00:00:00.1','00:00:00.01'")
+      )
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(
+        TestUtil.insertSQL(
+          "testtime",
+          "CAST(CAST(now() AS timestamp without time zone) AS time),now()"
+        )
+      )
+    )
 
     val rs = stmt.executeQuery(TestUtil.selectSQL("testtime", "tm,tz"))
     assertNotEquals(rs, null)
@@ -163,17 +192,41 @@ class TimeTests extends BaseTest:
     stmt.close()
   }
 
-  tableFixture.test("getTime".ignore) { con =>
+  tableFixture.test("getTime") { con =>
     val stmt = con.createStatement()
 
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'01:02:03'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'23:59:59'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'12:00:00'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'05:15:21'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'16:21:51'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'12:15:12'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'22:12:01'")))
-    assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'08:46:44'")))
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'01:02:03'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'23:59:59'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'12:00:00'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'05:15:21'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'16:21:51'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'12:15:12'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'22:12:01'"))
+    )
+    assertEquals(
+      1,
+      stmt.executeUpdate(TestUtil.insertSQL("testtime", "'08:46:44'"))
+    )
 
     timeTest(con, testSetTime = false)
 
@@ -181,7 +234,7 @@ class TimeTests extends BaseTest:
     stmt.close()
   }
 
-  tableFixture.test("setTime".ignore) { con =>
+  tableFixture.test("setTime") { con =>
     val ps = con.prepareStatement(TestUtil.insertSQL("testtime", "?"))
     val stmt = con.createStatement()
 

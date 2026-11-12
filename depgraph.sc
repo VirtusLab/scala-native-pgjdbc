@@ -87,11 +87,28 @@ def findSamePackageDeps(f: JavaFile): Set[String] =
     if pattern.findFirstIn(f.body).isDefined then Some(fqcn) else None
   .toSet
 
-// Build adjacency list: fqcn -> set of fqcn dependencies (imports + same-package refs)
+// Find cross-package FQN references in file body (e.g. org.postgresql.jdbc.PgConnection used without import)
+val fqcnPattern = "org\\.postgresql\\.[a-zA-Z_][a-zA-Z0-9_.]*".r
+def findFqcnBodyDeps(f: JavaFile): Set[String] =
+  fqcnPattern.findAllIn(f.body).flatMap: ref =>
+    // Try exact match first, then strip trailing segments (could be method/field access)
+    var candidate = ref
+    var found = Set.empty[String]
+    while candidate.nonEmpty && found.isEmpty do
+      if byFqcn.contains(candidate) then
+        found = Set(candidate)
+      else
+        val lastDot = candidate.lastIndexOf('.')
+        candidate = if lastDot > 0 then candidate.substring(0, lastDot) else ""
+    found
+  .toSet
+
+// Build adjacency list: fqcn -> set of fqcn dependencies (imports + same-package refs + FQN body refs)
 val graph = parsed.map: f =>
   val importDeps = f.imports.flatMap(resolve)
   val samePackageDeps = findSamePackageDeps(f)
-  val deps = (importDeps ++ samePackageDeps) - f.fqcn // remove self-deps
+  val fqcnBodyDeps = findFqcnBodyDeps(f)
+  val deps = (importDeps ++ samePackageDeps ++ fqcnBodyDeps) - f.fqcn // remove self-deps
   f.fqcn -> deps
 
 // Print the graph

@@ -15,7 +15,11 @@ class QuotationTests extends munit.FunSuite:
 
     override def toString: String = quote
 
-  private case class TestCase(quoteStyle: QuoteStyle, expected: String, expr: String)
+  private case class TestCase(
+      quoteStyle: QuoteStyle,
+      expected: String,
+      expr: String
+  )
 
   private def generateTestData(): Seq[TestCase] =
     val prefixes = Seq(
@@ -38,10 +42,8 @@ class QuotationTests extends munit.FunSuite:
     garbageValues += "--"
     garbageValues += "/*"
     garbageValues += "*/"
-    for qs <- QuoteStyle.values do
-      garbageValues += qs.toString
-    for ch <- 'a' to 'z' do
-      garbageValues += ch.toString
+    for qs <- QuoteStyle.values do garbageValues += qs.toString
+    for ch <- 'a' to 'z' do garbageValues += ch.toString
 
     val ids = scala.collection.mutable.ArrayBuffer[TestCase]()
 
@@ -55,10 +57,12 @@ class QuotationTests extends munit.FunSuite:
           if quoteStyle == QuoteStyle.SIMPLE then
             quoted = quoted.replace("'", "''")
           quoted = quoteStyle.toString + quoted + quoteStyle.toString
-          if quoted.endsWith("$$$") && quoteStyle == QuoteStyle.DOLLAR_NOTAG then
+          if quoted.endsWith("$$$") && quoteStyle == QuoteStyle.DOLLAR_NOTAG
+          then
             // $$$a$$$ is parsed like $$ $a $$ $ -> thus we skip this test
             () // skip, but continue loop
-          else if quoteStyle != QuoteStyle.SIMPLE && garbage == quoteStyle.toString then
+          else if quoteStyle != QuoteStyle.SIMPLE && garbage == quoteStyle.toString
+          then
             // $a$$a$$a$ is not valid
             () // skip
           else
@@ -69,10 +73,8 @@ class QuotationTests extends munit.FunSuite:
 
           if unquoted.length == 1 then
             val ch = unquoted.charAt(0)
-            if ch >= 'a' && ch <= 'z' then
-              continue_ = false
-          if continue_ then
-            unquoted += garbage
+            if ch >= 'a' && ch <= 'z' then continue_ = false
+          if continue_ then unquoted += garbage
           i += 1
         end while
 
@@ -87,7 +89,9 @@ class QuotationTests extends munit.FunSuite:
     )
 
     // --- quotedString ---
-    conn.test(s"quotedString - all quotation styles parse correctly (${binaryMode})".ignore) { con =>
+    conn.test(
+      s"quotedString - all quotation styles parse correctly (${binaryMode})"
+    ) { con =>
       var passed = 0
       var errors = 0
       for tc <- testData do
@@ -109,7 +113,9 @@ class QuotationTests extends munit.FunSuite:
     }
 
     // --- bindInTheMiddle ---
-    conn.test(s"bindInTheMiddle - bind parameters work with quoted strings (${binaryMode})".ignore) { con =>
+    conn.test(
+      s"bindInTheMiddle - bind parameters work with quoted strings (${binaryMode})"
+    ) { con =>
       var passed = 0
       var errors = 0
       for tc <- testData do
@@ -120,8 +126,16 @@ class QuotationTests extends munit.FunSuite:
           rs.next()
           val val1 = rs.getString(1)
           val val3 = rs.getString(3)
-          assertEquals(val1, tc.expected, s"Column 1 failed for expr: ${tc.expr}")
-          assertEquals(val3, tc.expected, s"Column 3 failed for expr: ${tc.expr}")
+          assertEquals(
+            val1,
+            tc.expected,
+            s"Column 1 failed for expr: ${tc.expr}"
+          )
+          assertEquals(
+            val3,
+            tc.expected,
+            s"Column 3 failed for expr: ${tc.expr}"
+          )
           passed += 1
           rs.close()
           ps.close()

@@ -1,0 +1,292 @@
+# pgjdbc Migration Database
+# source_path	scala_path	status	package	last_updated	notes	wave
+Driver.java		not_started		2026-04-07		5.7f
+PGConnection.java		done		2026-04-07	auto-detected by detect-ported.sh	5.3
+PGEnvironment.java		done		2026-04-07	ported wave 5.2	5.2
+PGNotification.java		done		2026-04-07	auto-detected by detect-ported.sh	0
+PGProperty.java		done		2026-04-07	auto-detected by detect-ported.sh	5.2
+PGRefCursorResultSet.java		not_started		2026-04-07		
+PGResultSetMetaData.java		not_started		2026-04-07		5.7f
+PGStatement.java		done		2026-04-07	auto-detected by detect-ported.sh	5.7
+copy/CopyDual.java		done	copy	2026-04-07	ported wave 5.6g	5.6g
+copy/CopyIn.java		done	copy	2026-04-07	ported wave 5.2	5.2
+copy/CopyManager.java		done	copy	2026-04-07	ported wave 5.6g	5.6g
+copy/CopyOperation.java		done	copy	2026-04-07	ported wave 5.2	5.2
+copy/CopyOut.java		done	copy	2026-04-07	ported wave 5.2	5.2
+copy/PGCopyInputStream.java		done	copy	2026-04-07	ported wave 5.6g	5.6g
+copy/PGCopyOutputStream.java		done	copy	2026-04-07	ported wave 5.6g	5.6g
+core/AsciiStringInterner.java		done	core	2026-04-07	auto-detected by detect-ported.sh	
+core/BaseConnection.java		done	core	2026-04-07	ported wave 5.2	5.2
+core/BaseQueryKey.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/BaseStatement.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/CachedQuery.java		done	core	2026-04-07	ported wave 5.0	5.0
+core/CachedQueryCreateAction.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/CallableQueryKey.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/CommandCompleteParser.java		not_started	core	2026-04-07		
+core/ConnectionFactory.java		done	core	2026-04-08	libpq-backed, delegates to ConnectionFactoryImpl	5.6j
+core/Encoding.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/EncodingPredictor.java		done	core	2026-04-07	auto-detected by detect-ported.sh	
+core/Field.java		done	core	2026-04-08	full port: all getters/setters, identity-sentinel pgType via ne/eq, metadata/sqlType/pgType, upperCaseLabel	5.4
+core/FixedLengthOutputStream.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/JavaVersion.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/JdbcCallParseInfo.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/NativeQuery.java		done	core	2026-04-07	ported wave 5.1	5.1
+core/Notification.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/Oid.java		done	core	2026-04-07	ported wave 5.4	5.4
+core/PGBindException.java		not_started	core	2026-04-07		
+core/PGStream.java		done	core	2026-04-07	stub - libpq handles wire protocol	4
+core/ParameterList.java		done	core	2026-04-07	ported wave 5.0	5.0
+core/Parser.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/PgMessageType.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/ProtocolVersion.java		done	core	2026-04-07	ported wave 3	3
+core/Provider.java		done	core	2026-04-07	ported wave 5.2	5.2
+core/Query.java		done	core	2026-04-07	ported wave 5.0	5.0
+core/QueryExecutor.java		done	core	2026-04-07	ported wave 5.2	5.2
+core/QueryExecutorBase.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/QueryExecutorCloseAction.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/QueryWithReturningColumnsKey.java		done	core	2026-04-07	ported wave 5.3	5.3
+core/ReplicationProtocol.java		done	core	2026-04-07	forward declaration / stub	5.6
+core/ResultCursor.java		done	core	2026-04-07	ported wave 5.2	5.2
+core/ResultHandler.java		done	core	2026-04-07	forward declaration / stub	5.4
+core/ResultHandlerBase.java		done	core	2026-04-07	ported wave 5.5	5.5
+core/ResultHandlerDelegate.java		done	core	2026-04-07	ported wave 5.4	5.4
+core/ServerVersion.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/SetupQueryRunner.java		done	core	2026-04-08	converted to Scala object	5.6j
+core/SocketFactoryFactory.java		done	core	2026-04-08	libpq handles sockets, custom factories unsupported	5.6j
+core/SqlCommand.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/SqlCommandType.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/TransactionState.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/Tuple.java		done	core	2026-04-07	auto-detected by detect-ported.sh	0
+core/TypeInfo.java		done	core	2026-04-07	ported wave 2	2
+core/Utils.java		done	core	2026-04-07	ported wave 3	3
+core/Version.java		done	core	2026-04-07	auto-detected by detect-ported.sh	5.7
+core/VisibleBufferedInputStream.java		not_started	core	2026-04-07		
+core/v3/AuthenticationPluginManager.java		done	core.v3	2026-04-08	custom plugins unsupported, default password auth works	5.6j
+core/v3/BatchedQuery.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/ChannelBinding.java		done	core.v3	2026-04-08	converted to Scala 3 enum	5.6j
+core/v3/CompositeParameterList.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/CompositeQuery.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/ConnectionFactoryImpl.java		done	core.v3	2026-04-08	libpq-backed, simplified connection establishment	5.6j
+core/v3/CopyDualImpl.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/CopyInImpl.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/CopyOperationImpl.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/CopyOutImpl.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/DefaultSqlSerializationContext.java		done	core.v3	2026-04-07	auto-detected by detect-ported.sh	5.6
+core/v3/DescribeRequest.java		not_started	core.v3	2026-04-07		
+core/v3/ExecuteRequest.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/Portal.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/QueryExecutorImpl.java		done	core.v3	2026-04-08	libpq-backed; readStartupMessages() pulls server_version/standard_conforming_strings/TimeZone/integer_datetimes/application_name/client_encoding/backendPID from libpq	5.6j
+core/v3/ScramAuthenticator.java		done	core.v3	2026-04-08	libpq handles SCRAM auth, stub implementation	5.6j
+core/v3/SimpleParameterList.java		done	core.v3	2026-04-08	converted to Scala	5.6j
+core/v3/SimpleQuery.java		done	core.v3	2026-04-08	pulled forward from wave 5.7, needed by wave 5.6j types	5.7f
+core/v3/SqlSerializationContext.java		done	core.v3	2026-04-07	auto-detected by detect-ported.sh	0
+core/v3/TypeTransferModeRegistry.java		done	core.v3	2026-04-07	forward declaration / stub	5.6
+core/v3/V3ParameterList.java		done	core.v3	2026-04-08	converted to Scala trait	5.6j
+core/v3/adaptivefetch/AdaptiveFetchCache.java		done	core.v3.adaptivefetch	2026-04-07	ported wave 5.2	5.2
+core/v3/adaptivefetch/AdaptiveFetchCacheEntry.java		done	core.v3.adaptivefetch	2026-04-07	ported wave 5.2	5.2
+core/v3/replication/V3PGReplicationStream.java		done	core.v3.replication	2026-04-08	converted to Scala	5.6j
+core/v3/replication/V3ReplicationProtocol.java		done	core.v3.replication	2026-04-08	converted to Scala, libpq socket timeout adapted	5.6j
+ds/PGConnectionPoolDataSource.java		done	ds	2026-04-07	ported wave 5.3	5.3
+ds/PGPooledConnection.java		done	ds	2026-04-09		5.7d
+ds/PGPoolingDataSource.java		done	ds	2026-04-09		5.7d
+ds/PGSimpleDataSource.java		done	ds	2026-04-09		5.7d
+ds/common/BaseDataSource.java		done	ds.common	2026-04-07	ported wave 5.3	5.3
+ds/common/PGObjectFactory.java		done	ds.common	2026-04-09		5.7d
+fastpath/Fastpath.java		done	fastpath	2026-04-07	ported wave 5.6i	5.6i
+fastpath/FastpathArg.java		done	fastpath	2026-04-07	ported wave 5.6i	5.6i
+geometric/PGbox.java		done	geometric	2026-04-09		5.7b
+geometric/PGcircle.java		done	geometric	2026-04-09		5.7b
+geometric/PGline.java		done	geometric	2026-04-09		5.7b
+geometric/PGlseg.java		done	geometric	2026-04-09		5.7b
+geometric/PGpath.java		done	geometric	2026-04-09		5.7b
+geometric/PGpoint.java		done	geometric	2026-04-09		5.7b
+geometric/PGpolygon.java		done	geometric	2026-04-09		5.7b
+gss/GSSCallbackHandler.java		done	gss	2026-04-07	ported wave 5.6c	5.6c
+gss/GSSInputStream.java		not_started	gss	2026-04-07		
+gss/GSSOutputStream.java		done	gss	2026-04-07	ported wave 5.6c	5.6c
+gss/GssAction.java		done	gss	2026-04-07	ported wave 5.6c	5.6c
+gss/GssEncAction.java		done	gss	2026-04-07	ported wave 5.6c	5.6c
+gss/MakeGSS.java		done	gss	2026-04-07	ported wave 5.6c	5.6c
+hostchooser/CandidateHost.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+hostchooser/GlobalHostStatusTracker.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+hostchooser/HostChooser.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+hostchooser/HostChooserFactory.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+hostchooser/HostRequirement.java		done	hostchooser	2026-04-07	auto-detected by detect-ported.sh	0
+hostchooser/HostStatus.java		done	hostchooser	2026-04-07	auto-detected by detect-ported.sh	5.6
+hostchooser/MultiHostChooser.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+hostchooser/SingleHostChooser.java		done	hostchooser	2026-04-07	ported wave 5.6b	5.6b
+jdbc/AbstractBlobClob.java		done	jdbc	2026-04-07	ported wave 5.6i	5.6i
+jdbc/ArrayDecoding.java		done	jdbc	2026-04-09		5.7e
+jdbc/ArrayEncoding.java		done	jdbc	2026-04-09		5.7e
+jdbc/AutoSave.java		done	jdbc	2026-04-07	auto-detected by detect-ported.sh	0
+jdbc/BatchResultHandler.java		done	jdbc	2026-04-07	forward declaration / stub	5.7
+jdbc/BooleanTypeUtil.java		done	jdbc	2026-04-09		5.7e
+jdbc/CallableBatchResultHandler.java		done	jdbc	2026-04-09		5.7e
+jdbc/EscapeSyntaxCallMode.java		done	jdbc	2026-04-07	forward declaration / stub	5.3
+jdbc/EscapedFunctions.java		done	jdbc	2026-04-09		5.7e
+jdbc/EscapedFunctions2.java		done	jdbc	2026-04-09		5.7e
+jdbc/FieldMetadata.java		done	jdbc	2026-04-07	auto-detected by detect-ported.sh	1
+jdbc/GSSEncMode.java		done	jdbc	2026-04-07	ported wave 5.2	5.2
+jdbc/PSQLSavepoint.java		not_started	jdbc	2026-04-07		
+jdbc/PSQLWarningWrapper.java		not_started	jdbc	2026-04-07		
+jdbc/PgArray.java		not_started	jdbc	2026-04-09	stale DB entry — only forward-decl exists, full impl in 5.7f	5.6i
+jdbc/PgBlob.java		done	jdbc	2026-04-07	ported wave 5.6i	5.6i
+jdbc/PgCallableStatement.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgClob.java		done	jdbc	2026-04-07	ported wave 5.6i	5.6i
+jdbc/PgConnection.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgConnectionCleaningAction.java		not_started	jdbc	2026-04-07		
+jdbc/PgDatabaseMetaData.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgParameterMetaData.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgPreparedStatement.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgResultSet.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgResultSetMetaData.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgSQLXML.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PgStatement.java		not_started	jdbc	2026-04-07		5.7f
+jdbc/PreferQueryMode.java		done	jdbc	2026-04-07	auto-detected by detect-ported.sh	5
+jdbc/QueryExecutorTimeZoneProvider.java		done	jdbc	2026-04-07	ported wave 5.2	5.2
+jdbc/ResourceLock.java		done	jdbc	2026-04-07	auto-detected by detect-ported.sh	0
+jdbc/ResultWrapper.java		done	jdbc	2026-04-09		5.7e
+jdbc/SslMode.java		done	jdbc	2026-04-07	ported wave 5.2	5.2
+jdbc/SslNegotiation.java		done	jdbc	2026-04-07	ported wave 5.2	5.2
+jdbc/StatementCancelState.java		not_started	jdbc	2026-04-07		
+jdbc/StatementCancelTimerTask.java		not_started	jdbc	2026-04-07		
+jdbc/TimestampUtils.java		done	jdbc	2026-04-07	forward declaration / stub	5.4
+jdbc/TypeInfoCache.java		done	jdbc	2026-04-09		5.7e
+jdbc/UUIDArrayAssistant.java		done	jdbc	2026-04-09	already ported	5.7e
+jdbc2/ArrayAssistant.java		done	jdbc2	2026-04-09	already ported pre-wave	5.7d
+jdbc2/ArrayAssistantRegistry.java		done	jdbc2	2026-04-09	already ported pre-wave	5.7d
+jdbc2/optional/ConnectionPool.java		done	jdbc2.optional	2026-04-09		5.7d
+jdbc2/optional/PoolingDataSource.java		done	jdbc2.optional	2026-04-09		5.7d
+jdbc2/optional/SimpleDataSource.java		done	jdbc2.optional	2026-04-09		5.7d
+jdbc3/Jdbc3ConnectionPool.java		done	jdbc3	2026-04-09		5.7d
+jdbc3/Jdbc3PoolingDataSource.java		done	jdbc3	2026-04-09		5.7d
+jdbc3/Jdbc3SimpleDataSource.java		done	jdbc3	2026-04-09		5.7d
+jdbcurlresolver/PgPassParser.java		done	jdbcurlresolver	2026-04-07	ported wave 5.2	5.2
+jdbcurlresolver/PgServiceConfParser.java		done	jdbcurlresolver	2026-04-07	ported wave 5.2	5.2
+largeobject/BlobInputStream.java		done	largeobject	2026-04-07	ported wave 5.6h	5.6h
+largeobject/BlobOutputStream.java		done	largeobject	2026-04-07	ported wave 5.6h	5.6h
+largeobject/LargeObject.java		done	largeobject	2026-04-07	ported wave 5.6h	5.6h
+largeobject/LargeObjectManager.java		done	largeobject	2026-04-07	ported wave 5.6h	5.6h
+osgi/PGBundleActivator.java		done	osgi	2026-04-09	JVM-only, OSGi runtime not available on Scala Native	5.7c
+osgi/PGDataSourceFactory.java		done	osgi	2026-04-09	JVM-only, OSGi runtime not available on Scala Native	5.7c
+package-info.java		not_started		2026-04-07		
+plugin/AuthenticationPlugin.java		done	plugin	2026-04-07	ported wave 5.6a	5.6a
+plugin/AuthenticationRequestType.java		done	plugin	2026-04-07	ported wave 5.6a	5.6a
+replication/LogSequenceNumber.java		done	replication	2026-04-07	auto-detected by detect-ported.sh	0
+replication/PGReplicationConnection.java		done	replication	2026-04-07	ported wave 5.6e	5.6e
+replication/PGReplicationConnectionImpl.java		done	replication	2026-04-07	ported wave 5.6e	5.6e
+replication/PGReplicationStream.java		done	replication	2026-04-07	ported wave 1	1
+replication/ReplicationSlotInfo.java		done	replication	2026-04-07	ported wave 5.6e	5.6e
+replication/ReplicationType.java		done	replication	2026-04-07	ported wave 5.6e	5.6e
+replication/fluent/AbstractCreateSlotBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/AbstractStreamBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/ChainedCommonCreateSlotBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/ChainedCommonStreamBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/ChainedCreateReplicationSlotBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/ChainedStreamBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/CommonOptions.java		done	replication.fluent	2026-04-07	auto-detected by detect-ported.sh	5.6
+replication/fluent/ReplicationCreateSlotBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/ReplicationStreamBuilder.java		done	replication.fluent	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/logical/ChainedLogicalCreateSlotBuilder.java		done	replication.fluent.logical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/logical/ChainedLogicalStreamBuilder.java		done	replication.fluent.logical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/logical/LogicalCreateSlotBuilder.java		done	replication.fluent.logical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/logical/LogicalReplicationOptions.java		done	replication.fluent.logical	2026-04-07	auto-detected by detect-ported.sh	5.6
+replication/fluent/logical/LogicalStreamBuilder.java		done	replication.fluent.logical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/logical/StartLogicalReplicationCallback.java		done	replication.fluent.logical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/physical/ChainedPhysicalCreateSlotBuilder.java		done	replication.fluent.physical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/physical/ChainedPhysicalStreamBuilder.java		done	replication.fluent.physical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/physical/PhysicalCreateSlotBuilder.java		done	replication.fluent.physical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/physical/PhysicalReplicationOptions.java		done	replication.fluent.physical	2026-04-07	forward declaration / stub	5.6
+replication/fluent/physical/PhysicalStreamBuilder.java		done	replication.fluent.physical	2026-04-07	ported wave 5.6f	5.6f
+replication/fluent/physical/StartPhysicalReplicationCallback.java		done	replication.fluent.physical	2026-04-07	ported wave 5.6f	5.6f
+ssl/BaseX509KeyManager.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/DbKeyStoreSocketFactory.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/DefaultJavaSSLFactory.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/LazyKeyManager.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/LibPQFactory.java		done	ssl	2026-04-07	ported wave 5.2	5.2
+ssl/MakeSSL.java		done	ssl	2026-04-07	ported wave 5.6d	5.6d
+ssl/NonValidatingFactory.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/PEMKeyManager.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/PGjdbcHostnameVerifier.java		done	ssl	2026-04-07	ported wave 5.6d	5.6d
+ssl/PKCS12KeyManager.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/SingleCertValidatingFactory.java		done	ssl	2026-04-09	libpq handles SSL natively — class shell throws	5.7d
+ssl/WrappedFactory.java		done	ssl	2026-04-07	auto-detected by detect-ported.sh	5.7
+ssl/jdbc4/LibPQFactory.java		done	ssl.jdbc4	2026-04-07	ported wave 5.6d	5.6d
+sspi/ISSPIClient.java		done	sspi	2026-04-07	ported wave 5.6c	5.6c
+sspi/NTDSAPI.java		done	sspi	2026-04-07	ported wave 5.6c	5.6c
+sspi/NTDSAPIWrapper.java		done	sspi	2026-04-07	ported wave 5.6c	5.6c
+sspi/SSPIClient.java		done	sspi	2026-04-07	ported wave 5.6c	5.6c
+translation/messages_bg.java		not_started	translation	2026-04-07		
+translation/messages_cs.java		not_started	translation	2026-04-07		
+translation/messages_de.java		not_started	translation	2026-04-07		
+translation/messages_es.java		not_started	translation	2026-04-07		
+translation/messages_fr.java		not_started	translation	2026-04-07		
+translation/messages_it.java		not_started	translation	2026-04-07		
+translation/messages_ja.java		not_started	translation	2026-04-07		
+translation/messages_nl.java		not_started	translation	2026-04-07		
+translation/messages_pl.java		not_started	translation	2026-04-07		
+translation/messages_pt_BR.java		not_started	translation	2026-04-07		
+translation/messages_ru.java		not_started	translation	2026-04-07		
+translation/messages_sr.java		not_started	translation	2026-04-07		
+translation/messages_tr.java		not_started	translation	2026-04-07		
+translation/messages_zh_CN.java		not_started	translation	2026-04-07		
+translation/messages_zh_TW.java		not_started	translation	2026-04-07		
+util/ByteBufferByteStreamWriter.java		done	util	2026-04-07	auto-detected by detect-ported.sh	5.7
+util/ByteBuffersByteStreamWriter.java		done	util	2026-04-07	auto-detected by detect-ported.sh	5.7
+util/ByteConverter.java		done	util	2026-04-07	auto-detected by detect-ported.sh	5.4
+util/ByteStreamWriter.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/CanEstimateSize.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/ClassUtils.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/ExpressionProperties.java		done	util	2026-04-07	ported wave 2	2
+util/GT.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/Gettable.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/GettableHashMap.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/HStoreConverter.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/HostSpec.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/IntList.java		not_started	util	2026-04-07		
+util/JdbcBlackHole.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/KerberosTicket.java		not_started	util	2026-04-07		
+util/LazyCleaner.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/LazyCleanerImpl.java		done	util	2026-04-07	ported wave 2	2
+util/LogWriterHandler.java		not_started	util	2026-04-07		
+util/LruCache.java		done	util	2026-04-07	ported wave 1	1
+util/MD5Digest.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/NumberParser.java		not_started	util	2026-04-07		
+util/OSUtil.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/ObjectFactory.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGBinaryObject.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGInterval.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGJDBCMain.java		not_started	util	2026-04-07		
+util/PGPropertyMaxResultBufferParser.java		done	util	2026-04-07	ported wave 2	2
+util/PGPropertyUtil.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGTime.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGTimestamp.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGbytea.java		done	util	2026-04-07	ported wave 1	1
+util/PGmoney.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/PGobject.java		done	util	2026-04-07	ported wave 1	1
+util/PGtokenizer.java		done	util	2026-04-07	auto-detected by detect-ported.sh	5
+util/PSQLException.java		done	util	2026-04-07	auto-detected by detect-ported.sh	2
+util/PSQLState.java		done	util	2026-04-07	auto-detected by detect-ported.sh	0
+util/PSQLWarning.java		not_started	util	2026-04-07		
+util/PasswordUtil.java		done	util	2026-04-08	wave 5.7a — util leaves (scram stub)	5.7a
+util/ReaderInputStream.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/ServerErrorMessage.java		done	util	2026-04-07	auto-detected by detect-ported.sh	1
+util/SharedTimer.java		done	util	2026-04-07	ported wave 2	2
+util/StreamWrapper.java		done	util	2026-04-07	ported wave 2	2
+util/TempFileHolder.java		done	util	2026-04-07	ported wave 2	2
+util/URLCoder.java		done	util	2026-04-08	wave 5.7a — util leaves	5.7a
+util/internal/FileUtils.java		done	util.internal	2026-04-07	auto-detected by detect-ported.sh	5.7
+util/internal/IntSet.java		not_started	util.internal	2026-04-07		
+util/internal/Nullness.java		done	util.internal	2026-04-07	auto-detected by detect-ported.sh	0
+util/internal/PgBufferedOutputStream.java		done	util.internal	2026-04-07	ported wave 5.6a	5.6a
+util/internal/SourceStreamIOException.java		done	util.internal	2026-04-07	ported wave 5.6a	5.6a
+xa/PGXAConnection.java		done	xa	2026-04-09	forward-decl stub — real XA later	5.7d
+xa/PGXADataSource.java		done	xa	2026-04-09	forward-decl stub — real XA later	5.7d
+xa/PGXADataSourceFactory.java		done	xa	2026-04-09		5.7d
+xa/PGXAException.java		done	xa	2026-04-09		5.7d
+xa/RecoveredXid.java		done	xa	2026-04-09		5.7d
+xml/DefaultPGXmlFactoryFactory.java		done	xml	2026-04-09		5.7c
+xml/EmptyStringEntityResolver.java		done	xml	2026-04-09		5.7c
+xml/LegacyInsecurePGXmlFactoryFactory.java		done	xml	2026-04-09		5.7c
+xml/NullErrorHandler.java		done	xml	2026-04-09		5.7c
+xml/PGXmlFactoryFactory.java		done	xml	2026-04-07	auto-detected by detect-ported.sh	0

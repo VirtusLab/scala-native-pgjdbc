@@ -4,19 +4,21 @@ import java.io.{ByteArrayOutputStream, IOException}
 
 import org.postgresql.core.FixedLengthOutputStream
 
-/**
- * Ported from pgjdbc's FixedLengthOutputStreamTest.java.
- */
+/** Ported from pgjdbc's FixedLengthOutputStreamTest.java.
+  */
 class FixedLengthOutputStreamTests extends munit.FunSuite:
 
-  private def verifyExpectedOutput(targetStream: ByteArrayOutputStream, expected: Array[Byte]): Unit =
+  private def verifyExpectedOutput(
+      targetStream: ByteArrayOutputStream,
+      expected: Array[Byte]
+  ): Unit =
     assertEquals(
       targetStream.toByteArray().toSeq,
       expected.toSeq,
       "Incorrect data written to target stream"
     )
 
-  test("singleByteWrites".ignore) {
+  test("singleByteWrites") {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     fixedLengthStream.write(1.toByte)
@@ -26,7 +28,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     verifyExpectedOutput(targetStream, Array[Byte](1, 2))
   }
 
-  test("multipleByteWrites".ignore) {
+  test("multipleByteWrites") {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     fixedLengthStream.write(Array[Byte](1, 2, 3, 4))
@@ -36,7 +38,7 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     verifyExpectedOutput(targetStream, Array[Byte](1, 2, 3, 4, 5, 6, 7, 8))
   }
 
-  test("singleByteOverLimit".ignore) {
+  test("singleByteOverLimit") {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     val data = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 0)
@@ -45,22 +47,40 @@ class FixedLengthOutputStreamTests extends munit.FunSuite:
     val e = intercept[IOException] {
       fixedLengthStream.write('a'.toByte)
     }
-    assertEquals(e.getMessage(), "Attempt to write more than the specified 10 bytes", "Incorrect exception message")
-    assertEquals(fixedLengthStream.remaining(), 0, "Incorrect remaining value after exception")
+    assertEquals(
+      e.getMessage(),
+      "Attempt to write more than the specified 10 bytes",
+      "Incorrect exception message"
+    )
+    assertEquals(
+      fixedLengthStream.remaining(),
+      0,
+      "Incorrect remaining value after exception"
+    )
     verifyExpectedOutput(targetStream, data)
   }
 
-  test("multipleBytesOverLimit".ignore) {
+  test("multipleBytesOverLimit") {
     val targetStream = new ByteArrayOutputStream()
     val fixedLengthStream = new FixedLengthOutputStream(10, targetStream)
     val data = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8)
     fixedLengthStream.write(data)
     assertEquals(fixedLengthStream.remaining(), 2)
     val e = intercept[IOException] {
-      fixedLengthStream.write(Array[Byte]('a'.toByte, 'b'.toByte, 'c'.toByte, 'd'.toByte))
+      fixedLengthStream.write(
+        Array[Byte]('a'.toByte, 'b'.toByte, 'c'.toByte, 'd'.toByte)
+      )
     }
-    assertEquals(e.getMessage(), "Attempt to write more than the specified 10 bytes", "Incorrect exception message")
-    assertEquals(fixedLengthStream.remaining(), 2, "Incorrect remaining value after exception")
+    assertEquals(
+      e.getMessage(),
+      "Attempt to write more than the specified 10 bytes",
+      "Incorrect exception message"
+    )
+    assertEquals(
+      fixedLengthStream.remaining(),
+      2,
+      "Incorrect remaining value after exception"
+    )
     verifyExpectedOutput(targetStream, data)
   }
 

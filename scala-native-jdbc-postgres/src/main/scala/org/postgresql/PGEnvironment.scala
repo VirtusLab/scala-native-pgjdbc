@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2021, PostgreSQL Global Development Group
+ * See the LICENSE file in the project root for more information.
+ */
+
+package org.postgresql
+
+/** Environment variables with same meaning as libpq describes. See
+  * https://www.postgresql.org/docs/current/libpq-envars.html
+  */
+enum PGEnvironment(
+    private val envName: String,
+    private val default: String | Null,
+    private val desc: String
+) {
+  case ORG_POSTGRESQL_PGPASSFILE
+      extends PGEnvironment(
+        "org.postgresql.pgpassfile",
+        null,
+        "Specified location of password file."
+      )
+  case PGPASSFILE
+      extends PGEnvironment(
+        "PGPASSFILE",
+        "pgpass",
+        "Specified location of password file."
+      )
+  case ORG_POSTGRESQL_PGSERVICEFILE
+      extends PGEnvironment(
+        "org.postgresql.pgservicefile",
+        null,
+        "Specifies the service resource to resolve connection properties."
+      )
+  case PGSERVICEFILE
+      extends PGEnvironment(
+        "PGSERVICEFILE",
+        "pg_service.conf",
+        "Specifies the service resource to resolve connection properties."
+      )
+  case PGSYSCONFDIR
+      extends PGEnvironment(
+        "PGSYSCONFDIR",
+        null,
+        "Specifies the directory containing the PGSERVICEFILE file"
+      )
+
+  def getName(): String = envName
+  def getDefaultValue(): String | Null = default
+  def getDescription(): String = desc
+}

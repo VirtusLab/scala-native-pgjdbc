@@ -1,0 +1,2581 @@
+[
+  {
+    "wave": 0,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.PGNotification",
+        "short": "PGNotification",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.Encoding",
+        "short": "core.Encoding",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.PgMessageType",
+        "short": "core.PgMessageType",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.ServerVersion",
+        "short": "core.ServerVersion",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.SqlCommand",
+        "short": "core.SqlCommand",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.TransactionState",
+        "short": "core.TransactionState",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.Tuple",
+        "short": "core.Tuple",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.core.v3.SqlSerializationContext",
+        "short": "core.v3.SqlSerializationContext",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.hostchooser.HostRequirement",
+        "short": "hostchooser.HostRequirement",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.jdbc.AutoSave",
+        "short": "jdbc.AutoSave",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.jdbc.ResourceLock",
+        "short": "jdbc.ResourceLock",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.replication.LogSequenceNumber",
+        "short": "replication.LogSequenceNumber",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.ByteStreamWriter",
+        "short": "util.ByteStreamWriter",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.CanEstimateSize",
+        "short": "util.CanEstimateSize",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.DriverInfo",
+        "short": "util.DriverInfo",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.GT",
+        "short": "util.GT",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.HostSpec",
+        "short": "util.HostSpec",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.LazyCleaner",
+        "short": "util.LazyCleaner",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.PSQLState",
+        "short": "util.PSQLState",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.util.internal.Nullness",
+        "short": "util.internal.Nullness",
+        "bridgeDeps": []
+      },
+      {
+        "type": "org.postgresql.xml.PGXmlFactoryFactory",
+        "short": "xml.PGXmlFactoryFactory",
+        "bridgeDeps": []
+      }
+    ],
+    "clusters": [
+      {
+        "clusterIdx": 138,
+        "types": [
+          "org.postgresql.core.SqlCommandType"
+        ],
+        "tests": [
+          "CompositeQueryParseTests",
+          "SqlCommandParseTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 131,
+        "types": [
+          "org.postgresql.core.JavaVersion"
+        ],
+        "tests": [
+          "JavaVersionTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 135,
+        "types": [
+          "org.postgresql.core.FixedLengthOutputStream"
+        ],
+        "tests": [
+          "FixedLengthOutputStreamTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 137,
+        "types": [
+          "org.postgresql.core.Notification"
+        ],
+        "tests": [
+          "NotifyTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.PGNotification"
+        ]
+      },
+      {
+        "clusterIdx": 1,
+        "types": [],
+        "tests": [
+          "ClientInfoTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 2,
+        "types": [
+          "org.postgresql.jdbc.AutoSave"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 3,
+        "types": [],
+        "tests": [
+          "SimpleJdbc42Tests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 4,
+        "types": [],
+        "tests": [
+          "TypesTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 7,
+        "types": [],
+        "tests": [
+          "SetObject310Tests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 8,
+        "types": [],
+        "tests": [
+          "DatabaseMetaDataCacheTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 9,
+        "types": [],
+        "tests": [
+          "UpdateableResultTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 10,
+        "types": [],
+        "tests": [
+          "BinaryStreamTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 11,
+        "types": [],
+        "tests": [
+          "NetworkTimeoutTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 12,
+        "types": [
+          "org.postgresql.util.HostSpec"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 13,
+        "types": [],
+        "tests": [
+          "ColumnSanitiserDisabledTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 14,
+        "types": [],
+        "tests": [
+          "SmokeTest"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 15,
+        "types": [],
+        "tests": [
+          "DriverTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 16,
+        "types": [],
+        "tests": [
+          "XmlTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 17,
+        "types": [
+          "org.postgresql.util.LazyCleaner"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 18,
+        "types": [],
+        "tests": [
+          "Jdbc3SavepointTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 19,
+        "types": [],
+        "tests": [
+          "LoginTimeoutTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 21,
+        "types": [],
+        "tests": [
+          "DatabaseMetaDataTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 22,
+        "types": [],
+        "tests": [
+          "NumericTransfer2Tests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 25,
+        "types": [],
+        "tests": [
+          "QueryExecutorTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 26,
+        "types": [],
+        "tests": [
+          "CharacterStreamTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 27,
+        "types": [],
+        "tests": [
+          "DatabaseMetaDataTransactionIsolationTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 30,
+        "types": [],
+        "tests": [
+          "JsonbTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 31,
+        "types": [],
+        "tests": [
+          "GetObject310InfinityTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 32,
+        "types": [
+          "org.postgresql.util.ServerErrorMessage"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.GT"
+        ]
+      },
+      {
+        "clusterIdx": 33,
+        "types": [],
+        "tests": [
+          "DatabaseMetaDataHideUnprivilegedObjectsTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 34,
+        "types": [],
+        "tests": [
+          "ServerCursorTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 35,
+        "types": [],
+        "tests": [
+          "TimestampUtilsTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 36,
+        "types": [],
+        "tests": [
+          "LargeCountJdbc42Tests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 38,
+        "types": [],
+        "tests": [
+          "RefCursorTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 39,
+        "types": [],
+        "tests": [
+          "Jdbc3CallableStatementTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 40,
+        "types": [],
+        "tests": [
+          "SendRecvBufferSizeTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 41,
+        "types": [
+          "org.postgresql.util.GT"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 43,
+        "types": [],
+        "tests": [
+          "ConnectTimeoutTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 44,
+        "types": [],
+        "tests": [
+          "OptionsPropertyTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 45,
+        "types": [],
+        "tests": [
+          "DateStyleTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 46,
+        "types": [],
+        "tests": [
+          "TimezoneTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 47,
+        "types": [
+          "org.postgresql.util.PGobject"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 48,
+        "types": [],
+        "tests": [
+          "ReplaceProcessingTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 49,
+        "types": [],
+        "tests": [
+          "TimeTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 50,
+        "types": [],
+        "tests": [
+          "PreparedStatement64KBindsTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 51,
+        "types": [],
+        "tests": [
+          "TypeCacheDLLStressTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 52,
+        "types": [],
+        "tests": [
+          "NumericTransferTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 53,
+        "types": [],
+        "tests": [
+          "SchemaTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 54,
+        "types": [],
+        "tests": [
+          "DatabaseEncodingTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 56,
+        "types": [],
+        "tests": [
+          "BlobTransactionTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 58,
+        "types": [],
+        "tests": [
+          "SetObject310InfinityTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 59,
+        "types": [],
+        "tests": [
+          "DatabaseMetaDataPropertiesTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 61,
+        "types": [],
+        "tests": [
+          "BatchFailureTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 62,
+        "types": [
+          "org.postgresql.PGNotification"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 63,
+        "types": [],
+        "tests": [
+          "BaseTest"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 64,
+        "types": [],
+        "tests": [
+          "ConcurrentStatementFetchTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 66,
+        "types": [],
+        "tests": [
+          "CompositeTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 67,
+        "types": [],
+        "tests": [
+          "CloseOnCompletionTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 68,
+        "types": [],
+        "tests": [
+          "MiscTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 69,
+        "types": [],
+        "tests": [
+          "OuterJoinSyntaxTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 71,
+        "types": [
+          "org.postgresql.util.CanEstimateSize"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 73,
+        "types": [],
+        "tests": [
+          "QuotationTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 74,
+        "types": [],
+        "tests": [
+          "UpsertTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 75,
+        "types": [],
+        "tests": [
+          "BatchedInsertReWriteEnabledTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 76,
+        "types": [],
+        "tests": [
+          "ColumnSanitiserEnabledTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 78,
+        "types": [
+          "org.postgresql.util.LruCache"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.CanEstimateSize"
+        ]
+      },
+      {
+        "clusterIdx": 79,
+        "types": [],
+        "tests": [
+          "ResultSetRefreshTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 80,
+        "types": [
+          "org.postgresql.core.ServerVersion"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 81,
+        "types": [],
+        "tests": [
+          "ParameterMetaDataTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 82,
+        "types": [],
+        "tests": [
+          "IsValidTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 83,
+        "types": [],
+        "tests": [
+          "TestReturningTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 84,
+        "types": [],
+        "tests": [
+          "UUIDTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 85,
+        "types": [
+          "org.postgresql.core.Encoding"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 87,
+        "types": [],
+        "tests": [
+          "CursorFetchTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 88,
+        "types": [
+          "org.postgresql.core.TransactionState"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 89,
+        "types": [],
+        "tests": [
+          "TimezoneCachingTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 90,
+        "types": [],
+        "tests": [
+          "StringTypeParameterTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 92,
+        "types": [],
+        "tests": [
+          "RefCursorFetchTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 93,
+        "types": [],
+        "tests": [
+          "GetObject310Tests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 95,
+        "types": [],
+        "tests": [
+          "Jdbc3BlobTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 96,
+        "types": [
+          "org.postgresql.util.PSQLState"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 98,
+        "types": [],
+        "tests": [
+          "SearchPathLookupTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 99,
+        "types": [],
+        "tests": [
+          "EncodingTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 100,
+        "types": [],
+        "tests": [
+          "BaseDataSourceFailoverUrlsTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 101,
+        "types": [],
+        "tests": [
+          "BlobTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 102,
+        "types": [],
+        "tests": [
+          "ConnectionTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 104,
+        "types": [],
+        "tests": [
+          "EnumTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 105,
+        "types": [],
+        "tests": [
+          "DateTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 106,
+        "types": [],
+        "tests": [
+          "ConnectionValidTimeoutTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 107,
+        "types": [],
+        "tests": [
+          "JBuilderTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 108,
+        "types": [
+          "org.postgresql.util.DriverInfo"
+        ],
+        "tests": [],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 109,
+        "types": [],
+        "tests": [
+          "AbortTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 111,
+        "types": [],
+        "tests": [
+          "CleanupSavepointsWithFastpathTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 112,
+        "types": [],
+        "tests": [
+          "LogServerMessagePropertyTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 114,
+        "types": [],
+        "tests": [
+          "StrangeProxyServer"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 115,
+        "types": [],
+        "tests": [
+          "SocketTimeoutTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 117,
+        "types": [],
+        "tests": [
+          "AutoRollbackTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 118,
+        "types": [],
+        "tests": [
+          "ParameterStatusTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 119,
+        "types": [],
+        "tests": [
+          "CustomizeDefaultFetchSizeTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 121,
+        "types": [],
+        "tests": [
+          "ServerErrorTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 122,
+        "types": [],
+        "tests": [
+          "CallableStmtTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 123,
+        "types": [],
+        "tests": [
+          "NativeQueryBindLengthTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 126,
+        "types": [],
+        "tests": [
+          "AdaptiveFetchSizeTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 127,
+        "types": [],
+        "tests": [
+          "ClientEncodingTests"
+        ],
+        "bridgeDeps": []
+      },
+      {
+        "clusterIdx": 128,
+        "types": [],
+        "tests": [
+          "Jdbc42CallableStatementTests"
+        ],
+        "bridgeDeps": []
+      }
+    ]
+  },
+  {
+    "wave": 1,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.jdbc.FieldMetadata",
+        "short": "jdbc.FieldMetadata",
+        "bridgeDeps": [
+          "org.postgresql.util.CanEstimateSize"
+        ]
+      },
+      {
+        "type": "org.postgresql.replication.PGReplicationStream",
+        "short": "replication.PGReplicationStream",
+        "bridgeDeps": [
+          "org.postgresql.replication.LogSequenceNumber"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.LruCache",
+        "short": "util.LruCache",
+        "bridgeDeps": [
+          "org.postgresql.util.CanEstimateSize"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.PGbytea",
+        "short": "util.PGbytea",
+        "bridgeDeps": [
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.PGobject",
+        "short": "util.PGobject",
+        "bridgeDeps": [
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.ServerErrorMessage",
+        "short": "util.ServerErrorMessage",
+        "bridgeDeps": [
+          "org.postgresql.util.GT"
+        ]
+      }
+    ],
+    "clusters": [
+      {
+        "clusterIdx": 23,
+        "types": [
+          "org.postgresql.core.TypeInfo"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.PGobject"
+        ]
+      },
+      {
+        "clusterIdx": 124,
+        "types": [
+          "org.postgresql.util.PSQLException"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.ServerErrorMessage"
+        ]
+      }
+    ]
+  },
+  {
+    "wave": 2,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.core.TypeInfo",
+        "short": "core.TypeInfo",
+        "bridgeDeps": [
+          "org.postgresql.util.PGobject"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.PSQLException",
+        "short": "util.PSQLException",
+        "bridgeDeps": [
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.ServerErrorMessage"
+        ]
+      }
+    ],
+    "clusters": [
+      {
+        "clusterIdx": 142,
+        "types": [
+          "org.postgresql.util.LazyCleanerImpl",
+          "org.postgresql.util.SharedTimer",
+          "org.postgresql.util.StreamWrapper",
+          "org.postgresql.util.TempFileHolder"
+        ],
+        "tests": [
+          "StatementTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.LazyCleaner",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 141,
+        "types": [
+          "org.postgresql.util.ExpressionProperties",
+          "org.postgresql.util.PGPropertyMaxResultBufferParser"
+        ],
+        "tests": [
+          "UtilTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      }
+    ]
+  },
+  {
+    "wave": 3,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.core.ProtocolVersion",
+        "short": "core.ProtocolVersion",
+        "bridgeDeps": [
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.Utils",
+        "short": "core.Utils",
+        "bridgeDeps": [
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGbytea",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      }
+    ],
+    "clusters": [
+      {
+        "clusterIdx": 77,
+        "types": [
+          "org.postgresql.core.PGStream"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      }
+    ]
+  },
+  {
+    "wave": 4,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.core.PGStream",
+        "short": "core.PGStream",
+        "bridgeDeps": [
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      }
+    ],
+    "clusters": []
+  },
+  {
+    "wave": 5,
+    "bridgeTypes": [
+      {
+        "type": "org.postgresql.Driver",
+        "short": "Driver",
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.PGConnection",
+        "short": "PGConnection",
+        "bridgeDeps": [
+          "org.postgresql.PGNotification",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.PGProperty",
+        "short": "PGProperty",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.ssl.LibPQFactory",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.BaseConnection",
+        "short": "core.BaseConnection",
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.jdbc.FieldMetadata",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.LruCache",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.BaseStatement",
+        "short": "core.BaseStatement",
+        "bridgeDeps": [
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.Tuple"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.CachedQuery",
+        "short": "core.CachedQuery",
+        "bridgeDeps": [
+          "org.postgresql.core.Query",
+          "org.postgresql.util.CanEstimateSize"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.Field",
+        "short": "core.Field",
+        "bridgeDeps": [
+          "org.postgresql.core.Oid",
+          "org.postgresql.jdbc.FieldMetadata"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.NativeQuery",
+        "short": "core.NativeQuery",
+        "bridgeDeps": [
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.SqlSerializationContext"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.Oid",
+        "short": "core.Oid",
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.ParameterList",
+        "short": "core.ParameterList",
+        "bridgeDeps": [
+          "org.postgresql.core.Query",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.util.ByteStreamWriter"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.Parser",
+        "short": "core.Parser",
+        "bridgeDeps": [
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.Utils",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.Query",
+        "short": "core.Query",
+        "bridgeDeps": [
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.SqlSerializationContext"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.QueryExecutor",
+        "short": "core.QueryExecutor",
+        "bridgeDeps": [
+          "org.postgresql.PGNotification",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.util.HostSpec"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.ResultCursor",
+        "short": "core.ResultCursor",
+        "bridgeDeps": [
+          "org.postgresql.core.QueryExecutor"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.ResultHandlerBase",
+        "short": "core.ResultHandlerBase",
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.v3.QueryExecutorImpl",
+        "short": "core.v3.QueryExecutorImpl",
+        "bridgeDeps": [
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.PGStream",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Parser",
+          "org.postgresql.core.PgMessageType",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.v3.SimpleParameterList",
+          "org.postgresql.core.v3.SimpleQuery",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.ServerErrorMessage",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.v3.SimpleParameterList",
+        "short": "core.v3.SimpleParameterList",
+        "bridgeDeps": [
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.PGStream",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Utils",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.geometric.PGpoint",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGbytea",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.core.v3.SimpleQuery",
+        "short": "core.v3.SimpleQuery",
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.core.v3.SimpleParameterList",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.jdbc.PgResultSet"
+        ]
+      },
+      {
+        "type": "org.postgresql.ds.PGConnectionPoolDataSource",
+        "short": "ds.PGConnectionPoolDataSource",
+        "bridgeDeps": [
+          "org.postgresql.ds.common.BaseDataSource",
+          "org.postgresql.util.DriverInfo"
+        ]
+      },
+      {
+        "type": "org.postgresql.ds.common.BaseDataSource",
+        "short": "ds.common.BaseDataSource",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.geometric.PGpoint",
+        "short": "geometric.PGpoint",
+        "bridgeDeps": [
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PGtokenizer",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.PgArray",
+        "short": "jdbc.PgArray",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.PgConnection",
+        "short": "jdbc.PgConnection",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.PGNotification",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.core.Utils",
+          "org.postgresql.geometric.PGpoint",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.FieldMetadata",
+          "org.postgresql.jdbc.PgArray",
+          "org.postgresql.jdbc.PgStatement",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.LazyCleaner",
+          "org.postgresql.util.LruCache",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.PgResultSet",
+        "short": "jdbc.PgResultSet",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.core.Utils",
+          "org.postgresql.jdbc.PgArray",
+          "org.postgresql.jdbc.PgStatement",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGbytea",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PGtokenizer",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.PgStatement",
+        "short": "jdbc.PgStatement",
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.PgResultSet",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.PreferQueryMode",
+        "short": "jdbc.PreferQueryMode",
+        "bridgeDeps": [
+          "org.postgresql.PGProperty"
+        ]
+      },
+      {
+        "type": "org.postgresql.jdbc.TimestampUtils",
+        "short": "jdbc.TimestampUtils",
+        "bridgeDeps": [
+          "org.postgresql.core.Oid",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.largeobject.LargeObject",
+        "short": "largeobject.LargeObject",
+        "bridgeDeps": [
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.largeobject.LargeObjectManager",
+        "short": "largeobject.LargeObjectManager",
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "type": "org.postgresql.ssl.LibPQFactory",
+        "short": "ssl.LibPQFactory",
+        "bridgeDeps": [
+          "org.postgresql.PGProperty",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.ByteConverter",
+        "short": "util.ByteConverter",
+        "bridgeDeps": [
+          "org.postgresql.core.Oid"
+        ]
+      },
+      {
+        "type": "org.postgresql.util.PGtokenizer",
+        "short": "util.PGtokenizer",
+        "bridgeDeps": [
+          "org.postgresql.geometric.PGpoint"
+        ]
+      }
+    ],
+    "clusters": [
+      {
+        "clusterIdx": 148,
+        "types": [
+          "org.postgresql.core.v3.BatchedQuery",
+          "org.postgresql.core.v3.CompositeParameterList",
+          "org.postgresql.core.v3.CompositeQuery",
+          "org.postgresql.core.v3.DefaultSqlSerializationContext",
+          "org.postgresql.core.v3.TypeTransferModeRegistry",
+          "org.postgresql.core.v3.V3ParameterList",
+          "org.postgresql.geometric.PGbox",
+          "org.postgresql.geometric.PGcircle",
+          "org.postgresql.geometric.PGline",
+          "org.postgresql.geometric.PGlseg",
+          "org.postgresql.geometric.PGpath",
+          "org.postgresql.geometric.PGpolygon",
+          "org.postgresql.jdbc.ArrayDecoding",
+          "org.postgresql.jdbc.ArrayEncoding",
+          "org.postgresql.jdbc.BatchResultHandler",
+          "org.postgresql.jdbc.BooleanTypeUtil",
+          "org.postgresql.jdbc.CallableBatchResultHandler",
+          "org.postgresql.jdbc.PgCallableStatement",
+          "org.postgresql.jdbc.PgParameterMetaData",
+          "org.postgresql.jdbc.PgPreparedStatement",
+          "org.postgresql.jdbc.PgSQLXML",
+          "org.postgresql.jdbc.ResultWrapper",
+          "org.postgresql.jdbc.UUIDArrayAssistant",
+          "org.postgresql.jdbc2.ArrayAssistant",
+          "org.postgresql.jdbc2.ArrayAssistantRegistry",
+          "org.postgresql.util.HStoreConverter",
+          "org.postgresql.util.PGBinaryObject",
+          "org.postgresql.util.PGInterval",
+          "org.postgresql.util.PGTime",
+          "org.postgresql.util.PGTimestamp",
+          "org.postgresql.util.PGmoney",
+          "org.postgresql.util.ReaderInputStream",
+          "org.postgresql.xml.DefaultPGXmlFactoryFactory",
+          "org.postgresql.xml.EmptyStringEntityResolver",
+          "org.postgresql.xml.LegacyInsecurePGXmlFactoryFactory",
+          "org.postgresql.xml.NullErrorHandler"
+        ],
+        "tests": [
+          "ArrayTests",
+          "CustomTypeWithBinaryTransferTests",
+          "GeometricTests",
+          "GetObjectTests",
+          "GetXXXTests",
+          "IntervalTests",
+          "PGObjectGetTests",
+          "PGObjectSetTests",
+          "PGTimeTests",
+          "PGTimestampTests",
+          "StringTypeUnspecifiedArrayTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Parser",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.core.v3.SimpleParameterList",
+          "org.postgresql.core.v3.SimpleQuery",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.geometric.PGpoint",
+          "org.postgresql.jdbc.PgArray",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.PgResultSet",
+          "org.postgresql.jdbc.PgStatement",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGbytea",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PGtokenizer",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "clusterIdx": 147,
+        "types": [
+          "org.postgresql.PGResultSetMetaData",
+          "org.postgresql.PGStatement",
+          "org.postgresql.ds.PGPooledConnection",
+          "org.postgresql.ds.PGPoolingDataSource",
+          "org.postgresql.ds.PGSimpleDataSource",
+          "org.postgresql.ds.common.PGObjectFactory",
+          "org.postgresql.jdbc.EscapedFunctions",
+          "org.postgresql.jdbc.EscapedFunctions2",
+          "org.postgresql.jdbc.PgDatabaseMetaData",
+          "org.postgresql.jdbc.PgResultSetMetaData",
+          "org.postgresql.jdbc.TypeInfoCache",
+          "org.postgresql.jdbc2.optional.ConnectionPool",
+          "org.postgresql.jdbc2.optional.PoolingDataSource",
+          "org.postgresql.jdbc2.optional.SimpleDataSource",
+          "org.postgresql.jdbc3.Jdbc3ConnectionPool",
+          "org.postgresql.jdbc3.Jdbc3PoolingDataSource",
+          "org.postgresql.jdbc3.Jdbc3SimpleDataSource",
+          "org.postgresql.osgi.PGBundleActivator",
+          "org.postgresql.osgi.PGDataSourceFactory",
+          "org.postgresql.util.Gettable",
+          "org.postgresql.util.GettableHashMap",
+          "org.postgresql.util.JdbcBlackHole",
+          "org.postgresql.util.URLCoder",
+          "org.postgresql.xa.PGXAConnection",
+          "org.postgresql.xa.PGXADataSource",
+          "org.postgresql.xa.PGXADataSourceFactory",
+          "org.postgresql.xa.PGXAException",
+          "org.postgresql.xa.RecoveredXid"
+        ],
+        "tests": [
+          "BatchExecuteTests",
+          "BinaryTests",
+          "CaseOptimiserDataSourceTests",
+          "ConnectionPoolTests",
+          "GeneratedKeysTests",
+          "PGPropertyTests",
+          "PoolingDataSourceTests",
+          "PreparedStatementTests",
+          "ResultSetMetaDataTests",
+          "ResultSetTests",
+          "ServerPreparedStmtTests",
+          "SimpleDataSourceTests",
+          "SimpleDataSourceWithSetURLTests",
+          "SimpleDataSourceWithUrlTests",
+          "TimestampTests",
+          "WrapperTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.PGConnection",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.ds.PGConnectionPoolDataSource",
+          "org.postgresql.ds.common.BaseDataSource",
+          "org.postgresql.geometric.PGpoint",
+          "org.postgresql.jdbc.FieldMetadata",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.PgResultSet",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 146,
+        "types": [
+          "org.postgresql.copy.CopyDual",
+          "org.postgresql.copy.CopyIn",
+          "org.postgresql.copy.CopyManager",
+          "org.postgresql.copy.CopyOperation",
+          "org.postgresql.copy.CopyOut",
+          "org.postgresql.copy.PGCopyInputStream",
+          "org.postgresql.copy.PGCopyOutputStream",
+          "org.postgresql.core.ReplicationProtocol",
+          "org.postgresql.core.v3.CopyDualImpl",
+          "org.postgresql.core.v3.CopyInImpl",
+          "org.postgresql.core.v3.CopyOperationImpl",
+          "org.postgresql.core.v3.CopyOutImpl",
+          "org.postgresql.core.v3.replication.V3PGReplicationStream",
+          "org.postgresql.core.v3.replication.V3ReplicationProtocol",
+          "org.postgresql.replication.PGReplicationConnection",
+          "org.postgresql.replication.PGReplicationConnectionImpl",
+          "org.postgresql.replication.ReplicationSlotInfo",
+          "org.postgresql.replication.ReplicationType",
+          "org.postgresql.replication.fluent.AbstractCreateSlotBuilder",
+          "org.postgresql.replication.fluent.AbstractStreamBuilder",
+          "org.postgresql.replication.fluent.ChainedCommonCreateSlotBuilder",
+          "org.postgresql.replication.fluent.ChainedCommonStreamBuilder",
+          "org.postgresql.replication.fluent.ChainedCreateReplicationSlotBuilder",
+          "org.postgresql.replication.fluent.ChainedStreamBuilder",
+          "org.postgresql.replication.fluent.CommonOptions",
+          "org.postgresql.replication.fluent.ReplicationCreateSlotBuilder",
+          "org.postgresql.replication.fluent.ReplicationStreamBuilder",
+          "org.postgresql.replication.fluent.logical.ChainedLogicalCreateSlotBuilder",
+          "org.postgresql.replication.fluent.logical.ChainedLogicalStreamBuilder",
+          "org.postgresql.replication.fluent.logical.LogicalCreateSlotBuilder",
+          "org.postgresql.replication.fluent.logical.LogicalReplicationOptions",
+          "org.postgresql.replication.fluent.logical.LogicalStreamBuilder",
+          "org.postgresql.replication.fluent.logical.StartLogicalReplicationCallback",
+          "org.postgresql.replication.fluent.physical.ChainedPhysicalCreateSlotBuilder",
+          "org.postgresql.replication.fluent.physical.ChainedPhysicalStreamBuilder",
+          "org.postgresql.replication.fluent.physical.PhysicalCreateSlotBuilder",
+          "org.postgresql.replication.fluent.physical.PhysicalReplicationOptions",
+          "org.postgresql.replication.fluent.physical.PhysicalStreamBuilder",
+          "org.postgresql.replication.fluent.physical.StartPhysicalReplicationCallback",
+          "org.postgresql.util.ByteBufferByteStreamWriter"
+        ],
+        "tests": [
+          "CopyLargeFileTests",
+          "CopyTests",
+          "PGCopyInputStreamTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.PGStream",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.replication.LogSequenceNumber",
+          "org.postgresql.replication.PGReplicationStream",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 145,
+        "types": [
+          "org.postgresql.core.ConnectionFactory",
+          "org.postgresql.core.SetupQueryRunner",
+          "org.postgresql.core.SocketFactoryFactory",
+          "org.postgresql.core.Version",
+          "org.postgresql.core.v3.AuthenticationPluginManager",
+          "org.postgresql.core.v3.ChannelBinding",
+          "org.postgresql.core.v3.ConnectionFactoryImpl",
+          "org.postgresql.core.v3.ScramAuthenticator",
+          "org.postgresql.gss.GSSCallbackHandler",
+          "org.postgresql.gss.GssAction",
+          "org.postgresql.gss.GssEncAction",
+          "org.postgresql.gss.MakeGSS",
+          "org.postgresql.hostchooser.CandidateHost",
+          "org.postgresql.hostchooser.GlobalHostStatusTracker",
+          "org.postgresql.hostchooser.HostChooser",
+          "org.postgresql.hostchooser.HostChooserFactory",
+          "org.postgresql.hostchooser.HostStatus",
+          "org.postgresql.hostchooser.MultiHostChooser",
+          "org.postgresql.hostchooser.SingleHostChooser",
+          "org.postgresql.jdbc.GSSEncMode",
+          "org.postgresql.jdbc.SslMode",
+          "org.postgresql.jdbc.SslNegotiation",
+          "org.postgresql.plugin.AuthenticationPlugin",
+          "org.postgresql.plugin.AuthenticationRequestType",
+          "org.postgresql.ssl.MakeSSL",
+          "org.postgresql.ssl.PGjdbcHostnameVerifier",
+          "org.postgresql.ssl.jdbc4.LibPQFactory",
+          "org.postgresql.sspi.ISSPIClient",
+          "org.postgresql.sspi.NTDSAPI",
+          "org.postgresql.sspi.NTDSAPIWrapper",
+          "org.postgresql.sspi.SSPIClient",
+          "org.postgresql.util.ClassUtils",
+          "org.postgresql.util.MD5Digest",
+          "org.postgresql.util.ObjectFactory",
+          "org.postgresql.util.PasswordUtil"
+        ],
+        "tests": [
+          "BaseDataSourceTests",
+          "CommonNameVerifierTests",
+          "LibPQFactoryHostNameTests",
+          "SslTests",
+          "TestUtil"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.PGStream",
+          "org.postgresql.core.PgMessageType",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.Utils",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.hostchooser.HostRequirement",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.ssl.LibPQFactory",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.ServerErrorMessage",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 144,
+        "types": [
+          "org.postgresql.PGEnvironment",
+          "org.postgresql.jdbcurlresolver.PgPassParser",
+          "org.postgresql.jdbcurlresolver.PgServiceConfParser",
+          "org.postgresql.ssl.BaseX509KeyManager",
+          "org.postgresql.ssl.DbKeyStoreSocketFactory",
+          "org.postgresql.ssl.DefaultJavaSSLFactory",
+          "org.postgresql.ssl.LazyKeyManager",
+          "org.postgresql.ssl.NonValidatingFactory",
+          "org.postgresql.ssl.PEMKeyManager",
+          "org.postgresql.ssl.PKCS12KeyManager",
+          "org.postgresql.ssl.SingleCertValidatingFactory",
+          "org.postgresql.ssl.WrappedFactory",
+          "org.postgresql.util.OSUtil",
+          "org.postgresql.util.PGPropertyUtil",
+          "org.postgresql.util.internal.FileUtils"
+        ],
+        "tests": [
+          "PEMKeyManagerTests",
+          "PKCS12KeyManagerTests",
+          "PKCS12KeyTests",
+          "SingleCertValidatingFactoryTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.ssl.LibPQFactory",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 143,
+        "types": [
+          "org.postgresql.core.BaseQueryKey",
+          "org.postgresql.core.CachedQueryCreateAction",
+          "org.postgresql.core.CallableQueryKey",
+          "org.postgresql.core.JdbcCallParseInfo",
+          "org.postgresql.core.QueryExecutorBase",
+          "org.postgresql.core.QueryExecutorCloseAction",
+          "org.postgresql.core.QueryWithReturningColumnsKey",
+          "org.postgresql.jdbc.EscapeSyntaxCallMode"
+        ],
+        "tests": [
+          "EscapeSyntaxCallModeTests",
+          "ProcedureTransactionTests"
+        ],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGNotification",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.PGStream",
+          "org.postgresql.core.Parser",
+          "org.postgresql.core.PgMessageType",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.Utils",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.CanEstimateSize",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.LruCache",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.ServerErrorMessage",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 139,
+        "types": [
+          "org.postgresql.gss.GSSOutputStream",
+          "org.postgresql.util.internal.PgBufferedOutputStream",
+          "org.postgresql.util.internal.SourceStreamIOException"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 140,
+        "types": [
+          "org.postgresql.jdbc.AbstractBlobClob",
+          "org.postgresql.jdbc.PgBlob",
+          "org.postgresql.jdbc.PgClob"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 129,
+        "types": [
+          "org.postgresql.core.v3.ExecuteRequest",
+          "org.postgresql.core.v3.Portal"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.core.v3.SimpleQuery"
+        ]
+      },
+      {
+        "clusterIdx": 130,
+        "types": [
+          "org.postgresql.core.Provider",
+          "org.postgresql.jdbc.QueryExecutorTimeZoneProvider"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.util.GT"
+        ]
+      },
+      {
+        "clusterIdx": 132,
+        "types": [
+          "org.postgresql.largeobject.BlobInputStream",
+          "org.postgresql.largeobject.BlobOutputStream"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT"
+        ]
+      },
+      {
+        "clusterIdx": 133,
+        "types": [
+          "org.postgresql.core.ResultHandler",
+          "org.postgresql.core.ResultHandlerDelegate"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.Tuple"
+        ]
+      },
+      {
+        "clusterIdx": 134,
+        "types": [
+          "org.postgresql.fastpath.Fastpath",
+          "org.postgresql.fastpath.FastpathArg"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 136,
+        "types": [
+          "org.postgresql.core.v3.adaptivefetch.AdaptiveFetchCache",
+          "org.postgresql.core.v3.adaptivefetch.AdaptiveFetchCacheEntry"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.Query"
+        ]
+      },
+      {
+        "clusterIdx": 5,
+        "types": [
+          "org.postgresql.util.ByteConverter"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Oid"
+        ]
+      },
+      {
+        "clusterIdx": 6,
+        "types": [
+          "org.postgresql.core.QueryExecutor"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGNotification",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.util.HostSpec"
+        ]
+      },
+      {
+        "clusterIdx": 20,
+        "types": [
+          "org.postgresql.jdbc.PgConnection"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.PGNotification",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.ProtocolVersion",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.ServerVersion",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.core.Utils",
+          "org.postgresql.geometric.PGpoint",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.FieldMetadata",
+          "org.postgresql.jdbc.PgArray",
+          "org.postgresql.jdbc.PgStatement",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.LazyCleaner",
+          "org.postgresql.util.LruCache",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "clusterIdx": 24,
+        "types": [
+          "org.postgresql.jdbc.PgStatement"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.PgResultSet",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 28,
+        "types": [
+          "org.postgresql.jdbc.PgArray"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 29,
+        "types": [
+          "org.postgresql.core.Query"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.SqlSerializationContext"
+        ]
+      },
+      {
+        "clusterIdx": 37,
+        "types": [
+          "org.postgresql.core.Oid"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 42,
+        "types": [
+          "org.postgresql.largeobject.LargeObject"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.ByteStreamWriter",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 55,
+        "types": [
+          "org.postgresql.core.Parser"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.Utils",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 57,
+        "types": [
+          "org.postgresql.jdbc.PgResultSet"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.core.BaseStatement",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.Field",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.ResultCursor",
+          "org.postgresql.core.ResultHandlerBase",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.Tuple",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.core.Utils",
+          "org.postgresql.jdbc.PgArray",
+          "org.postgresql.jdbc.PgStatement",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGbytea",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PGtokenizer",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 60,
+        "types": [
+          "org.postgresql.core.Field"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Oid",
+          "org.postgresql.jdbc.FieldMetadata"
+        ]
+      },
+      {
+        "clusterIdx": 65,
+        "types": [
+          "org.postgresql.ssl.LibPQFactory"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGProperty",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 70,
+        "types": [
+          "org.postgresql.PGProperty"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.ssl.LibPQFactory",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "clusterIdx": 72,
+        "types": [
+          "org.postgresql.PGConnection"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGNotification",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.largeobject.LargeObjectManager",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 86,
+        "types": [
+          "org.postgresql.ds.PGConnectionPoolDataSource"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.ds.common.BaseDataSource",
+          "org.postgresql.util.DriverInfo"
+        ]
+      },
+      {
+        "clusterIdx": 91,
+        "types": [
+          "org.postgresql.Driver"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.PgConnection",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.DriverInfo",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.HostSpec",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 94,
+        "types": [
+          "org.postgresql.largeobject.LargeObjectManager"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.core.BaseConnection",
+          "org.postgresql.largeobject.LargeObject",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 97,
+        "types": [
+          "org.postgresql.jdbc.PreferQueryMode"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGProperty"
+        ]
+      },
+      {
+        "clusterIdx": 103,
+        "types": [
+          "org.postgresql.core.v3.SimpleQuery"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Field",
+          "org.postgresql.core.NativeQuery",
+          "org.postgresql.core.Oid",
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.QueryExecutorImpl",
+          "org.postgresql.core.v3.SimpleParameterList",
+          "org.postgresql.core.v3.SqlSerializationContext",
+          "org.postgresql.jdbc.PgResultSet"
+        ]
+      },
+      {
+        "clusterIdx": 110,
+        "types": [
+          "org.postgresql.core.NativeQuery"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.ParameterList",
+          "org.postgresql.core.Query",
+          "org.postgresql.core.SqlCommand",
+          "org.postgresql.core.v3.SqlSerializationContext"
+        ]
+      },
+      {
+        "clusterIdx": 113,
+        "types": [
+          "org.postgresql.core.BaseConnection"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.PGConnection",
+          "org.postgresql.PGProperty",
+          "org.postgresql.core.CachedQuery",
+          "org.postgresql.core.Encoding",
+          "org.postgresql.core.QueryExecutor",
+          "org.postgresql.core.TransactionState",
+          "org.postgresql.core.TypeInfo",
+          "org.postgresql.jdbc.FieldMetadata",
+          "org.postgresql.jdbc.TimestampUtils",
+          "org.postgresql.util.LruCache",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.xml.PGXmlFactoryFactory"
+        ]
+      },
+      {
+        "clusterIdx": 116,
+        "types": [
+          "org.postgresql.jdbc.TimestampUtils"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.core.Oid",
+          "org.postgresql.jdbc.ResourceLock",
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      },
+      {
+        "clusterIdx": 120,
+        "types": [
+          "org.postgresql.geometric.PGpoint"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.util.ByteConverter",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PGobject",
+          "org.postgresql.util.PGtokenizer",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState"
+        ]
+      },
+      {
+        "clusterIdx": 125,
+        "types": [
+          "org.postgresql.ds.common.BaseDataSource"
+        ],
+        "tests": [],
+        "bridgeDeps": [
+          "org.postgresql.Driver",
+          "org.postgresql.PGProperty",
+          "org.postgresql.jdbc.AutoSave",
+          "org.postgresql.jdbc.PreferQueryMode",
+          "org.postgresql.util.GT",
+          "org.postgresql.util.PSQLException",
+          "org.postgresql.util.PSQLState",
+          "org.postgresql.util.internal.Nullness"
+        ]
+      }
+    ]
+  }
+]

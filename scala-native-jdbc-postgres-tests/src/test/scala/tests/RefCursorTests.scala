@@ -3,10 +3,11 @@ package tests
 import java.sql.*
 
 /** Ported from pgjdbc's jdbc2/RefCursorTest.java.
- *
- * RefCursor ResultSet tests. For backwards compatibility reasons we verify
- * that ref cursors can be registered with both Types.OTHER and Types.REF_CURSOR.
- */
+  *
+  * RefCursor ResultSet tests. For backwards compatibility reasons we verify
+  * that ref cursors can be registered with both Types.OTHER and
+  * Types.REF_CURSOR.
+  */
 class RefCursorTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
@@ -65,7 +66,9 @@ class RefCursorTests extends munit.FunSuite:
     )
 
     // --- testResult ---
-    fixture.test(s"testResult - ref cursor returns correct rows ($typeName)".ignore) { con =>
+    fixture.test(
+      s"testResult - ref cursor returns correct rows ($typeName)".ignore
+    ) { con =>
       val call = con.prepareCall("{ ? = call testspg__getRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -96,7 +99,9 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testEmptyResult ---
-    fixture.test(s"testEmptyResult - ref cursor with no rows ($typeName)".ignore) { con =>
+    fixture.test(
+      s"testEmptyResult - ref cursor with no rows ($typeName)".ignore
+    ) { con =>
       val call = con.prepareCall("{ ? = call testspg__getEmptyRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -109,7 +114,9 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testMetaData ---
-    fixture.test(s"testMetaData - ref cursor result set metadata ($typeName)".ignore) { con =>
+    fixture.test(
+      s"testMetaData - ref cursor result set metadata ($typeName)".ignore
+    ) { con =>
       val call = con.prepareCall("{ ? = call testspg__getRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -126,7 +133,9 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testResultType ---
-    fixture.test(s"testResultType - ref cursor with scroll insensitive ($typeName)".ignore) { con =>
+    fixture.test(
+      s"testResultType - ref cursor with scroll insensitive ($typeName)".ignore
+    ) { con =>
       val call = con.prepareCall(
         "{ ? = call testspg__getRefcursor () }",
         ResultSet.TYPE_SCROLL_INSENSITIVE,

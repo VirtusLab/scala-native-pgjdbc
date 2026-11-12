@@ -27,13 +27,15 @@ val pgTypes: Vector[PgType] = pgjdbcFiles.map: line =>
 // Deduplicate class names that appear in multiple packages — track all of them
 val typesByClassName: Map[String, Vector[PgType]] = pgTypes.groupBy(_.className)
 
-// Load test files
+// Load test files (both .scala and .ignored — need full picture for dependency analysis)
 val testDir = root / "scala-native-jdbc-postgres-tests" / "src" / "test" / "scala" / "tests"
-val testFiles = os.list(testDir).filter(_.last.endsWith(".scala")).sorted
+val testFiles = os.list(testDir).filter(p => p.last.endsWith(".scala") || p.last.endsWith(".ignored")).sorted
 
 case class TestFile(path: os.Path, name: String, body: String)
 val tests: Vector[TestFile] = testFiles.map: p =>
-  TestFile(p, p.last.stripSuffix(".scala"), os.read(p))
+  val name = if p.last.endsWith(".scala") then p.last.stripSuffix(".scala")
+             else p.last.stripSuffix(".ignored")
+  TestFile(p, name, os.read(p))
 .toVector
 
 // Also load original Java test files for cross-referencing
@@ -63,26 +65,47 @@ val classNameRegexes: Map[String, scala.util.matching.Regex] =
     cn -> s"\\b${java.util.regex.Pattern.quote(cn)}\\b".r
   .toMap
 
+// Build fqcn lookup for resolving FQN body references
+val byFqcn: Map[String, PgType] = pgTypes.map(t => t.fqcn -> t).toMap
+
+// Find FQN references (org.postgresql.foo.Bar) in body text and resolve to known types
+val fqcnPattern = "org\\.postgresql\\.[a-zA-Z_][a-zA-Z0-9_.]*".r
+def findFqcnRefs(body: String): Set[String] =
+  fqcnPattern.findAllIn(body).flatMap: ref =>
+    var candidate = ref
+    var found = Set.empty[String]
+    while candidate.nonEmpty && found.isEmpty do
+      if byFqcn.contains(candidate) then
+        found = Set(candidate)
+      else
+        val lastDot = candidate.lastIndexOf('.')
+        candidate = if lastDot > 0 then candidate.substring(0, lastDot) else ""
+    found
+  .toSet
+
+def scanTestBody(body: String): Set[String] =
+  val refs = mutable.Set.empty[String]
+  // Class name word-boundary matching
+  for (cn, regex) <- classNameRegexes do
+    if regex.findFirstIn(body).isDefined then
+      typesByClassName(cn).foreach(pt => refs += pt.fqcn)
+  // FQN body references (precise, no ambiguity)
+  refs ++= findFqcnRefs(body)
+  refs.toSet
+
 // Scan ported Scala tests
 for test <- tests do
-  val refs = mutable.Set.empty[String]
-  for (cn, regex) <- classNameRegexes do
-    if regex.findFirstIn(test.body).isDefined then
-      // resolve to all types with this class name
-      typesByClassName(cn).foreach: pt =>
-        refs += pt.fqcn
-        typeToPortedTests.getOrElseUpdate(pt.fqcn, mutable.Set.empty) += test.name
-  portedTestToTypes(test.name) = refs
+  val refs = scanTestBody(test.body)
+  for fqcn <- refs do
+    typeToPortedTests.getOrElseUpdate(fqcn, mutable.Set.empty) += test.name
+  portedTestToTypes(test.name) = mutable.Set.from(refs)
 
 // Scan original Java tests
 for test <- javaTests do
-  val refs = mutable.Set.empty[String]
-  for (cn, regex) <- classNameRegexes do
-    if regex.findFirstIn(test.body).isDefined then
-      typesByClassName(cn).foreach: pt =>
-        refs += pt.fqcn
-        typeToJavaTests.getOrElseUpdate(pt.fqcn, mutable.Set.empty) += test.name
-  javaTestToTypes(test.name) = refs
+  val refs = scanTestBody(test.body)
+  for fqcn <- refs do
+    typeToJavaTests.getOrElseUpdate(fqcn, mutable.Set.empty) += test.name
+  javaTestToTypes(test.name) = mutable.Set.from(refs)
 
 // Check for command line args
 val query = sys.env.get("QUERY").map(_.trim)

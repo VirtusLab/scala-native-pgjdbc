@@ -1,0 +1,262 @@
+# re-scale Audit Database
+# file_path	package	status	tested	last_audited	notes	source
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/Driver.scala	postgresql	major_issues	no	2026-10-30	ratio=0.51 common=15 missing=12 stubs=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGConnection.scala	postgresql	major_issues	no	2026-10-30	ratio=0.18 common=5 missing=20 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGEnvironment.scala	postgresql	pass	no	2026-10-30	ratio=0.82 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGNotification.scala	postgresql	pass	no	2026-10-30	ratio=1.00 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGProperty.scala	postgresql	pass	no	2026-10-30	ratio=1.32 common=18 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGResultSetMetaData.scala	postgresql	pass	no	2026-10-30	ratio=1.57 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/PGStatement.scala	postgresql	pass	no	2026-10-30	ratio=1.33 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyDual.scala	copy	pass	no	2026-10-30	ratio=0.67 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyIn.scala	copy	pass	no	2026-10-30	ratio=1.57 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyManager.scala	copy	pass	no	2026-10-30	ratio=1.23 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyOperation.scala	copy	pass	no	2026-10-30	ratio=1.11 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyOut.scala	copy	pass	no	2026-10-30	ratio=1.40 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyInputStream.scala	copy	minor_issues	no	2026-10-30	ratio=1.04 common=14 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyOutputStream.scala	copy	minor_issues	no	2026-10-30	ratio=1.01 common=15 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/AsciiStringInterner.scala	core	minor_issues	no	2026-10-30	ratio=0.95 common=17 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/BaseConnection.scala	core	pass	no	2026-10-30	ratio=1.49 common=28 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/BaseQueryKey.scala	core	minor_issues	no	2026-10-30	ratio=0.58 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/BaseStatement.scala	core	pass	no	2026-10-30	ratio=2.33 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/CachedQuery.scala	core	major_issues	no	2026-10-30	ratio=0.46 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/CachedQueryCreateAction.scala	core	minor_issues	no	2026-10-30	ratio=1.19 common=2 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/CallableQueryKey.scala	core	pass	no	2026-10-30	ratio=0.32 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ConnectionFactory.scala	core	pass	no	2026-10-30	ratio=1.59 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Encoding.scala	core	pass	no	2026-10-30	ratio=0.92 common=15 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/EncodingPredictor.scala	core	major_issues	no	2026-10-30	ratio=0.08 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Field.scala	core	minor_issues	no	2026-10-30	ratio=0.64 common=18 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/FixedLengthOutputStream.scala	core	pass	no	2026-10-30	ratio=0.80 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/JavaVersion.scala	core	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/JdbcCallParseInfo.scala	core	pass	no	2026-10-30	ratio=0.53 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/NativeQuery.scala	core	pass	no	2026-10-30	ratio=1.14 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Notification.scala	core	pass	no	2026-10-30	ratio=0.31 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Oid.scala	core	minor_issues	no	2026-10-30	ratio=1.62 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/PGStream.scala	core	major_issues	no	2026-10-30	ratio=0.48 common=38 missing=8 stubs=0 libpq-coupled	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ParameterList.scala	core	pass	no	2026-10-30	ratio=1.38 common=14 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Parser.scala	core	minor_issues	no	2026-10-30	ratio=1.07 common=45 missing=4 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/PgMessageType.scala	core	pass	no	2026-10-30	ratio=1.00 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ProtocolVersion.scala	core	minor_issues	no	2026-10-30	ratio=0.90 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Provider.scala	core	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Query.scala	core	pass	no	2026-10-30	ratio=1.21 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/QueryExecutor.scala	core	minor_issues	no	2026-10-30	ratio=1.73 common=60 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/QueryExecutorBase.scala	core	major_issues	no	2026-10-30	ratio=0.82 common=54 missing=0 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/QueryExecutorCloseAction.scala	core	major_issues	no	2026-10-30	ratio=0.67 common=4 missing=1 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/QueryWithReturningColumnsKey.scala	core	minor_issues	no	2026-10-30	ratio=0.78 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ReplicationProtocol.scala	core	pass	no	2026-10-30	ratio=1.40 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ResultCursor.scala	core	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ResultHandler.scala	core	pass	no	2026-10-30	ratio=1.75 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ResultHandlerBase.scala	core	minor_issues	no	2026-10-30	ratio=0.86 common=9 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ResultHandlerDelegate.scala	core	pass	no	2026-10-30	ratio=0.72 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/ServerVersion.scala	core	pass	no	2026-10-30	ratio=0.86 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/SetupQueryRunner.scala	core	pass	no	2026-10-30	ratio=1.17 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/SocketFactoryFactory.scala	core	major_issues	no	2026-10-30	ratio=1.03 common=3 missing=0 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/SqlCommand.scala	core	pass	no	2026-10-30	ratio=0.94 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/SqlCommandType.scala	core	pass	no	2026-10-30	ratio=0.33 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/TransactionState.scala	core	pass	no	2026-10-30	ratio=0.67 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Tuple.scala	core	pass	no	2026-10-30	ratio=0.63 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/TypeInfo.scala	core	pass	no	2026-10-30	ratio=1.62 common=22 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Utils.scala	core	pass	no	2026-10-30	ratio=1.40 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/Version.scala	core	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/AuthenticationPluginManager.scala	v3	pass	no	2026-10-30	ratio=1.27 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/BatchedQuery.scala	v3	minor_issues	no	2026-10-30	ratio=1.20 common=6 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ChannelBinding.scala	v3	pass	no	2026-10-30	ratio=1.15 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CompositeParameterList.scala	v3	pass	no	2026-10-30	ratio=0.97 common=26 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CompositeQuery.scala	v3	pass	no	2026-10-30	ratio=0.86 common=11 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ConnectionFactoryImpl.scala	v3	major_issues	no	2026-10-30	ratio=0.55 common=8 missing=10 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyDualImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.84 common=7 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyInImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.88 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyOperationImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.90 common=11 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyOutImpl.scala	v3	major_issues	no	2026-10-30	ratio=0.94 common=3 missing=0 stubs=0 libpq-assumption=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/DefaultSqlSerializationContext.scala	v3	pass	no	2026-10-30	ratio=0.64 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ExecuteRequest.scala	v3	pass	no	2026-10-30	ratio=0.55 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/Portal.scala	v3	pass	no	2026-10-30	ratio=0.65 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/QueryExecutorImpl.scala	v3	major_issues	no	2026-10-30	ratio=0.46 common=44 missing=58 stubs=2 libpq-coupled	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ScramAuthenticator.scala	v3	major_issues	no	2026-10-30	ratio=0.21 common=4 missing=5 stubs=0 libpq-assumption=8	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/SimpleParameterList.scala	v3	minor_issues	no	2026-10-30	ratio=1.02 common=35 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/SimpleQuery.scala	v3	major_issues	no	2026-10-30	ratio=0.88 common=31 missing=0 stubs=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/SqlSerializationContext.scala	v3	pass	no	2026-10-30	ratio=1.27 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/TypeTransferModeRegistry.scala	v3	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/V3ParameterList.scala	v3	pass	no	2026-10-30	ratio=1.11 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/adaptivefetch/AdaptiveFetchCache.scala	adaptivefetch	pass	no	2026-10-30	ratio=0.86 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/adaptivefetch/AdaptiveFetchCacheEntry.scala	adaptivefetch	pass	no	2026-10-30	ratio=0.50 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/replication/V3PGReplicationStream.scala	replication	pass	no	2026-10-30	ratio=1.15 common=20 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/replication/V3ReplicationProtocol.scala	replication	major_issues	no	2026-10-30	ratio=1.15 common=7 missing=0 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/PGConnectionPoolDataSource.scala	ds	pass	no	2026-10-30	ratio=1.19 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/PGPooledConnection.scala	ds	major_issues	no	2026-10-30	ratio=1.49 common=14 missing=4 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/PGPoolingDataSource.scala	ds	minor_issues	no	2026-10-30	ratio=1.20 common=27 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/PGSimpleDataSource.scala	ds	pass	no	2026-10-30	ratio=1.29 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/common/BaseDataSource.scala	common	major_issues	no	2026-10-30	ratio=0.73 common=217 missing=6 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ds/common/PGObjectFactory.scala	common	pass	no	2026-10-30	ratio=1.27 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/fastpath/Fastpath.scala	fastpath	pass	no	2026-10-30	ratio=1.30 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/fastpath/FastpathArg.scala	fastpath	pass	no	2026-10-30	ratio=1.10 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGbox.scala	geometric	minor_issues	no	2026-10-30	ratio=1.07 common=9 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGcircle.scala	geometric	pass	no	2026-10-30	ratio=1.01 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGline.scala	geometric	minor_issues	no	2026-10-30	ratio=0.97 common=6 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGlseg.scala	geometric	pass	no	2026-10-30	ratio=0.93 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGpath.scala	geometric	pass	no	2026-10-30	ratio=0.96 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGpoint.scala	geometric	pass	no	2026-10-30	ratio=0.88 common=12 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/geometric/PGpolygon.scala	geometric	pass	no	2026-10-30	ratio=1.02 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GSSCallbackHandler.scala	gss	major_issues	no	2026-10-30	ratio=0.14 common=1 missing=1 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GSSOutputStream.scala	gss	major_issues	no	2026-10-30	ratio=0.35 common=3 missing=2 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GssAction.scala	gss	major_issues	no	2026-10-30	ratio=0.15 common=3 missing=1 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GssEncAction.scala	gss	major_issues	no	2026-10-30	ratio=0.17 common=3 missing=1 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/MakeGSS.scala	gss	major_issues	no	2026-10-30	ratio=0.20 common=2 missing=1 stubs=0 libpq-assumption=4	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/CandidateHost.scala	hostchooser	pass	no	2026-10-30	ratio=0.56 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/GlobalHostStatusTracker.scala	hostchooser	pass	no	2026-10-30	ratio=1.09 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostChooser.scala	hostchooser	pass	no	2026-10-30	ratio=0.80 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostChooserFactory.scala	hostchooser	pass	no	2026-10-30	ratio=1.40 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostRequirement.scala	hostchooser	major_issues	no	2026-10-30	ratio=0.49 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostStatus.scala	hostchooser	pass	no	2026-10-30	ratio=0.57 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/MultiHostChooser.scala	hostchooser	pass	no	2026-10-30	ratio=1.03 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/SingleHostChooser.scala	hostchooser	pass	no	2026-10-30	ratio=0.82 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/AbstractBlobClob.scala	jdbc	pass	no	2026-10-30	ratio=1.31 common=15 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/ArrayDecoding.scala	jdbc	major_issues	no	2026-10-30	ratio=1.40 common=19 missing=1 stubs=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/ArrayEncoding.scala	jdbc	minor_issues	no	2026-10-30	ratio=1.26 common=21 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/AutoSave.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.63 common=2 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/BatchResultHandler.scala	jdbc	minor_issues	no	2026-10-30	ratio=1.14 common=14 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/BooleanTypeUtil.scala	jdbc	pass	no	2026-10-30	ratio=1.17 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/CallableBatchResultHandler.scala	jdbc	pass	no	2026-10-30	ratio=1.27 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapeSyntaxCallMode.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.86 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapedFunctions.scala	jdbc	major_issues	no	2026-10-30	ratio=1.21 common=43 missing=2 stubs=6	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapedFunctions2.scala	jdbc	major_issues	no	2026-10-30	ratio=1.78 common=49 missing=1 stubs=4	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/FieldMetadata.scala	jdbc	major_issues	no	2026-10-30	ratio=0.43 common=6 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/GSSEncMode.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.89 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PSQLSavepoint.scala	jdbc	pass	no	2026-10-30	ratio=1.09 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PSQLWarningWrapper.scala	jdbc	pass	no	2026-10-30	ratio=0.63 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgArray.scala	jdbc	major_issues	no	2026-10-30	ratio=0.09 common=2 missing=18 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgBlob.scala	jdbc	minor_issues	no	2026-10-30	ratio=1.20 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgCallableStatement.scala	jdbc	major_issues	no	2026-10-30	ratio=0.02 common=1 missing=61 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgClob.scala	jdbc	major_issues	no	2026-10-30	ratio=1.41 common=8 missing=2 stubs=7	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgConnection.scala	jdbc	major_issues	no	2026-10-30	ratio=0.98 common=124 missing=14 stubs=10	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgDatabaseMetaData.scala	jdbc	major_issues	no	2026-10-30	ratio=0.00 common=1 missing=200 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgParameterMetaData.scala	jdbc	major_issues	no	2026-10-30	ratio=0.07 common=1 missing=13 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgPreparedStatement.scala	jdbc	major_issues	no	2026-10-30	ratio=0.02 common=1 missing=77 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgResultSet.scala	jdbc	major_issues	no	2026-10-30	ratio=1.08 common=169 missing=5 stubs=11	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgResultSetMetaData.scala	jdbc	minor_issues	no	2026-10-30	ratio=1.05 common=33 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgSQLXML.scala	jdbc	major_issues	no	2026-10-30	ratio=0.04 common=1 missing=13 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PgStatement.scala	jdbc	major_issues	no	2026-10-30	ratio=1.14 common=84 missing=1 stubs=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/PreferQueryMode.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.73 common=2 missing=2 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/QueryExecutorTimeZoneProvider.scala	jdbc	pass	no	2026-10-30	ratio=0.89 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/ResourceLock.scala	jdbc	pass	no	2026-10-30	ratio=0.91 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/ResultWrapper.scala	jdbc	pass	no	2026-10-30	ratio=0.59 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/SslMode.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.93 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/SslNegotiation.scala	jdbc	minor_issues	no	2026-10-30	ratio=0.85 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/StatementCancelState.scala	jdbc	pass	no	2026-10-30	ratio=0.57 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/StatementCancelTimerTask.scala	jdbc	pass	no	2026-10-30	ratio=0.79 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/TimestampUtils.scala	jdbc	major_issues	no	2026-10-30	ratio=0.26 common=24 missing=27 stubs=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/TypeInfoCache.scala	jdbc	major_issues	no	2026-10-30	ratio=1.14 common=34 missing=4 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/UUIDArrayAssistant.scala	jdbc	pass	no	2026-10-30	ratio=0.53 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc2/ArrayAssistant.scala	jdbc2	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc2/ArrayAssistantRegistry.scala	jdbc2	pass	no	2026-10-30	ratio=0.82 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc2/optional/ConnectionPool.scala	optional	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc2/optional/PoolingDataSource.scala	optional	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc2/optional/SimpleDataSource.scala	optional	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc3/Jdbc3ConnectionPool.scala	jdbc3	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc3/Jdbc3PoolingDataSource.scala	jdbc3	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc3/Jdbc3SimpleDataSource.scala	jdbc3	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbcurlresolver/PgPassParser.scala	jdbcurlresolver	major_issues	no	2026-10-30	ratio=0.06 common=2 missing=7 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbcurlresolver/PgServiceConfParser.scala	jdbcurlresolver	major_issues	no	2026-10-30	ratio=0.03 common=2 missing=4 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/largeobject/BlobInputStream.scala	largeobject	pass	no	2026-10-30	ratio=1.19 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/largeobject/BlobOutputStream.scala	largeobject	pass	no	2026-10-30	ratio=1.30 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/largeobject/LargeObject.scala	largeobject	pass	no	2026-10-30	ratio=0.98 common=17 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/largeobject/LargeObjectManager.scala	largeobject	pass	no	2026-10-30	ratio=1.04 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/plugin/AuthenticationPlugin.scala	plugin	pass	no	2026-10-30	ratio=1.25 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/plugin/AuthenticationRequestType.scala	plugin	pass	no	2026-10-30	ratio=0.71 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/LogSequenceNumber.scala	replication	minor_issues	no	2026-10-30	ratio=0.72 common=8 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/PGReplicationConnection.scala	replication	pass	no	2026-10-30	ratio=1.17 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/PGReplicationConnectionImpl.scala	replication	pass	no	2026-10-30	ratio=0.81 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/PGReplicationStream.scala	replication	pass	no	2026-10-30	ratio=1.13 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/ReplicationSlotInfo.scala	replication	major_issues	no	2026-10-30	ratio=0.44 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/ReplicationType.scala	replication	pass	no	2026-10-30	ratio=1.20 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/AbstractCreateSlotBuilder.scala	fluent	pass	no	2026-10-30	ratio=0.92 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/AbstractStreamBuilder.scala	fluent	pass	no	2026-10-30	ratio=0.90 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ChainedCommonCreateSlotBuilder.scala	fluent	pass	no	2026-10-30	ratio=1.33 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ChainedCommonStreamBuilder.scala	fluent	pass	no	2026-10-30	ratio=1.00 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ChainedCreateReplicationSlotBuilder.scala	fluent	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ChainedStreamBuilder.scala	fluent	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/CommonOptions.scala	fluent	pass	no	2026-10-30	ratio=1.00 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ReplicationCreateSlotBuilder.scala	fluent	pass	no	2026-10-30	ratio=0.53 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/ReplicationStreamBuilder.scala	fluent	pass	no	2026-10-30	ratio=0.89 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/ChainedLogicalCreateSlotBuilder.scala	logical	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/ChainedLogicalStreamBuilder.scala	logical	pass	no	2026-10-30	ratio=2.11 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/LogicalCreateSlotBuilder.scala	logical	pass	no	2026-10-30	ratio=1.02 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/LogicalReplicationOptions.scala	logical	pass	no	2026-10-30	ratio=0.83 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/LogicalStreamBuilder.scala	logical	minor_issues	no	2026-10-30	ratio=0.89 common=11 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/logical/StartLogicalReplicationCallback.scala	logical	pass	no	2026-10-30	ratio=1.25 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/ChainedPhysicalCreateSlotBuilder.scala	physical	pass	no	2026-10-30	ratio=0.75 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/ChainedPhysicalStreamBuilder.scala	physical	pass	no	2026-10-30	ratio=1.20 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/PhysicalCreateSlotBuilder.scala	physical	pass	no	2026-10-30	ratio=0.98 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/PhysicalReplicationOptions.scala	physical	pass	no	2026-10-30	ratio=0.67 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/PhysicalStreamBuilder.scala	physical	major_issues	no	2026-10-30	ratio=0.47 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/StartPhysicalReplicationCallback.scala	physical	pass	no	2026-10-30	ratio=1.25 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/BaseX509KeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.33 common=8 missing=2 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DbKeyStoreSocketFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.33 common=4 missing=0 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DefaultJavaSSLFactory.scala	ssl	major_issues	no	2026-10-30	ratio=1.17 common=1 missing=0 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LazyKeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.19 common=8 missing=1 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LibPQFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.04 common=2 missing=7 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/MakeSSL.scala	ssl	major_issues	no	2026-10-30	ratio=0.18 common=2 missing=2 stubs=0 libpq-assumption=4	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/NonValidatingFactory.scala	ssl	major_issues	no	2026-10-30	ratio=1.15 common=5 missing=0 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PEMKeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.19 common=1 missing=2 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PGjdbcHostnameVerifier.scala	ssl	major_issues	no	2026-10-30	ratio=0.24 common=5 missing=0 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PKCS12KeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.12 common=1 missing=3 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/SingleCertValidatingFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.08 common=1 missing=4 stubs=0 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/WrappedFactory.scala	ssl	pass	no	2026-10-30	ratio=1.06 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/jdbc4/LibPQFactory.scala	jdbc4	minor_issues	no	2026-10-30	ratio=0.84 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/ISSPIClient.scala	sspi	major_issues	no	2026-10-30	ratio=1.57 common=5 missing=0 stubs=0 libpq-assumption=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/NTDSAPI.scala	sspi	major_issues	no	2026-10-30	ratio=0.40 common=1 missing=0 stubs=0 libpq-assumption=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/NTDSAPIWrapper.scala	sspi	major_issues	no	2026-10-30	ratio=0.77 common=2 missing=0 stubs=0 libpq-assumption=3	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/SSPIClient.scala	sspi	major_issues	no	2026-10-30	ratio=0.28 common=5 missing=4 stubs=0 libpq-assumption=6	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ByteBufferByteStreamWriter.scala	util	pass	no	2026-10-30	ratio=0.75 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ByteBuffersByteStreamWriter.scala	util	pass	no	2026-10-30	ratio=0.95 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ByteConverter.scala	util	pass	no	2026-10-30	ratio=0.79 common=16 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ByteStreamWriter.scala	util	pass	no	2026-10-30	ratio=1.15 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/CanEstimateSize.scala	util	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ClassUtils.scala	util	pass	no	2026-10-30	ratio=1.11 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ExpressionProperties.scala	util	pass	no	2026-10-30	ratio=0.89 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/GT.scala	util	pass	no	2026-10-30	ratio=1.06 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/Gettable.scala	util	pass	no	2026-10-30	ratio=1.25 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/GettableHashMap.scala	util	pass	no	2026-10-30	ratio=1.60 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/HStoreConverter.scala	util	pass	no	2026-10-30	ratio=1.26 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/HostSpec.scala	util	minor_issues	no	2026-10-30	ratio=0.82 common=11 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/IntList.scala	util	pass	no	2026-10-30	ratio=0.96 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/JdbcBlackHole.scala	util	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/LazyCleaner.scala	util	pass	no	2026-10-30	ratio=1.70 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/LazyCleanerImpl.scala	util	minor_issues	no	2026-10-30	ratio=1.03 common=15 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/LruCache.scala	util	minor_issues	no	2026-10-30	ratio=0.96 common=11 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/MD5Digest.scala	util	pass	no	2026-10-30	ratio=1.29 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/NumberParser.scala	util	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/OSUtil.scala	util	pass	no	2026-10-30	ratio=0.85 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ObjectFactory.scala	util	pass	no	2026-10-30	ratio=1.48 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGBinaryObject.scala	util	pass	no	2026-10-30	ratio=1.17 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGInterval.scala	util	pass	no	2026-10-30	ratio=1.04 common=27 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGPropertyMaxResultBufferParser.scala	util	pass	no	2026-10-30	ratio=1.13 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGPropertyUtil.scala	util	minor_issues	no	2026-10-30	ratio=1.51 common=5 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGTime.scala	util	minor_issues	no	2026-10-30	ratio=0.81 common=6 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGTimestamp.scala	util	minor_issues	no	2026-10-30	ratio=0.81 common=6 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGbytea.scala	util	pass	no	2026-10-30	ratio=1.17 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGmoney.scala	util	pass	no	2026-10-30	ratio=0.88 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGobject.scala	util	minor_issues	no	2026-10-30	ratio=0.74 common=10 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGtokenizer.scala	util	pass	no	2026-10-30	ratio=0.90 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PSQLException.scala	util	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PSQLState.scala	util	pass	no	2026-10-30	ratio=0.95 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PasswordUtil.scala	util	major_issues	no	2026-10-30	ratio=1.07 common=7 missing=0 stubs=1 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ReaderInputStream.scala	util	pass	no	2026-10-30	ratio=1.15 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ServerErrorMessage.scala	util	pass	no	2026-10-30	ratio=0.96 common=21 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/SharedTimer.scala	util	pass	no	2026-10-30	ratio=1.17 common=6 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/StreamWrapper.scala	util	minor_issues	no	2026-10-30	ratio=1.08 common=8 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/TempFileHolder.scala	util	pass	no	2026-10-30	ratio=1.12 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/URLCoder.scala	util	pass	no	2026-10-30	ratio=1.19 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/internal/FileUtils.scala	internal	pass	no	2026-10-30	ratio=1.27 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/internal/Nullness.scala	internal	pass	no	2026-10-30	ratio=0.88 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/internal/PgBufferedOutputStream.scala	internal	pass	no	2026-10-30	ratio=0.98 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/internal/SourceStreamIOException.scala	internal	minor_issues	no	2026-10-30	ratio=0.60 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xa/PGXAConnection.scala	xa	major_issues	no	2026-10-30	ratio=0.09 common=12 missing=8 stubs=1	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xa/PGXADataSource.scala	xa	pass	no	2026-10-30	ratio=0.90 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xa/PGXADataSourceFactory.scala	xa	minor_issues	no	2026-10-30	ratio=1.22 common=3 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xa/PGXAException.scala	xa	pass	no	2026-10-30	ratio=1.38 common=1 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xa/RecoveredXid.scala	xa	pass	no	2026-10-30	ratio=0.87 common=9 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xml/DefaultPGXmlFactoryFactory.scala	xml	major_issues	no	2026-10-30	ratio=0.32 common=7 missing=5 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xml/EmptyStringEntityResolver.scala	xml	major_issues	no	2026-10-30	ratio=1.67 common=2 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xml/LegacyInsecurePGXmlFactoryFactory.scala	xml	major_issues	no	2026-10-30	ratio=1.03 common=7 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xml/NullErrorHandler.scala	xml	major_issues	no	2026-10-30	ratio=1.38 common=4 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/xml/PGXmlFactoryFactory.scala	xml	pass	no	2026-10-30	ratio=1.22 common=7 missing=0 stubs=0	

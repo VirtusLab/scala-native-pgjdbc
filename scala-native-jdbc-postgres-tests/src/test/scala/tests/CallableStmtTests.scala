@@ -3,9 +3,8 @@ package tests
 import java.math.BigDecimal
 import java.sql.*
 
-/**
- * Ported from pgjdbc's jdbc2/CallableStmtTest.java.
- */
+/** Ported from pgjdbc's jdbc2/CallableStmtTest.java.
+  */
 class CallableStmtTests extends munit.FunSuite:
 
   val pkgName = "testspg__"
@@ -19,40 +18,50 @@ class CallableStmtTests extends munit.FunSuite:
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getString (varchar) "
           + "RETURNS varchar AS ' DECLARE inString alias for $1; begin "
-          + "return ''bob''; end; ' LANGUAGE plpgsql;")
+          + "return ''bob''; end; ' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getDouble (float) "
           + "RETURNS float AS ' DECLARE inString alias for $1; begin "
-          + "return 42.42; end; ' LANGUAGE plpgsql;")
+          + "return 42.42; end; ' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getVoid (float) "
           + "RETURNS void AS ' DECLARE inString alias for $1; begin "
-          + " return; end; ' LANGUAGE plpgsql;")
+          + " return; end; ' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getInt (int) RETURNS int "
           + " AS 'DECLARE inString alias for $1; begin "
-          + "return 42; end;' LANGUAGE plpgsql;")
+          + "return 42; end;' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getShort (int2) RETURNS int2 "
           + " AS 'DECLARE inString alias for $1; begin "
-          + "return 42; end;' LANGUAGE plpgsql;")
+          + "return 42; end;' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getNumeric (numeric) "
           + "RETURNS numeric AS ' DECLARE inString alias for $1; "
-          + "begin return 42; end; ' LANGUAGE plpgsql;")
+          + "begin return 42; end; ' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getNumericWithoutArg() "
           + "RETURNS numeric AS '  "
-          + "begin return 42; end; ' LANGUAGE plpgsql;")
+          + "begin return 42; end; ' LANGUAGE plpgsql;"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__getarray() RETURNS int[] as "
-          + "'SELECT ''{1,2}''::int[];' LANGUAGE sql")
+          + "'SELECT ''{1,2}''::int[];' LANGUAGE sql"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__raisenotice() RETURNS int as "
-          + "'BEGIN RAISE NOTICE ''hello'';  RAISE NOTICE ''goodbye''; RETURN 1; END;' LANGUAGE plpgsql")
+          + "'BEGIN RAISE NOTICE ''hello'';  RAISE NOTICE ''goodbye''; RETURN 1; END;' LANGUAGE plpgsql"
+      )
       stmt.execute(
         "CREATE OR REPLACE FUNCTION testspg__insertInt(int) RETURNS int as "
-          + "'BEGIN INSERT INTO int_table(id) VALUES ($1); RETURN 1; END;' LANGUAGE plpgsql")
+          + "'BEGIN INSERT INTO int_table(id) VALUES ($1); RETURN 1; END;' LANGUAGE plpgsql"
+      )
       stmt.close()
       c
     ,

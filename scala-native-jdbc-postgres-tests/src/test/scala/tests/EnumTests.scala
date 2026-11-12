@@ -1,12 +1,17 @@
 package tests
 
-import java.sql.{Array as SqlArray, Connection, PreparedStatement, ResultSet, SQLException}
+import java.sql.{
+  Array as SqlArray,
+  Connection,
+  PreparedStatement,
+  ResultSet,
+  SQLException
+}
 import java.util.Arrays
 
-/**
- * Ported from pgjdbc's EnumTest.java.
- * Parameterized across BinaryMode (Regular/Force).
- */
+/** Ported from pgjdbc's EnumTest.java. Parameterized across BinaryMode
+  * (Regular/Force).
+  */
 class EnumTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(60, "s")
 
@@ -23,45 +28,59 @@ class EnumTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)".ignore) { conn =>
-      val pstmt = conn.prepareStatement("SELECT '{duplicate,new}'::flag[]")
-      val rs = pstmt.executeQuery()
-      assert(rs.next())
-      val array = rs.getArray(1)
-      assertNotEquals(array, null, "{duplicate,new} should come up as a non-null array")
-      val objectArray = array.getArray().asInstanceOf[Array[Object]]
-      assertEquals(
-        Arrays.deepToString(objectArray),
-        "[duplicate, new]",
-        "{duplicate,new} should come up as Java array with two entries"
-      )
-      assertEquals(
-        objectArray(0).getClass.getName + ", " + objectArray(1).getClass.getName,
-        "java.lang.String, java.lang.String",
-        "Enum array entries should come up as strings"
-      )
-      rs.close()
-      pstmt.close()
+    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)".ignore) {
+      conn =>
+        val pstmt = conn.prepareStatement("SELECT '{duplicate,new}'::flag[]")
+        val rs = pstmt.executeQuery()
+        assert(rs.next())
+        val array = rs.getArray(1)
+        assertNotEquals(
+          array,
+          null,
+          "{duplicate,new} should come up as a non-null array"
+        )
+        val objectArray = array.getArray().asInstanceOf[Array[Object]]
+        assertEquals(
+          Arrays.deepToString(objectArray),
+          "[duplicate, new]",
+          "{duplicate,new} should come up as Java array with two entries"
+        )
+        assertEquals(
+          objectArray(0).getClass.getName + ", " + objectArray(
+            1
+          ).getClass.getName,
+          "java.lang.String, java.lang.String",
+          "Enum array entries should come up as strings"
+        )
+        rs.close()
+        pstmt.close()
     }
 
-    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)".ignore) { conn =>
-      val value = "{{duplicate,new},{spike,spike}}"
-      val pstmt = conn.prepareStatement(s"SELECT '$value'::flag[][]")
-      val rs = pstmt.executeQuery()
-      assert(rs.next())
-      val array = rs.getArray(1)
-      assertNotEquals(array, null, s"$value should come up as a non-null array")
-      val objectArray = array.getArray().asInstanceOf[Array[Object]]
-      assertEquals(
-        Arrays.deepToString(objectArray),
-        "[[duplicate, new], [spike, spike]]",
-        s"$value should come up as Java array with two entries"
-      )
-      assertEquals(
-        objectArray(0).getClass.getName + ", " + objectArray(1).getClass.getName,
-        "[Ljava.lang.String;, [Ljava.lang.String;",
-        "Enum array entries should come up as strings"
-      )
-      rs.close()
-      pstmt.close()
+    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)".ignore) {
+      conn =>
+        val value = "{{duplicate,new},{spike,spike}}"
+        val pstmt = conn.prepareStatement(s"SELECT '$value'::flag[][]")
+        val rs = pstmt.executeQuery()
+        assert(rs.next())
+        val array = rs.getArray(1)
+        assertNotEquals(
+          array,
+          null,
+          s"$value should come up as a non-null array"
+        )
+        val objectArray = array.getArray().asInstanceOf[Array[Object]]
+        assertEquals(
+          Arrays.deepToString(objectArray),
+          "[[duplicate, new], [spike, spike]]",
+          s"$value should come up as Java array with two entries"
+        )
+        assertEquals(
+          objectArray(0).getClass.getName + ", " + objectArray(
+            1
+          ).getClass.getName,
+          "[Ljava.lang.String;, [Ljava.lang.String;",
+          "Enum array entries should come up as strings"
+        )
+        rs.close()
+        pstmt.close()
     }

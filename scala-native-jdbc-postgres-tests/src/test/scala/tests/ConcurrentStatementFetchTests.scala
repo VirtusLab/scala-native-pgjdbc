@@ -5,18 +5,22 @@ import java.util.Properties
 
 import org.postgresql.core.ServerVersion
 
-/**
- * Ported from pgjdbc's ConcurrentStatementFetchTest.java.
- * Parameterized across AutoCommit, fetchSize, and BinaryMode.
- */
+/** Ported from pgjdbc's ConcurrentStatementFetchTest.java. Parameterized across
+  * AutoCommit, fetchSize, and BinaryMode.
+  */
 class ConcurrentStatementFetchTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
   enum AutoCommit:
     case YES, NO
 
-  case class Params(autoCommit: AutoCommit, fetchSize: Int, binaryMode: BinaryMode):
-    override def toString: String = s"autoCommit=$autoCommit, fetchSize=$fetchSize, binary=$binaryMode"
+  case class Params(
+      autoCommit: AutoCommit,
+      fetchSize: Int,
+      binaryMode: BinaryMode
+  ):
+    override def toString: String =
+      s"autoCommit=$autoCommit, fetchSize=$fetchSize, binary=$binaryMode"
 
   private val allParams: List[Params] =
     for
@@ -30,16 +34,19 @@ class ConcurrentStatementFetchTests extends munit.FunSuite:
       val props = params.binaryMode.connProps
       val c = TestUtil.openDB(props)
       c.setAutoCommit(params.autoCommit == AutoCommit.YES)
-      c,
+      c
+    ,
     teardown = c => TestUtil.closeDB(c)
   )
 
   for params <- allParams do
-    fixture(params).test(s"testFetchTwoStatements ($params)".ignore) { con =>
+    fixture(params).test(s"testFetchTwoStatements ($params)") { con =>
       // This test fails at 8.2 in autocommit=false, works with 8.4+
       if params.autoCommit == AutoCommit.NO then
-        assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),
-          "Requires server >= 8.4 for autocommit=false")
+        assume(
+          TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),
+          "Requires server >= 8.4 for autocommit=false"
+        )
 
       var ps1: PreparedStatement = null
       var ps2: PreparedStatement = null

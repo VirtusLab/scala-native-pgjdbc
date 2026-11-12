@@ -1,0 +1,160 @@
+/*
+ * Copyright (c) 2021, PostgreSQL Global Development Group
+ * See the LICENSE file in the project root for more information.
+ */
+
+package org.postgresql.util
+
+import org.postgresql.PGProperty
+
+import java.util.{Locale, Properties}
+import java.util.logging.{Level, Logger}
+
+/** routines to support PG properties
+  */
+object PGPropertyUtil {
+
+  private val LOGGER: Logger =
+    Logger.getLogger(classOf[PGPropertyUtil.type].getName)
+
+  /** converts PGPORT String to Integer
+    *
+    * @param portStr
+    *   value of port
+    * @return
+    *   value of port or null
+    */
+  private def convertPgPortToInt(portStr: String): Integer | Null = {
+    try {
+      val port = Integer.parseInt(portStr)
+      if (port < 1 || port > 65535) {
+        LOGGER.log(
+          Level.WARNING,
+          "JDBC URL port: {0} not valid (1:65535) ",
+          portStr
+        )
+        null
+      } else {
+        Integer.valueOf(port)
+      }
+    } catch {
+      case _: NumberFormatException =>
+        LOGGER.log(Level.WARNING, "JDBC URL invalid port number: {0}", portStr)
+        null
+    }
+  }
+
+  /** Validate properties. Goal is to detect inconsistencies and report
+    * understandable messages
+    *
+    * @param properties
+    *   properties
+    * @return
+    *   false if errors found
+    */
+  def propertiesConsistencyCheck(properties: Properties): Boolean = {
+    //
+    val hosts = PGProperty.PG_HOST.getOrDefault(properties)
+    if (hosts == null) {
+      LOGGER.log(
+        Level.WARNING,
+        "Property [{0}] can not be null",
+        PGProperty.PG_HOST.getName()
+      )
+      return false
+    }
+    val ports = PGProperty.PG_PORT.getOrDefault(properties)
+    if (ports == null) {
+      LOGGER.log(
+        Level.WARNING,
+        "Property [{0}] can not be null",
+        PGProperty.PG_PORT.getName()
+      )
+      return false
+    }
+
+    // check port values
+    for (portStr <- ports.split(",")) {
+      if (PGPropertyUtil.convertPgPortToInt(portStr) == null) {
+        return false
+      }
+    }
+
+    // check count of hosts and count of ports
+    val hostCount = hosts.split(",").length
+    val portCount = ports.split(",").length
+    if (hostCount != portCount) {
+      LOGGER.log(
+        Level.WARNING,
+        "Properties [{0}] [{1}] must have same amount of values",
+        Array[AnyRef](
+          PGProperty.PG_HOST.getName(),
+          PGProperty.PG_PORT.getName()
+        )
+      )
+      LOGGER.log(
+        Level.WARNING,
+        "Property [{0}] ; value [{1}] ; count [{2}]",
+        Array[AnyRef](
+          PGProperty.PG_HOST.getName(),
+          hosts,
+          Integer.valueOf(hostCount)
+        )
+      )
+      LOGGER.log(
+        Level.WARNING,
+        "Property [{0}] ; value [{1}] ; count [{2}]",
+        Array[AnyRef](
+          PGProperty.PG_PORT.getName(),
+          ports,
+          Integer.valueOf(portCount)
+        )
+      )
+      return false
+    }
+    //
+    true
+  }
+
+  /** translate PGSERVICEFILE keys host, port, dbname Example: "host" becomes
+    * "PGHOST"
+    *
+    * @param serviceKey
+    *   key in pg_service.conf
+    * @return
+    *   translated property or the same value if translation is not needed
+    */
+  // translate PGSERVICEFILE keys host, port, dbname
+  def translatePGServiceToPGProperty(serviceKey: String): String = {
+    val testKey = "PG" + serviceKey.toUpperCase(Locale.ROOT)
+    if (
+      PGProperty.PG_HOST.getName().equals(testKey)
+      || PGProperty.PG_PORT.getName().equals(testKey)
+      || PGProperty.PG_DBNAME.getName().equals(testKey)
+    ) {
+      testKey
+    } else {
+      serviceKey
+    }
+  }
+
+  /** translate PGSERVICEFILE keys host, port, dbname Example: "PGHOST" becomes
+    * "host"
+    *
+    * @param propertyKey
+    *   postgres property
+    * @return
+    *   translated property or the same value if translation is not needed
+    */
+  def translatePGPropertyToPGService(propertyKey: String): String = {
+    if (
+      PGProperty.PG_HOST.getName().equals(propertyKey)
+      || PGProperty.PG_PORT.getName().equals(propertyKey)
+      || PGProperty.PG_DBNAME.getName().equals(propertyKey)
+    ) {
+      propertyKey.substring(2).toLowerCase(Locale.ROOT)
+    } else {
+      propertyKey
+    }
+  }
+}

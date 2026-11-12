@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) 2016, PostgreSQL Global Development Group
+ * See the LICENSE file in the project root for more information.
+ */
+
+package org.postgresql.replication.fluent
+
+import org.postgresql.core.BaseConnection
+import org.postgresql.replication.fluent.logical.ChainedLogicalCreateSlotBuilder
+import org.postgresql.replication.fluent.logical.LogicalCreateSlotBuilder
+import org.postgresql.replication.fluent.physical.ChainedPhysicalCreateSlotBuilder
+import org.postgresql.replication.fluent.physical.PhysicalCreateSlotBuilder
+
+class ReplicationCreateSlotBuilder(private val baseConnection: BaseConnection)
+    extends ChainedCreateReplicationSlotBuilder {
+
+  override def logical(): ChainedLogicalCreateSlotBuilder =
+    new LogicalCreateSlotBuilder(baseConnection)
+
+  override def physical(): ChainedPhysicalCreateSlotBuilder =
+    new PhysicalCreateSlotBuilder(baseConnection)
+}

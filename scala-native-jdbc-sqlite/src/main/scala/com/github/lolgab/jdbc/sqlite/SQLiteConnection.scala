@@ -251,6 +251,31 @@ class SQLiteConnection(filename: String) extends Connection {
     }
   }
 
+  def loadExtension(path: String): Unit = {
+    checkClosed()
+    Zone {
+      val rc1 = sqlite3_enable_load_extension(db, 1)
+      if (rc1 != SQLITE_OK) {
+        throw SQLException(
+          s"Failed to enable extension loading: ${fromCString(sqlite3_errmsg(db))}"
+        )
+      }
+      try {
+        val errMsg = alloc[CString]()
+        val rc2 = sqlite3_load_extension(db, toCString(path), null, errMsg)
+        if (rc2 != SQLITE_OK) {
+          val msg =
+            if (!errMsg != null) fromCString(!errMsg)
+            else "unknown error"
+          sqlite3_free((!errMsg).asInstanceOf[Ptr[Byte]])
+          throw SQLException(s"Failed to load extension '$path': $msg")
+        }
+      } finally {
+        sqlite3_enable_load_extension(db, 0)
+      }
+    }
+  }
+
   private def checkClosed(): Unit = {
     if (closed) {
       throw SQLException("Connection is closed")

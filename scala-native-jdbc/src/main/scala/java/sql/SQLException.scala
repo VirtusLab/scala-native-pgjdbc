@@ -15,6 +15,11 @@ class SQLException(
   private var _nextException: SQLException = null
 
   def this(message: String) = this(message, null, 0, null)
+  def this(message: String, sqlState: String) = this(message, sqlState, 0, null)
+  def this(message: String, sqlState: String, cause: Throwable) =
+    this(message, sqlState, 0, cause)
+  def this(message: String, sqlState: String, vendorCode: Int) =
+    this(message, sqlState, vendorCode, null)
 
   /** Retrieves the SQLState for this SQLException object.
     */

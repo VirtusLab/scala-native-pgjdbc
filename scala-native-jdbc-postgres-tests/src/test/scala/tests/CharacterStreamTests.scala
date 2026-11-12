@@ -28,22 +28,22 @@ class CharacterStreamTests extends munit.FunSuite:
       val length = if data != null then data.length() else 0
       ps.setCharacterStream(1, reader, length)
       ps.executeUpdate()
-    finally
-      TestUtil.closeQuietly(ps)
+    finally TestUtil.closeQuietly(ps)
 
   private def insertStreamKnownLongLength(con: Connection, data: String): Unit =
     val ps = con.prepareStatement(insertSQL)
     try
       val reader = if data != null then new StringReader(data) else null
       val length = if data != null then data.length().toLong else 0L
-      try
-        ps.setCharacterStream(1, reader, length)
+      try ps.setCharacterStream(1, reader, length)
       catch
         case _: SQLFeatureNotSupportedException =>
-          assume(false, "PreparedStatement.setCharacterStream(int, Reader, long) is not implemented")
+          assume(
+            false,
+            "PreparedStatement.setCharacterStream(int, Reader, long) is not implemented"
+          )
       ps.executeUpdate()
-    finally
-      TestUtil.closeQuietly(ps)
+    finally TestUtil.closeQuietly(ps)
 
   private def insertStreamUnknownLength(con: Connection, data: String): Unit =
     val ps = con.prepareStatement(insertSQL)
@@ -51,8 +51,7 @@ class CharacterStreamTests extends munit.FunSuite:
       val reader = if data != null then new StringReader(data) else null
       ps.setCharacterStream(1, reader)
       ps.executeUpdate()
-    finally
-      TestUtil.closeQuietly(ps)
+    finally TestUtil.closeQuietly(ps)
 
   private def validateContent(con: Connection, data: String): Unit =
     val actualData = TestUtil.queryForString(con, selectSQL)
@@ -73,35 +72,35 @@ class CharacterStreamTests extends munit.FunSuite:
 
   // --- Known int length tests ---
 
-  fixture.test("testKnownIntLengthNull".ignore) { con =>
+  fixture.test("testKnownIntLengthNull") { con =>
     insertStreamKnownIntLength(con, null)
     validateContent(con, null)
   }
 
-  fixture.test("testKnownIntLengthEmpty".ignore) { con =>
+  fixture.test("testKnownIntLengthEmpty") { con =>
     insertStreamKnownIntLength(con, "")
     validateContent(con, "")
   }
 
-  fixture.test("testKnownIntLength2Kb".ignore) { con =>
+  fixture.test("testKnownIntLength2Kb") { con =>
     val data = getTestData(2 * 1024)
     insertStreamKnownIntLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownIntLength10Kb".ignore) { con =>
+  fixture.test("testKnownIntLength10Kb") { con =>
     val data = getTestData(10 * 1024)
     insertStreamKnownIntLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownIntLength100Kb".ignore) { con =>
+  fixture.test("testKnownIntLength100Kb") { con =>
     val data = getTestData(100 * 1024)
     insertStreamKnownIntLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownIntLength200Kb".ignore) { con =>
+  fixture.test("testKnownIntLength200Kb") { con =>
     val data = getTestData(200 * 1024)
     insertStreamKnownIntLength(con, data)
     validateContent(con, data)
@@ -109,35 +108,35 @@ class CharacterStreamTests extends munit.FunSuite:
 
   // --- Known long length tests ---
 
-  fixture.test("testKnownLongLengthNull".ignore) { con =>
+  fixture.test("testKnownLongLengthNull") { con =>
     insertStreamKnownLongLength(con, null)
     validateContent(con, null)
   }
 
-  fixture.test("testKnownLongLengthEmpty".ignore) { con =>
+  fixture.test("testKnownLongLengthEmpty") { con =>
     insertStreamKnownLongLength(con, "")
     validateContent(con, "")
   }
 
-  fixture.test("testKnownLongLength2Kb".ignore) { con =>
+  fixture.test("testKnownLongLength2Kb") { con =>
     val data = getTestData(2 * 1024)
     insertStreamKnownLongLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLongLength10Kb".ignore) { con =>
+  fixture.test("testKnownLongLength10Kb") { con =>
     val data = getTestData(10 * 1024)
     insertStreamKnownLongLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLongLength100Kb".ignore) { con =>
+  fixture.test("testKnownLongLength100Kb") { con =>
     val data = getTestData(100 * 1024)
     insertStreamKnownLongLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testKnownLongLength200Kb".ignore) { con =>
+  fixture.test("testKnownLongLength200Kb") { con =>
     val data = getTestData(200 * 1024)
     insertStreamKnownLongLength(con, data)
     validateContent(con, data)
@@ -145,35 +144,35 @@ class CharacterStreamTests extends munit.FunSuite:
 
   // --- Unknown length tests ---
 
-  fixture.test("testUnknownLengthNull".ignore) { con =>
+  fixture.test("testUnknownLengthNull") { con =>
     insertStreamUnknownLength(con, null)
     validateContent(con, null)
   }
 
-  fixture.test("testUnknownLengthEmpty".ignore) { con =>
+  fixture.test("testUnknownLengthEmpty") { con =>
     insertStreamUnknownLength(con, "")
     validateContent(con, "")
   }
 
-  fixture.test("testUnknownLength2Kb".ignore) { con =>
+  fixture.test("testUnknownLength2Kb") { con =>
     val data = getTestData(2 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength10Kb".ignore) { con =>
+  fixture.test("testUnknownLength10Kb") { con =>
     val data = getTestData(10 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength100Kb".ignore) { con =>
+  fixture.test("testUnknownLength100Kb") { con =>
     val data = getTestData(100 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)
   }
 
-  fixture.test("testUnknownLength200Kb".ignore) { con =>
+  fixture.test("testUnknownLength200Kb") { con =>
     val data = getTestData(200 * 1024)
     insertStreamUnknownLength(con, data)
     validateContent(con, data)

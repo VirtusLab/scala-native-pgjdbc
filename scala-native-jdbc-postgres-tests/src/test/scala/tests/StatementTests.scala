@@ -46,7 +46,7 @@ class StatementTests extends BaseTest:
   )
 
   // --- close ---
-  stmtConn.test("close - statements should not be re-used after close".ignore) { con =>
+  stmtConn.test("close - statements should not be re-used after close") { con =>
     val stmt = con.createStatement()
     stmt.close()
     intercept[SQLException] {

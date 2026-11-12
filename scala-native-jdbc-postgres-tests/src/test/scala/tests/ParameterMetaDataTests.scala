@@ -9,8 +9,11 @@ class ParameterMetaDataTests extends munit.FunSuite:
   val fixture: FunFixture[Connection] = FunFixture[Connection](
     setup = _ =>
       val c = TestUtil.openDB()
-      TestUtil.createTable(c, "parametertest",
-        "a int4, b float8, c text, d point, e timestamp with time zone")
+      TestUtil.createTable(
+        c,
+        "parametertest",
+        "a int4, b float8, c text, d point, e timestamp with time zone"
+      )
       c
     ,
     teardown = c =>
@@ -18,9 +21,10 @@ class ParameterMetaDataTests extends munit.FunSuite:
       c.close()
   )
 
-  fixture.test("testParameterMD".ignore) { con =>
+  fixture.test("testParameterMD") { con =>
     val pstmt = con.prepareStatement(
-      "SELECT a FROM parametertest WHERE b = ? AND c = ? AND d >^ ? ")
+      "SELECT a FROM parametertest WHERE b = ? AND c = ? AND d >^ ? "
+    )
     val pmd = pstmt.getParameterMetaData()
 
     assertEquals(pmd.getParameterCount(), 3)
@@ -32,14 +36,17 @@ class ParameterMetaDataTests extends munit.FunSuite:
     assertEquals(pmd.getParameterClassName(2), "java.lang.String")
     assertEquals(pmd.getParameterType(3), Types.OTHER)
     assertEquals(pmd.getParameterTypeName(3), "point")
-    assertEquals(pmd.getParameterClassName(3), "org.postgresql.geometric.PGpoint")
+    assertEquals(
+      pmd.getParameterClassName(3),
+      "org.postgresql.geometric.PGpoint"
+    )
 
     pstmt.close()
   }
 
-  fixture.test("testFailsOnBadIndex".ignore) { con =>
-    val pstmt = con.prepareStatement(
-      "SELECT a FROM parametertest WHERE b = ? AND c = ?")
+  fixture.test("testFailsOnBadIndex") { con =>
+    val pstmt =
+      con.prepareStatement("SELECT a FROM parametertest WHERE b = ? AND c = ?")
     val pmd = pstmt.getParameterMetaData()
     intercept[SQLException] {
       pmd.getParameterType(0)
@@ -50,9 +57,10 @@ class ParameterMetaDataTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testMultiStatement".ignore) { con =>
+  fixture.test("testMultiStatement") { con =>
     val pstmt = con.prepareStatement(
-      "SELECT a FROM parametertest WHERE b = ? AND c = ? ; SELECT b FROM parametertest WHERE a = ?")
+      "SELECT a FROM parametertest WHERE b = ? AND c = ? ; SELECT b FROM parametertest WHERE a = ?"
+    )
     val pmd = pstmt.getParameterMetaData()
 
     assertEquals(pmd.getParameterCount(), 3)
@@ -66,9 +74,9 @@ class ParameterMetaDataTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testTypeChangeWithUnknown".ignore) { con =>
-    val pstmt = con.prepareStatement(
-      "SELECT a FROM parametertest WHERE c = ? AND e = ?")
+  fixture.test("testTypeChangeWithUnknown") { con =>
+    val pstmt =
+      con.prepareStatement("SELECT a FROM parametertest WHERE c = ? AND e = ?")
     val pmd = pstmt.getParameterMetaData()
 
     pstmt.setString(1, "Hi")

@@ -3,28 +3,30 @@ package tests
 import java.io.{ByteArrayOutputStream, ObjectOutputStream}
 import java.sql.*
 
-/**
- * Ported from pgjdbc's MiscTest.java.
- *
- * Some simple tests based on problems reported by users.
- */
+/** Ported from pgjdbc's MiscTest.java.
+  *
+  * Some simple tests based on problems reported by users.
+  */
 class MiscTests extends BaseTest:
 
   // --- databaseSelectNullBug ---
-  conn.test("databaseSelectNullBug - selecting from pg_database returns non-null ResultSet".ignore) { con =>
+  conn.test(
+    "databaseSelectNullBug - selecting from pg_database returns non-null ResultSet".ignore
+  ) { con =>
     val st = con.createStatement()
     val rs = st.executeQuery("select datname from pg_database")
     assert(rs != null)
 
-    while rs.next() do
-      rs.getString(1)
+    while rs.next() do rs.getString(1)
 
     rs.close()
     st.close()
   }
 
   // --- singleThreadCancel ---
-  conn.test("singleThreadCancel - cancel does not break subsequent queries".ignore) { con =>
+  conn.test(
+    "singleThreadCancel - cancel does not break subsequent queries".ignore
+  ) { con =>
     val stmt = con.createStatement()
     for i <- 0 until 100 do
       val rs = stmt.executeQuery("SELECT 1")
@@ -33,7 +35,9 @@ class MiscTests extends BaseTest:
   }
 
   // --- error ---
-  conn.test("error - division by zero throws serializable SQLException".ignore) { con =>
+  conn.test(
+    "error - division by zero throws serializable SQLException".ignore
+  ) { con =>
     con.setAutoCommit(false)
     val stmt = con.createStatement()
     val ex = intercept[SQLException] {
@@ -67,20 +71,20 @@ class MiscTests extends BaseTest:
   }
 
   // --- xtestLocking ---
-  conn.test("xtestLocking - locking table blocks inserts until commit".ignore) { con =>
-    // TODO: @Disabled in original pgjdbc
-    val con2 = TestUtil.openDB()
-    try
-      TestUtil.createTable(con, "test_lock", "name text")
-      val st = con.createStatement()
-      val st2 = con2.createStatement()
-      con.setAutoCommit(false)
-      st.execute("lock table test_lock")
-      st2.executeUpdate("insert into test_lock ( name ) values ('hello')")
-      con.commit()
-      TestUtil.dropTable(con, "test_lock")
-    finally
-      con2.close()
+  conn.test("xtestLocking - locking table blocks inserts until commit".ignore) {
+    con =>
+      // TODO: @Disabled in original pgjdbc
+      val con2 = TestUtil.openDB()
+      try
+        TestUtil.createTable(con, "test_lock", "name text")
+        val st = con.createStatement()
+        val st2 = con2.createStatement()
+        con.setAutoCommit(false)
+        st.execute("lock table test_lock")
+        st2.executeUpdate("insert into test_lock ( name ) values ('hello')")
+        con.commit()
+        TestUtil.dropTable(con, "test_lock")
+      finally con2.close()
   }
 
 end MiscTests

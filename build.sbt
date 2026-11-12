@@ -19,6 +19,10 @@ lazy val `scala-native-jdbc` = project
   .in(file("scala-native-jdbc"))
   .settings(
     name := "scala-native-jdbc",
+    libraryDependencies ++= Seq(
+      "io.github.cquiroz" %%% "scala-java-time" % "2.6.0",
+      "io.github.cquiroz" %%% "scala-java-locales" % "1.5.4"
+    ),
     Compile / packageBin / mappings ~= {
       _.filter { case (_, path) =>
         !path.endsWith(".class") || !path.endsWith(".tasty")
@@ -56,6 +60,9 @@ lazy val `scala-native-jdbc-sqlite` = project
         IO.delete(tempDir)
       }
     }.taskValue,
+    nativeConfig ~= { c =>
+      c.withCompileOptions(c.compileOptions ++ Seq("-DSQLITE_ENABLE_FTS5"))
+    },
     Test / test := {}
   )
   .enablePlugins(ScalaNativePlugin)
@@ -87,15 +94,29 @@ lazy val `scala-native-jdbc-duckdb` = project
   .enablePlugins(ScalaNativePlugin)
   .dependsOn(`scala-native-jdbc`)
 
-lazy val `scala-native-jdbc-postgres` = project
-  .in(file("scala-native-jdbc-postgres"))
+lazy val `scala-native-libpq` = project
+  .in(file("scala-native-libpq"))
   .enablePlugins(ScalaNativePlugin, VcpkgNativePlugin)
   .settings(
-    name := "scala-native-jdbc-postgres",
+    name := "scala-native-libpq",
     vcpkgDependencies := VcpkgDependencies("libpq"),
-    Test / test := {}
+    libraryDependencies ++= Seq(
+      "org.scalameta" %%% "munit" % "1.0.0" % Test
+    ),
+    testFrameworks += new TestFramework("munit.Framework")
   )
-  .dependsOn(`scala-native-jdbc`)
+
+lazy val `scala-native-jdbc-postgres` = project
+  .in(file("scala-native-jdbc-postgres"))
+  .enablePlugins(ScalaNativePlugin)
+  .settings(
+    name := "scala-native-jdbc-postgres",
+    libraryDependencies ++= Seq(
+      "org.scalameta" %%% "munit" % "1.0.0" % Test
+    ),
+    testFrameworks += new TestFramework("munit.Framework")
+  )
+  .dependsOn(`scala-native-jdbc`, `scala-native-libpq`)
 
 lazy val `scala-native-jdbc-sqlite-tests` =
   crossProject(JVMPlatform, NativePlatform)
@@ -183,7 +204,7 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
       c.withServiceProviders(
         Map(
           "java.sql.Driver" -> Seq(
-            "com.github.lolgab.jdbc.postgres.PostgresDriver"
+            "org.postgresql.Driver"
           )
         )
       )
@@ -199,6 +220,36 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     )
   )
 
+// Same JDBC workloads on both platforms: JVM runs real pgjdbc, Native runs our driver
+// (plus a raw-libpq baseline). Run with `sbtn scala-native-jdbc-postgres-benchJVM/run`
+// and `sbtn scala-native-jdbc-postgres-benchNative/run`; see bench.Config for env vars.
+lazy val `scala-native-jdbc-postgres-bench` = crossProject(
+  JVMPlatform,
+  NativePlatform
+)
+  .crossType(CrossType.Full)
+  .in(file("scala-native-jdbc-postgres-bench"))
+  .settings(
+    name := "scala-native-jdbc-postgres-bench",
+    noPublishSettings,
+    Compile / mainClass := Some("bench.Main")
+  )
+  .nativeSettings(
+    nativeConfig ~= {
+      _.withMode(scala.scalanative.build.Mode.releaseFast)
+    }
+  )
+  .nativeConfigure(
+    _.dependsOn(`scala-native-jdbc-postgres`)
+  )
+  .jvmSettings(
+    run / fork := true,
+    run / javaOptions ++= Seq("-Xms1g", "-Xmx1g"),
+    libraryDependencies ++= Seq(
+      "org.postgresql" % "postgresql" % "42.7.10"
+    )
+  )
+
 lazy val root = project
   .in(file("."))
   .settings(
@@ -207,6 +258,7 @@ lazy val root = project
   )
   .aggregate(
     `scala-native-jdbc`,
+    `scala-native-libpq`,
     `scala-native-jdbc-sqlite`,
     `scala-native-jdbc-duckdb`,
     `scala-native-jdbc-postgres`,

@@ -1,0 +1,3 @@
+# pgjdbc Issues Database
+# id	file_path	category	status	severity	description	last_updated	source
+ISS-001	scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/TimestampUtils.scala	stub	open	medium	TimestampUtils: full binary/calendar/tz surface deferred. Phase C ships text-format toString+parse for Timestamp/Date/Time only. All binary (toDateBin, toTimeBin, toTimestampBin, toLocalDateBin, toLocalDateTimeBin, toLocalTimeBin, toOffsetDateTimeBin, toOffsetTimeBin, toStringOffsetDateTime, toStringOffsetTimeBin), calendar helpers (hasFastDefaultTimeZone, getSharedCalendar), convertToDate/Time, java.time conversions, and bytes-input overloads still throw UOE. Full port in later wave.	2026-04-10	manual

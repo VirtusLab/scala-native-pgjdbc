@@ -1,20 +1,97 @@
-# Project Notes
+# CLAUDE.md
 
-## Build
+scala-native-jdbc is a Scala Native port of pgjdbc — a **DROP-IN REPLACEMENT**
+that provides the same `org.postgresql.*` package, public API and behavior. pgjdbc is ported
+1:1 **including its own wire-protocol implementation** (`PGStream`, `QueryExecutorImpl`,
+`ConnectionFactoryImpl`, auth). The driver does **not** wrap libpq: that plan was abandoned
+in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be re-ported from pgjdbc.
 
+## Build Rules
+
+- Scala **3.3.4**, sbt build
 - Always use `sbtn` instead of `sbt` for faster iteration and lower token usage.
 - If any changes are made to `.sbt` files (build.sbt, project/*.sbt, etc.), run `sbtn reload` before the next command so sbt picks up the changes.
+- **sbt hangs on build.sbt errors**: kill with `pgjdbc-dev proc kill-sbt`, fix, retry
+- **Fix bugs, don't work around them**: when a test reveals a pre-existing bug, fix it in source
+
+## Project Structure
+
+| Directory | Purpose |
+|-----------|---------|
+| `scala-native-jdbc/` | Core JDBC API (java.sql types for Scala Native) |
+| `scala-native-jdbc-postgres/` | PostgreSQL driver (pgjdbc ported to Scala Native) |
+| `scala-native-jdbc-postgres-bench/` | Benchmark: pgjdbc (JVM) vs our driver (Native) vs raw libpq baseline |
+| `scala-native-libpq/` | libpq bindings — legacy, used only by the benchmark baseline; the driver must not depend on it |
+| `.rescale/data/` | re-scale databases: per-file migration status, audit verdicts, issues |
+| `scala-native-jdbc-sqlite/` | SQLite driver (amalgamation) |
+| `scala-native-jdbc-duckdb/` | DuckDB driver |
+| `scala-native-jdbc-postgres-tests/` | PostgreSQL tests (JVM + Native cross-compiled) |
+| `scala-native-jdbc-sqlite-tests/` | SQLite tests (JVM + Native cross-compiled) |
+| `scala-native-jdbc-duckdb-tests/` | DuckDB tests (JVM + Native cross-compiled) |
+| `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
+| `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |
+| `scripts/data/` | TSV databases (migration, issues, audit) |
+
+## CLI Toolkit: `pgjdbc-dev`
+
+**Use `pgjdbc-dev` commands for all development tasks.** The PreToolUse hook validates
+all Bash commands — if denied, use the suggested alternative.
+
+**It's not `./pgjdbc-dev` — your hooks add `scripts/bin/` to `$PATH`, so just use `pgjdbc-dev` directly.
+It's defined in `scripts/bin/pgjdbc-dev` and delegates to `scala-cli run scripts/src/`.**
+
+| Command | Purpose |
+|---------|---------|
+| `pgjdbc-dev build compile [--jvm/--native/--all] [--module M]` | Compile |
+| `pgjdbc-dev build compile --errors-only` | Compile showing only errors |
+| `pgjdbc-dev build compile-fmt` | Compile, format, compile again |
+| `pgjdbc-dev build fmt` | Scalafmt |
+| `pgjdbc-dev build reload` | Reload sbt build definition |
+| `pgjdbc-dev build kill-sbt` | Kill sbt server |
+| `pgjdbc-dev test unit [--jvm/--native/--all] [--module M] [--only SUITE]` | Unit tests |
+| `pgjdbc-dev test verify` | Full JVM+Native compilation verification |
+| `pgjdbc-dev quality scan [--todo/--java-syntax/--stub/--ignored/--all] [--summary]` | Quality scans |
+| `pgjdbc-dev quality grep <pattern> [--count/--files-only]` | Code search |
+| `pgjdbc-dev compare file <path>` | Show original/reimpl file paths |
+| `pgjdbc-dev compare package <pkg>` | List files in original package |
+| `pgjdbc-dev compare find <pattern>` | Find files in original source |
+| `pgjdbc-dev compare status` | Porting status |
+| `pgjdbc-dev compare next-batch [-n N]` | Suggest next files to port |
+| `pgjdbc-dev git status/diff/log/blame/branch/tags` | Git read-only |
+| `pgjdbc-dev git stage/commit/push` | Git write |
+| `pgjdbc-dev git gh pr list/view/diff/checks` | GitHub PR operations |
+| `pgjdbc-dev git gh issue list/view` | GitHub issues |
+| `pgjdbc-dev db migration stats/list/get/set/sync` | Migration database |
+| `pgjdbc-dev db issues stats/list/add/resolve` | Issues database |
+| `pgjdbc-dev db audit stats/list/get/set` | Audit database |
+| `pgjdbc-dev proc list/kill/kill-sbt` | Process management |
+
+**Porting status is tracked with re-scale** (`re-scale db migration|audit|issues ...`, data in `.rescale/data/`).
+It is the source of truth after the 2026-10 audit. The `pgjdbc-dev db` tables in `scripts/data/` predate the
+direction change and are stale. Never read or edit the TSV files directly.
 
 ## Running Tests
 
-- Postgres tests (JVM, against real pgjdbc): `sbtn scala-native-jdbc-postgres-testsJVM/test`
-- Postgres tests (Native): `sbtn scala-native-jdbc-postgres-testsNative/test`
-- Run a single test class: `sbtn "scala-native-jdbc-postgres-testsJVM/testOnly tests.StatementTests"`
-- Run a single test by name: `sbtn "scala-native-jdbc-postgres-testsJVM/testOnly tests.StatementTests -- --include-tags=*close*"`
-- SQLite tests (JVM): `sbtn scala-native-jdbc-sqlite-testsJVM/test`
-- DuckDB tests (JVM): `sbtn scala-native-jdbc-duckdb-testsJVM/test`
+**NATIVE ONLY.** JVM tests are already verified correct (they run against real pgjdbc). Never run JVM tests.
+Only compile and test against Scala Native.
+
+- Compile Native: `sbtn "scala-native-jdbc-postgres-testsNative/compile"`
+- Run all Native tests: `sbtn "scala-native-jdbc-postgres-testsNative/test"`
+- Run a single test class: `sbtn "scala-native-jdbc-postgres-testsNative/testOnly tests.StatementTests"`
+- Run a single test by name: `sbtn "scala-native-jdbc-postgres-testsNative/testOnly tests.StatementTests -- --include-tags=*close*"`
 - Tests require a running PostgreSQL instance. TestUtil will attempt `docker compose up -d` if PG is not reachable.
 - Override connection with env vars: `PG_TEST_URL`, `PG_TEST_USER`, `PG_TEST_PASSWORD`.
+
+## Bash Restrictions
+
+**The PreToolUse hook validates ALL Bash commands.** Only `pgjdbc-dev`, `sbtn`,
+`git`, `scala-cli`, `docker`, and `docker-compose` are allowed directly. All other commands
+are denied or redirected to dedicated tools:
+
+- **Denied**: `sbt` (use `sbtn`), `python`/`python3`, `kill`/`pkill`, `rm -rf`
+- **Redirected to tools**: `grep`→Grep, `find`/`ls`→Glob, `cat`/`head`/`tail`→Read, `sed`/`awk`→Edit
+- **Use `pgjdbc-dev`** for builds, tests, git, quality scans, process management, and database queries
+- **Use dedicated tools** (`Grep`, `Glob`, `Read`, `Edit`) for code search and file operations
 
 ## Test Porting
 
@@ -23,6 +100,29 @@
 - Internal pgjdbc APIs will be reimplemented in this project, so tests that reference them are valid and expected.
 - Test suites must be AS COMPLETE AS POSSIBLE. Never skip a test just because it uses pgjdbc internals — those internals are part of the driver we're building.
 - The only acceptable reason to skip a test is if it requires infrastructure that genuinely cannot exist yet (and even then, leave a TODO).
+
+## Skill Dispatch Rules
+
+Load the relevant skill when working on specific areas:
+
+| Context | Skill to load |
+|---------|---------------|
+| Converting a pgjdbc Java type to Scala | `/guide-conversion` |
+| Source→reimpl class/package renames | `/guide-type-mappings` |
+| Post-conversion verification | `/guide-verification` |
+| sbt build config, module layout | `/arch-build` |
+| Porting a test suite | `/port-test-suite <TestName>` |
+| Verifying a ported test suite | `/verify-ported-suite <TestName>` |
+| Migrating a pgjdbc class end-to-end | `/migrate-class <Type>` |
+
+## Source Reference
+
+| Original Path | Reimplementation Path |
+|--------------|----------------------|
+| `vendor/pgjdbc/pgjdbc/src/main/java/org/postgresql/` | `scala-native-jdbc-postgres/src/main/scala/org/postgresql/` |
+| `vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/` | `scala-native-jdbc-postgres-tests/src/test/scala/tests/` |
+
+**Never fetch from GitHub** — always use the local `vendor/pgjdbc/` submodule copy.
 
 ## Analysis Scripts (scala-cli)
 

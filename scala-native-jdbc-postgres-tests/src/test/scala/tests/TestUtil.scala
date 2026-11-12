@@ -32,15 +32,20 @@ object TestUtil:
   def getPrivilegedPassword(): String =
     sys.env.getOrElse("PG_TEST_PRIVILEGED_PASSWORD", "test")
 
-  /** Extract host from JDBC URL, e.g. "localhost" from "jdbc:postgresql://localhost:5432/test" */
+  /** Extract host from JDBC URL, e.g. "localhost" from
+    * "jdbc:postgresql://localhost:5432/test"
+    */
   def getServer(): String =
     val url = getURL()
     val afterScheme = url.stripPrefix("jdbc:postgresql://")
     val hostPort = afterScheme.takeWhile(c => c != '/' && c != '?')
-    val host = if hostPort.contains(":") then hostPort.takeWhile(_ != ':') else hostPort
+    val host =
+      if hostPort.contains(":") then hostPort.takeWhile(_ != ':') else hostPort
     if host.isEmpty then "localhost" else host
 
-  /** Extract port from JDBC URL, e.g. "5432" from "jdbc:postgresql://localhost:5432/test" */
+  /** Extract port from JDBC URL, e.g. "5432" from
+    * "jdbc:postgresql://localhost:5432/test"
+    */
   def getPort(): String =
     val url = getURL()
     val afterScheme = url.stripPrefix("jdbc:postgresql://")
@@ -48,12 +53,15 @@ object TestUtil:
     if hostPort.contains(":") then hostPort.split(":").last
     else "5432"
 
-  /** Extract database name from JDBC URL, e.g. "test" from "jdbc:postgresql://localhost:5432/test" */
+  /** Extract database name from JDBC URL, e.g. "test" from
+    * "jdbc:postgresql://localhost:5432/test"
+    */
   def getDatabase(): String =
     val url = getURL()
     val afterScheme = url.stripPrefix("jdbc:postgresql://")
     val afterHost = afterScheme.dropWhile(c => c != '/' && c != '?')
-    val dbPart = if afterHost.startsWith("/") then afterHost.drop(1) else afterHost
+    val dbPart =
+      if afterHost.startsWith("/") then afterHost.drop(1) else afterHost
     dbPart.takeWhile(c => c != '?' && c != '&')
 
   def openDB(): Connection =
@@ -68,7 +76,11 @@ object TestUtil:
     props.putAll(extraProps)
     DriverManager.getConnection(getURL(), props)
 
-  def openDB(host: String, port: Int, extraProps: java.util.Properties): Connection =
+  def openDB(
+      host: String,
+      port: Int,
+      extraProps: java.util.Properties
+  ): Connection =
     ensurePostgresRunning()
     val url = s"jdbc:postgresql://$host:$port/${getDatabase()}"
     val props = new java.util.Properties()
@@ -125,7 +137,12 @@ object TestUtil:
   def selectSQL(table: String, columns: String, where: String): String =
     s"SELECT $columns FROM $table WHERE $where"
 
-  def selectSQL(table: String, columns: String, where: String, other: String): String =
+  def selectSQL(
+      table: String,
+      columns: String,
+      where: String,
+      other: String
+  ): String =
     val s = s"SELECT $columns FROM $table WHERE $where"
     s"$s $other"
 
@@ -133,24 +150,23 @@ object TestUtil:
     val s = "0000000000".substring(0, l) + v.toString
     s.substring(s.length - l)
 
+  // TODO: replace with direct calls once jdbc.PgConnection and core.QueryExecutor are ported
   def haveIntegerDateTimes(con: Connection): Boolean =
-    con match
-      case pg: org.postgresql.jdbc.PgConnection =>
-        pg.getQueryExecutor.getIntegerDateTimes
-      case _ => false
+    throw new UnsupportedOperationException(
+      "haveIntegerDateTimes requires jdbc.PgConnection (wave 5)"
+    )
 
-  def haveMinimumServerVersion(con: Connection, version: org.postgresql.core.Version): Boolean =
-    con match
-      case pg: org.postgresql.jdbc.PgConnection =>
-        pg.haveMinimumServerVersion(version)
-      case _ => false
+  def haveMinimumServerVersion(
+      con: Connection,
+      version: org.postgresql.core.Version
+  ): Boolean =
+    throw new UnsupportedOperationException(
+      "haveMinimumServerVersion requires jdbc.PgConnection (wave 5)"
+    )
 
-  /** Throws AssumptionViolatedException if callable statements are not supported (simple mode). */
   def assumeCallableStatementsSupported(con: Connection): Unit =
-    val preferQueryMode = con.unwrap(classOf[org.postgresql.PGConnection]).getPreferQueryMode()
-    munit.Assertions.assume(
-      preferQueryMode != org.postgresql.jdbc.PreferQueryMode.SIMPLE,
-      "callable statements are not fully supported in simple protocol execution mode"
+    throw new UnsupportedOperationException(
+      "assumeCallableStatementsSupported requires jdbc.PgConnection (wave 5)"
     )
 
   def execute(con: Connection, sql: String): Unit =
@@ -174,7 +190,12 @@ object TestUtil:
     dropType(con, name)
     execute(con, s"CREATE TYPE $name AS ENUM ($values)")
 
-  def createCompositeType(con: Connection, name: String, columns: String, shouldDrop: Boolean = true): Unit =
+  def createCompositeType(
+      con: Connection,
+      name: String,
+      columns: String,
+      shouldDrop: Boolean = true
+  ): Unit =
     if shouldDrop then dropType(con, name)
     execute(con, s"CREATE TYPE $name AS ($columns)")
 
@@ -189,7 +210,11 @@ object TestUtil:
 
   def openPrivilegedDB(): Connection =
     ensurePostgresRunning()
-    DriverManager.getConnection(getURL(), getPrivilegedUser(), getPrivilegedPassword())
+    DriverManager.getConnection(
+      getURL(),
+      getPrivilegedUser(),
+      getPrivilegedPassword()
+    )
 
   def closeQuietly(rs: ResultSet): Unit =
     try if rs != null then rs.close()
@@ -205,7 +230,11 @@ object TestUtil:
 
   private def isPostgresReachable(): Boolean =
     Try {
-      val conn = DriverManager.getConnection(getURL(), getPrivilegedUser(), getPrivilegedPassword())
+      val conn = DriverManager.getConnection(
+        getURL(),
+        getPrivilegedUser(),
+        getPrivilegedPassword()
+      )
       conn.close()
       true
     }.getOrElse(false)
@@ -222,7 +251,10 @@ object TestUtil:
     val process = pb.start()
     process.waitFor()
 
-  private def waitForPostgres(maxAttempts: Int = 30, delayMs: Long = 1000): Unit =
+  private def waitForPostgres(
+      maxAttempts: Int = 30,
+      delayMs: Long = 1000
+  ): Unit =
     var attempts = 0
     while attempts < maxAttempts && !isPostgresReachable() do
       Thread.sleep(delayMs)
@@ -230,66 +262,62 @@ object TestUtil:
     if attempts >= maxAttempts then
       throw new RuntimeException(
         s"PostgreSQL not reachable after $maxAttempts attempts. " +
-        "Make sure docker-compose is running or set PG_TEST_URL/PG_TEST_USER/PG_TEST_PASSWORD."
+          "Make sure docker-compose is running or set PG_TEST_URL/PG_TEST_USER/PG_TEST_PASSWORD."
       )
 
   def queryForString(conn: Connection, sql: String): String =
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery(sql)
-    assert(rs.next(), s"Query should have returned exactly one row but none was found: $sql")
+    assert(
+      rs.next(),
+      s"Query should have returned exactly one row but none was found: $sql"
+    )
     val value = rs.getString(1)
-    assert(!rs.next(), s"Query should have returned exactly one row but more than one found: $sql")
+    assert(
+      !rs.next(),
+      s"Query should have returned exactly one row but more than one found: $sql"
+    )
     rs.close()
     stmt.close()
     value
 
+  // TODO: replace with direct calls once jdbc.PgConnection is ported (needs getBackendPID)
   def terminateBackend(conn: Connection): Boolean =
-    val pgConn = conn.unwrap(classOf[org.postgresql.PGConnection])
-    val pid = pgConn.getBackendPID()
-    // Open a separate connection to terminate the backend
-    val privConn = openDB()
-    try
-      val stmt = privConn.prepareStatement("SELECT pg_terminate_backend(?)")
-      stmt.setInt(1, pid)
-      val rs = stmt.executeQuery()
-      rs.next()
-      val terminated = rs.getBoolean(1)
-      rs.close()
-      stmt.close()
-      if !terminated then return false
-      // Wait for backend to actually terminate
-      val started = System.currentTimeMillis()
-      while System.currentTimeMillis() - started < 30000 do
-        val checkStmt = privConn.prepareStatement(
-          "SELECT EXISTS (SELECT * FROM pg_stat_activity WHERE pid = ?)"
-        )
-        checkStmt.setInt(1, pid)
-        val checkRs = checkStmt.executeQuery()
-        checkRs.next()
-        val alive = checkRs.getBoolean(1)
-        checkRs.close()
-        checkStmt.close()
-        if !alive then return true
-        Thread.sleep(10)
-      false
-    finally
-      privConn.close()
+    throw new UnsupportedOperationException(
+      "terminateBackend requires jdbc.PgConnection (wave 5)"
+    )
 
-  def assertNumberOfRows(con: Connection, tableName: String, expectedRows: Int, message: String): Unit =
+  def assertNumberOfRows(
+      con: Connection,
+      tableName: String,
+      expectedRows: Int,
+      message: String
+  ): Unit =
     val ps = con.prepareStatement(s"select count(*) from $tableName as t")
     try
       val rs = ps.executeQuery()
       assert(rs.next(), s"count(*) from $tableName should return a row")
       val actual = rs.getInt(1)
-      assert(actual == expectedRows, s"$message: expected $expectedRows rows but got $actual")
+      assert(
+        actual == expectedRows,
+        s"$message: expected $expectedRows rows but got $actual"
+      )
       rs.close()
-    finally
-      ps.close()
+    finally ps.close()
 
-  def getTransactionState(con: Connection): org.postgresql.core.TransactionState =
-    con.unwrap(classOf[org.postgresql.jdbc.PgConnection]).getTransactionState()
+  // TODO: replace with direct call once jdbc.PgConnection is ported
+  def getTransactionState(
+      con: Connection
+  ): org.postgresql.core.TransactionState =
+    throw new UnsupportedOperationException(
+      "getTransactionState requires jdbc.PgConnection (wave 5)"
+    )
 
-  def assertTransactionState(message: String, con: Connection, expected: org.postgresql.core.TransactionState): Unit =
+  def assertTransactionState(
+      message: String,
+      con: Connection,
+      expected: org.postgresql.core.TransactionState
+  ): Unit =
     val actual = getTransactionState(con)
     assert(actual == expected, s"$message: expected $expected but got $actual")
 
@@ -305,10 +333,8 @@ object TestUtil:
     val rs = stmt.executeQuery()
     try
       if !rs.next() then return 0
-      try
-        rs.findColumn(label)
-      catch
-        case _: SQLException => 0
+      try rs.findColumn(label)
+      catch case _: SQLException => 0
     finally rs.close()
 
   def join(list: java.util.List[String]): String =
@@ -339,35 +365,57 @@ object TestUtil:
 
   val TEST_URL_PROPERTY_PREFIX = "test.url."
 
-  def setTestUrlProperty(props: java.util.Properties, property: org.postgresql.PGProperty, value: String): Unit =
+  def setTestUrlProperty(
+      props: java.util.Properties,
+      property: org.postgresql.PGProperty,
+      value: String
+  ): Unit =
     props.setProperty(TEST_URL_PROPERTY_PREFIX + property.getName(), value)
 
-  def getTestUrlProperty(props: java.util.Properties, property: org.postgresql.PGProperty): String =
-    props.getProperty(TEST_URL_PROPERTY_PREFIX + property.getName(), property.getDefaultValue())
+  def getTestUrlProperty(
+      props: java.util.Properties,
+      property: org.postgresql.PGProperty
+  ): String =
+    props.getProperty(
+      TEST_URL_PROPERTY_PREFIX + property.getName(),
+      property.getDefaultValue()
+    )
 
   def getSslTestCertPath(filename: String): String =
-    val certDir = sys.env.getOrElse("PG_SSL_TEST_CERT_PATH",
-      repoRoot() + "/vendor/pgjdbc/certdir")
+    val certDir = sys.env.getOrElse(
+      "PG_SSL_TEST_CERT_PATH",
+      repoRoot() + "/vendor/pgjdbc/certdir"
+    )
     certDir + "/" + filename
 
-  def assumeHaveMinimumServerVersion(version: org.postgresql.core.Version): Unit =
+  def assumeHaveMinimumServerVersion(
+      version: org.postgresql.core.Version
+  ): Unit =
     val conn = openDB()
     try
       val have = haveMinimumServerVersion(conn, version)
       munit.Assertions.assume(have, s"Server version must be at least $version")
-    finally
-      closeDB(conn)
+    finally closeDB(conn)
 
   def assumeSslTestsEnabled(): Unit =
     val enabled = sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "false").toBoolean
-    munit.Assertions.assume(enabled, "SSL tests are not enabled (set PG_SSL_TESTS_ENABLED=true)")
+    munit.Assertions.assume(
+      enabled,
+      "SSL tests are not enabled (set PG_SSL_TESTS_ENABLED=true)"
+    )
 
   def queryForBoolean(conn: Connection, sql: String): Boolean =
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery(sql)
-    assert(rs.next(), s"Query should have returned exactly one row but none was found: $sql")
+    assert(
+      rs.next(),
+      s"Query should have returned exactly one row but none was found: $sql"
+    )
     val value = rs.getBoolean(1)
-    assert(!rs.next(), s"Query should have returned exactly one row but more than one found: $sql")
+    assert(
+      !rs.next(),
+      s"Query should have returned exactly one row but more than one found: $sql"
+    )
     rs.close()
     stmt.close()
     value
@@ -375,7 +423,7 @@ object TestUtil:
   private def repoRoot(): String =
     // Walk up from CWD looking for docker-compose.yml
     var dir = new java.io.File(System.getProperty("user.dir"))
-    while dir != null && !new java.io.File(dir, "docker-compose.yml").exists() do
-      dir = dir.getParentFile()
+    while dir != null && !new java.io.File(dir, "docker-compose.yml").exists()
+    do dir = dir.getParentFile()
     if dir != null then dir.getAbsolutePath()
     else System.getProperty("user.dir")

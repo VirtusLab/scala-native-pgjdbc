@@ -36,7 +36,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     stmt.close()
     count
 
-  connectionFixture.test("autoCommitFails".ignore) { conn =>
+  connectionFixture.test("autoCommitFails") { conn =>
     conn.setAutoCommit(true)
 
     intercept[SQLException] {
@@ -48,7 +48,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     }
   }
 
-  connectionFixture.test("cantMixSavepointTypes".ignore) { conn =>
+  connectionFixture.test("cantMixSavepointTypes") { conn =>
     val namedSavepoint = conn.setSavepoint("named")
     val unNamedSavepoint = conn.setSavepoint()
 
@@ -61,7 +61,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     }
   }
 
-  connectionFixture.test("rollingBackToSavepoints".ignore) { conn =>
+  connectionFixture.test("rollingBackToSavepoints") { conn =>
     val empty = conn.setSavepoint()
     addRow(conn, 1)
     val onerow = conn.setSavepoint("onerow")
@@ -74,7 +74,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     assertEquals(countRows(conn), 0)
   }
 
-  connectionFixture.test("globalRollbackWorks".ignore) { conn =>
+  connectionFixture.test("globalRollbackWorks") { conn =>
     conn.setSavepoint()
     addRow(conn, 1)
     conn.setSavepoint("onerow")
@@ -85,7 +85,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     assertEquals(countRows(conn), 0)
   }
 
-  connectionFixture.test("continueAfterError".ignore) { conn =>
+  connectionFixture.test("continueAfterError") { conn =>
     addRow(conn, 1)
     val savepoint = conn.setSavepoint()
     try
@@ -100,7 +100,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     assertEquals(countRows(conn), 2)
   }
 
-  connectionFixture.test("releaseSavepoint".ignore) { conn =>
+  connectionFixture.test("releaseSavepoint") { conn =>
     var savepoint = conn.setSavepoint("mysavepoint")
     conn.releaseSavepoint(savepoint)
     intercept[SQLException] {
@@ -114,13 +114,13 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     }
   }
 
-  connectionFixture.test("complicatedSavepointName".ignore) { conn =>
+  connectionFixture.test("complicatedSavepointName") { conn =>
     val savepoint = conn.setSavepoint("name with spaces + \"quotes\"")
     conn.rollback(savepoint)
     conn.releaseSavepoint(savepoint)
   }
 
-  connectionFixture.test("rollingBackToInvalidSavepointFails".ignore) { conn =>
+  connectionFixture.test("rollingBackToInvalidSavepointFails") { conn =>
     val sp1 = conn.setSavepoint()
     val sp2 = conn.setSavepoint()
 
@@ -130,7 +130,7 @@ class Jdbc3SavepointTests extends munit.FunSuite:
     }
   }
 
-  connectionFixture.test("rollbackMultipleTimes".ignore) { conn =>
+  connectionFixture.test("rollbackMultipleTimes") { conn =>
     addRow(conn, 1)
     val savepoint = conn.setSavepoint()
 

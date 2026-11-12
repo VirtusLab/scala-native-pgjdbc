@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2026, PostgreSQL Global Development Group
+ * See the LICENSE file in the project root for more information.
+ */
+
+package org.postgresql.util
+
+/** Utility class for safe class loading operations.
+  */
+object ClassUtils {
+
+  /** Safely loads a class using the three-parameter Class.forName with
+    * initialize=false and validates it's assignable to the expected type.
+    *
+    * @param className
+    *   the name of the class to load
+    * @param expectedClass
+    *   the expected superclass or interface
+    * @param classLoader
+    *   the class loader to use
+    * @tparam T
+    *   the expected type
+    * @return
+    *   the loaded class as a subclass of the expected type
+    * @throws ClassNotFoundException
+    *   if the class cannot be found
+    */
+  @throws[ClassNotFoundException]
+  def forName[T](
+      className: String,
+      expectedClass: Class[T],
+      classLoader: ClassLoader | Null
+  ): Class[? <: T] =
+    Class.forName(className, false, classLoader).asSubclass(expectedClass)
+}

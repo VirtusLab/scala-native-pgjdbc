@@ -11,7 +11,8 @@ class TypesTests extends munit.FunSuite:
       val c = TestUtil.openDB()
       val stmt = c.createStatement()
       stmt.execute(
-        "CREATE OR REPLACE FUNCTION return_bool(boolean) RETURNS boolean AS 'BEGIN RETURN $1; END;' LANGUAGE plpgsql")
+        "CREATE OR REPLACE FUNCTION return_bool(boolean) RETURNS boolean AS 'BEGIN RETURN $1; END;' LANGUAGE plpgsql"
+      )
       stmt.close()
       c
     ,
@@ -22,7 +23,7 @@ class TypesTests extends munit.FunSuite:
       c.close()
   )
 
-  fixture.test("testPreparedBoolean".ignore) { conn =>
+  fixture.test("testPreparedBoolean") { conn =>
     val pstmt = conn.prepareStatement("SELECT ?,?,?,?")
     pstmt.setNull(1, Types.BOOLEAN)
     pstmt.setObject(2, null, Types.BOOLEAN)
@@ -40,7 +41,7 @@ class TypesTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testPreparedByte".ignore) { conn =>
+  fixture.test("testPreparedByte") { conn =>
     val pstmt = conn.prepareStatement("SELECT ?,?")
     pstmt.setByte(1, 1.toByte)
     pstmt.setObject(2, 2.toByte)
@@ -54,7 +55,7 @@ class TypesTests extends munit.FunSuite:
     pstmt.close()
   }
 
-  fixture.test("testCallableBoolean".ignore) { conn =>
+  fixture.test("testCallableBoolean") { conn =>
     TestUtil.assumeCallableStatementsSupported(conn)
     val cs = conn.prepareCall("{? = call return_bool(?)}")
     cs.registerOutParameter(1, Types.BOOLEAN)
@@ -64,7 +65,7 @@ class TypesTests extends munit.FunSuite:
     cs.close()
   }
 
-  fixture.test("testUnknownType".ignore) { conn =>
+  fixture.test("testUnknownType") { conn =>
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery("select 'foo1' as icon1, 'foo2' as icon2 ")
     assert(rs.next())

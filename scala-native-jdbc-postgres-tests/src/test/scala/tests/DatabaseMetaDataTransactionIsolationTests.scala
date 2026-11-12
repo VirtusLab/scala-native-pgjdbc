@@ -12,32 +12,38 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
     try
       c.setAutoCommit(true)
       val st = c.createStatement()
-      try st.execute(
-        s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
-      )
+      try
+        st.execute(
+          s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
+        )
       finally st.close()
     finally TestUtil.closeDB(c)
 
   private def mapJdbcIsolationToPg(isolationLevel: Int): String =
     isolationLevel match
-      case Connection.TRANSACTION_READ_COMMITTED  => "read committed"
+      case Connection.TRANSACTION_READ_COMMITTED   => "read committed"
       case Connection.TRANSACTION_READ_UNCOMMITTED => "read uncommitted"
       case Connection.TRANSACTION_REPEATABLE_READ  => "repeatable read"
       case Connection.TRANSACTION_SERIALIZABLE     => "serializable"
       case Connection.TRANSACTION_NONE             => "none"
-      case other                                   => s"Unknown isolation level $other"
+      case other => s"Unknown isolation level $other"
 
-  private def assertIsolationEquals(expected: String, actual: Int, message: String): Unit =
+  private def assertIsolationEquals(
+      expected: String,
+      actual: Int,
+      message: String
+  ): Unit =
     assertEquals(mapJdbcIsolationToPg(actual), expected, message)
 
   /** PostgreSQL does not update pg_catalog.pg_settings when changing
-    * default_transaction_isolation, so we reconnect to get the new value. */
+    * default_transaction_isolation, so we reconnect to get the new value.
+    */
   private def getDefaultTransactionIsolation(): Int =
     val c = TestUtil.openDB()
     try c.getMetaData().getDefaultTransactionIsolation()
     finally TestUtil.closeDB(c)
 
-  conn.test("connectionTransactionIsolation".ignore) { _ =>
+  conn.test("connectionTransactionIsolation") { _ =>
     // Use a fresh connection to avoid side effects
     val c = TestUtil.openDB()
     try
@@ -49,7 +55,7 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
     finally TestUtil.closeDB(c)
   }
 
-  conn.test("metadataDefaultTransactionIsolation".ignore) { _ =>
+  conn.test("metadataDefaultTransactionIsolation") { _ =>
     assertIsolationEquals(
       "read committed",
       getDefaultTransactionIsolation(),
@@ -58,15 +64,22 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
   }
 
   // Parameterized: alterDatabaseDefaultTransactionIsolation
-  for isolationLevel <- List("read committed", "read uncommitted", "repeatable read", "serializable") do
-    test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel".ignore) {
+  for isolationLevel <- List(
+      "read committed",
+      "read uncommitted",
+      "repeatable read",
+      "serializable"
+    )
+  do
+    test(s"alterDatabaseDefaultTransactionIsolation - $isolationLevel") {
       val c = TestUtil.openPrivilegedDB()
       try
         c.setAutoCommit(true)
         val st = c.createStatement()
-        try st.execute(
-          s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to '$isolationLevel'"
-        )
+        try
+          st.execute(
+            s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to '$isolationLevel'"
+          )
         finally st.close()
 
         assertIsolationEquals(
@@ -77,16 +90,23 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
       finally
         // Restore to default
         val st = c.createStatement()
-        try st.execute(
-          s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
-        )
+        try
+          st.execute(
+            s"alter database ${TestUtil.getDatabase()} set default_transaction_isolation to DEFAULT"
+          )
         finally st.close()
         TestUtil.closeDB(c)
     }
 
   // Parameterized: alterConnectionTransactionIsolation
-  for isolationLevel <- List("read committed", "read uncommitted", "repeatable read", "serializable") do
-    conn.test(s"alterConnectionTransactionIsolation - $isolationLevel".ignore) { c =>
+  for isolationLevel <- List(
+      "read committed",
+      "read uncommitted",
+      "repeatable read",
+      "serializable"
+    )
+  do
+    conn.test(s"alterConnectionTransactionIsolation - $isolationLevel") { c =>
       c.setAutoCommit(false)
       val st = c.createStatement()
       try st.execute(s"set transaction ISOLATION LEVEL $isolationLevel")
@@ -102,12 +122,15 @@ class DatabaseMetaDataTransactionIsolationTests extends BaseTest:
 
   // Parameterized: setConnectionTransactionIsolation
   for isolationLevel <- List(
-    Connection.TRANSACTION_SERIALIZABLE,
-    Connection.TRANSACTION_REPEATABLE_READ,
-    Connection.TRANSACTION_READ_COMMITTED,
-    Connection.TRANSACTION_READ_UNCOMMITTED
-  ) do
-    conn.test(s"setConnectionTransactionIsolation - ${mapJdbcIsolationToPg(isolationLevel)}".ignore) { c =>
+      Connection.TRANSACTION_SERIALIZABLE,
+      Connection.TRANSACTION_REPEATABLE_READ,
+      Connection.TRANSACTION_READ_COMMITTED,
+      Connection.TRANSACTION_READ_UNCOMMITTED
+    )
+  do
+    conn.test(
+      s"setConnectionTransactionIsolation - ${mapJdbcIsolationToPg(isolationLevel)}"
+    ) { c =>
       c.setAutoCommit(false)
       c.setTransactionIsolation(isolationLevel)
 
