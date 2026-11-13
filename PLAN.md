@@ -138,20 +138,36 @@ The dependency analysis is still used for three things:
   (see 5.3). The current `clusters.sc` uses union-find, which over-merges through bridge types (`GT`,
   `PSQLException`, `PSQLState`, `Nullness`). Exclude those leaves before computing components.
 
-### 2.3 Scala Native platform gaps (open — to verify and decide)
+### 2.3 Scala Native platform gaps (verified 2026-11-12, Scala Native 0.5.8)
 
-pgjdbc relies on JDK facilities that Scala Native's javalib may not provide. Each needs verifying
-against the javalib version in use. Where one is missing, it gets a minimal native shim exposing the
-JDK-shaped API pgjdbc expects:
+pgjdbc relies on JDK facilities that Scala Native's javalib does not always provide. Where one is missing
+or broken, it gets a shim exposing the JDK-shaped API pgjdbc expects, so the ported pgjdbc code stays 1:1.
+**Policy: prefer a larger executable over failures at runtime.** Bundle data (time-zone database, charset
+tables) instead of degrading or depending on what the host happens to provide.
 
-| pgjdbc needs | Used for | Status |
-|---|---|---|
-| `java.net.Socket`, socket timeouts, buffer sizes | `PGStream`, connect/socket timeouts | expected available, verify timeout semantics |
-| `javax.net.ssl` (`SSLSocketFactory`, `SSLSocket`, `KeyManager`, `TrustManager`) | `ssl.*`, `MakeSSL`, `sslmode` | likely missing; candidate: thin OpenSSL bindings behind an SSLSocket-like shim |
-| `java.security.MessageDigest`, HMAC, PBKDF2, `SecureRandom` | MD5 and SCRAM-SHA-256 auth (`com.ongres.scram` in pgjdbc) | verify; candidate: OpenSSL libcrypto bindings |
-| GSS-API / Kerberos (`org.ietf.jgss`), SSPI | `gss.*`, `sspi.*` | missing; defer, decide later |
-| `java.util.concurrent`, `java.util.logging` | locking, timers, logging | expected available |
-| XML (`javax.xml.*`) | `PgSQLXML`, `xml.*` | likely missing; decide later |
+**How this was verified.** A Native program that references all 245 JDK classes pgjdbc's main sources
+import was linked against javalib 0.5.8: 115 are missing. A runtime probe then exercised sockets, crypto and
+other facilities against the docker PG 16. It performed a full v3 startup with SCRAM-SHA-256 (crypto from
+OpenSSL libcrypto) and ran `select 1` over plain `java.net.Socket`. The probes were throwaway scala-cli
+programs and are not in the repo.
+
+| pgjdbc needs | Used for | Finding | Decision |
+|---|---|---|---|
+| `java.net.Socket`, timeouts, buffer sizes | `PGStream`, connect/socket timeouts, cancel | **Works.** Connect timeout honoured; a read timeout leaves the socket usable (`hasMessagePending` relies on it); `close()` from another thread unblocks a blocked read; `UnknownHostException`/`ConnectException` as on the JVM | use as is |
+| `MessageDigest`, `Mac` (HMAC), `SecretKeyFactory` (PBKDF2), `SecureRandom` | MD5 and SCRAM-SHA-256 auth | **Missing** (all of `java.security` crypto and `javax.crypto`) | JDK-shaped shims over **OpenSSL libcrypto** bindings (verified: SHA-256, MD5, HMAC, PBKDF2, `RAND_bytes`). **Slice 1** |
+| `com.ongres.scram:scram-client:3.2` | SCRAM (`ScramAuthenticator`, `PasswordUtil`) | third-party library shaded into pgjdbc, not in `vendor/pgjdbc` | port it 1:1 (scram-common, scram-client, saslprep/stringprep) on top of the crypto shims. **Slice 1** |
+| `javax.net.ssl.*`, `KeyStore`, `java.security.cert.*`, `PKCS8EncodedKeySpec`, `javax.crypto.Cipher` | `ssl.*`, `MakeSSL`, `sslmode`, client keys | **Missing** | SSLSocket-shaped shim over **OpenSSL libssl** (same library as the crypto). SSL slice |
+| Time zones (`ZoneId`, `TimeZone`) | session `TimeZone` startup parameter, `TimestampUtils` | without tzdb only UTC exists (`ZoneId.of("Europe/Warsaw")` throws). With `scala-java-time-tzdb` all 590 zones work. **The system default is not detected:** `TimeZone.getDefault`/`ZoneId.systemDefault` return UTC even with `TZ` set | depend on `scala-java-time-tzdb`; add a startup shim that reads `TZ`, else the `/etc/localtime` symlink, and calls `TimeZone.setDefault` (verify `ZoneId.systemDefault()` follows it). **Slice 1** |
+| `Charset.forName` beyond UTF-8/US-ASCII/ISO-8859-1/UTF-16 | `Encoding` (about 30 PG encodings → Java charsets), `allowEncodingChanges`, `EncodingPredictor`, `PgClob` | **Missing**; Scala Native has no `CharsetProvider`, and no library provides one. pgjdbc always sends `client_encoding=UTF8`, so only these paths need other charsets | a bundled `CharsetProvider` with tables generated from the JVM codecs at build time: single-byte (ISO-8859-x, Cp125x, Cp866, KOI8-R/U, MS874) and CJK (EUC_JP/CN/KR/TW, MS932/SJIS, Big5/MS950, GBK/MS936, MS949, Johab), round-trip tested against the JVM. Not from JDK sources (GPL). Charset slice |
+| `ReferenceQueue.remove(timeout)`, `PhantomReference` | `LazyCleanerImpl` (cleanup of leaked connections, streams, temp files) | **Broken in javalib.** `remove(timeout)` computes `wait((deadline - now()).min(0L))`, i.e. `wait(0)`, and blocks forever. `PhantomReference` drops its referent and queue and is never enqueued; only `WeakReference` is GC-integrated | shim: `LazyCleanerImpl.Node` extends `WeakReference`, and the cleaner thread uses `poll()` plus a timed wait instead of `remove(timeout)`, marked `// TODO: fix upstream when proven correct`. Then report or fix both in Scala Native |
+| `java.util.logging.*` | logging in about 35 files | **Missing**; the repo has a 46-line shim (`Logger`, `Level`, `LogRecord`) | complete the shim to the API pgjdbc uses (`Handler`, `Formatter`, `SimpleFormatter`, `ErrorManager`, `LogWriterHandler`'s needs). **Slice 1** for what its files use |
+| `Calendar`, `GregorianCalendar`, `Timer`/`TimerTask`, `MessageFormat` | `TimestampUtils`, `SharedTimer` (query timeouts), `GT` | **Missing**; the repo has thin shims (157/200/37/86 lines) | audit and complete the shims as the slices that need them come up |
+| `java.lang.reflect.*`, `java.lang.invoke.*` | `ObjectFactory.instantiate` (`socketFactory`, `sslfactory`, auth plugins), `Proxy` wrappers | **Missing**; `Class.forName` works | Scala Native reflective instantiation (`@EnableReflectiveInstantiation`) for the classes the driver ships; decide per feature |
+| `javax.naming.*` | `ds.*` JNDI `Referenceable` | **Missing**; the repo has minimal shims | data-sources slice |
+| `javax.security.auth.*` (JAAS), `org.ietf.jgss`, SSPI | `gss.*`, `sspi.*` | **Missing** | defer; scope decision |
+| `javax.xml.*`, `org.xml.sax` | `PgSQLXML`, `xml.*` | **Missing**; the repo has stubs | defer; scope decision |
+| `java.awt.Point`, `java.net.IDN`, `java.net.URL`, `ObjectInputStream`/`ObjectOutputStream`, `Console` | `PGpoint`, `PGjdbcHostnameVerifier`, `PGProperty`/`Driver` (config URLs), serialization, `PGJDBCMain` | **Missing** | shim or decide per file when its slice comes up |
+| `java.util.concurrent`, locks, atomics, regex, `Base64`, `java.time` (scala-java-time) | locking, parsing, dates | **Work** (`Condition.await` with timeout, daemon threads, pgjdbc's regexes) | use as is |
 
 ### 2.4 Historical deliverable
 
@@ -285,9 +301,8 @@ Exact per-file status: `re-scale db migration list`, `re-scale db audit list --s
 
 ### 5.3 Choosing slices
 
-**Slice 0 — platform check (prerequisite, not a port).** Verify which JDK facilities from 2.3 Scala Native's
-javalib provides (sockets and timeouts, `MessageDigest`/HMAC, `SecureRandom`, TLS). Decide the TLS/crypto
-backend. Slice 1 needs crypto for SCRAM; TLS can wait for the SSL slice.
+**Slice 0 — platform check ✅ DONE (2026-11-12).** Results and decisions are in 2.3. The TLS/crypto backend
+is OpenSSL (libcrypto now, libssl for the SSL slice).
 
 **Slice 1 — the protocol core (one cycle, ported as a unit).** Goal: connect, run a simple query, read a
 `ResultSet`, close, all through pgjdbc's own protocol code. Files: `core.VisibleBufferedInputStream`,
@@ -295,6 +310,11 @@ backend. Slice 1 needs crypto for SCRAM; TLS can wait for the SSL slice.
 `core.v3.QueryExecutorImpl`, `core.v3.ConnectionFactoryImpl`, cancel in `core.QueryExecutorBase`, password auth
 (`util.PasswordUtil`, `core.v3.ScramAuthenticator`, MD5), the non-SSL paths of `Driver`, plus whatever their closure pulls in.
 This removes the driver's dependency on `scala-native-libpq`.
+Platform work in this slice (2.3): libcrypto bindings and the `MessageDigest`/`Mac`/`SecretKeyFactory`/`SecureRandom`
+shims; the ongres scram-client port; `scala-java-time-tzdb` and the system-default time-zone shim; the
+`java.util.logging` shim completed as far as these files need; the `LazyCleanerImpl` reference-queue shim if
+`PgConnection`'s cleaning action is in the closure.
+The docker PG uses `scram-sha-256` for TCP connections, so SCRAM is required to connect at all.
 Target suites (confirm with closures): `SmokeTest`, `StatementTests`, `ConnectionTests`, `DriverTests`,
 `ServerErrorTests`, `MiscTests`, `QuotationTests`, `NotifyTests`, `ParameterStatusTests`.
 
@@ -311,7 +331,8 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | Arrays and types | `PgArray`, `ArrayEncoding/Decoding` | `ArrayTests`, `GeometricTests`, `IntervalTests` |
 | Callable statements | `PgCallableStatement` | `CallableStmtTests`, `Jdbc3CallableStatementTests` |
 | Metadata | `PgDatabaseMetaData` | `DatabaseMetaDataTests` and variants |
-| SSL | `ssl.*`, TLS shim | `SslTests`, `LibPQFactoryHostNameTests` |
+| SSL | `ssl.*`, TLS shim over OpenSSL libssl | `SslTests`, `LibPQFactoryHostNameTests` |
+| Charsets | bundled `CharsetProvider` (2.3), `allowEncodingChanges` paths, `EncodingPredictor` | `ClientEncodingTests` |
 | Data sources and pooling | `ds.*` | `BaseDataSourceTests`, `PoolingDataSourceTests` |
 | XA | `xa.*` | none yet: pgjdbc's XA tests were not ported (TODO: port them first) |
 | Replication | `replication.*`, `core.v3.replication.*` | none yet: pgjdbc's replication tests were not ported (TODO: port them first; they need a server with `wal_level=logical`) |
