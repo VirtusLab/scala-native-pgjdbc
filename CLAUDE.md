@@ -34,8 +34,8 @@ in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be r
 
 ## CLI Toolkit: `pgjdbc-dev`
 
-**Use `pgjdbc-dev` commands for all development tasks.** The PreToolUse hook validates
-all Bash commands — if denied, use the suggested alternative.
+**Use `pgjdbc-dev` commands for development tasks where one fits.** The PreToolUse hook blocks only
+`sbt` and `rm -rf` (see Bash Restrictions).
 
 **It's not `./pgjdbc-dev` — your hooks add `scripts/bin/` to `$PATH`, so just use `pgjdbc-dev` directly.
 It's defined in `scripts/bin/pgjdbc-dev` and delegates to `scala-cli run scripts/src/`.**
@@ -84,14 +84,12 @@ Only compile and test against Scala Native.
 
 ## Bash Restrictions
 
-**The PreToolUse hook validates ALL Bash commands.** Only `pgjdbc-dev`, `sbtn`,
-`git`, `scala-cli`, `docker`, and `docker-compose` are allowed directly. All other commands
-are denied or redirected to dedicated tools:
+The PreToolUse hook (`scripts/src/hook/RuleEngine.scala`) blocks only two things:
 
-- **Denied**: `sbt` (use `sbtn`), `python`/`python3`, `kill`/`pkill`, `rm -rf`
-- **Redirected to tools**: `grep`→Grep, `find`/`ls`→Glob, `cat`/`head`/`tail`→Read, `sed`/`awk`→Edit
-- **Use `pgjdbc-dev`** for builds, tests, git, quality scans, process management, and database queries
-- **Use dedicated tools** (`Grep`, `Glob`, `Read`, `Edit`) for code search and file operations
+- `sbt`: use `sbtn`
+- `rm` with `-r`/`-f` (`rm -rf` and variants)
+
+Everything else is allowed. `pgjdbc-dev` remains the convenient entry point for builds, tests and process management.
 
 ## Test Porting
 
