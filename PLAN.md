@@ -125,8 +125,11 @@ That worked for the leaves, but it doesn't drive the order any more, for these r
 The dependency analysis is still used for three things:
 
 1. **Finding the cycles** (strongly connected components) that must be ported as one unit, completely, with no stubs.
-2. **Computing each test suite's closure:** the set of main-source files it needs, transitively (`type-tests.sc`,
-   plus the runtime-loaded classes above, added by hand). This is what picks the next slice (Phase 5).
+2. **Computing each test suite's closure:** the set of main-source files it needs. **Static closures turned out
+   useless** (`slices.sc`, 2026-11-13): every suite reaches the same ~246 of 289 files through `Driver`, and the
+   engine plus the JDBC layer form one 68-file strongly connected component. Closures are therefore measured
+   **at runtime**: each suite runs on the JVM against real pgjdbc 42.7.10 with JaCoCo, and the closure is the set
+   of pgjdbc files it actually executes (`coverage.sc`, 2.2). This picks the next slice (Phase 5).
 3. **Ordering files within a slice:** dependencies first, cycle members together.
 
 ### 2.2 Analysis tooling
@@ -134,9 +137,20 @@ The dependency analysis is still used for three things:
 - `depgraph.sc` — import and same-package dependency graph (`pgjdbc-deps.dot`)
 - `type-tests.sc` — type → tests and test → types (`type-tests.json`)
 - `clusters.sc` — connected components over the graph plus test references (`clusters.json`)
-- TODO: compute strongly connected components and per-suite transitive closures directly, and rank slices
-  (see 5.3). The current `clusters.sc` uses union-find, which over-merges through bridge types (`GT`,
-  `PSQLException`, `PSQLState`, `Nullness`). Exclude those leaves before computing components.
+- `slices.sc` — static graph (imports, same-package names, FQCNs, string literals), Tarjan SCCs and per-suite
+  closures joined with re-scale status. Useful for the SCCs; its closures are degenerate (see 2.1).
+- **Runtime coverage (the slice picker):**
+  - `sbtn scala-native-jdbc-postgres-coverage/test` runs every ported suite on the **JVM** against pgjdbc 42.7.10,
+    one forked JVM per suite with the JaCoCo agent, writing `scala-native-jdbc-postgres-coverage/target/coverage/<Suite>.exec`.
+    The project (in `build.sbt`, not aggregated) copies the test sources with `.ignore` removed, except tests that
+    pgjdbc itself marks `@Disabled`. Takes about 5 minutes. This is the one sanctioned JVM test run: it measures
+    pgjdbc, it does not test our driver.
+  - `scala-cli run coverage.sc -- [--suite S] [--file org.postgresql.x.Y] [--core-anchor FQCN] [--outcomes LOG]`
+    reports files executed per suite with their re-scale status, the core every connecting suite executes, and a
+    greedy order (next suite = fewest additional unported files). Writes `target/coverage/methods.tsv`
+    (per suite, the pgjdbc methods executed).
+  - Caveats: closures are per file, not per method (fine, because a slice ports whole files); a suite that fails on
+    the JVM under-reports its closure, so check the outcome column; Native-only platform shims (2.3) are not visible.
 
 ### 2.3 Scala Native platform gaps (verified 2026-11-12, Scala Native 0.5.8)
 
@@ -272,7 +286,7 @@ A slice is a set of main-source files that, once fully ported, lets a group of t
    thing joins the slice.
 4. **Audit each file** against the original (re-scale `port-auditor`, `re-scale enforce compare --strict`,
    `re-scale enforce shortcuts`). Fix and re-audit until it passes, then record the verdict with `re-scale db audit set`.
-5. **Enable the slice's tests:** rename `.ignored` files back to `.scala` and remove `.ignore`.
+5. **Enable the slice's tests:** remove `.ignore` from the target suites' tests (keep it where pgjdbc has `@Disabled`).
    Run on **Scala Native only**.
 6. **Fix until green.** Fix the port, never the tests. A test that fails only because of a genuine platform
    limitation gets `.ignore`, a comment and a re-scale issue.
@@ -305,21 +319,45 @@ Exact per-file status: `re-scale db migration list`, `re-scale db audit list --s
 is OpenSSL (libcrypto now, libssl for the SSL slice).
 
 **Slice 1 — the protocol core (one cycle, ported as a unit).** Goal: connect, run a simple query, read a
-`ResultSet`, close, all through pgjdbc's own protocol code. Files: `core.VisibleBufferedInputStream`,
-`core.PGStream`, `core.CommandCompleteParser`, `core.PGBindException`, `core.v3.DescribeRequest`,
-`core.v3.QueryExecutorImpl`, `core.v3.ConnectionFactoryImpl`, cancel in `core.QueryExecutorBase`, password auth
-(`util.PasswordUtil`, `core.v3.ScramAuthenticator`, MD5), the non-SSL paths of `Driver`, plus whatever their closure pulls in.
-This removes the driver's dependency on `scala-native-libpq`.
+`ResultSet`, close, all through pgjdbc's own protocol code. This removes the driver's dependency on `scala-native-libpq`.
+Files, measured with runtime coverage (2.2, run of 2026-11-14, all 137 suites green on the JVM):
+
+- **The core: 95 files executed by every one of the 115 suites that run a query.** 32 are `ported` (unverified
+  until tests pass), 29 are the shaded ongres scram/saslprep/stringprep classes, and 34 still need work:
+  - needs rewrite: `core.PGStream`, `core.v3.QueryExecutorImpl`
+  - not started: `core.VisibleBufferedInputStream`, `core.CommandCompleteParser`, `jdbc.PgConnectionCleaningAction`, `util.internal.IntSet`
+  - in progress: `Driver`, `core.AsciiStringInterner`, `core.CachedQuery`, `core.CachedQueryCreateAction`, `core.Parser`,
+    `core.ProtocolVersion`, `core.QueryExecutorBase`, `core.QueryExecutorCloseAction`, `core.ResultHandlerBase`,
+    `core.SocketFactoryFactory`, `core.v3.ConnectionFactoryImpl`, `core.v3.ScramAuthenticator`,
+    `core.v3.SimpleParameterList`, `core.v3.SimpleQuery`, `core.v3.replication.V3ReplicationProtocol`,
+    `hostchooser.HostRequirement`, `jdbc.AutoSave`, `jdbc.EscapeSyntaxCallMode`, `jdbc.GSSEncMode`, `jdbc.PgConnection`,
+    `jdbc.PreferQueryMode`, `jdbc.SslMode`, `jdbc.SslNegotiation`, `jdbc.TimestampUtils`, `jdbc.TypeInfoCache`,
+    `util.HostSpec`, `util.LruCache`, `util.PGPropertyUtil`
+- **Plus, to run a plain `Statement` and read a `ResultSet`:** `core.BaseQueryKey`, `core.Field`, `core.EncodingPredictor`,
+  `jdbc.FieldMetadata`, `jdbc.PgResultSet`, `jdbc.PgStatement`, `util.PSQLWarning`; and for `DriverTests`
+  `jdbcurlresolver.PgPassParser`, `jdbcurlresolver.PgServiceConfParser`.
+
+Not in Slice 1's closure, contrary to the first guess: `core.PGBindException` (only `PreparedStatementTests`),
+`core.v3.DescribeRequest` (prepared-statement paths, 40 suites), and `util.PasswordUtil` and `util.MD5Digest`, which no
+ported suite executes at all (the docker PG uses SCRAM; pgjdbc's `PasswordUtilTest` is not ported yet).
 Platform work in this slice (2.3): libcrypto bindings and the `MessageDigest`/`Mac`/`SecretKeyFactory`/`SecureRandom`
 shims; the ongres scram-client port; `scala-java-time-tzdb` and the system-default time-zone shim; the
 `java.util.logging` shim completed as far as these files need; the `LazyCleanerImpl` reference-queue shim if
 `PgConnection`'s cleaning action is in the closure.
 The docker PG uses `scram-sha-256` for TCP connections, so SCRAM is required to connect at all.
-Target suites (confirm with closures): `SmokeTest`, `StatementTests`, `ConnectionTests`, `DriverTests`,
-`ServerErrorTests`, `MiscTests`, `QuotationTests`, `NotifyTests`, `ParameterStatusTests`.
+Target suites (each needs nothing outside the list above): `SmokeTest`, `MiscTests`, `ServerErrorTests`, `NotifyTests`,
+`ParameterStatusTests`, `ClientInfoTests`, `DateStyleTests`, `SocketTimeoutTests`, `NetworkTimeoutTests`,
+`LoginTimeoutTests`, `ConnectTimeoutTests`, `QueryExecutorTests`, `DriverTests`, plus the unit suites over core files
+(`CompositeQueryParseTests`, `SqlCommandParseTests`, `EncodingTests`, `UTF8EncodingTests`, `LruCacheTests`,
+`HostSpecTests`, `TimestampUtilsTests`, ...).
 
-**Next slices — ranked, not fixed.** After each slice, recompute for every still-disabled suite the set of
-unported or failing files in its closure. Pick the next slice by **tests enabled per file ported**, breaking ties
+**Slice 2 — prepared statements**, the obvious next step: `jdbc.PgPreparedStatement` (2% ported), `jdbc.EscapedFunctions2`,
+`core.v3.DescribeRequest`, `core.Oid` enable `StatementTests`, `ConnectionTests`, `IsValidTests` and `QuotationTests`.
+
+**Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
+re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
+Because Slice 1 ports the engine files whole, most later slices are only a handful of files each
+(for example batching: `jdbc.BatchResultHandler`, `core.v3.BatchedQuery`, `core.QueryWithReturningColumnsKey`). Pick the next slice by **tests enabled per file ported**, breaking ties
 toward features users hit first. The expected shape (to be confirmed by the ranking):
 
 | Likely slice | Core files | Example suites |

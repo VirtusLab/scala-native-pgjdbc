@@ -127,6 +127,8 @@ Load the relevant skill when working on specific areas:
 - `depgraph.sc` — Builds pgjdbc internal dependency graph (import + same-package analysis). Outputs `pgjdbc-deps.dot` (DOT graph) and text summary with leaves/deps.
 - `type-tests.sc` — Bidirectional mapping: type→tests and test→types. Outputs `type-tests.json`. Query with `QUERY=PgStatement scala-cli run type-tests.sc` (auto-detects type vs test name).
 - `clusters.sc` — Connected-component clustering of types+tests using union-find over dep graph + test refs. Outputs `clusters.json`. Currently produces one giant cluster due to bridge types (GT, PSQLException, PSQLState, Nullness).
+- `slices.sc` — Static SCCs and per-suite closures joined with re-scale status. The closures are degenerate (every suite reaches ~246 files through `Driver`); use it for SCCs only.
+- `coverage.sc` — **The slice picker.** Per-suite runtime coverage of real pgjdbc, joined with re-scale status: the core every connecting suite executes, per-suite unported files, a greedy slice order, `--suite`/`--file` queries. Input comes from `sbtn scala-native-jdbc-postgres-coverage/test`, which runs every suite on the JVM against pgjdbc with JaCoCo (about 5 minutes). That run is the one exception to "never run JVM tests": it measures pgjdbc, it does not test our driver.
 - `pgjdbc.lst` — All 292 pgjdbc source files (relative paths).
 - `leaves.lst` — Types with no outgoing deps in the dep graph.
 - `orphans.lst` — Types completely disconnected from the dep graph.

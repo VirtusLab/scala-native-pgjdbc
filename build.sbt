@@ -273,3 +273,82 @@ lazy val root = project
 lazy val noPublishSettings = Seq(
   publish / skip := true
 )
+
+// Runtime coverage of real pgjdbc per test suite, used to choose porting slices (PLAN.md §2.2).
+// Not part of the build: runs ALL ported suites with `.ignore` markers removed (except tests
+// pgjdbc @Disabled) on the JVM against pgjdbc 42.7.10, each suite in its own JVM with the JaCoCo agent
+// writing target/coverage/<Suite>.exec. Analyse with `scala-cli run coverage.sc`.
+//   sbtn scala-native-jdbc-postgres-coverage/test
+val jacocoVersion = "0.8.13"
+lazy val JacocoAgent = config("jacocoAgent").hide
+
+lazy val `scala-native-jdbc-postgres-coverage` = project
+  .in(file("scala-native-jdbc-postgres-coverage"))
+  .settings(
+    name := "scala-native-jdbc-postgres-coverage",
+    noPublishSettings,
+    ivyConfigurations += JacocoAgent,
+    libraryDependencies ++= Seq(
+      "org.scalameta" %% "munit" % "1.0.0" % Test,
+      "org.postgresql" % "postgresql" % "42.7.10",
+      ("org.jacoco" % "org.jacoco.agent" % jacocoVersion % JacocoAgent).classifier("runtime")
+    ),
+    Test / sourceGenerators += Def.task {
+      val srcRoot = (LocalRootProject / baseDirectory).value /
+        "scala-native-jdbc-postgres-tests" / "src" / "test" / "scala"
+      val outRoot = (Test / sourceManaged).value / "coverage"
+      IO.delete(outRoot)
+      // Tests pgjdbc itself disables (@Disabled on the method, or on the whole class) keep `.ignore`:
+      // some deadlock by design (MiscTests xtestLocking) or take very long.
+      val vendorTests = (LocalRootProject / baseDirectory).value / "vendor" / "pgjdbc" / "pgjdbc" / "src" / "test" / "java"
+      val DisabledMethod = """(?s)@Disabled\b[^{;]*?void\s+(\w+)\s*\(""".r
+      val DisabledClass = """(?s)@Disabled\b[^{;]*?\bclass\s+(\w+)""".r
+      val javaSources = (vendorTests ** "*.java").get.map(f => f.base -> IO.read(f))
+      // Scala suite name = Java class name + "s" (MiscTest -> MiscTests)
+      val disabledMethods: Map[String, Set[String]] = javaSources
+        .map { case (cls, text) => (cls + "s") -> DisabledMethod.findAllMatchIn(text).map(_.group(1)).toSet }
+        .filter(_._2.nonEmpty).toMap
+      val disabledSuites = javaSources.flatMap { case (_, text) => DisabledClass.findAllMatchIn(text).map(_.group(1) + "s") }.toSet
+      val all = (srcRoot ** "*.scala").get
+        .filterNot(f => f.getPath.contains("/target/") || f.getPath.contains("/project/"))
+      all.map { src =>
+        val rel = IO.relativize(srcRoot, src).get
+        val out = outRoot / rel
+        val keepNames = disabledMethods.getOrElse(src.base, Set.empty)
+        val lines = IO.readLines(src)
+        val text =
+          if (disabledSuites(src.base)) lines.mkString("\n")
+          else
+            lines.indices.map { i =>
+              val l = lines(i)
+              val context = (if (i > 0) lines(i - 1) else "") + l
+              val keep = keepNames.exists(n => context.contains("\"" + n))
+              if (keep) l else l.replaceAll("""\.ignore\b""", "")
+            }.mkString("\n")
+        IO.write(out, text)
+        out
+      }
+    }.taskValue,
+    Test / unmanagedResourceDirectories +=
+      (LocalRootProject / baseDirectory).value / "scala-native-jdbc-postgres-tests" / "src" / "test" / "resources",
+    Test / fork := true,
+    Test / testGrouping := {
+      val agent = update.value
+        .select(configurationFilter(JacocoAgent.name))
+        .find(_.getName.contains("org.jacoco.agent"))
+        .getOrElse(sys.error("jacoco agent jar not found"))
+      val outDir = target.value / "coverage"
+      IO.createDirectory(outDir)
+      val base = (Test / forkOptions).value
+      (Test / definedTests).value.map { t =>
+        val suite = t.name.split('.').last
+        val agentOpt =
+          s"-javaagent:${agent.getAbsolutePath}=destfile=${outDir / s"$suite.exec"},append=false,includes=org.postgresql.*"
+        Tests.Group(
+          suite,
+          Seq(t),
+          Tests.SubProcess(base.withRunJVMOptions(base.runJVMOptions :+ agentOpt))
+        )
+      }
+    }
+  )
