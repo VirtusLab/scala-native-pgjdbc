@@ -16,7 +16,7 @@ class ServerVersionTests extends munit.FunSuite:
 
   test("version numbers increase monotonically".ignore) {
     var prev: ServerVersion = null
-    for sv <- ServerVersion.values do
+    for sv <- ServerVersion.values() do
       if prev != null then
         assert(
           prev.getVersionNum() < sv.getVersionNum(),
@@ -56,8 +56,7 @@ class ServerVersionTests extends munit.FunSuite:
 
   test("v9_6 is less than parsed 9.6.4".ignore) {
     assert(
-      ServerVersion.v9_6
-        .getVersionNum() < ServerVersion.from("9.6.4").getVersionNum()
+      ServerVersion.v9_6.getVersionNum() < ServerVersion.from("9.6.4").getVersionNum()
     )
   }
 
@@ -104,14 +103,14 @@ class ServerVersionParseTests extends munit.FunSuite:
     ("10.1beta1", 100001),
     ("9.4.1bobs", 90401),
     ("9.4.1bobspatched9.4", 90401),
-    ("9.4.1-bobs-patched-postgres-v2.2", 90401)
+    ("9.4.1-bobs-patched-postgres-v2.2", 90401),
   )
 
   private val rejectCases: Seq[(String, String)] = Seq(
     ("9.20.100", "Should've rejected three-digit minor version"),
     ("9.100.10", "Should've rejected three-digit second part of major version"),
     ("10.100.10", "10+ version should have 2 components only"),
-    ("12345.1", "Too big version number")
+    ("12345.1", "Too big version number"),
   )
 
   for (versionString, expected) <- validCases do
@@ -255,9 +254,7 @@ class LruCacheTests extends munit.FunSuite:
       expectEvict: collection.mutable.ArrayDeque[Entry]
   ): LruCache[Integer, Entry] =
     new LruCache[Integer, Entry](
-      4,
-      1000,
-      false,
+      4, 1000, false,
       new LruCache.CreateAction[Integer, Entry]:
         override def create(key: Integer): Entry =
           assertEquals(expectCreateKey(0), key.intValue(), "Unexpected create")
@@ -393,7 +390,7 @@ class PGPropertyMaxResultBufferParserTests extends munit.FunSuite:
     ("5p", (0.05 * heapMax).toLong),
     ("10pct", (0.10 * heapMax).toLong),
     ("15percent", (0.15 * heapMax).toLong),
-    ("", -1L)
+    ("", -1L),
   )
 
   for (value, expected) <- validCases do

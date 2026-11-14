@@ -3,14 +3,15 @@ package org.postgresql.test.util
 import java.io.{Closeable, IOException, InputStream, OutputStream}
 import java.net.{ServerSocket, Socket, SocketTimeoutException}
 
-/** Proxy server that allows for pretending that traffic did not arrive at the
-  * destination. Client connections created prior to a call to
-  * stopForwardingOlderClients() will not have any subsequent traffic forwarded.
-  * Bytes are transferred one-by-one. If either side of the connection reaches
-  * EOF then both sides are immediately closed.
-  *
-  * Ported from pgjdbc's org.postgresql.test.util.StrangeProxyServer.
-  */
+/**
+ * Proxy server that allows for pretending that traffic did not arrive at the
+ * destination. Client connections created prior to a call to
+ * stopForwardingOlderClients() will not have any subsequent traffic forwarded.
+ * Bytes are transferred one-by-one. If either side of the connection reaches
+ * EOF then both sides are immediately closed.
+ *
+ * Ported from pgjdbc's org.postgresql.test.util.StrangeProxyServer.
+ */
 class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
   private val serverSock = new ServerSocket(0)
   serverSock.setSoTimeout(100)
@@ -29,7 +30,7 @@ class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
         doAsync(() => transferOneByOne(acceptedAt, destSock, sourceSock))
       catch
         case _: SocketTimeoutException => // ignore
-        case e: IOException            => throw new RuntimeException(e)
+        case e: IOException => throw new RuntimeException(e)
     try serverSock.close()
     catch case _: IOException => ()
   }
@@ -50,22 +51,17 @@ class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
     thread.setDaemon(true)
     thread.start()
 
-  private def transferOneByOne(
-      acceptedAt: Long,
-      source: Socket,
-      dest: Socket
-  ): Unit =
+  private def transferOneByOne(acceptedAt: Long, source: Socket, dest: Socket): Unit =
     try
       val in = source.getInputStream()
       val out = dest.getOutputStream()
       var b = in.read()
       while keepRunning && b >= 0 do
-        if acceptedAt >= minAcceptedAt then out.write(b)
+        if acceptedAt >= minAcceptedAt then
+          out.write(b)
         b = in.read()
     catch
       case _: IOException => // ignore
     finally
-      try source.close()
-      catch case _: IOException => ()
-      try dest.close()
-      catch case _: IOException => ()
+      try source.close() catch case _: IOException => ()
+      try dest.close() catch case _: IOException => ()

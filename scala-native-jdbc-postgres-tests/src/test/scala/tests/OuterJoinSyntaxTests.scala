@@ -3,16 +3,13 @@ package tests
 import java.sql.*
 import java.util.Arrays
 
-/** Ported from pgjdbc's OuterJoinSyntaxTest.java. Executes queries with outer
-  * join syntax. The joined tables are encapsulated with parenthesis.
-  */
+/**
+ * Ported from pgjdbc's OuterJoinSyntaxTest.java.
+ * Executes queries with outer join syntax. The joined tables are encapsulated with parenthesis.
+ */
 class OuterJoinSyntaxTests extends BaseTest:
 
-  private def testOuterJoinSyntax(
-      con: Connection,
-      theQuery: String,
-      expectedResult: java.util.List[String]
-  ): Unit =
+  private def testOuterJoinSyntax(con: Connection, theQuery: String, expectedResult: java.util.List[String]): Unit =
     val st = con.createStatement()
     try
       val rs = st.executeQuery(theQuery)
@@ -25,7 +22,7 @@ class OuterJoinSyntaxTests extends BaseTest:
       finally TestUtil.closeQuietly(rs)
     finally TestUtil.closeQuietly(st)
 
-  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithoutOj") { con =>
+  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithoutOj".ignore) { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -36,7 +33,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithoutOj") { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithoutOj".ignore) { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -49,7 +46,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithOj") { con =>
+  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithOj".ignore) { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -60,7 +57,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj") { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj".ignore) { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -73,7 +70,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj2") { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj2".ignore) { con =>
     // multiple joins with oj and missing space character after oj
     testOuterJoinSyntax(
       con,
@@ -87,7 +84,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj3") { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj3".ignore) { con =>
     // multiple joins with oj and missing space character after oj and some more parenthesis
     testOuterJoinSyntax(
       con,

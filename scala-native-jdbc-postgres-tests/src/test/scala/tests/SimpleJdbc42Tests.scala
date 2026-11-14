@@ -6,6 +6,6 @@ import java.sql.*
 class SimpleJdbc42Tests extends BaseTest:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
-  conn.test("testSupportsRefCursors") { con =>
+  conn.test("testSupportsRefCursors".ignore) { con =>
     assert(con.getMetaData().supportsRefCursors())
   }

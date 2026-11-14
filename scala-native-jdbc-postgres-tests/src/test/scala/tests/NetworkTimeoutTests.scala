@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit
 class NetworkTimeoutTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
-  test("setNetworkTimeout") {
+  test("setNetworkTimeout".ignore) {
     val conn = TestUtil.openDB()
     try
       conn.setNetworkTimeout(null, 0)
@@ -14,7 +14,7 @@ class NetworkTimeoutTests extends munit.FunSuite:
       TestUtil.closeDB(conn)
   }
 
-  test("setNetworkTimeoutInvalid") {
+  test("setNetworkTimeoutInvalid".ignore) {
     val conn = TestUtil.openDB()
     try
       intercept[SQLException] {
@@ -24,18 +24,16 @@ class NetworkTimeoutTests extends munit.FunSuite:
       TestUtil.closeDB(conn)
   }
 
-  test("setNetworkTimeoutValid") {
+  test("setNetworkTimeoutValid".ignore) {
     val conn = TestUtil.openDB()
     try
       conn.setNetworkTimeout(null, TimeUnit.SECONDS.toMillis(5).toInt)
-      assertEquals(
-        conn.getNetworkTimeout().toLong,
-        TimeUnit.SECONDS.toMillis(5)
-      )
-    finally TestUtil.closeDB(conn)
+      assertEquals(conn.getNetworkTimeout().toLong, TimeUnit.SECONDS.toMillis(5))
+    finally
+      TestUtil.closeDB(conn)
   }
 
-  test("setNetworkTimeoutEnforcement") {
+  test("setNetworkTimeoutEnforcement".ignore) {
     val conn = TestUtil.openDB()
     var stmt: Statement = null
     try

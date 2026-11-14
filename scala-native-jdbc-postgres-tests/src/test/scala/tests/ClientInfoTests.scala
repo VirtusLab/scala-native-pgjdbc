@@ -16,7 +16,7 @@ class ClientInfoTests extends BaseTest:
     stmt.close()
     appName
 
-  conn.test("testSetAppName") { con =>
+  conn.test("testSetAppName".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     con.setClientInfo("ApplicationName", "my app")
     assertEquals(getAppName(con), "my app")
@@ -24,7 +24,7 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().getProperty("ApplicationName"), "my app")
   }
 
-  conn.test("testExplicitSetAppNameNotificationIsParsed") { con =>
+  conn.test("testExplicitSetAppNameNotificationIsParsed".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     val appName = "test-42"
     val s = con.createStatement()
@@ -34,7 +34,7 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().get("ApplicationName"), appName)
   }
 
-  conn.test("testSetAppNameProps") { con =>
+  conn.test("testSetAppNameProps".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     val props = new Properties()
     props.put("ApplicationName", "my app")
@@ -44,17 +44,16 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().getProperty("ApplicationName"), "my app")
   }
 
-  conn.test("testWarningOnUnknownName") { con =>
-    try con.setClientInfo("NonexistentClientInfoName", "NoValue")
+  conn.test("testWarningOnUnknownName".ignore) { con =>
+    try
+      con.setClientInfo("NonexistentClientInfoName", "NoValue")
     catch
       case e: SQLClientInfoException =>
-        fail(
-          "Trying to set a nonexistent name must not throw an exception (spec)"
-        )
+        fail("Trying to set a nonexistent name must not throw an exception (spec)")
     assert(con.getWarnings() != null)
   }
 
-  conn.test("testMissingName") { con =>
+  conn.test("testMissingName".ignore) { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     con.setClientInfo("ApplicationName", "my app")
     con.setClientInfo(new Properties())

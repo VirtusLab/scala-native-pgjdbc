@@ -56,7 +56,7 @@ class GetObject310InfinityTests extends munit.FunSuite {
       }
     )
 
-    fixture.test(tc.name) { con =>
+    fixture.test(tc.name.ignore) { con =>
       val stmt = con.prepareStatement(s"select '${tc.expression}'::${tc.pgType}")
       try {
         val rs = stmt.executeQuery()

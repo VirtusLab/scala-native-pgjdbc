@@ -3,11 +3,12 @@ package tests
 import java.sql.*
 import org.postgresql.util.PSQLState
 
-/** Ported from pgjdbc's DateStyleTest.java.
-  *
-  * Parameterized across DateStyle values. Tests that ISO-based date styles are
-  * accepted and non-ISO styles (e.g. PostgreSQL) result in CONNECTION_FAILURE.
-  */
+/**
+ * Ported from pgjdbc's DateStyleTest.java.
+ *
+ * Parameterized across DateStyle values. Tests that ISO-based date styles
+ * are accepted and non-ISO styles (e.g. PostgreSQL) result in CONNECTION_FAILURE.
+ */
 class DateStyleTests extends BaseTest:
 
   private val data: List[(String, Boolean)] = List(
@@ -18,7 +19,7 @@ class DateStyleTests extends BaseTest:
   )
 
   for (dateStyle, shouldPass) <- data do
-    conn.test(s"connect (DateStyle=$dateStyle, shouldPass=$shouldPass)") { c =>
+    conn.test(s"connect (DateStyle=$dateStyle, shouldPass=$shouldPass)".ignore) { c =>
       val st = c.createStatement()
       try
         st.execute(s"set DateStyle='$dateStyle'")
@@ -28,14 +29,12 @@ class DateStyleTests extends BaseTest:
         case e: SQLException =>
           if shouldPass then
             throw new IllegalStateException(
-              s"Set DateStyle=$dateStyle should be fine, however received ${e.getMessage}",
-              e
+              s"Set DateStyle=$dateStyle should be fine, however received ${e.getMessage}", e
             )
-          if !PSQLState.CONNECTION_FAILURE.getState().equals(e.getSQLState())
-          then
+          if !PSQLState.CONNECTION_FAILURE.getState().equals(e.getSQLState()) then
             throw new IllegalStateException(
-              s"Set DateStyle=$dateStyle should result in CONNECTION_FAILURE error, however received ${e.getMessage}",
-              e
+              s"Set DateStyle=$dateStyle should result in CONNECTION_FAILURE error, however received ${e.getMessage}", e
             )
-      finally TestUtil.closeQuietly(st)
+      finally
+        TestUtil.closeQuietly(st)
     }

@@ -3,14 +3,15 @@ package tests
 import java.io.{Closeable, IOException}
 import java.net.{ServerSocket, Socket, SocketTimeoutException}
 
-/** Ported from pgjdbc's StrangeProxyServer.java.
-  *
-  * Proxy server that allows for pretending that traffic did not arrive at the
-  * destination. Client connections created prior to a call to
-  * stopForwardingOlderClients() will not have any subsequent traffic forwarded.
-  * Bytes are transferred one-by-one. If either side of the connection reaches
-  * EOF then both sides are immediately closed.
-  */
+/**
+ * Ported from pgjdbc's StrangeProxyServer.java.
+ *
+ * Proxy server that allows for pretending that traffic did not arrive at the
+ * destination. Client connections created prior to a call to
+ * stopForwardingOlderClients() will not have any subsequent traffic forwarded.
+ * Bytes are transferred one-by-one. If either side of the connection reaches
+ * EOF then both sides are immediately closed.
+ */
 class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
   import StrangeProxyServer.doAsync
 
@@ -31,7 +32,7 @@ class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
         doAsync(() => transferOneByOne(acceptedAt, destSock, sourceSock))
       } catch {
         case _: SocketTimeoutException => // ignore
-        case e: IOException            => throw new RuntimeException(e)
+        case e: IOException => throw new RuntimeException(e)
       }
     try serverSock.close()
     catch case _: IOException => ()
@@ -48,24 +49,19 @@ class StrangeProxyServer(destHost: String, destPort: Int) extends Closeable:
   def stopForwardingAllClients(): Unit =
     minAcceptedAt = Long.MaxValue
 
-  private def transferOneByOne(
-      acceptedAt: Long,
-      source: Socket,
-      dest: Socket
-  ): Unit =
+  private def transferOneByOne(acceptedAt: Long, source: Socket, dest: Socket): Unit =
     try {
       val in = source.getInputStream()
       val out = dest.getOutputStream()
       var b = 0
       while keepRunning && { b = in.read(); b >= 0 } do
-        if acceptedAt >= minAcceptedAt then out.write(b)
+        if acceptedAt >= minAcceptedAt then
+          out.write(b)
     } catch {
       case _: IOException => ()
     } finally {
-      try source.close()
-      catch case _: IOException => ()
-      try dest.close()
-      catch case _: IOException => ()
+      try source.close() catch case _: IOException => ()
+      try dest.close() catch case _: IOException => ()
     }
 
 end StrangeProxyServer
