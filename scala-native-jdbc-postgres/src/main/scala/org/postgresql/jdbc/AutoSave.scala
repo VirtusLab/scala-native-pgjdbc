@@ -7,13 +7,20 @@ package org.postgresql.jdbc
 
 import java.util.Locale
 
-enum AutoSave(val value: String) extends java.lang.Enum[AutoSave] {
-  case NEVER extends AutoSave("never")
-  case ALWAYS extends AutoSave("always")
-  case CONSERVATIVE extends AutoSave("conservative")
+enum AutoSave extends java.lang.Enum[AutoSave] {
+  case NEVER, ALWAYS, CONSERVATIVE
+
+  private val _value: String = this.name().toLowerCase(Locale.ROOT)
+
+  def value(): String = _value
 }
 
 object AutoSave {
-  def of(value: String): AutoSave =
-    AutoSave.valueOf(value.toUpperCase(Locale.ROOT))
+  def of(value: String): AutoSave = {
+    val name = value.toUpperCase(Locale.ROOT)
+    // Java's Enum.valueOf message (the Scala 3 enum valueOf words it differently)
+    values.find(_.name() == name).getOrElse(
+      throw new IllegalArgumentException("No enum constant org.postgresql.jdbc.AutoSave." + name)
+    )
+  }
 }

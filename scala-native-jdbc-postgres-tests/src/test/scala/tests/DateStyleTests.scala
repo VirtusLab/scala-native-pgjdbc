@@ -19,7 +19,7 @@ class DateStyleTests extends BaseTest:
   )
 
   for (dateStyle, shouldPass) <- data do
-    conn.test(s"connect (DateStyle=$dateStyle, shouldPass=$shouldPass)".ignore) { c =>
+    conn.test(s"connect (DateStyle=$dateStyle, shouldPass=$shouldPass)") { c =>
       val st = c.createStatement()
       try
         st.execute(s"set DateStyle='$dateStyle'")

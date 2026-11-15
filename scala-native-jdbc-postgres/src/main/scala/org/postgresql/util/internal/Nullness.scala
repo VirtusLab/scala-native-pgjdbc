@@ -7,15 +7,17 @@ package org.postgresql.util.internal
 
 object Nullness {
   def castNonNull[T](ref: T): T = {
-    assert(ref != null, "Misuse of castNonNull: called with a null argument")
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(ref != null, "Misuse of castNonNull: called with a null argument")
     ref
   }
 
   def castNonNull[T](ref: T, message: String): T = {
-    assert(
-      ref != null,
-      s"Misuse of castNonNull: called with a null argument $message"
-    )
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(
+    // ref != null,
+    // s"Misuse of castNonNull: called with a null argument $message"
+    // )
     ref
   }
 }

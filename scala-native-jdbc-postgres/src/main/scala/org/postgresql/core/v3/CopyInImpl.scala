@@ -28,7 +28,7 @@ class CopyInImpl extends CopyOperationImpl with CopyIn {
     getQueryExecutor().endCopy(this)
 
   @throws[PSQLException]
-  override protected def handleCopydata(data: Array[Byte]): Unit =
+  override protected[v3] def handleCopydata(data: Array[Byte]): Unit =
     throw new PSQLException(
       GT.tr("CopyIn copy direction can't receive data"),
       PSQLState.PROTOCOL_VIOLATION

@@ -106,17 +106,47 @@ lazy val `scala-native-libpq` = project
     testFrameworks += new TestFramework("munit.Framework")
   )
 
+// Library search path for OpenSSL libcrypto (needed by every Native binary that
+// links scala-native-jdbc-postgres). Try pkg-config, then Homebrew's openssl@3;
+// if neither is available rely on the linker's default path (Linux distros).
+lazy val libcryptoLinkingOptions: Seq[String] = {
+  import scala.sys.process._
+  def run(cmd: String*): Option[String] =
+    scala.util
+      .Try(cmd.!!(ProcessLogger(_ => ())))
+      .toOption
+      .map(_.trim)
+      .filter(_.nonEmpty)
+  run("pkg-config", "--libs-only-L", "libcrypto")
+    .map(_.split("\\s+").toSeq)
+    .orElse(
+      run("brew", "--prefix", "openssl@3")
+        .map(prefix => file(prefix) / "lib")
+        .filter(_.isDirectory)
+        .map(lib => Seq(s"-L$lib"))
+    )
+    .getOrElse(Nil)
+}
+
 lazy val `scala-native-jdbc-postgres` = project
   .in(file("scala-native-jdbc-postgres"))
   .enablePlugins(ScalaNativePlugin)
   .settings(
     name := "scala-native-jdbc-postgres",
     libraryDependencies ++= Seq(
+      // IANA time-zone rules for java.time (ZoneId.of("Europe/Warsaw") etc.);
+      // must match the scala-java-time version used by scala-native-jdbc
+      "io.github.cquiroz" %%% "scala-java-time-tzdb" % "2.6.0",
       "org.scalameta" %%% "munit" % "1.0.0" % Test
     ),
-    testFrameworks += new TestFramework("munit.Framework")
+    testFrameworks += new TestFramework("munit.Framework"),
+    // java.security/javax.crypto shims bind OpenSSL libcrypto (@link("crypto"))
+    nativeConfig ~= { c =>
+      c.withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
+    }
   )
-  .dependsOn(`scala-native-jdbc`, `scala-native-libpq`)
+  // no libpq: the driver ports pgjdbc's own wire protocol (only the benchmark baseline uses libpq)
+  .dependsOn(`scala-native-jdbc`)
 
 lazy val `scala-native-jdbc-sqlite-tests` =
   crossProject(JVMPlatform, NativePlatform)
@@ -200,6 +230,14 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     )
   )
   .nativeSettings(
+    // Slice gating: only the suites listed in native-enabled-suites.txt are compiled for Native
+    // (the binary links every compiled suite, so unported slices would block linking).
+    Test / unmanagedSources / excludeFilter := {
+      val listFile = (LocalRootProject / baseDirectory).value / "scala-native-jdbc-postgres-tests" / "native-enabled-suites.txt"
+      val enabled = IO.readLines(listFile).map(_.trim).filter(l => l.nonEmpty && !l.startsWith("#")).toSet
+      (Test / unmanagedSources / excludeFilter).value ||
+        new SimpleFileFilter(f => f.getName.endsWith("Tests.scala") && !enabled(f.getName.stripSuffix(".scala")))
+    },
     nativeConfig ~= { c =>
       c.withServiceProviders(
         Map(
@@ -207,7 +245,7 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
             "org.postgresql.Driver"
           )
         )
-      )
+      ).withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
     }
   )
   .nativeConfigure(
@@ -235,12 +273,14 @@ lazy val `scala-native-jdbc-postgres-bench` = crossProject(
     Compile / mainClass := Some("bench.Main")
   )
   .nativeSettings(
-    nativeConfig ~= {
-      _.withMode(scala.scalanative.build.Mode.releaseFast)
+    nativeConfig ~= { c =>
+      c.withMode(scala.scalanative.build.Mode.releaseFast)
+        .withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
     }
   )
   .nativeConfigure(
-    _.dependsOn(`scala-native-jdbc-postgres`)
+    // scala-native-libpq: only for the raw-libpq baseline (bench/Platform.scala)
+    _.dependsOn(`scala-native-jdbc-postgres`, `scala-native-libpq`)
   )
   .jvmSettings(
     run / fork := true,

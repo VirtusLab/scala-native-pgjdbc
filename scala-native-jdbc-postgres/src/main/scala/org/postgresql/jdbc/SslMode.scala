@@ -10,41 +10,64 @@ import org.postgresql.util.{GT, PSQLException, PSQLState}
 
 import java.util.Properties
 
-enum SslMode(val value: String) {
+import scala.util.boundary
+import scala.util.boundary.break
+
+enum SslMode(val value: String) extends java.lang.Enum[SslMode] {
+
+  /** Do not use encrypted connections.
+    */
   case DISABLE extends SslMode("disable")
+
+  /** Start with non-encrypted connection, then try encrypted one.
+    */
   case ALLOW extends SslMode("allow")
+
+  /** Start with encrypted connection, fallback to non-encrypted (default).
+    */
   case PREFER extends SslMode("prefer")
+
+  /** Ensure connection is encrypted.
+    */
   case REQUIRE extends SslMode("require")
+
+  /** Ensure connection is encrypted, and client trusts server certificate.
+    */
   case VERIFY_CA extends SslMode("verify-ca")
+
+  /** Ensure connection is encrypted, client trusts server certificate, and server hostname matches
+    * the one listed in the server certificate.
+    */
   case VERIFY_FULL extends SslMode("verify-full")
 
-  def requireEncryption(): Boolean = this.ordinal >= REQUIRE.ordinal
+  def requireEncryption(): Boolean = this.compareTo(REQUIRE) >= 0
+
   def verifyCertificate(): Boolean = this == VERIFY_CA || this == VERIFY_FULL
+
   def verifyPeerName(): Boolean = this == VERIFY_FULL
 }
 
 object SslMode {
-  val VALUES: Array[SslMode] = SslMode.values
+  val VALUES: Array[SslMode] = values
 
   @throws[PSQLException]
-  def of(info: Properties): SslMode = {
+  def of(info: Properties): SslMode = boundary {
     val sslmode = PGProperty.SSL_MODE.getOrDefault(info)
+    // If sslmode is not set, fallback to ssl parameter
     if (sslmode == null) {
-      if (
-        PGProperty.SSL
-          .getBoolean(info) || "" == PGProperty.SSL.getOrDefault(info)
-      ) {
-        return VERIFY_FULL
+      if (PGProperty.SSL.getBoolean(info) || "".equals(PGProperty.SSL.getOrDefault(info))) {
+        break(VERIFY_FULL)
       }
-      return PREFER
+      break(PREFER)
     }
-    var i = 0
-    while (i < VALUES.length) {
-      if (VALUES(i).value.equalsIgnoreCase(sslmode)) return VALUES(i)
-      i += 1
+
+    for (sslMode <- VALUES) {
+      if (sslMode.value.equalsIgnoreCase(sslmode)) {
+        break(sslMode)
+      }
     }
     throw new PSQLException(
-      GT.tr("Invalid sslmode value: {0}", sslmode.asInstanceOf[AnyRef]),
+      GT.tr("Invalid sslmode value: {0}", sslmode),
       PSQLState.CONNECTION_UNABLE_TO_CONNECT
     )
   }

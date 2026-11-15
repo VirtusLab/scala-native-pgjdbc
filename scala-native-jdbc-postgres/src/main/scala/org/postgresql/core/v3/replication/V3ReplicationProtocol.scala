@@ -66,19 +66,28 @@ class V3ReplicationProtocol(
 
   @throws[PSQLException]
   private def configureSocketTimeout(options: CommonOptions): Unit = {
-    if (options.getStatusInterval() == 0) return
+    if (options.getStatusInterval() != 0) {
+      try {
+        val previousTimeOut = pgStream.getSocket().getSoTimeout()
 
-    try {
-      // In libpq-backed driver, socket timeout is managed by libpq.
-      // We configure the stream-level delay for available() checks.
-      pgStream.setMinStreamAvailableCheckDelay(0)
-    } catch {
-      case ioe: IOException =>
-        throw new PSQLException(
-          GT.tr("The connection attempt failed."),
-          PSQLState.CONNECTION_UNABLE_TO_CONNECT,
-          ioe
-        )
+        val minimalTimeOut =
+          if (previousTimeOut > 0) {
+            Math.min(previousTimeOut, options.getStatusInterval())
+          } else {
+            options.getStatusInterval()
+          }
+
+        pgStream.getSocket().setSoTimeout(minimalTimeOut)
+        // Use blocking 1ms reads for `available()` checks
+        pgStream.setMinStreamAvailableCheckDelay(0)
+      } catch {
+        case ioe: IOException =>
+          throw new PSQLException(
+            GT.tr("The connection attempt failed."),
+            PSQLState.CONNECTION_UNABLE_TO_CONNECT,
+            ioe
+          )
+      }
     }
   }
 }
@@ -86,6 +95,8 @@ class V3ReplicationProtocol(
 object V3ReplicationProtocol {
   private val LOGGER = Logger.getLogger(classOf[V3ReplicationProtocol].getName)
 
+  /** START_REPLICATION [SLOT slot_name] [PHYSICAL] XXX/XXX.
+    */
   private def createStartPhysicalQuery(
       options: PhysicalReplicationOptions
   ): String = {
@@ -102,6 +113,9 @@ object V3ReplicationProtocol {
     builder.toString()
   }
 
+  /** START_REPLICATION SLOT slot_name LOGICAL XXX/XXX [ ( option_name
+    * [option_value] [, ... ] ) ]
+    */
   private def createStartLogicalQuery(
       options: LogicalReplicationOptions
   ): String = {
@@ -113,25 +127,32 @@ object V3ReplicationProtocol {
       .append(options.getStartLSNPosition().asString())
 
     val slotOptions = options.getSlotOptions()
-    if (slotOptions.isEmpty()) return builder.toString()
+    if (slotOptions.isEmpty()) {
+      builder.toString()
+    } else {
+      // todo replace on java 8
+      builder.append(" (")
+      var isFirst = true
+      val names = slotOptions.stringPropertyNames().iterator()
+      while (names.hasNext()) {
+        val name = names.next()
+        if (isFirst) {
+          isFirst = false
+        } else {
+          builder.append(", ")
+        }
+        builder
+          .append('"')
+          .append(name)
+          .append('"')
+          .append(" ")
+          .append('\'')
+          .append(slotOptions.getProperty(name))
+          .append('\'')
+      }
+      builder.append(")")
 
-    builder.append(" (")
-    var isFirst = true
-    val names = slotOptions.stringPropertyNames().iterator()
-    while (names.hasNext()) {
-      val name = names.next()
-      if (isFirst) isFirst = false
-      else builder.append(", ")
-      builder
-        .append('"')
-        .append(name)
-        .append('"')
-        .append(" ")
-        .append('\'')
-        .append(slotOptions.getProperty(name))
-        .append('\'')
+      builder.toString()
     }
-    builder.append(")")
-    builder.toString()
   }
 }

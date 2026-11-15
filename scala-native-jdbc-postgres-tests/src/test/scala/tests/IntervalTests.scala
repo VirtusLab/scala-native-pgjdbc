@@ -32,12 +32,12 @@ class IntervalTests extends BaseTest:
     assertEquals(
       copy, original,
       s"years: $years, months: $months, days: $days, hours: $hours, minutes: $minutes, seconds: $seconds" +
-        s"; Copy: years: ${copy.getYears}, months: ${copy.getMonths}, days: ${copy.getDays}" +
-        s", hours: ${copy.getHours}, minutes: ${copy.getMinutes}, seconds: ${copy.getSeconds}"
+        s"; Copy: years: ${copy.getYears()}, months: ${copy.getMonths()}, days: ${copy.getDays()}" +
+        s", hours: ${copy.getHours()}, minutes: ${copy.getMinutes()}, seconds: ${copy.getSeconds()}"
     )
 
   private def assertPGIntervalSeconds(original: PGInterval, seconds: Double): Unit =
-    assertEqualsDouble(original.getSeconds, seconds, 0.00000051,
+    assertEqualsDouble(original.getSeconds(), seconds, 0.00000051,
       s"PGInterval(seconds= $seconds).getSeconds()")
 
   conn.test("onlineTests".ignore) { c =>
@@ -52,12 +52,12 @@ class IntervalTests extends BaseTest:
       val rs = stmt.executeQuery("SELECT v FROM testinterval")
       assert(rs.next())
       val pgi = rs.getObject(1).asInstanceOf[PGInterval]
-      assertEquals(pgi.getYears, 2005)
-      assertEquals(pgi.getMonths, 1)
-      assertEquals(pgi.getDays, 28)
-      assertEquals(pgi.getHours, 11)
-      assertEquals(pgi.getMinutes, 56)
-      assertEqualsDouble(pgi.getSeconds, 40.9013, 0.000001)
+      assertEquals(pgi.getYears(), 2005)
+      assertEquals(pgi.getMonths(), 1)
+      assertEquals(pgi.getDays(), 28)
+      assertEquals(pgi.getHours(), 11)
+      assertEquals(pgi.getMinutes(), 56)
+      assertEqualsDouble(pgi.getSeconds(), 40.9013, 0.000001)
       assert(!rs.next())
       rs.close()
       stmt.close()
@@ -129,9 +129,9 @@ class IntervalTests extends BaseTest:
     assert(rs.next())
     val i = rs.getObject(1).asInstanceOf[PGInterval]
     // 8.1 servers store hours and days separately.
-    assertEquals(i.getDays, 0)
-    assertEquals(i.getHours, 101)
-    assertEquals(i.getMinutes, 12)
+    assertEquals(i.getDays(), 0)
+    assertEquals(i.getHours(), 101)
+    assertEquals(i.getMinutes(), 12)
   }
 
   test("addRounding".ignore) {
@@ -149,12 +149,12 @@ class IntervalTests extends BaseTest:
   test("offlineTests".ignore) {
     var pgi = new PGInterval(2004, 4, 20, 15, 57, 12.1)
 
-    assertEquals(pgi.getYears, 2004)
-    assertEquals(pgi.getMonths, 4)
-    assertEquals(pgi.getDays, 20)
-    assertEquals(pgi.getHours, 15)
-    assertEquals(pgi.getMinutes, 57)
-    assertEqualsDouble(pgi.getSeconds, 12.1, 0.0)
+    assertEquals(pgi.getYears(), 2004)
+    assertEquals(pgi.getMonths(), 4)
+    assertEquals(pgi.getDays(), 20)
+    assertEquals(pgi.getHours(), 15)
+    assertEquals(pgi.getMinutes(), 57)
+    assertEqualsDouble(pgi.getSeconds(), 12.1, 0.0)
 
     val pgi2 = new PGInterval("@ 2004 years 4 mons 20 days 15 hours 57 mins 12.1 secs")
     assertEquals(pgi2, pgi)
@@ -168,30 +168,30 @@ class IntervalTests extends BaseTest:
 
     // Ago test
     pgi = new PGInterval("@ 2004 years 4 mons 20 days 15 hours 57 mins 12.1 secs ago")
-    assertEquals(pgi.getYears, -2004)
-    assertEquals(pgi.getMonths, -4)
-    assertEquals(pgi.getDays, -20)
-    assertEquals(pgi.getHours, -15)
-    assertEquals(pgi.getMinutes, -57)
-    assertEqualsDouble(pgi.getSeconds, -12.1, 0.0)
+    assertEquals(pgi.getYears(), -2004)
+    assertEquals(pgi.getMonths(), -4)
+    assertEquals(pgi.getDays(), -20)
+    assertEquals(pgi.getHours(), -15)
+    assertEquals(pgi.getMinutes(), -57)
+    assertEqualsDouble(pgi.getSeconds(), -12.1, 0.0)
 
     // Char test
     pgi = new PGInterval("@ +2004 years -4 mons +20 days -15 hours +57 mins -12.1 secs")
-    assertEquals(pgi.getYears, 2004)
-    assertEquals(pgi.getMonths, -4)
-    assertEquals(pgi.getDays, 20)
-    assertEquals(pgi.getHours, -15)
-    assertEquals(pgi.getMinutes, 57)
-    assertEqualsDouble(pgi.getSeconds, -12.1, 0.0)
+    assertEquals(pgi.getYears(), 2004)
+    assertEquals(pgi.getMonths(), -4)
+    assertEquals(pgi.getDays(), 20)
+    assertEquals(pgi.getHours(), -15)
+    assertEquals(pgi.getMinutes(), 57)
+    assertEqualsDouble(pgi.getSeconds(), -12.1, 0.0)
 
     // Unjustified interval test
     pgi = new PGInterval("@ 0 years 0 mons 0 days 900 hours 0 mins 0.00 secs")
-    assertEquals(pgi.getYears, 0)
-    assertEquals(pgi.getMonths, 0)
-    assertEquals(pgi.getDays, 0)
-    assertEquals(pgi.getHours, 900)
-    assertEquals(pgi.getMinutes, 0)
-    assertEqualsDouble(pgi.getSeconds, 0.0, 0.0)
+    assertEquals(pgi.getYears(), 0)
+    assertEquals(pgi.getMonths(), 0)
+    assertEquals(pgi.getDays(), 0)
+    assertEquals(pgi.getHours(), 900)
+    assertEquals(pgi.getMinutes(), 0)
+    assertEqualsDouble(pgi.getSeconds(), 0.0, 0.0)
   }
 
   test("calendar".ignore) {
@@ -272,38 +272,38 @@ class IntervalTests extends BaseTest:
 
   test("iSO8601".ignore) {
     var pgi = new PGInterval("P1Y2M3DT4H5M6S")
-    assertEquals(pgi.getYears, 1)
-    assertEquals(pgi.getMonths, 2)
-    assertEquals(pgi.getDays, 3)
-    assertEquals(pgi.getHours, 4)
-    assertEquals(pgi.getMinutes, 5)
-    assertEqualsDouble(pgi.getSeconds, 6.0, 0.1)
+    assertEquals(pgi.getYears(), 1)
+    assertEquals(pgi.getMonths(), 2)
+    assertEquals(pgi.getDays(), 3)
+    assertEquals(pgi.getHours(), 4)
+    assertEquals(pgi.getMinutes(), 5)
+    assertEqualsDouble(pgi.getSeconds(), 6.0, 0.1)
 
     pgi = new PGInterval("P-1Y2M3DT4H5M6S")
-    assertEquals(pgi.getYears, -1)
+    assertEquals(pgi.getYears(), -1)
 
     pgi = new PGInterval("P1Y2M")
-    assertEquals(pgi.getYears, 1)
-    assertEquals(pgi.getMonths, 2)
-    assertEquals(pgi.getDays, 0)
+    assertEquals(pgi.getYears(), 1)
+    assertEquals(pgi.getMonths(), 2)
+    assertEquals(pgi.getDays(), 0)
 
     pgi = new PGInterval("P3DT4H5M6S")
-    assertEquals(pgi.getYears, 0)
+    assertEquals(pgi.getYears(), 0)
 
     pgi = new PGInterval("P-1Y-2M3DT-4H-5M-6S")
-    assertEquals(pgi.getYears, -1)
-    assertEquals(pgi.getMonths, -2)
-    assertEquals(pgi.getHours, -4)
+    assertEquals(pgi.getYears(), -1)
+    assertEquals(pgi.getMonths(), -2)
+    assertEquals(pgi.getHours(), -4)
 
     pgi = new PGInterval("PT6.123456S")
-    assertEqualsDouble(pgi.getSeconds, 6.123456, 0.0)
-    assertEquals(pgi.getWholeSeconds, 6)
-    assertEquals(pgi.getMicroSeconds, 123456)
+    assertEqualsDouble(pgi.getSeconds(), 6.123456, 0.0)
+    assertEquals(pgi.getWholeSeconds(), 6)
+    assertEquals(pgi.getMicroSeconds(), 123456)
 
     pgi = new PGInterval("PT-6.123456S")
-    assertEqualsDouble(pgi.getSeconds, -6.123456, 0.0)
-    assertEquals(pgi.getWholeSeconds, -6)
-    assertEquals(pgi.getMicroSeconds, -123456)
+    assertEqualsDouble(pgi.getSeconds(), -6.123456, 0.0)
+    assertEquals(pgi.getWholeSeconds(), -6)
+    assertEquals(pgi.getMicroSeconds(), -123456)
   }
 
   conn.test("smallValue".ignore) { c =>
@@ -318,13 +318,13 @@ class IntervalTests extends BaseTest:
       val rs = stmt.executeQuery("SELECT v FROM testinterval")
       assert(rs.next())
       val pgi = rs.getObject(1).asInstanceOf[PGInterval]
-      assertEquals(pgi.getYears, 0)
-      assertEquals(pgi.getMonths, 0)
-      assertEquals(pgi.getDays, 0)
-      assertEquals(pgi.getHours, 0)
-      assertEquals(pgi.getMinutes, 0)
-      assertEquals(pgi.getWholeSeconds, 0)
-      assertEquals(pgi.getMicroSeconds, 100)
+      assertEquals(pgi.getYears(), 0)
+      assertEquals(pgi.getMonths(), 0)
+      assertEquals(pgi.getDays(), 0)
+      assertEquals(pgi.getHours(), 0)
+      assertEquals(pgi.getMinutes(), 0)
+      assertEquals(pgi.getWholeSeconds(), 0)
+      assertEquals(pgi.getMicroSeconds(), 100)
       assert(!rs.next())
       rs.close()
       stmt.close()
@@ -351,7 +351,7 @@ class IntervalTests extends BaseTest:
 
   test("getSecondsForSmallValue".ignore) {
     val pgi = new PGInterval("0.000001 seconds")
-    assertEqualsDouble(pgi.getSeconds, 0.000001, 0.000000001)
+    assertEqualsDouble(pgi.getSeconds(), 0.000001, 0.000000001)
   }
 
   test("randomIntervalsRoundtripTest".ignore) {
@@ -401,5 +401,5 @@ class IntervalTests extends BaseTest:
 
   test("microSecondsAreRoundedToNearest".ignore) {
     val pgi = new PGInterval("0.0000007 seconds")
-    assertEquals(pgi.getMicroSeconds, 1)
+    assertEquals(pgi.getMicroSeconds(), 1)
   }

@@ -24,11 +24,11 @@ class PGTimestampTests extends BaseTest:
 
   private def createSimpleDateFormat(timestamp: PGTimestamp): SimpleDateFormat =
     var pattern = "yyyy-MM-dd HH:mm:ss.SSS"
-    if timestamp.getCalendar != null then
+    if timestamp.getCalendar() != null then
       pattern += " Z"
     val sdf = new SimpleDateFormat(pattern)
-    if timestamp.getCalendar != null then
-      sdf.setTimeZone(timestamp.getCalendar.getTimeZone)
+    if timestamp.getCalendar() != null then
+      sdf.setTimeZone(timestamp.getCalendar().getTimeZone)
     sdf
 
   private def verifyTimestampWithInterval(
@@ -39,7 +39,7 @@ class PGTimestampTests extends BaseTest:
   ): Unit =
     // Construct the SQL query.
     val sql =
-      if timestamp.getCalendar != null then "SELECT ?::timestamp with time zone + ?"
+      if timestamp.getCalendar() != null then "SELECT ?::timestamp with time zone + ?"
       else "SELECT ?::timestamp + ?"
 
     // Execute a query using a casted timestamp string + PGInterval.
@@ -78,7 +78,7 @@ class PGTimestampTests extends BaseTest:
   ): Unit =
     // Construct the INSERT statement of a casted timestamp string.
     val sql =
-      if timestamp.getCalendar != null then
+      if timestamp.getCalendar() != null then
         s"INSERT INTO $TEST_TABLE VALUES (?::timestamp with time zone, ?::timestamp with time zone)"
       else
         s"INSERT INTO $TEST_TABLE VALUES (?::timestamp, ?::timestamp)"

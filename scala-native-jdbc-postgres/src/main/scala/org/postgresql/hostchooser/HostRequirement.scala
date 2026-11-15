@@ -5,26 +5,62 @@
 
 package org.postgresql.hostchooser
 
-enum HostRequirement extends java.lang.Enum[HostRequirement] {
-  case any, master, primary, secondary, preferSecondary, preferPrimary
+/** Describes the required server type.
+  *
+  * Java gives each constant its own `allowConnectingTo` body; Scala 3 enum cases cannot have bodies, so each case passes its
+  * body as a constructor argument and `allowConnectingTo` delegates to it.
+  */
+enum HostRequirement(private val allowConnectingToImpl: (HostStatus | Null) => Boolean)
+    extends java.lang.Enum[HostRequirement] {
+  case any
+      extends HostRequirement(status => status != HostStatus.ConnectFail)
 
-  def allowConnectingTo(status: HostStatus | Null): Boolean = this match {
-    case HostRequirement.any    => status != HostStatus.ConnectFail
-    case HostRequirement.master =>
-      HostRequirement.primary.allowConnectingTo(status)
-    case HostRequirement.primary =>
-      status == HostStatus.Primary || status == HostStatus.ConnectOK
-    case HostRequirement.secondary =>
-      status == HostStatus.Secondary || status == HostStatus.ConnectOK
-    case HostRequirement.preferSecondary => status != HostStatus.ConnectFail
-    case HostRequirement.preferPrimary   => status != HostStatus.ConnectFail
-  }
+  /** @deprecated we no longer use the terms master or slave in the driver, or the PostgreSQL
+    *        project.
+    */
+  @deprecated("we no longer use the terms master or slave in the driver, or the PostgreSQL project")
+  case master
+      extends HostRequirement(status => HostRequirement.primary.allowConnectingTo(status))
+
+  case primary
+      extends HostRequirement(status => status == HostStatus.Primary || status == HostStatus.ConnectOK)
+
+  case secondary
+      extends HostRequirement(status => status == HostStatus.Secondary || status == HostStatus.ConnectOK)
+
+  case preferSecondary
+      extends HostRequirement(status => status != HostStatus.ConnectFail)
+
+  case preferPrimary
+      extends HostRequirement(status => status != HostStatus.ConnectFail)
+
+  def allowConnectingTo(status: HostStatus | Null): Boolean = allowConnectingToImpl(status)
 }
 
 object HostRequirement {
+
+  /** The postgreSQL project has decided not to use the term slave to refer to alternate servers.
+    * secondary or standby is preferred. We have arbitrarily chosen secondary.
+    * As of Jan 2018 in order not to break existing code we are going to accept both slave or
+    * secondary for names of alternate servers.
+    *
+    * <p>The current policy is to keep accepting this silently but not document slave, or slave preferSlave</p>
+    *
+    * <p>As of Jul 2018 silently deprecate the use of the word master as well</p>
+    *
+    * @param targetServerType the value of {@code targetServerType} connection property
+    * @return HostRequirement
+    */
   def getTargetServerType(targetServerType: String): HostRequirement = {
-    val allowSlave =
-      targetServerType.replace("lave", "econdary").replace("master", "primary")
-    HostRequirement.valueOf(allowSlave)
+
+    val allowSlave = targetServerType.replace("lave", "econdary").replace("master", "primary")
+    // Java's Enum.valueOf (the Scala 3 enum valueOf words its message differently)
+    values
+      .find(_.name() == allowSlave)
+      .getOrElse(
+        throw new IllegalArgumentException(
+          "No enum constant org.postgresql.hostchooser.HostRequirement." + allowSlave
+        )
+      )
   }
 }

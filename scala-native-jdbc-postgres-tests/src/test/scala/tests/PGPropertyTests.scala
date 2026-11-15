@@ -29,7 +29,7 @@ class PGPropertyTests extends munit.FunSuite:
   // --- getSetAllProperties ---
   test("getSetAllProperties - get and set all default values and choices".ignore) {
     val properties = new Properties()
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       val value = property.getOrDefault(properties)
       assertEquals(value, property.getDefaultValue())
 
@@ -45,7 +45,7 @@ class PGPropertyTests extends munit.FunSuite:
   // --- sortOrder ---
   test("sortOrder - PGProperty names should be sorted in ascending order".ignore) {
     var prevName: String = null
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       val name = property.name()
       if prevName != null then
         assert(
@@ -57,7 +57,7 @@ class PGPropertyTests extends munit.FunSuite:
 
   // --- enumConstantNaming ---
   test("enumConstantNaming - enum constant naming follows underlying property naming".ignore) {
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       val enumName = property.name().replaceAll("_", "")
       assertEquals(
         enumName.toLowerCase(Locale.ROOT),
@@ -93,7 +93,7 @@ class PGPropertyTests extends munit.FunSuite:
       propertyDescriptors.put(pd.getName(), pd)
 
     // test for the existence of all read methods (getXXX/isXXX) and write methods (setXXX)
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       if !property.getName().startsWith("PG") && property != PGProperty.SERVICE then
         assert(
           propertyDescriptors.containsKey(property.getName()),
@@ -111,7 +111,7 @@ class PGPropertyTests extends munit.FunSuite:
         )
 
     // test readability/writability of default value
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       if !property.getName().startsWith("PG") && property != PGProperty.SERVICE then
         val propertyValue =
           propertyDescriptors.get(property.getName()).getReadMethod().invoke(dataSource)
@@ -209,7 +209,7 @@ class PGPropertyTests extends munit.FunSuite:
     excluded.add("GSS_LIB")
     excluded.add("REWRITE_BATCHED_INSERTS")
 
-    for property <- PGProperty.values() do
+    for property <- PGProperty.values do
       if !property.name().startsWith("PG") then
         val words = property.name().split("_")
         if words.length == 1 then

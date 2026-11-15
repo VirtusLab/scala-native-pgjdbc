@@ -30,6 +30,19 @@ object ClassUtils {
       className: String,
       expectedClass: Class[T],
       classLoader: ClassLoader | Null
-  ): Class[? <: T] =
-    Class.forName(className, false, classLoader).asSubclass(expectedClass)
+  ): Class[? <: T] = {
+    // Scala Native: there is no Class.forName. The class is resolved through Scala Native's
+    // reflective-instantiation registry, which holds the classes extending a type annotated with
+    // @EnableReflectiveInstantiation (PGobject, AuthenticationPlugin, SocketFactory, ...); a class
+    // outside it is reported as ClassNotFoundException. The class loader has no meaning here.
+    val cls = scala.scalanative.reflect.Reflect
+      .lookupInstantiatableClass(className)
+      .getOrElse(throw new ClassNotFoundException(className))
+    asSubclass(cls.runtimeClass, expectedClass)
+  }
+
+  /** `Class.asSubclass`, which Scala Native's javalib lacks; same contract as the JDK method. */
+  def asSubclass[U](klass: Class[?], clazz: Class[U]): Class[? <: U] =
+    if (clazz.isAssignableFrom(klass)) klass.asInstanceOf[Class[? <: U]]
+    else throw new ClassCastException(klass.toString)
 }

@@ -30,17 +30,17 @@ class PGTimeTests extends munit.FunSuite:
 
   private def createSimpleDateFormat(time: PGTime): SimpleDateFormat =
     var pattern = "HH:mm:ss.SSS"
-    if time.getCalendar != null then
+    if time.getCalendar() != null then
       pattern += " Z"
     val sdf = new SimpleDateFormat(pattern)
-    if time.getCalendar != null then
-      sdf.setTimeZone(time.getCalendar.getTimeZone)
+    if time.getCalendar() != null then
+      sdf.setTimeZone(time.getCalendar().getTimeZone)
     sdf
 
   private def verifyTimeWithInterval(con: Connection, time: PGTime, interval: PGInterval, useSetObject: Boolean): Unit =
     // Construct the SQL query.
     val sql =
-      if time.getCalendar != null then "SELECT ?::time with time zone + ?"
+      if time.getCalendar() != null then "SELECT ?::time with time zone + ?"
       else "SELECT ?::time + ?"
 
     val sdf = createSimpleDateFormat(time)
@@ -74,7 +74,7 @@ class PGTimeTests extends munit.FunSuite:
   private def verifyInsertAndSelect(con: Connection, time: PGTime, useSetObject: Boolean): Unit =
     // Construct the INSERT statement of a casted time string.
     val sql =
-      if time.getCalendar != null then
+      if time.getCalendar() != null then
         s"INSERT INTO $TEST_TABLE VALUES (?::time with time zone, ?::time with time zone)"
       else
         s"INSERT INTO $TEST_TABLE VALUES (?::time, ?::time)"

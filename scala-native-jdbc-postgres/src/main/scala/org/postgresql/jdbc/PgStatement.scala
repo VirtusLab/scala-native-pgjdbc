@@ -21,121 +21,152 @@ import org.postgresql.core.{
   Tuple
 }
 import org.postgresql.util.{GT, PSQLException, PSQLState}
+import org.postgresql.util.internal.Nullness
 
 import java.sql.{Connection, ResultSet, SQLException, SQLWarning, Statement}
-import java.util.{ArrayList, TimerTask}
+import java.util.{ArrayList, TimeZone, TimerTask}
 import java.util.{List => JList}
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.{
-  AtomicIntegerFieldUpdater,
-  AtomicReferenceFieldUpdater
-}
+import java.util.concurrent.atomic.{AtomicInteger, AtomicReference}
 
-/** PostgreSQL JDBC Statement implementation.
-  *
-  * Wave 5.7f Phase C port of
-  * `vendor/pgjdbc/pgjdbc/src/main/java/org/postgresql/jdbc/PgStatement.java`.
-  */
-class PgStatement(
-    val connection: PgConnection,
+// Java: the constructor is package-private.
+class PgStatement private[jdbc] (
+    // The connection who created us
+    // Java: protected final PgConnection connection
+    protected[jdbc] val connection: PgConnection,
     rsType: Int,
     rsConcurrency: Int,
     rsHoldability: Int
 ) extends BaseStatement {
   import PgStatement._
 
+  // only for testing purposes. even single shot statements will use binary transfers
+  private var forceBinaryTransfers: Boolean = DEFAULT_FORCE_BINARY_TRANSFERS
+
+  protected[jdbc] val lock: ResourceLock = new ResourceLock()
+  protected[jdbc] var batchStatements: ArrayList[Query] | Null = null
+  protected[jdbc] var batchParameters: ArrayList[ParameterList | Null] | Null = null
+  protected[jdbc] val resultsettype: Int = rsType // the resultset type to return (ResultSet.TYPE_xxx)
+  protected[jdbc] val concurrency: Int = rsConcurrency // is it updateable or not? (ResultSet.CONCUR_xxx)
+  // Scala: renamed from Java 'rsHoldability', which here is the constructor parameter of the same
+  // name (a Scala class parameter and a field cannot share a name).
+  private val rsHoldabilityField: Int = rsHoldability
+  private var poolable: Boolean = false
+  // Scala: renamed from Java 'closeOnCompletion', which clashes with the closeOnCompletion() method
+  // (Scala fields and methods share one namespace).
+  private var closeOnCompletionFlag: Boolean = false
+  protected[jdbc] var fetchdirection: Int = ResultSet.FETCH_FORWARD
+  // fetch direction hint (currently ignored)
+
+  /** Protects current statement from cancelTask starting, waiting for a bit, and waking up exactly
+    * on subsequent query execution. The idea is to atomically compare and swap the reference to the
+    * task, so the task can detect that statement executes different query than the one the
+    * cancelTask was created. Note: the field must be set/get/compareAndSet via
+    * {@link #CANCEL_TIMER_UPDATER} as per {@link AtomicReferenceFieldUpdater} javadoc.
+    */
+  // Scala Native: AtomicReferenceFieldUpdater.newUpdater needs runtime reflection, which Scala
+  // Native lacks; an AtomicReference field gives the same get/set/compareAndSet semantics.
+  private val cancelTimerTask: AtomicReference[TimerTask | Null] =
+    new AtomicReference[TimerTask | Null](null)
+
+  /** Protects statement from out-of-order cancels. It protects from both
+    * {@link #setQueryTimeout(int)} and {@link #cancel()} induced ones.
+    *
+    * {@link #execute(String)} and friends change the field to
+    * {@link StatementCancelState#IN_QUERY} during execute. {@link #cancel()}
+    * ignores cancel request if state is {@link StatementCancelState#IDLE}.
+    * In case {@link #execute(String)} observes non-{@link StatementCancelState#IDLE} state as it
+    * completes the query, it waits till {@link StatementCancelState#CANCELLED}. Note: the field must be
+    * set/get/compareAndSet via {@link #STATE_UPDATER} as per {@link AtomicIntegerFieldUpdater}
+    * javadoc.
+    */
+  // Scala Native: AtomicReference instead of AtomicReferenceFieldUpdater (no reflection).
+  private val statementState: AtomicReference[StatementCancelState] =
+    new AtomicReference[StatementCancelState](StatementCancelState.IDLE)
+
+  /** Does the caller of execute/executeUpdate want generated keys for this execution? This is set by
+    * Statement methods that have generated keys arguments and cleared after execution is complete.
+    */
+  protected[jdbc] var wantsGeneratedKeysOnce: Boolean = false
+
+  /** Was this PreparedStatement created to return generated keys for every execution? This is set at
+    * creation time and never cleared by execution.
+    */
+  var wantsGeneratedKeysAlways: Boolean = false
+
+  /** The warnings chain. */
+  @volatile protected[jdbc] var warnings: PSQLWarningWrapper | Null = null
+
+  /** Maximum number of rows to return, 0 = unlimited. */
+  protected[jdbc] var maxrows: Int = 0
+
+  /** Number of rows to get in a batch. */
+  protected[jdbc] var fetchSize: Int = 0
+
+  /** Timeout (in milliseconds) for a query. */
+  protected[jdbc] var timeout: Long = 0L
+
+  protected[jdbc] var replaceProcessingEnabled: Boolean = true
+
+  /** The current results. */
+  protected[jdbc] var result: ResultWrapper | Null = null
+
+  /** The first unclosed result. */
+  protected[jdbc] var firstUnclosedResult: ResultWrapper | Null = null
+
+  /** Results returned by a statement that wants generated keys. */
+  protected[jdbc] var generatedKeys: ResultWrapper | Null = null
+
+  protected[jdbc] var mPrepareThreshold: Int = 0 // Reuse threshold to enable use of PREPARE
+
+  protected[jdbc] var maxFieldSize: Int = 0
+
+  protected[jdbc] var adaptiveFetch: Boolean = false
+
+  private var timestampUtils: TimestampUtils | Null = null // our own Object because it's not thread safe
+
+  // Scala Native: AtomicInteger instead of AtomicIntegerFieldUpdater (no reflection). Declared
+  // before the constructor body because checkClosed() (called from setFetchSize) reads it.
+  private val isClosedFlag: AtomicInteger = new AtomicInteger(0)
+
+  // Constructor body
+  forceBinaryTransfers |= connection.getForceBinary()
   // validation check for allowed values of resultset type
   if (
-    rsType != ResultSet.TYPE_FORWARD_ONLY
-    && rsType != ResultSet.TYPE_SCROLL_INSENSITIVE
-    && rsType != ResultSet.TYPE_SCROLL_SENSITIVE
+    rsType != ResultSet.TYPE_FORWARD_ONLY && rsType != ResultSet.TYPE_SCROLL_INSENSITIVE && rsType != ResultSet.TYPE_SCROLL_SENSITIVE
   ) {
     throw new PSQLException(
       GT.tr("Unknown value for ResultSet type"),
       PSQLState.INVALID_PARAMETER_VALUE
     )
   }
-  protected val resultsettype: Int = rsType
-
   // validation check for allowed values of resultset concurrency
-  if (
-    rsConcurrency != ResultSet.CONCUR_READ_ONLY
-    && rsConcurrency != ResultSet.CONCUR_UPDATABLE
-  ) {
+  if (rsConcurrency != ResultSet.CONCUR_READ_ONLY && rsConcurrency != ResultSet.CONCUR_UPDATABLE) {
     throw new PSQLException(
       GT.tr("Unknown value for ResultSet concurrency"),
       PSQLState.INVALID_PARAMETER_VALUE
     )
   }
-  protected val concurrency: Int = rsConcurrency
-
+  setFetchSize(connection.getDefaultFetchSize())
+  setQueryTimeout(connection.getQueryTimeout())
+  setPrepareThreshold(connection.getPrepareThreshold())
+  setAdaptiveFetch(connection.getAdaptiveFetch())
   // validation check for allowed values of resultset holdability
   if (
-    rsHoldability != ResultSet.HOLD_CURSORS_OVER_COMMIT
-    && rsHoldability != ResultSet.CLOSE_CURSORS_AT_COMMIT
+    rsHoldability != ResultSet.HOLD_CURSORS_OVER_COMMIT && rsHoldability != ResultSet.CLOSE_CURSORS_AT_COMMIT
   ) {
     throw new PSQLException(
       GT.tr("Unknown value for ResultSet holdability"),
       PSQLState.INVALID_PARAMETER_VALUE
     )
   }
-  private val rsHoldabilityField: Int = rsHoldability
-
-  // Public getters for the three modes.
-  def rsType_public: Int = resultsettype
-  def rsConcurrency_public: Int = concurrency
-  def rsHoldability_public: Int = rsHoldabilityField
-
-  // only for testing purposes. even single shot statements will use binary transfers
-  private var forceBinaryTransfers: Boolean = DEFAULT_FORCE_BINARY_TRANSFERS
-  forceBinaryTransfers |= connection.getForceBinary()
-
-  protected val lock: ResourceLock = new ResourceLock()
-  protected var batchStatements: ArrayList[Query] | Null = null
-  protected var batchParameters: ArrayList[ParameterList | Null] | Null = null
-
-  private var poolable: Boolean = false
-  private var closeOnCompletionFlag: Boolean = false
-  protected var fetchdirection: Int = ResultSet.FETCH_FORWARD
-
-  // StatementResultHandler can cancel via this volatile field.
-  @volatile private var cancelTimerTask: TimerTask | Null = null
-
-  @volatile private var statementState: StatementCancelState =
-    StatementCancelState.IDLE
-
-  protected var wantsGeneratedKeysOnce: Boolean = false
-  var wantsGeneratedKeysAlways: Boolean = false
-
-  protected var warnings: PSQLWarningWrapper | Null = null
-
-  protected var maxrows: Int = 0
-  protected var fetchSize: Int = 0
-  protected var timeout: Long = 0L
-  protected var replaceProcessingEnabled: Boolean = true
-
-  protected var result: ResultWrapper | Null = null
-  protected var firstUnclosedResult: ResultWrapper | Null = null
-  protected var generatedKeys: ResultWrapper | Null = null
-
-  protected var mPrepareThreshold: Int = 0
-  protected var maxFieldSize: Int = 0
-  protected var adaptiveFetch: Boolean = false
-
-  private var timestampUtils: TimestampUtils | Null = null
-
-  // Init fetch size, query timeout, prepare threshold, adaptive fetch
-  setFetchSize(connection.getDefaultFetchSize())
-  setQueryTimeout(connection.getQueryTimeout())
-  setPrepareThreshold(connection.getPrepareThreshold())
-  setAdaptiveFetch(connection.getAdaptiveFetch())
 
   @throws[SQLException]
   override def createResultSet(
-      originalQuery: Query,
+      originalQuery: Query | Null,
       fields: Array[Field],
       tuples: JList[Tuple],
-      cursor: ResultCursor
+      cursor: ResultCursor | Null
   ): ResultSet = {
     val newResult = new PgResultSet(
       originalQuery,
@@ -161,10 +192,11 @@ class PgStatement(
 
   override def getFetchSize(): Int = fetchSize
 
-  protected def wantsScrollableResultSet(): Boolean =
+  protected[jdbc] def wantsScrollableResultSet(): Boolean =
     resultsettype != ResultSet.TYPE_FORWARD_ONLY
 
-  protected def wantsHoldableResultSet(): Boolean =
+  protected[jdbc] def wantsHoldableResultSet(): Boolean =
+    // FIXME: false if not supported
     rsHoldabilityField == ResultSet.HOLD_CURSORS_OVER_COMMIT
 
   /** ResultHandler implementations for updates, queries, and either-or. */
@@ -172,14 +204,14 @@ class PgStatement(
     private var results: ResultWrapper | Null = null
     private var lastResult: ResultWrapper | Null = null
 
-    def getResults(): ResultWrapper | Null = results
+    private[jdbc] def getResults(): ResultWrapper | Null = results
 
     private def append(newResult: ResultWrapper): Unit = {
       if (results == null) {
         lastResult = newResult
         results = newResult
       } else {
-        lastResult.nn.append(newResult)
+        Nullness.castNonNull(lastResult).append(newResult)
       }
     }
 
@@ -190,12 +222,7 @@ class PgStatement(
         cursor: ResultCursor | Null
     ): Unit = {
       try {
-        val rs = PgStatement.this.createResultSet(
-          fromQuery,
-          fields,
-          tuples,
-          cursor.asInstanceOf[ResultCursor]
-        )
+        val rs = PgStatement.this.createResultSet(fromQuery, fields, tuples, cursor)
         append(new ResultWrapper(rs))
       } catch {
         case e: SQLException =>
@@ -232,16 +259,17 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  protected def getSingleResultSet(): ResultSet = {
+  protected[jdbc] def getSingleResultSet(): ResultSet = {
     checkClosed()
-    val r = result.nn
-    if (r.getNext() != null) {
+    val result = Nullness.castNonNull(this.result)
+    if (result.getNext() != null) {
       throw new PSQLException(
         GT.tr("Multiple ResultSets were returned by the query."),
         PSQLState.TOO_MANY_RESULTS
       )
     }
-    r.getResultSet().nn
+
+    Nullness.castNonNull(result.getResultSet(), "result.getResultSet()")
   }
 
   @throws[SQLException]
@@ -255,7 +283,7 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  protected final def checkNoResultUpdate(): Unit = {
+  protected[jdbc] final def checkNoResultUpdate(): Unit = {
     val rl = lock.obtain()
     try {
       checkClosed()
@@ -286,14 +314,15 @@ class PgStatement(
       columnNames: Array[String] | Null
   ): Boolean = {
     val preferQueryMode = connection.getPreferQueryMode()
+    // Simple statements should not replace ?, ? with $1, $2
     val shouldUseParameterized = false
     val queryExecutor = connection.getQueryExecutor()
+    // A null array is passed through as a null varargs sequence, as Java does.
     val key = queryExecutor.createQueryKey(
       sql,
       replaceProcessingEnabled,
       shouldUseParameterized,
-      (if (columnNames == null) Array.empty[String]
-       else columnNames.nn)*
+      columnNames.asInstanceOf[Array[String]]*
     )
     val shouldCache = preferQueryMode == PreferQueryMode.EXTENDED_CACHE_EVERYTHING
     val cachedQuery: CachedQuery =
@@ -338,17 +367,20 @@ class PgStatement(
     )
   }
 
+  /*
+  If there are multiple result sets we close any that have been processed and left open
+  by the client.
+   */
   @throws[SQLException]
   private def closeUnclosedProcessedResults(): Unit = {
     val rl = lock.obtain()
     try {
       var resultWrapper = this.firstUnclosedResult
       val currentResult = this.result
-      while (resultWrapper != currentResult && resultWrapper != null) {
-        val rs = resultWrapper.nn.getResultSet()
+      while ((resultWrapper ne currentResult) && resultWrapper != null) {
+        val rs = resultWrapper.nn.getResultSet().asInstanceOf[PgResultSet | Null]
         if (rs != null) {
-          // closeInternally only exists on PgResultSet; call close() to be safe
-          rs.nn.close()
+          rs.closeInternally()
         }
         resultWrapper = resultWrapper.nn.getNext()
       }
@@ -357,10 +389,11 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  protected def closeForNextExecution(): Unit = {
+  protected[jdbc] def closeForNextExecution(): Unit = {
     // Every statement execution clears any previous warnings.
     clearWarnings()
 
+    // Close any existing resultsets associated with this statement.
     val rl = lock.obtain()
     try {
       closeUnclosedProcessedResults()
@@ -381,15 +414,23 @@ class PgStatement(
     } finally rl.close()
   }
 
-  protected def isOneShotQuery(cachedQuery: CachedQuery | Null): Boolean = {
-    if (cachedQuery == null) return true
-    cachedQuery.nn.increaseExecuteCount()
-    (mPrepareThreshold == 0 || cachedQuery.nn.getExecuteCount() < mPrepareThreshold)
-    && !getForceBinaryTransfer()
+  /** Returns true if query is unlikely to be reused.
+    *
+    * @param cachedQuery to check (null if current query)
+    * @return true if query is unlikely to be reused
+    */
+  protected[jdbc] def isOneShotQuery(cachedQuery: CachedQuery | Null): Boolean = {
+    if (cachedQuery == null) {
+      true
+    } else {
+      cachedQuery.increaseExecuteCount()
+      (mPrepareThreshold == 0 || cachedQuery.getExecuteCount() < mPrepareThreshold) &&
+      !getForceBinaryTransfer()
+    }
   }
 
   @throws[SQLException]
-  protected final def execute(
+  protected[jdbc] final def execute(
       cachedQuery: CachedQuery,
       queryParameters: ParameterList | Null,
       flags: Int
@@ -400,11 +441,15 @@ class PgStatement(
         executeInternal(cachedQuery, queryParameters, flags)
       } catch {
         case e: SQLException =>
-          val sub = cachedQuery.query.getSubqueries()
-          if (sub != null || !connection.getQueryExecutor().willHealOnRetry(e)) {
+          // Don't retry composite queries as it might get partially executed
+          if (
+            cachedQuery.query.getSubqueries() != null
+            || !connection.getQueryExecutor().willHealOnRetry(e)
+          ) {
             throw e
           }
           cachedQuery.query.close()
+          // Execute the query one more time
           executeInternal(cachedQuery, queryParameters, flags)
       }
     } finally rl.close()
@@ -430,10 +475,18 @@ class PgStatement(
 
     if (wantsGeneratedKeysOnce || wantsGeneratedKeysAlways) {
       flags |= QueryExecutor.QUERY_BOTH_ROWS_AND_STATUS
+
+      // If the no results flag is set (from executeUpdate)
+      // clear it so we get the generated keys results.
+      //
       if ((flags & QueryExecutor.QUERY_NO_RESULTS) != 0) {
         flags &= ~(QueryExecutor.QUERY_NO_RESULTS)
       }
     }
+
+    // Only use named statements after we hit the threshold. Note that only
+    // named statements can be transferred in binary format.
+    // isOneShotQuery will check to see if we have hit the prepareThreshold count
 
     if (isOneShotQuery(cachedQuery)) {
       flags |= QueryExecutor.QUERY_ONESHOT
@@ -461,16 +514,24 @@ class PgStatement(
       !queryToExecute.isStatementDescribed() && forceBinaryTransfers &&
       (flags & QueryExecutor.QUERY_EXECUTE_AS_SIMPLE) == 0
     ) {
+      // Simple 'Q' execution does not need to know parameter types
+      // When binaryTransfer is forced, then we need to know resulting parameter and column types,
+      // thus sending a describe request.
       val flags2 = flags | QueryExecutor.QUERY_DESCRIBE_ONLY
       val handler2 = new StatementResultHandler()
       connection
         .getQueryExecutor()
         .execute(queryToExecute, queryParameters, handler2, 0, 0, flags2)
+      // We should not create temporary ResultSet when processing "describe row" command;
+      // however, it is the way PgPreparedStatement#getMetaData() works now
       val result2 = handler2.getResults()
       if (result2 != null) {
+        // Note: if the user requested "statement.closeOnCompletion()" then we should not
+        // let the driver's internal resultset to close the user statement
+        // At best we should stop creating the intermediate ResultSet objects
         val prevCloseOnCompletion = closeOnCompletionFlag
         closeOnCompletionFlag = false
-        result2.nn.getResultSet().nn.close()
+        Nullness.castNonNull(result2.getResultSet(), "result2.getResultSet()").close()
         closeOnCompletionFlag = prevCloseOnCompletion
       }
     }
@@ -501,7 +562,7 @@ class PgStatement(
 
     if (wantsGeneratedKeysOnce || wantsGeneratedKeysAlways) {
       generatedKeys = currentResult
-      result = currentResult.nn.getNext()
+      result = Nullness.castNonNull(currentResult, "handler.getResults()").getNext()
 
       if (wantsGeneratedKeysOnce) {
         wantsGeneratedKeysOnce = false
@@ -514,8 +575,6 @@ class PgStatement(
     checkClosed()
     // No-op.
   }
-
-  @volatile private var isClosedFlag: Int = 0
 
   @throws[SQLException]
   override def getUpdateCount(): Int = {
@@ -572,12 +631,23 @@ class PgStatement(
   override def setQueryTimeout(seconds: Int): Unit =
     setQueryTimeoutMs(seconds * 1000L)
 
+  /** The queryTimeout limit is the number of milliseconds the driver will wait for a Statement to
+    * execute. If the limit is exceeded, a SQLException is thrown.
+    *
+    * @return the current query timeout limit in milliseconds; 0 = unlimited
+    * @throws SQLException if a database access error occurs
+    */
   @throws[SQLException]
   def getQueryTimeoutMs(): Long = {
     checkClosed()
     timeout
   }
 
+  /** Sets the queryTimeout limit.
+    *
+    * @param millis - the new query timeout limit in milliseconds
+    * @throws SQLException if a database access error occurs
+    */
   @throws[SQLException]
   def setQueryTimeoutMs(millis: Long): Unit = {
     checkClosed()
@@ -590,7 +660,16 @@ class PgStatement(
     timeout = millis
   }
 
+  /** Either initializes new warning wrapper, or adds warning onto the chain.
+    *
+    * <p>Although warnings are expected to be added sequentially, the warnings chain may be cleared
+    * concurrently at any time via {@link #clearWarnings()}, therefore it is possible that a warning
+    * added via this method is placed onto the end of the previous warning chain</p>
+    *
+    * @param warn warning to add
+    */
   def addWarning(warn: SQLWarning): Unit = {
+    // copy reference to avoid NPE from concurrent modification of this.warnings
     val warnWrap = this.warnings
     if (warnWrap == null) {
       this.warnings = new PSQLWarningWrapper(warn)
@@ -602,6 +681,7 @@ class PgStatement(
   @throws[SQLException]
   override def getWarnings(): SQLWarning | Null = {
     checkClosed()
+    // copy reference to avoid NPE from concurrent modification of this.warnings
     val warnWrap = this.warnings
     if (warnWrap != null) warnWrap.nn.getFirstWarning() else null
   }
@@ -623,36 +703,60 @@ class PgStatement(
     maxFieldSize = max
   }
 
+  /** Clears the warning chain.
+    *
+    * <p>Note that while it is safe to clear warnings while the query is executing, warnings that are
+    * added between calls to {@link #getWarnings()} and #clearWarnings() may be missed.
+    * Therefore you should hold a reference to the tail of the previous warning chain
+    * and verify if its {@link SQLWarning#getNextWarning()} value is holds any new value.</p>
+    */
   @throws[SQLException]
   override def clearWarnings(): Unit = {
     warnings = null
   }
 
   @throws[SQLException]
-  override def getResultSet(): ResultSet = {
+  override def getResultSet(): ResultSet | Null = {
     val rl = lock.obtain()
     try {
       checkClosed()
-      if (result == null) null.asInstanceOf[ResultSet]
-      else result.nn.getResultSet().asInstanceOf[ResultSet]
+
+      if (result == null) {
+        null
+      } else {
+        result.nn.getResultSet()
+      }
     } finally rl.close()
   }
 
+  /** <B>Note:</B> even though {@code Statement} is automatically closed when it is garbage
+    * collected, it is better to close it explicitly to lower resource consumption.
+    *
+    * {@inheritDoc}
+    */
   @throws[SQLException]
   override final def close(): Unit = {
     // closing an already closed Statement is a no-op.
-    this.synchronized {
-      if (isClosedFlag == 1) return
-      isClosedFlag = 1
-    }
+    if (isClosedFlag.compareAndSet(0, 1)) {
+      cancel()
 
-    cancel()
-    closeForNextExecution()
-    closeImpl()
+      closeForNextExecution()
+
+      closeImpl()
+    }
   }
 
+  /** This is guaranteed to be called exactly once even in case of concurrent {@link #close()} calls.
+    * @throws SQLException in case of error
+    */
   @throws[SQLException]
-  protected def closeImpl(): Unit = {}
+  protected[jdbc] def closeImpl(): Unit = {}
+
+  /*
+   *
+   * The following methods are postgres extensions and are defined in the interface BaseStatement
+   *
+   */
 
   @throws[SQLException]
   override def getLastOID(): Long = {
@@ -684,7 +788,7 @@ class PgStatement(
   override def isUseServerPrepare(): Boolean = false
 
   @throws[SQLException]
-  protected def checkClosed(): Unit = {
+  protected[jdbc] def checkClosed(): Unit = {
     if (isClosed()) {
       throw new PSQLException(
         GT.tr("This statement has been closed."),
@@ -710,6 +814,7 @@ class PgStatement(
       this.batchParameters = bp
     }
 
+    // Simple statements should not replace ?, ? with $1, $2
     val shouldUseParameterized = false
     val cachedQuery =
       connection.createQuery(sql, replaceProcessingEnabled, shouldUseParameterized)
@@ -727,7 +832,7 @@ class PgStatement(
     }
   }
 
-  protected def createBatchHandler(
+  protected[jdbc] def createBatchHandler(
       queries: Array[Query],
       parameterLists: Array[ParameterList | Null]
   ): BatchResultHandler =
@@ -740,9 +845,12 @@ class PgStatement(
 
   @throws[SQLException]
   private def internalExecuteBatch(): BatchResultHandler = {
+    // Construct query/parameter arrays.
     transformQueriesAndParameters()
-    val bs = this.batchStatements.nn
-    val bp = this.batchParameters.nn
+    val bs = Nullness.castNonNull(this.batchStatements)
+    val bp = Nullness.castNonNull(this.batchParameters)
+    // Empty arrays should be passed to toArray
+    // see http://shipilev.net/blog/2016/arrays-wisdom-ancients/
     val queries: Array[Query] = bs.toArray(new Array[Query](0))
     val parameterLists: Array[ParameterList | Null] =
       bp.toArray(new Array[ParameterList | Null](0))
@@ -752,9 +860,20 @@ class PgStatement(
     var flags: Int = 0
 
     if (wantsGeneratedKeysAlways) {
+      /*
+       * This batch will return generated keys, tell the executor to expect result rows. We also
+       * force a Describe later so we know the size of the results to expect.
+       *
+       * If the parameter type(s) change between batch entries and the default binary-mode changes
+       * we might get mixed binary and text in a single result set column, which we cannot handle.
+       * To prevent this, disable binary transfer mode in batches that return generated keys. See
+       * GitHub issue #267
+       */
       flags =
         QueryExecutor.QUERY_BOTH_ROWS_AND_STATUS | QueryExecutor.QUERY_NO_BINARY_TRANSFER
     } else {
+      // If a batch hasn't specified that it wants generated keys, using the appropriate
+      // Connection.createStatement(...) interfaces, disallow any result set.
       flags = QueryExecutor.QUERY_NO_RESULTS
     }
 
@@ -770,6 +889,10 @@ class PgStatement(
     if (isOneShotQuery(null)) {
       flags |= QueryExecutor.QUERY_ONESHOT
     } else {
+      /*
+       * It's also necessary to force a Describe on the first execution of the new statement, even
+       * though we already described it, to work around bug #267.
+       */
       flags |= QueryExecutor.QUERY_FORCE_DESCRIBE_PORTAL
     }
 
@@ -802,6 +925,7 @@ class PgStatement(
         )
     } finally {
       killTimerTask()
+      // There might be some rows generated even in case of failures
       val rl2 = lock.obtain()
       try {
         checkClosed()
@@ -829,26 +953,28 @@ class PgStatement(
 
   @throws[SQLException]
   override def cancel(): Unit = {
-    if (statementState == StatementCancelState.IDLE) return
-    // Try to atomically transition IN_QUERY -> CANCELING
-    val transitioned = this.synchronized {
-      if (statementState == StatementCancelState.IN_QUERY) {
-        statementState = StatementCancelState.CANCELING
-        true
-      } else false
-    }
-    if (!transitioned) return
-    val connLock = connection.obtainLock()
-    try {
+    if (statementState.get() == StatementCancelState.IDLE) {
+      ()
+    } else if (
+      !statementState.compareAndSet(
+        StatementCancelState.IN_QUERY,
+        StatementCancelState.CANCELING
+      )
+    ) {
+      // Not in query, there's nothing to cancel
+      ()
+    } else {
+      // Use connection lock to avoid spinning in killTimerTask
+      val connectionLock = connection.obtainLock()
       try {
-        connection.cancelQuery()
-      } finally {
-        this.synchronized {
-          statementState = StatementCancelState.CANCELLED
+        try {
+          connection.cancelQuery()
+        } finally {
+          statementState.set(StatementCancelState.CANCELLED)
+          connection.lockCondition().signalAll() // wake-up killTimerTask
         }
-        connection.connectionLockCondition().signalAll()
-      }
-    } finally connLock.close()
+      } finally connectionLock.close()
+    }
   }
 
   @throws[SQLException]
@@ -890,90 +1016,102 @@ class PgStatement(
   }
 
   private def startTimer(): Unit = {
+    /*
+     * there shouldn't be any previous timer active, but better safe than sorry.
+     */
     cleanupTimer()
-    this.synchronized {
-      statementState = StatementCancelState.IN_QUERY
-    }
 
-    if (timeout == 0) return
+    statementState.set(StatementCancelState.IN_QUERY)
 
-    val cancelTask: TimerTask = new StatementCancelTimerTask(this)
-    this.synchronized {
-      cancelTimerTask = cancelTask
+    if (timeout != 0) {
+      val cancelTask: TimerTask = new StatementCancelTimerTask(this)
+
+      cancelTimerTask.set(cancelTask)
+      connection.addTimerTask(cancelTask, timeout)
     }
-    connection.addTimerTask(cancelTask, timeout)
   }
 
-  def cancelIfStillNeeded(timerTask: TimerTask): Unit = {
+  private[jdbc] def cancelIfStillNeeded(timerTask: TimerTask): Unit = {
     try {
-      val cleared = this.synchronized {
-        if (cancelTimerTask eq timerTask) {
-          cancelTimerTask = null
-          true
-        } else false
+      if (!cancelTimerTask.compareAndSet(timerTask, null)) {
+        // Nothing to do here, statement has already finished and cleared
+        // cancelTimerTask reference
+        ()
+      } else {
+        cancel()
       }
-      if (!cleared) return
-      cancel()
     } catch {
-      case _: SQLException => // We can't do much if the cancel fails.
+      case _: SQLException =>
+      // We can't do much if the cancel fails
     }
   }
 
+  /** Clears {@link #cancelTimerTask} if any. Returns true if and only if "cancel" timer task would
+    * never invoke {@link #cancel()}.
+    */
   private def cleanupTimer(): Boolean = {
-    val timerTask = this.synchronized {
-      val t = cancelTimerTask
-      if (t == null) return timeout == 0
-      cancelTimerTask = null
-      t
+    val timerTask = cancelTimerTask.get()
+    if (timerTask == null) {
+      // If timeout is zero, then timer task did not exist, so we safely report "all clear"
+      timeout == 0
+    } else if (!cancelTimerTask.compareAndSet(timerTask, null)) {
+      // Failed to update reference -> timer has just fired, so we must wait for the query state to
+      // become "cancelling".
+      false
+    } else {
+      timerTask.cancel()
+      connection.purgeTimerTasks()
+      // All clear
+      true
     }
-    timerTask.cancel()
-    connection.purgeTimerTasks()
-    true
   }
 
   private def killTimerTask(): Unit = {
     val timerTaskIsClear = cleanupTimer()
-    val transitioned = this.synchronized {
-      if (
-        timerTaskIsClear && statementState == StatementCancelState.IN_QUERY
-      ) {
-        statementState = StatementCancelState.IDLE
-        true
-      } else false
-    }
-    if (transitioned) return
-
-    // Being here means someone managed to call .cancel(). Wait till state becomes CANCELLED.
-    var interrupted = false
-    val connLock = connection.obtainLock()
-    try {
-      var done = false
-      while (!done) {
-        val becameIdle = this.synchronized {
-          if (statementState == StatementCancelState.CANCELLED) {
-            statementState = StatementCancelState.IDLE
-            true
-          } else false
-        }
-        if (becameIdle) {
-          done = true
-        } else {
+    // The order is important here: in case we need to wait for the cancel task, the state must be
+    // kept StatementCancelState.IN_QUERY, so cancelTask would be able to cancel the query.
+    // It is believed that this case is very rare, so "additional cancel and wait below" would not
+    // harm it.
+    if (
+      timerTaskIsClear && statementState.compareAndSet(
+        StatementCancelState.IN_QUERY,
+        StatementCancelState.IDLE
+      )
+    ) {
+      ()
+    } else {
+      // Being here means someone managed to call .cancel() and our connection did not receive
+      // "timeout error"
+      // We wait till state becomes "cancelled"
+      var interrupted = false
+      val connectionLock = connection.obtainLock()
+      try {
+        // state check is performed with connection lock so it detects "cancelled" state faster
+        // In other words, it prevents unnecessary ".wait()" call
+        while (
+          !statementState.compareAndSet(
+            StatementCancelState.CANCELLED,
+            StatementCancelState.IDLE
+          )
+        ) {
           try {
-            connection
-              .connectionLockCondition()
-              .await(10, TimeUnit.MILLISECONDS)
+            // Note: wait timeout here is irrelevant since connection.obtainLock() would block until
+            // .cancel finishes
+            connection.lockCondition().await(10, TimeUnit.MILLISECONDS)
           } catch {
-            case _: InterruptedException => interrupted = true
+            case _: InterruptedException => // NOSONAR
+              // Either re-interrupt this method or rethrow the "InterruptedException"
+              interrupted = true
           }
         }
+      } finally connectionLock.close()
+      if (interrupted) {
+        Thread.currentThread().interrupt()
       }
-    } finally connLock.close()
-    if (interrupted) {
-      Thread.currentThread().interrupt()
     }
   }
 
-  protected def getForceBinaryTransfer(): Boolean = forceBinaryTransfers
+  protected[jdbc] def getForceBinaryTransfer(): Boolean = forceBinaryTransfers
 
   @throws[SQLException]
   override def getLargeUpdateCount(): Long = {
@@ -1022,7 +1160,7 @@ class PgStatement(
     if (autoGeneratedKeys == Statement.NO_GENERATED_KEYS)
       return executeLargeUpdate(sql)
     if (autoGeneratedKeys == Statement.RETURN_GENERATED_KEYS)
-      return executeLargeUpdate(sql, null.asInstanceOf[Array[String]])
+      return executeLargeUpdate(sql, (null: Array[String] | Null))
     throw new PSQLException(
       GT.tr(
         "Invalid value for autoGeneratedKeys {0}",
@@ -1046,7 +1184,7 @@ class PgStatement(
   @throws[SQLException]
   override def executeLargeUpdate(
       sql: String,
-      columnNames: Array[String]
+      columnNames: Array[String] | Null
   ): Long = {
     val rl = lock.obtain()
     try {
@@ -1054,13 +1192,15 @@ class PgStatement(
         return executeLargeUpdate(sql)
       }
       wantsGeneratedKeysOnce = true
-      executeCachedSql(sql, 0, columnNames)
+      if (!executeCachedSql(sql, 0, columnNames)) {
+        // no resultset returned. What's a pity!
+      }
       getLargeUpdateCount()
     } finally rl.close()
   }
 
   @throws[SQLException]
-  override def isClosed(): Boolean = isClosedFlag == 1
+  override def isClosed(): Boolean = isClosedFlag.get() == 1
 
   @throws[SQLException]
   override def setPoolable(poolable: Boolean): Unit = {
@@ -1113,7 +1253,10 @@ class PgStatement(
     // prevent all ResultSet.close arising from Statement.close to loop here
     closeOnCompletionFlag = false
     try close()
-    finally closeOnCompletionFlag = true
+    finally {
+      // restore the status if one rely on isCloseOnCompletion
+      closeOnCompletionFlag = true
+    }
   }
 
   @throws[SQLException]
@@ -1121,6 +1264,7 @@ class PgStatement(
     val rl = lock.obtain()
     try {
       checkClosed()
+      // CLOSE_CURRENT_RESULT
       if (
         current == Statement.CLOSE_CURRENT_RESULT && result != null
         && result.nn.getResultSet() != null
@@ -1128,14 +1272,18 @@ class PgStatement(
         result.nn.getResultSet().nn.close()
       }
 
+      // Advance resultset.
       if (result != null) {
         result = result.nn.getNext()
       }
 
+      // CLOSE_ALL_RESULTS
       if (current == Statement.CLOSE_ALL_RESULTS) {
+        // Close preceding resultsets.
         closeUnclosedProcessedResults()
       }
 
+      // Done.
       result != null && result.nn.getResultSet() != null
     } finally rl.close()
   }
@@ -1156,7 +1304,7 @@ class PgStatement(
   override def executeUpdate(sql: String, autoGeneratedKeys: Int): Int = {
     if (autoGeneratedKeys == Statement.NO_GENERATED_KEYS) return executeUpdate(sql)
     if (autoGeneratedKeys == Statement.RETURN_GENERATED_KEYS)
-      return executeUpdate(sql, null.asInstanceOf[Array[String]])
+      return executeUpdate(sql, (null: Array[String] | Null))
     throw new PSQLException(
       GT.tr(
         "Invalid value for autoGeneratedKeys {0}",
@@ -1178,14 +1326,16 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  override def executeUpdate(sql: String, columnNames: Array[String]): Int = {
+  override def executeUpdate(sql: String, columnNames: Array[String] | Null): Int = {
     val rl = lock.obtain()
     try {
       if (columnNames != null && columnNames.nn.length == 0) {
         return executeUpdate(sql)
       }
       wantsGeneratedKeysOnce = true
-      executeCachedSql(sql, 0, columnNames)
+      if (!executeCachedSql(sql, 0, columnNames)) {
+        // no resultset returned. What's a pity!
+      }
       getUpdateCount()
     } finally rl.close()
   }
@@ -1194,7 +1344,7 @@ class PgStatement(
   override def execute(sql: String, autoGeneratedKeys: Int): Boolean = {
     if (autoGeneratedKeys == Statement.NO_GENERATED_KEYS) return execute(sql)
     if (autoGeneratedKeys == Statement.RETURN_GENERATED_KEYS)
-      return execute(sql, null.asInstanceOf[Array[String]])
+      return execute(sql, (null: Array[String] | Null))
     throw new PSQLException(
       GT.tr(
         "Invalid value for autoGeneratedKeys {0}",
@@ -1205,7 +1355,7 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  override def execute(sql: String, columnIndexes: Array[Int]): Boolean = {
+  override def execute(sql: String, columnIndexes: Array[Int] | Null): Boolean = {
     if (columnIndexes != null && columnIndexes.nn.length == 0) return execute(sql)
     throw new PSQLException(
       GT.tr("Returning autogenerated keys by column index is not supported."),
@@ -1214,7 +1364,7 @@ class PgStatement(
   }
 
   @throws[SQLException]
-  override def execute(sql: String, columnNames: Array[String]): Boolean = {
+  override def execute(sql: String, columnNames: Array[String] | Null): Boolean = {
     val rl = lock.obtain()
     try {
       if (columnNames != null && columnNames.nn.length == 0) return execute(sql)
@@ -1231,10 +1381,10 @@ class PgStatement(
       fields: Array[Field],
       tuples: JList[Tuple]
   ): ResultSet =
-    createResultSet(null.asInstanceOf[Query], fields, tuples, null.asInstanceOf[ResultCursor])
+    createResultSet(null, fields, tuples, null)
 
   @throws[SQLException]
-  protected def transformQueriesAndParameters(): Unit = {}
+  protected[jdbc] def transformQueriesAndParameters(): Unit = {}
 
   override def setAdaptiveFetch(adaptiveFetch: Boolean): Unit = {
     this.adaptiveFetch = adaptiveFetch
@@ -1242,9 +1392,12 @@ class PgStatement(
 
   override def getAdaptiveFetch(): Boolean = adaptiveFetch
 
-  protected def getTimestampUtils(): TimestampUtils = {
+  protected[jdbc] def getTimestampUtils(): TimestampUtils = {
     if (timestampUtils == null) {
-      timestampUtils = new TimestampUtils()
+      timestampUtils = new TimestampUtils(
+        !connection.getQueryExecutor().getIntegerDateTimes(),
+        new QueryExecutorTimeZoneProvider(connection.getQueryExecutor()): Provider[TimeZone]
+      )
     }
     timestampUtils.nn
   }

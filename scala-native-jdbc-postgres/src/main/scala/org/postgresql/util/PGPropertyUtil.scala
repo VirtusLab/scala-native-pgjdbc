@@ -10,12 +10,17 @@ import org.postgresql.PGProperty
 import java.util.{Locale, Properties}
 import java.util.logging.{Level, Logger}
 
+import scala.util.boundary
+import scala.util.boundary.break
+
 /** routines to support PG properties
   */
+class PGPropertyUtil
+
 object PGPropertyUtil {
 
   private val LOGGER: Logger =
-    Logger.getLogger(classOf[PGPropertyUtil.type].getName)
+    Logger.getLogger(classOf[PGPropertyUtil].getName())
 
   /** converts PGPORT String to Integer
     *
@@ -52,7 +57,7 @@ object PGPropertyUtil {
     * @return
     *   false if errors found
     */
-  def propertiesConsistencyCheck(properties: Properties): Boolean = {
+  def propertiesConsistencyCheck(properties: Properties): Boolean = boundary {
     //
     val hosts = PGProperty.PG_HOST.getOrDefault(properties)
     if (hosts == null) {
@@ -61,7 +66,7 @@ object PGPropertyUtil {
         "Property [{0}] can not be null",
         PGProperty.PG_HOST.getName()
       )
-      return false
+      break(false)
     }
     val ports = PGProperty.PG_PORT.getOrDefault(properties)
     if (ports == null) {
@@ -70,13 +75,13 @@ object PGPropertyUtil {
         "Property [{0}] can not be null",
         PGProperty.PG_PORT.getName()
       )
-      return false
+      break(false)
     }
 
     // check port values
     for (portStr <- ports.split(",")) {
       if (PGPropertyUtil.convertPgPortToInt(portStr) == null) {
-        return false
+        break(false)
       }
     }
 
@@ -110,7 +115,7 @@ object PGPropertyUtil {
           Integer.valueOf(portCount)
         )
       )
-      return false
+      break(false)
     }
     //
     true

@@ -7,28 +7,47 @@ package org.postgresql.core
 
 import org.postgresql.util.CanEstimateSize
 
-class BaseQueryKey(
+/** This class is used as a cache key for simple statements that have no
+  * "returning columns". Prepared statements that have no returning columns use
+  * just `String sql` as a key. Simple and Prepared statements that have
+  * returning columns use [[QueryWithReturningColumnsKey]] as a cache key.
+  */
+private[core] class BaseQueryKey private[core] (
     val sql: String,
     val isParameterized: Boolean,
     val escapeProcessing: Boolean
 ) extends CanEstimateSize {
 
-  override def toString: String =
-    s"BaseQueryKey{sql='$sql', isParameterized=$isParameterized, escapeProcessing=$escapeProcessing}"
+  override def toString(): String =
+    "BaseQueryKey{" +
+      "sql='" + sql + '\'' +
+      ", isParameterized=" + isParameterized +
+      ", escapeProcessing=" + escapeProcessing +
+      '}'
 
   override def getSize(): Long = {
-    if (sql == null) 16L
-    else 16L + sql.length() * 2L
+    if (sql == null) { // just in case
+      16
+    } else {
+      16 + sql.length() * 2L // 2 bytes per char, revise with Java 9's compact strings
+    }
   }
 
   override def equals(o: Any): Boolean = {
-    if (this eq o.asInstanceOf[AnyRef]) return true
-    o match {
-      case that: BaseQueryKey if this.getClass == that.getClass =>
-        isParameterized == that.isParameterized &&
-        escapeProcessing == that.escapeProcessing &&
-        (if (sql != null) sql == that.sql else that.sql == null)
-      case _ => false
+    if (this eq o.asInstanceOf[AnyRef]) {
+      true
+    } else if (o == null || getClass() != o.getClass()) {
+      false
+    } else {
+      val that = o.asInstanceOf[BaseQueryKey]
+
+      if (isParameterized != that.isParameterized) {
+        false
+      } else if (escapeProcessing != that.escapeProcessing) {
+        false
+      } else {
+        if (sql != null) sql.equals(that.sql) else that.sql == null
+      }
     }
   }
 

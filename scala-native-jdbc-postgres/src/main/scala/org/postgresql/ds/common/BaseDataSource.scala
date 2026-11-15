@@ -719,13 +719,13 @@ abstract class BaseDataSource extends CommonDataSource with Referenceable {
     PreferQueryMode.of(PGProperty.PREFER_QUERY_MODE.getOrDefault(properties).nn)
 
   def setPreferQueryMode(preferQueryMode: PreferQueryMode): Unit =
-    PGProperty.PREFER_QUERY_MODE.set(properties, preferQueryMode.value)
+    PGProperty.PREFER_QUERY_MODE.set(properties, preferQueryMode.value())
 
   def getAutosave(): AutoSave =
     AutoSave.of(PGProperty.AUTOSAVE.getOrDefault(properties).nn)
 
   def setAutosave(autoSave: AutoSave): Unit =
-    PGProperty.AUTOSAVE.set(properties, autoSave.value)
+    PGProperty.AUTOSAVE.set(properties, autoSave.value())
 
   def getCleanupSavepoints(): Boolean =
     PGProperty.CLEANUP_SAVEPOINTS.getBoolean(properties)

@@ -48,8 +48,8 @@ class CompositeTests extends munit.FunSuite:
     val rs = pstmt.executeQuery()
     assert(rs.next())
     val pgo = rs.getObject(1).asInstanceOf[PGobject]
-    assertEquals(pgo.getType, "simplecompositetest")
-    assertEquals(pgo.getValue, "(1,2.2,)")
+    assertEquals(pgo.getType(), "simplecompositetest")
+    assertEquals(pgo.getValue(), "(1,2.2,)")
   }
 
   connFixture.test("complexSelect".ignore) { conn =>
@@ -58,8 +58,8 @@ class CompositeTests extends munit.FunSuite:
     val rs = pstmt.executeQuery()
     assert(rs.next())
     val pgo = rs.getObject(1).asInstanceOf[PGobject]
-    assertEquals(pgo.getType, "\"Composites\".\"ComplexCompositeTest\"")
-    assertEquals(pgo.getValue, "(\"{1,2}\",{},\"(1,2.2,)\")")
+    assertEquals(pgo.getType(), "\"Composites\".\"ComplexCompositeTest\"")
+    assertEquals(pgo.getValue(), "(\"{1,2}\",{},\"(1,2.2,)\")")
   }
 
   connFixture.test("simpleArgumentSelect".ignore) { conn =>
@@ -112,21 +112,21 @@ class CompositeTests extends munit.FunSuite:
     assert(rs.next())
     val pgo2 = rs.getObject(1).asInstanceOf[PGobject]
     val pgarr2 = rs.getObject(2).asInstanceOf[SqlArray]
-    assertEquals(pgo2.getType, "simplecompositetest")
+    assertEquals(pgo2.getType(), "simplecompositetest")
     assertEquals(pgarr2.getBaseTypeName, "\"Composites\".\"ComplexCompositeTest\"")
     val pgobjarr2 = pgarr2.getArray().asInstanceOf[Array[AnyRef]]
     assertEquals(pgobjarr2.length, 1)
     val arr2Elem = pgobjarr2(0).asInstanceOf[PGobject]
-    assertEquals(arr2Elem.getType, "\"Composites\".\"ComplexCompositeTest\"")
-    assertEquals(arr2Elem.getValue, "(\"{1,2}\",{},\"(1,2.2,)\")")
+    assertEquals(arr2Elem.getType(), "\"Composites\".\"ComplexCompositeTest\"")
+    assertEquals(arr2Elem.getValue(), "(\"{1,2}\",{},\"(1,2.2,)\")")
     rs.close()
 
     pstmt = conn.prepareStatement("SELECT c FROM compositetabletest c")
     rs = pstmt.executeQuery()
     assert(rs.next())
     val pgo3 = rs.getObject(1).asInstanceOf[PGobject]
-    assertEquals(pgo3.getType, "compositetabletest")
-    assertEquals(pgo3.getValue,
+    assertEquals(pgo3.getType(), "compositetabletest")
+    assertEquals(pgo3.getValue(),
       "(\"(1,2.2,)\",\"{\"\"(\\\\\"\"{1,2}\\\\\"\",{},\\\\\"\"(1,2.2,)\\\\\"\")\"\"}\")")
   }
 

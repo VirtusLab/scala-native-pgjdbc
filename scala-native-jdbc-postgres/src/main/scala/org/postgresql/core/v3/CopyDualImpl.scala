@@ -47,7 +47,7 @@ class CopyDualImpl extends CopyOperationImpl with CopyDual {
     // no-op for dual copy
   }
 
-  override protected def handleCopydata(data: Array[Byte]): Unit = {
+  override protected[v3] def handleCopydata(data: Array[Byte]): Unit = {
     received.add(data)
   }
 }

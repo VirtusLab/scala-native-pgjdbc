@@ -22,7 +22,7 @@ enum PGProperty(
     private val _description: String,
     private val _required: Boolean = false,
     private val _choices: Array[String] | Null = null
-) {
+) extends java.lang.Enum[PGProperty] {
 
   case ADAPTIVE_FETCH
       extends PGProperty(

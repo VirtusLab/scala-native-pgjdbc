@@ -13,6 +13,10 @@ import java.sql.SQLException
 /** PGobject is a class used to describe unknown types. An unknown type is any
   * type that is unknown by JDBC Standards.
   */
+// Scala Native: no Class.getDeclaredConstructor/Class.forName. PgConnection.getObject and
+// addDataType(String, String) find PGobject subclasses through Scala Native's
+// reflective-instantiation registry, which this annotation enables for PGobject and all subclasses.
+@scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
 class PGobject extends Serializable with Cloneable {
   protected var `type`: String | Null = null
   protected var value: String | Null = null

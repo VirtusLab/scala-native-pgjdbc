@@ -14,9 +14,9 @@ import java.util.Properties
 
 class ServerVersionTests extends munit.FunSuite:
 
-  test("version numbers increase monotonically".ignore) {
+  test("version numbers increase monotonically") {
     var prev: ServerVersion = null
-    for sv <- ServerVersion.values() do
+    for sv <- ServerVersion.values do
       if prev != null then
         assert(
           prev.getVersionNum() < sv.getVersionNum(),
@@ -25,36 +25,36 @@ class ServerVersionTests extends munit.FunSuite:
       prev = sv
   }
 
-  test("v12 matches parsed 12.0".ignore) {
+  test("v12 matches parsed 12.0") {
     assertEquals(
       ServerVersion.v12.getVersionNum(),
       ServerVersion.from("12.0").getVersionNum()
     )
   }
 
-  test("parsed 12.4 is 120004".ignore) {
+  test("parsed 12.4 is 120004") {
     assertEquals(120004, ServerVersion.from("12.4").getVersionNum())
   }
 
-  test("v11 matches parsed 11.0".ignore) {
+  test("v11 matches parsed 11.0") {
     assertEquals(
       ServerVersion.v11.getVersionNum(),
       ServerVersion.from("11.0").getVersionNum()
     )
   }
 
-  test("parsed 11.6 is 110006".ignore) {
+  test("parsed 11.6 is 110006") {
     assertEquals(110006, ServerVersion.from("11.6").getVersionNum())
   }
 
-  test("v10 matches parsed 10.0".ignore) {
+  test("v10 matches parsed 10.0") {
     assertEquals(
       ServerVersion.v10.getVersionNum(),
       ServerVersion.from("10.0").getVersionNum()
     )
   }
 
-  test("v9_6 is less than parsed 9.6.4".ignore) {
+  test("v9_6 is less than parsed 9.6.4") {
     assert(
       ServerVersion.v9_6.getVersionNum() < ServerVersion.from("9.6.4").getVersionNum()
     )
@@ -114,7 +114,7 @@ class ServerVersionParseTests extends munit.FunSuite:
   )
 
   for (versionString, expected) <- validCases do
-    test(s"parse valid version: $versionString -> $expected".ignore) {
+    test(s"parse valid version: $versionString -> $expected") {
       assertEquals(
         expected,
         ServerVersion.from(versionString).getVersionNum(),
@@ -123,7 +123,7 @@ class ServerVersionParseTests extends munit.FunSuite:
     }
 
   for (versionString, reason) <- rejectCases do
-    test(s"reject invalid version: $versionString ($reason)".ignore) {
+    test(s"reject invalid version: $versionString ($reason)") {
       intercept[NumberFormatException] {
         ServerVersion.from(versionString)
       }
@@ -136,89 +136,89 @@ class HostSpecTests extends munit.FunSuite:
     System.clearProperty("socksProxyPort")
     System.clearProperty("socksNonProxyHosts")
 
-  test("shouldResolve with no proxy".ignore) {
+  test("shouldResolve with no proxy") {
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with empty socksProxyHost".ignore) {
+  test("shouldResolve with empty socksProxyHost") {
     System.setProperty("socksProxyHost", "")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with whitespace socksProxyHost".ignore) {
+  test("shouldResolve with whitespace socksProxyHost") {
     System.setProperty("socksProxyHost", " ")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksProxyHost set".ignore) {
+  test("shouldResolve with socksProxyHost set") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(!hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksProxyHost and localhost".ignore) {
+  test("shouldResolve with socksProxyHost and localhost") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHost matching".ignore) {
+  test("shouldResolve with socksNonProxyHost matching") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHosts pipe-separated matching".ignore) {
+  test("shouldResolve with socksNonProxyHosts pipe-separated matching") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com|localhost")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHosts not matching".ignore) {
+  test("shouldResolve with socksNonProxyHosts not matching") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com|localhost")
     val hostSpec = new HostSpec("example.org", 5432)
     assert(!hostSpec.shouldResolve())
   }
 
-  test("empty local address bind returns null".ignore) {
+  test("empty local address bind returns null") {
     val hostSpec = new HostSpec("example.org", 5432)
     assert(hostSpec.getLocalSocketAddress() == null)
   }
 
-  test("local address bind returns configured value".ignore) {
+  test("local address bind returns configured value") {
     val hostSpec = new HostSpec("example.org", 5432, "foo")
     assertEquals("foo", hostSpec.getLocalSocketAddress())
   }
 
 class ExpressionPropertiesTests extends munit.FunSuite:
 
-  test("simple replacement".ignore) {
+  test("simple replacement") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "pgjdbc_${server}.txt")
     assertEquals("pgjdbc_app1.txt", p.getProperty("file"))
   }
 
-  test("missing replacement kept as-is".ignore) {
+  test("missing replacement kept as-is") {
     val p = new ExpressionProperties()
     p.put("file", "pgjdbc_${server}.txt")
     assertEquals("pgjdbc_${server}.txt", p.getProperty("file"))
   }
 
-  test("multiple replacements".ignore) {
+  test("multiple replacements") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "${server}${server}${server}${server}${server}")
     assertEquals("app1app1app1app1app1", p.getProperty("file"))
   }
 
-  test("multiple parent properties".ignore) {
+  test("multiple parent properties") {
     val p1 = new Properties()
     p1.setProperty("server", "app1_${app.type}")
     val p2 = new Properties()
@@ -229,7 +229,7 @@ class ExpressionPropertiesTests extends munit.FunSuite:
     assertEquals("pgjdbc_app1_production.txt", p.getProperty("file"))
   }
 
-  test("raw value returns unexpanded expression".ignore) {
+  test("raw value returns unexpanded expression") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "${server}${server}${server}${server}${server}")
@@ -285,7 +285,7 @@ class LruCacheTests extends munit.FunSuite:
     )
     e
 
-  test("evicts by number of entries".ignore) {
+  test("evicts by number of entries") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -297,7 +297,7 @@ class LruCacheTests extends munit.FunSuite:
     val e = use(cache, expectCreateKey, expectEvict, 5, a)
   }
 
-  test("evicts by size".ignore) {
+  test("evicts by size") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -308,7 +308,7 @@ class LruCacheTests extends munit.FunSuite:
     use(cache, expectCreateKey, expectEvict, 400, a, b)
   }
 
-  test("evicts least recently used".ignore) {
+  test("evicts least recently used") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -321,7 +321,7 @@ class LruCacheTests extends munit.FunSuite:
     val d = use(cache, expectCreateKey, expectEvict, 4, b) // expect b evicted
   }
 
-  test("cyclic replacement".ignore) {
+  test("cyclic replacement") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -340,7 +340,7 @@ class LruCacheTests extends munit.FunSuite:
       e = use(cache, expectCreateKey, expectEvict, 5, a)
   }
 
-  test("duplicate key".ignore) {
+  test("duplicate key") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -355,7 +355,7 @@ class LruCacheTests extends munit.FunSuite:
     )
   }
 
-  test("caching".ignore) {
+  test("caching") {
     val expectCreateKey = Array(-1)
     val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
     val cache = makeCache(expectCreateKey, expectEvict)
@@ -395,17 +395,17 @@ class PGPropertyMaxResultBufferParserTests extends munit.FunSuite:
 
   for (value, expected) <- validCases do
     val label = if value.isEmpty then "<empty>" else value
-    test(s"parse max result buffer: $label -> $expected".ignore) {
+    test(s"parse max result buffer: $label -> $expected") {
       val result = PGPropertyMaxResultBufferParser.parseProperty(value)
       assertEquals(expected, result)
     }
 
-  test("parse max result buffer: null -> -1".ignore) {
+  test("parse max result buffer: null -> -1") {
     val result = PGPropertyMaxResultBufferParser.parseProperty(null)
     assertEquals(-1L, result)
   }
 
-  test("parse max result buffer: 'abc' throws PSQLException".ignore) {
+  test("parse max result buffer: 'abc' throws PSQLException") {
     intercept[PSQLException] {
       PGPropertyMaxResultBufferParser.parseProperty("abc")
     }

@@ -20,7 +20,7 @@ class PreparedStatement64KBindsTests extends munit.FunSuite:
 
   private val testCases: List[TestCase] =
     for
-      preferQueryMode <- PreferQueryMode.values().toList
+      preferQueryMode <- PreferQueryMode.values.toList
       binaryMode <- List(BinaryMode.Regular, BinaryMode.Force)
       numBinds <- List(32766, 32767, 32768, 65534, 65535, 65536)
     yield TestCase(numBinds, preferQueryMode, binaryMode)

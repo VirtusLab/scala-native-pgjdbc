@@ -14,6 +14,7 @@ import org.postgresql.core.{
   TypeInfo
 }
 import org.postgresql.util.{GT, PGobject, PSQLException, PSQLState}
+import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.sql.{PreparedStatement, ResultSet, SQLException, Types}
 import java.util.concurrent.{ConcurrentHashMap, ConcurrentMap}
@@ -26,9 +27,12 @@ import java.util.{
   Map => JMap
 }
 
+import scala.util.boundary
+import scala.util.boundary.break
+
 object TypeInfoCache {
   private val LOGGER: Logger =
-    Logger.getLogger("org.postgresql.jdbc.TypeInfoCache")
+    Logger.getLogger(classOf[TypeInfoCache].getName())
 
   // basic pg types info:
   // 0 - type name
@@ -221,11 +225,11 @@ object TypeInfoCache {
     )
   )
 
-  /** PG maps several aliases to real type names. When we do queries against
+  /** PG maps several alias to real type names. When we do queries against
     * pg_catalog, we must use the real type, not an alias, so use this mapping.
     *
-    * Additional values used at runtime (including case variants) will be added
-    * to the map.
+    * <p> Additional values used at runtime (including case variants) will be
+    * added to the map. </p>
     */
   private val TYPE_ALIASES: ConcurrentMap[String, String] =
     new ConcurrentHashMap[String, String](30)
@@ -266,10 +270,12 @@ object TypeInfoCache {
     // People can name their own types starting with _.
     // Other types use typelem that aren't actually arrays, like box.
     //
-    // in case of multiple records (in different schemas) choose the one from
-    // the current schema, otherwise take the last version of a type that is at
-    // least more deterministic than before.
-    val sql = new StringBuilder
+    // in case of multiple records (in different schemas) choose the one from the current
+    // schema,
+    // otherwise take the last version of a type that is at least more deterministic then before
+    // (keeping old behaviour of finding types, that should not be found without correct search
+    // path)
+    val sql = new java.lang.StringBuilder()
     sql.append(
       "SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid "
     )
@@ -286,9 +292,11 @@ object TypeInfoCache {
     sql.append("         using ( nspname ) ")
     sql.append("       ) as sp ")
     sql.append("    ON sp.nspoid = typnamespace ")
-    if (typoidParam) sql.append(" WHERE pg_type.oid = ? ")
+    if (typoidParam) {
+      sql.append(" WHERE pg_type.oid = ? ")
+    }
     sql.append(" ORDER BY sp.r, pg_type.oid DESC;")
-    sql.toString
+    sql.toString()
   }
 
   @throws[SQLException]
@@ -305,8 +313,10 @@ object TypeInfoCache {
     } else if ("e".equals(typtype)) {
       `type` = Integer.valueOf(Types.VARCHAR)
     }
-    if (`type` == null) `type` = Integer.valueOf(Types.OTHER)
-    `type`.nn.intValue()
+    if (`type` == null) {
+      `type` = Integer.valueOf(Types.OTHER)
+    }
+    `type`.asInstanceOf[Integer].intValue()
   }
 }
 
@@ -314,44 +324,46 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   import TypeInfoCache._
 
   // pgname (String) -> java.sql.Types (Integer)
+  // needs to be synchronized because the iterator is returned
+  // from getPGTypeNamesWithSQLTypes()
   private val pgNameToSQLType: JMap[String, Integer] =
     Collections.synchronizedMap(
-      new JHashMap[String, Integer](Math.round(types.length * 1.5f).toInt)
+      new JHashMap[String, Integer](Math.round(types.length * 1.5).toInt)
     )
 
   private val oidToSQLType: JMap[Integer, Integer] =
     Collections.synchronizedMap(
-      new JHashMap[Integer, Integer](Math.round(types.length * 1.5f).toInt)
+      new JHashMap[Integer, Integer](Math.round(types.length * 1.5).toInt)
     )
 
   // pgname (String) -> java class name (String)
   // ie "text" -> "java.lang.String"
   private val pgNameToJavaClass: JMap[String, String] =
-    new JHashMap[String, String](Math.round(types.length * 1.5f).toInt)
+    new JHashMap[String, String](Math.round(types.length * 1.5).toInt)
 
   // oid (Integer) -> pgname (String)
   private val oidToPgName: JMap[Integer, String] =
-    new JHashMap[Integer, String](Math.round(types.length * 1.5f).toInt)
+    new JHashMap[Integer, String](Math.round(types.length * 1.5).toInt)
   // pgname (String) -> oid (Integer)
   private val pgNameToOid: JMap[String, Integer] =
-    new JHashMap[String, Integer](Math.round(types.length * 1.5f).toInt)
+    new JHashMap[String, Integer](Math.round(types.length * 1.5).toInt)
 
   private val javaArrayTypeToOid: JMap[String, Integer] =
-    new JHashMap[String, Integer](Math.round(types.length * 1.5f).toInt)
+    new JHashMap[String, Integer](Math.round(types.length * 1.5).toInt)
 
   // pgname (String) -> extension pgobject (Class)
   private val pgNameToPgObject: JMap[String, Class[? <: PGobject]] =
     new JHashMap[String, Class[? <: PGobject]](
-      Math.round(types.length * 1.5f).toInt
+      Math.round(types.length * 1.5).toInt
     )
 
   // type array oid -> base type's oid
   private val pgArrayToPgType: JMap[Integer, Integer] =
-    new JHashMap[Integer, Integer](Math.round(types.length * 1.5f).toInt)
+    new JHashMap[Integer, Integer](Math.round(types.length * 1.5).toInt)
 
   // array type oid -> base type array element delimiter
   private val arrayOidToDelimiter: JMap[Integer, Character] =
-    new JHashMap[Integer, Character](Math.round(types.length * 2.5f).toInt)
+    new JHashMap[Integer, Character](Math.round(types.length * 2.5).toInt)
 
   private var getOidStatementSimple: PreparedStatement | Null = null
   private var getOidStatementComplexNonArray: PreparedStatement | Null = null
@@ -364,7 +376,6 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
 
   private val lock = new ResourceLock()
 
-  // initialize built-in types
   locally {
     val it = types.iterator
     while (it.hasNext) {
@@ -396,9 +407,10 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       pgNameToSQLType.put(pgTypeName, sqlType)
       oidToSQLType.put(oid, sqlType)
 
-      // Currently we hardcode all core types array delimiter to a comma. In a
-      // stock install the only exception is the box datatype and it's not a
-      // JDBC core type.
+      // Currently we hardcode all core types array delimiter
+      // to a comma. In a stock install the only exception is
+      // the box datatype and it's not a JDBC core type.
+      //
       var delim: Character = Character.valueOf(',')
       if ("box".equals(pgTypeName)) delim = Character.valueOf(';')
       arrayOidToDelimiter.put(oid, delim)
@@ -444,7 +456,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       s = conn.prepareStatement(getSQLTypeQuery(false))
       this.getAllTypeInfoStatement = s
     }
-    s.nn
+    s.asInstanceOf[PreparedStatement]
   }
 
   @throws[SQLException]
@@ -462,15 +474,16 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         PSQLState.NO_DATA
       )
     }
-    val rs = stmt.getResultSet().nn
+    val rs = castNonNull(stmt.getResultSet())
     while (rs.next()) {
-      val typeName = rs.getString("typname").nn
+      val typeName = castNonNull(rs.getString("typname"))
       val t = Integer.valueOf(getSQLTypeFromQueryResult(rs))
       if (!pgNameToSQLType.containsKey(typeName)) {
         pgNameToSQLType.put(typeName, t)
       }
 
-      val typeOid = Integer.valueOf(longOidToInt(rs.getLong("oid")))
+      val typeOid =
+        Integer.valueOf(longOidToInt(castNonNull(rs.getLong("oid"))))
       if (!oidToSQLType.containsKey(typeOid)) {
         oidToSQLType.put(typeOid, t)
       }
@@ -485,22 +498,32 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       s = conn.prepareStatement(getSQLTypeQuery(true))
       this.getTypeInfoStatement = s
     }
-    s.nn
+    s.asInstanceOf[PreparedStatement]
   }
 
   @throws[SQLException]
-  override def getSQLType(pgTypeName: String): Int = {
+  override def getSQLType(pgTypeName: String): Int = boundary {
     val ignore = lock.obtain()
     try {
-      // Get a few things out of the way such as arrays and known types
-      if (pgTypeName.endsWith("[]")) return Types.ARRAY
-      val i = this.pgNameToSQLType.get(pgTypeName)
-      if (i != null) return i.intValue()
+      /*
+        Get a few things out of the way such as arrays and known types
+       */
+      if (pgTypeName.endsWith("[]")) {
+        break(Types.ARRAY)
+      }
+      var i: Integer | Null = this.pgNameToSQLType.get(pgTypeName)
+      if (i != null) {
+        break(i.intValue())
+      }
 
-      // All else fails then we will query the database. save for future calls
-      val resolved = Integer.valueOf(getSQLType(getPGType(pgTypeName).nn))
-      pgNameToSQLType.put(pgTypeName, resolved)
-      resolved.intValue()
+      /*
+        All else fails then we will query the database.
+        save for future calls
+       */
+      i = Integer.valueOf(getSQLType(castNonNull(getPGType(pgTypeName))))
+
+      pgNameToSQLType.put(pgTypeName, i)
+      i.intValue()
     } finally ignore.close()
   }
 
@@ -514,14 +537,18 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getSQLType(typeOid: Int): Int = {
+  override def getSQLType(typeOid: Int): Int = boundary {
     val ignore = lock.obtain()
     try {
-      if (typeOid == Oid.UNSPECIFIED) return Types.OTHER
+      if (typeOid == Oid.UNSPECIFIED) {
+        break(Types.OTHER)
+      }
 
       val boxed = Integer.valueOf(typeOid)
-      val cached = oidToSQLType.get(boxed)
-      if (cached != null) return cached.intValue()
+      val i = oidToSQLType.get(boxed)
+      if (i != null) {
+        break(i.intValue())
+      }
 
       LOGGER.log(
         Level.FINEST,
@@ -543,7 +570,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
           PSQLState.NO_DATA
         )
       }
-      val rs = stmt.getResultSet().nn
+      val rs = castNonNull(stmt.getResultSet())
       var sqlType = Types.OTHER
       if (rs.next()) sqlType = getSQLTypeFromQueryResult(rs)
       rs.close()
@@ -554,129 +581,135 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  private def getOidStatement(pgTypeName: String): PreparedStatement = {
-    val isArray = pgTypeName.endsWith("[]")
-    val hasQuote = pgTypeName.contains("\"")
-    val dotIndex = pgTypeName.indexOf('.')
+  private def getOidStatement(pgTypeName: String): PreparedStatement =
+    boundary {
+      val isArray = pgTypeName.endsWith("[]")
+      val hasQuote = pgTypeName.contains("\"")
+      val dotIndex = pgTypeName.indexOf('.')
 
-    if (dotIndex == -1 && !hasQuote && !isArray) {
-      var simple = this.getOidStatementSimple
-      if (simple == null) {
-        val sql =
-          "SELECT pg_type.oid, typname " +
-            "  FROM pg_catalog.pg_type " +
-            "  LEFT " +
-            "  JOIN (select ns.oid as nspoid, ns.nspname, r.r " +
-            "          from pg_namespace as ns " +
-            "          join ( select s.r, (current_schemas(false))[s.r] as nspname " +
-            "                   from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r " +
-            "         using ( nspname ) " +
-            "       ) as sp " +
-            "    ON sp.nspoid = typnamespace " +
-            " WHERE typname = ? " +
-            " ORDER BY sp.r, pg_type.oid DESC LIMIT 1;"
-        simple = conn.prepareStatement(sql)
-        this.getOidStatementSimple = simple
+      if (dotIndex == -1 && !hasQuote && !isArray) {
+        var simple = this.getOidStatementSimple
+        if (simple == null) {
+          // see comments in @getSQLType()
+          // -- go with older way of unnesting array to be compatible with 8.0
+          val sql =
+            "SELECT pg_type.oid, typname " +
+              "  FROM pg_catalog.pg_type " +
+              "  LEFT " +
+              "  JOIN (select ns.oid as nspoid, ns.nspname, r.r " +
+              "          from pg_namespace as ns " +
+              "          join ( select s.r, (current_schemas(false))[s.r] as nspname " +
+              "                   from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r " +
+              "         using ( nspname ) " +
+              "       ) as sp " +
+              "    ON sp.nspoid = typnamespace " +
+              " WHERE typname = ? " +
+              " ORDER BY sp.r, pg_type.oid DESC LIMIT 1;"
+          simple = conn.prepareStatement(sql)
+          this.getOidStatementSimple = simple
+        }
+        // coerce to lower case to handle upper case type names
+        val lcName = pgTypeName.toLowerCase(Locale.ROOT)
+        // default arrays are represented with _ as prefix ... this dont even work for public schema
+        // fully
+        val getOidStatementSimple = simple.asInstanceOf[PreparedStatement]
+        getOidStatementSimple.setString(1, lcName)
+        break(getOidStatementSimple)
       }
-      // coerce to lower case to handle upper case type names
-      val lcName = pgTypeName.toLowerCase(Locale.ROOT)
-      simple.nn.setString(1, lcName)
-      return simple.nn
-    }
 
-    var oidStatementComplex: PreparedStatement =
-      null.asInstanceOf[PreparedStatement]
-    if (isArray) {
-      var complex = this.getOidStatementComplexArray
-      if (complex == null) {
-        val sql =
-          if (conn.haveMinimumServerVersion(ServerVersion.v8_3))
-            "SELECT t.typarray, arr.typname " +
-              "  FROM pg_catalog.pg_type t" +
-              "  JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid" +
-              "  JOIN pg_catalog.pg_type arr ON arr.oid = t.typarray" +
-              " WHERE t.typname = ? AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
-              " ORDER BY t.oid DESC LIMIT 1"
-          else
+      val oidStatementComplex: PreparedStatement = if (isArray) {
+        var complex = this.getOidStatementComplexArray
+        if (complex == null) {
+          val sql =
+            if (conn.haveMinimumServerVersion(ServerVersion.v8_3))
+              "SELECT t.typarray, arr.typname " +
+                "  FROM pg_catalog.pg_type t" +
+                "  JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid" +
+                "  JOIN pg_catalog.pg_type arr ON arr.oid = t.typarray" +
+                " WHERE t.typname = ? AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
+                " ORDER BY t.oid DESC LIMIT 1"
+            else
+              "SELECT t.oid, t.typname " +
+                "  FROM pg_catalog.pg_type t" +
+                "  JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid" +
+                " WHERE t.typelem = (SELECT oid FROM pg_catalog.pg_type WHERE typname = ?)" +
+                " AND substring(t.typname, 1, 1) = '_' AND t.typlen = -1" +
+                " AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
+                " ORDER BY t.typelem DESC LIMIT 1"
+          complex = conn.prepareStatement(sql)
+          this.getOidStatementComplexArray = complex
+        }
+        complex.asInstanceOf[PreparedStatement]
+      } else {
+        var complex = this.getOidStatementComplexNonArray
+        if (complex == null) {
+          val sql =
             "SELECT t.oid, t.typname " +
               "  FROM pg_catalog.pg_type t" +
               "  JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid" +
-              " WHERE t.typelem = (SELECT oid FROM pg_catalog.pg_type WHERE typname = ?)" +
-              " AND substring(t.typname, 1, 1) = '_' AND t.typlen = -1" +
-              " AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
-              " ORDER BY t.typelem DESC LIMIT 1"
-        complex = conn.prepareStatement(sql)
-        this.getOidStatementComplexArray = complex
-      }
-      oidStatementComplex = complex.nn
-    } else {
-      var complex = this.getOidStatementComplexNonArray
-      if (complex == null) {
-        val sql =
-          "SELECT t.oid, t.typname " +
-            "  FROM pg_catalog.pg_type t" +
-            "  JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid" +
-            " WHERE t.typname = ? AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
-            " ORDER BY t.oid DESC LIMIT 1"
-        complex = conn.prepareStatement(sql)
-        this.getOidStatementComplexNonArray = complex
-      }
-      oidStatementComplex = complex.nn
-    }
-    // type name requested may be schema specific, of the form "{schema}"."typeName",
-    // or may check across all schemas where a schema is not specified.
-    val fullName =
-      if (isArray) pgTypeName.substring(0, pgTypeName.length() - 2)
-      else pgTypeName
-    var schema: String | Null = null
-    var name: String = ""
-    // simple use case
-    if (dotIndex == -1) {
-      schema = null
-      name = fullName
-    } else {
-      if (fullName.startsWith("\"")) {
-        if (fullName.endsWith("\"")) {
-          val parts = fullName.split("\"\\.\"")
-          schema = if (parts.length == 2) parts(0) + "\"" else null
-          name = if (parts.length == 2) "\"" + parts(1) else parts(0)
-        } else {
-          val lastDotIndex = fullName.lastIndexOf('.')
-          name = fullName.substring(lastDotIndex + 1)
-          schema = fullName.substring(0, lastDotIndex)
+              " WHERE t.typname = ? AND (n.nspname = ? OR ? AND n.nspname = ANY (current_schemas(true)))" +
+              " ORDER BY t.oid DESC LIMIT 1"
+          complex = conn.prepareStatement(sql)
+          this.getOidStatementComplexNonArray = complex
         }
-      } else {
-        schema = fullName.substring(0, dotIndex)
-        name = fullName.substring(dotIndex + 1)
+        complex.asInstanceOf[PreparedStatement]
       }
+      // type name requested may be schema specific, of the form "{schema}"."typeName",
+      // or may check across all schemas where a schema is not specified.
+      val fullName =
+        if (isArray) pgTypeName.substring(0, pgTypeName.length() - 2)
+        else pgTypeName
+      var schema: String | Null = null
+      var name: String = ""
+      // simple use case
+      if (dotIndex == -1) {
+        schema = null
+        name = fullName
+      } else {
+        if (fullName.startsWith("\"")) {
+          if (fullName.endsWith("\"")) {
+            val parts = fullName.split("\"\\.\"")
+            schema = if (parts.length == 2) parts(0) + "\"" else null
+            name = if (parts.length == 2) "\"" + parts(1) else parts(0)
+          } else {
+            val lastDotIndex = fullName.lastIndexOf('.')
+            name = fullName.substring(lastDotIndex + 1)
+            schema = fullName.substring(0, lastDotIndex)
+          }
+        } else {
+          schema = fullName.substring(0, dotIndex)
+          name = fullName.substring(dotIndex + 1)
+        }
+      }
+      if (schema != null && schema.startsWith("\"") && schema.endsWith("\"")) {
+        schema = schema.substring(1, schema.length() - 1)
+      } else if (schema != null) {
+        schema = schema.toLowerCase(Locale.ROOT)
+      }
+      if (name.startsWith("\"") && name.endsWith("\"")) {
+        name = name.substring(1, name.length() - 1)
+      } else {
+        name = name.toLowerCase(Locale.ROOT)
+      }
+      oidStatementComplex.setString(1, name)
+      oidStatementComplex.setString(2, schema)
+      oidStatementComplex.setBoolean(3, schema == null)
+      oidStatementComplex
     }
-    if (
-      schema != null && schema.nn.startsWith("\"") && schema.nn.endsWith("\"")
-    ) {
-      schema = schema.nn.substring(1, schema.nn.length() - 1)
-    } else if (schema != null) {
-      schema = schema.nn.toLowerCase(Locale.ROOT)
-    }
-    if (name.startsWith("\"") && name.endsWith("\"")) {
-      name = name.substring(1, name.length() - 1)
-    } else {
-      name = name.toLowerCase(Locale.ROOT)
-    }
-    oidStatementComplex.setString(1, name)
-    oidStatementComplex.setString(2, schema)
-    oidStatementComplex.setBoolean(3, schema == null)
-    oidStatementComplex
-  }
 
   @throws[SQLException]
-  override def getPGType(pgTypeName: String): Int = {
+  override def getPGType(pgTypeName: String): Int = boundary {
     val ignore = lock.obtain()
     try {
       // there really isn't anything else to return other than UNSPECIFIED here.
-      if (pgTypeName == null) return Oid.UNSPECIFIED
+      if (pgTypeName == null) {
+        break(Oid.UNSPECIFIED)
+      }
 
       val cached = pgNameToOid.get(pgTypeName)
-      if (cached != null) return cached.intValue()
+      if (cached != null) {
+        break(cached.intValue())
+      }
 
       val oidStatement = getOidStatement(pgTypeName)
 
@@ -693,10 +726,10 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       }
 
       var oid: Int = Oid.UNSPECIFIED
-      val rs = oidStatement.getResultSet().nn
+      val rs = castNonNull(oidStatement.getResultSet())
       if (rs.next()) {
         oid = rs.getLong(1).toInt
-        val internalName = rs.getString(2).nn
+        val internalName = castNonNull(rs.getString(2))
         oidToPgName.put(Integer.valueOf(oid), internalName)
         pgNameToOid.put(internalName, Integer.valueOf(oid))
       }
@@ -708,18 +741,19 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getPGType(oid: Int): String | Null = {
+  override def getPGType(oid: Int): String | Null = boundary {
     val ignore = lock.obtain()
     try {
       if (oid == Oid.UNSPECIFIED) {
-        // TODO: it would be great to forbid UNSPECIFIED argument, and make the
-        // return type non-nullable
-        return null
+        // TODO: it would be great to forbid UNSPECIFIED argument, and make the return type non-nullable
+        break(null)
       }
 
       val boxed = Integer.valueOf(oid)
       var pgTypeName: String | Null = oidToPgName.get(boxed)
-      if (pgTypeName != null) return pgTypeName
+      if (pgTypeName != null) {
+        break(pgTypeName)
+      }
 
       val stmt = prepareGetNameStatement()
       stmt.setInt(1, oid)
@@ -736,11 +770,11 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         )
       }
 
-      val rs = stmt.getResultSet().nn
+      val rs = castNonNull(stmt.getResultSet())
       if (rs.next()) {
         val onPath = rs.getBoolean(1)
-        val schema = rs.getString(2).nn
-        val name = rs.getString(3).nn
+        val schema = castNonNull(rs.getString(2), "schema")
+        val name = castNonNull(rs.getString(3), "name")
         if (onPath) {
           pgTypeName = name
           pgNameToOid.put(schema + "." + name, boxed)
@@ -752,15 +786,15 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
           if (
             schema.equals(schema.toLowerCase(Locale.ROOT)) && schema.indexOf(
               '.'
-            ) == -1 &&
-            name
+            ) == -1
+            && name
               .equals(name.toLowerCase(Locale.ROOT)) && name.indexOf('.') == -1
           ) {
             pgNameToOid.put(schema + "." + name, boxed)
           }
         }
-        pgNameToOid.put(pgTypeName.nn, boxed)
-        oidToPgName.put(boxed, pgTypeName.nn)
+        pgNameToOid.put(pgTypeName.asInstanceOf[String], boxed)
+        oidToPgName.put(boxed, pgTypeName.asInstanceOf[String])
       }
       rs.close()
 
@@ -779,18 +813,25 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       s = conn.prepareStatement(sql)
       this.getNameStatement = s
     }
-    s.nn
+    s.asInstanceOf[PreparedStatement]
   }
 
   @throws[SQLException]
-  override def getPGArrayType(elementTypeName: String): Int = {
-    val resolved = getTypeForAlias(elementTypeName)
-    getPGType(resolved + "[]")
+  override def getPGArrayType(elementTypeName: String | Null): Int = {
+    val resolvedElementTypeName = getTypeForAlias(elementTypeName)
+    getPGType(resolvedElementTypeName + "[]")
   }
 
   /** Return the oid of the array's base element if it's an array, if not return
     * the provided oid. This doesn't do any database lookups, so it's only
-    * useful for the originally provided type mappings.
+    * useful for the originally provided type mappings. This is fine for it's
+    * intended uses where we only have intimate knowledge of types that are
+    * already known to the driver.
+    *
+    * @param oid
+    *   input oid
+    * @return
+    *   oid of the array's base element or the provided oid (if not array)
     */
   protected def convertArrayToBaseOid(oid: Int): Int = {
     val ignore = lock.obtain()
@@ -801,14 +842,18 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getArrayDelimiter(oid: Int): Char = {
+  override def getArrayDelimiter(oid: Int): Char = boundary {
     val ignore = lock.obtain()
     try {
-      if (oid == Oid.UNSPECIFIED) return ','
+      if (oid == Oid.UNSPECIFIED) {
+        break(',')
+      }
 
       val boxed = Integer.valueOf(oid)
       val cached = arrayOidToDelimiter.get(boxed)
-      if (cached != null) return cached.charValue()
+      if (cached != null) {
+        break(cached.charValue())
+      }
 
       val stmt = prepareGetArrayDelimiterStatement()
       stmt.setInt(1, oid)
@@ -825,7 +870,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         )
       }
 
-      val rs = stmt.getResultSet().nn
+      val rs = castNonNull(stmt.getResultSet())
       if (!rs.next()) {
         throw new PSQLException(
           GT.tr("No results were returned by the query."),
@@ -833,7 +878,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         )
       }
 
-      val s = rs.getString(1).nn
+      val s = castNonNull(rs.getString(1))
       val delim = Character.valueOf(s.charAt(0))
       arrayOidToDelimiter.put(boxed, delim)
 
@@ -853,18 +898,23 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       s = conn.prepareStatement(sql)
       this.getArrayDelimiterStatement = s
     }
-    s.nn
+    s.asInstanceOf[PreparedStatement]
   }
 
   @throws[SQLException]
-  override def getPGArrayElement(oid: Int): Int = {
+  override def getPGArrayElement(oid: Int): Int = boundary {
     val ignore = lock.obtain()
     try {
-      if (oid == Oid.UNSPECIFIED) return Oid.UNSPECIFIED
+      if (oid == Oid.UNSPECIFIED) {
+        break(Oid.UNSPECIFIED)
+      }
 
       val boxed = Integer.valueOf(oid)
       val cached = pgArrayToPgType.get(boxed)
-      if (cached != null) return cached.intValue()
+
+      if (cached != null) {
+        break(cached.intValue())
+      }
 
       val stmt = prepareGetArrayElementOidStatement()
       stmt.setInt(1, oid)
@@ -881,7 +931,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         )
       }
 
-      val rs = stmt.getResultSet().nn
+      val rs = castNonNull(stmt.getResultSet())
       if (!rs.next()) {
         throw new PSQLException(
           GT.tr("No results were returned by the query."),
@@ -892,7 +942,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       val pgType = Integer.valueOf(rs.getLong(1).toInt)
       val onPath = rs.getBoolean(2)
       val schema = rs.getString(3)
-      val name = rs.getString(4).nn
+      val name = castNonNull(rs.getString(4))
       pgArrayToPgType.put(boxed, pgType)
       pgNameToOid.put(schema + "." + name, pgType)
       val fullName = "\"" + schema + "\".\"" + name + "\""
@@ -921,7 +971,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
       s = conn.prepareStatement(sql)
       this.getArrayElementOidStatement = s
     }
-    s.nn
+    s.asInstanceOf[PreparedStatement]
   }
 
   override def getPGobject(`type`: String): Class[? <: PGobject] | Null = {
@@ -932,7 +982,7 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getJavaClass(oid: Int): String = {
+  override def getJavaClass(oid: Int): String = boundary {
     val ignore = lock.obtain()
     try {
       val pgTypeName = getPGType(oid)
@@ -940,30 +990,38 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
         // Technically speaking, we should not be here
         // null result probably means oid == UNSPECIFIED which has no clear way
         // to map to Java
-        return "java.lang.String"
+        break("java.lang.String")
       }
 
-      var result = pgNameToJavaClass.get(pgTypeName)
-      if (result != null) return result
+      var result: String | Null = pgNameToJavaClass.get(pgTypeName)
+      if (result != null) {
+        break(result)
+      }
 
       if (getSQLType(pgTypeName) == Types.ARRAY) {
         result = "java.sql.Array"
         pgNameToJavaClass.put(pgTypeName, result)
       }
 
-      if (result == null) "java.lang.String" else result
+      if (result == null) "java.lang.String" else result.asInstanceOf[String]
     } finally ignore.close()
   }
 
-  override def getTypeForAlias(alias: String): String | Null = {
-    if (alias == null) return null
-    var t = TYPE_ALIASES.get(alias)
-    if (t != null) return t
-    t = TYPE_ALIASES.get(alias.toLowerCase(Locale.ROOT))
-    if (t == null) t = alias
+  override def getTypeForAlias(alias: String | Null): String | Null = boundary {
+    if (alias == null) {
+      break(null)
+    }
+    var `type`: String | Null = TYPE_ALIASES.get(alias)
+    if (`type` != null) {
+      break(`type`)
+    }
+    `type` = TYPE_ALIASES.get(alias.toLowerCase(Locale.ROOT))
+    if (`type` == null) {
+      `type` = alias
+    }
     // populate for future use
-    TYPE_ALIASES.put(alias, t)
-    t
+    TYPE_ALIASES.put(alias, `type`.asInstanceOf[String])
+    `type`
   }
 
   override def getPrecision(oid: Int, typmod: Int): Int = {
@@ -1123,6 +1181,13 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
 
   /** Returns true if particular sqlType requires quoting. This method is used
     * internally by the driver, so it might disappear without notice.
+    *
+    * @param sqlType
+    *   sql type as in java.sql.Types
+    * @return
+    *   true if the type requires quoting
+    * @throws SQLException
+    *   if something goes wrong
     */
   @throws[SQLException]
   override def requiresQuotingSqlType(sqlType: Int): Boolean = {

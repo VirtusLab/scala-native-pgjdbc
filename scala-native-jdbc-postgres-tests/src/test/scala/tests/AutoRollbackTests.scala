@@ -65,7 +65,7 @@ class AutoRollbackTests extends munit.FunSuite:
   private val allParams: List[Params] =
     val result = scala.collection.mutable.ListBuffer[Params]()
     for
-      autoSave <- AutoSave.values()
+      autoSave <- AutoSave.values
       cleanSavePoint <- CleanSavePoint.values
       autoCommit <- AutoCommit.values
       failMode <- FailMode.values

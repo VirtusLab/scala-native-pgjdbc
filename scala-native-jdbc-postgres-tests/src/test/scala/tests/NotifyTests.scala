@@ -13,13 +13,13 @@ import org.postgresql.core.ServerVersion
 class NotifyTests extends BaseTest:
   override val munitTimeout = scala.concurrent.duration.Duration(60, "s")
 
-  conn.test("testNoNotifications".ignore) { c =>
+  conn.test("testNoNotifications") { c =>
     val notifications = c.unwrap(classOf[PGConnection]).getNotifications()
     assertNotNull(notifications)
     assertEquals(notifications.length, 0)
   }
 
-  conn.test("testNotify".ignore) { c =>
+  conn.test("testNotify") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
     stmt.executeUpdate("NOTIFY mynotification")
@@ -33,7 +33,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("notifyArgument".ignore) { c =>
+  conn.test("notifyArgument") { c =>
     assume(TestUtil.haveMinimumServerVersion(c, ServerVersion.v9_0))
 
     val stmt = c.createStatement()
@@ -49,7 +49,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotify".ignore) { c =>
+  conn.test("asyncNotify") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -79,7 +79,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithTimeout".ignore) { c =>
+  conn.test("asyncNotifyWithTimeout") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -98,7 +98,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithTimeoutAndMessagesAvailableWhenStartingListening".ignore) { c =>
+  conn.test("asyncNotifyWithTimeoutAndMessagesAvailableWhenStartingListening") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -115,7 +115,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithEndlessTimeoutAndMessagesAvailableWhenStartingListening".ignore) { c =>
+  conn.test("asyncNotifyWithEndlessTimeoutAndMessagesAvailableWhenStartingListening") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -131,7 +131,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithTimeoutAndMessagesSendAfter".ignore) { c =>
+  conn.test("asyncNotifyWithTimeoutAndMessagesSendAfter") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -153,7 +153,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithEndlessTimeoutAndMessagesSendAfter".ignore) { c =>
+  conn.test("asyncNotifyWithEndlessTimeoutAndMessagesSendAfter") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 
@@ -175,7 +175,7 @@ class NotifyTests extends BaseTest:
     stmt.close()
   }
 
-  conn.test("asyncNotifyWithTimeoutAndSocketThatBecomesClosed".ignore) { c =>
+  conn.test("asyncNotifyWithTimeoutAndSocketThatBecomesClosed") { c =>
     val stmt = c.createStatement()
     stmt.executeUpdate("LISTEN mynotification")
 

@@ -587,7 +587,7 @@ class UpdateableResultTests extends BaseTest:
   updConn.test("simpleAndUpdateableSameQuery".ignore) { con =>
     val unwrap = con.unwrap(classOf[PGConnection])
     assume(unwrap != null, "con.unwrap(PGConnection.class) should not be null")
-    val prepareThreshold = unwrap.getPrepareThreshold
+    val prepareThreshold = unwrap.getPrepareThreshold()
     val sql = "select * from second where id1=?"
     for i <- 0 to prepareThreshold do
       var ps: PreparedStatement = null

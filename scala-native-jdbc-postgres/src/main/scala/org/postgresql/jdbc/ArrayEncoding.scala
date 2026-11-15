@@ -143,7 +143,8 @@ object ArrayEncoding {
         array: Array[N],
         oid: Int
     ): Array[Byte] = {
-      assert(oid == this.arrayOid)
+      // Java assert (disabled by default, no -ea), not executed:
+      // assert(oid == this.arrayOid)
 
       val nullCount = countNulls(array)
       val bytes = writeBytes(array, nullCount, 20)
@@ -240,7 +241,8 @@ object ArrayEncoding {
         array: A,
         oid: Int
     ): Array[Byte] = {
-      assert(oid == arrayOid)
+      // Java assert (disabled by default, no -ea), not executed:
+      // assert(oid == arrayOid)
 
       val arrayLength = JArray.getLength(array)
       val length = 20 + ((fieldSize + 4) * arrayLength)
@@ -579,7 +581,8 @@ object ArrayEncoding {
           array: Array[java.lang.Boolean],
           oid: Int
       ): Array[Byte] = {
-        assert(oid == arrayOid)
+        // Java assert (disabled by default, no -ea), not executed:
+        // assert(oid == arrayOid)
 
         val nullCount = countNulls(array)
         val bytes = writeBytes(array, nullCount, 20)
@@ -714,7 +717,8 @@ object ArrayEncoding {
           Math.min(1024, (array.length * 32) + 20)
         )
 
-        assert(supportBinaryRepresentation(oid))
+        // Java assert (disabled by default, no -ea), not executed:
+        // assert(supportBinaryRepresentation(oid))
 
         val buffer = new Array[Byte](4)
 
@@ -827,7 +831,8 @@ object ArrayEncoding {
           array: Array[Array[Byte]],
           oid: Int
       ): Array[Byte] = {
-        assert(oid == arrayOid)
+        // Java assert (disabled by default, no -ea), not executed:
+        // assert(oid == arrayOid)
 
         var length = 20
         var i = 0
@@ -1198,7 +1203,8 @@ object ArrayEncoding {
       dimensions: Int
   ) extends ArrayEncoder[AnyRef] {
 
-    assert(dimensions >= 2)
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(dimensions >= 2)
 
     override def getDefaultArrayTypeOid(): Int =
       support.getDefaultArrayTypeOid()

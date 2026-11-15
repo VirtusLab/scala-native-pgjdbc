@@ -62,7 +62,7 @@ abstract class CopyOperationImpl extends CopyOperation {
   /** Consume received copy data.
     */
   @throws[PSQLException]
-  protected def handleCopydata(data: Array[Byte]): Unit
+  protected[v3] def handleCopydata(data: Array[Byte]): Unit
 
   override def getHandledRowCount(): Long = handledRowCount
 }

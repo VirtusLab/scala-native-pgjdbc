@@ -5,21 +5,29 @@
 
 package org.postgresql.jdbc
 
-enum EscapeSyntaxCallMode(private val v: String) {
+import scala.util.boundary
+import scala.util.boundary.break
+
+/** Specifies whether a SELECT/CALL statement is used for the underlying SQL for JDBC escape call syntax: 'select' means to
+  * always use SELECT, 'callIfNoReturn' means to use CALL if there is no return parameter (otherwise use SELECT), and 'call' means
+  * to always use CALL.
+  *
+  * @see org.postgresql.PGProperty#ESCAPE_SYNTAX_CALL_MODE
+  */
+enum EscapeSyntaxCallMode(private val _value: String) extends java.lang.Enum[EscapeSyntaxCallMode] {
   case SELECT extends EscapeSyntaxCallMode("select")
   case CALL_IF_NO_RETURN extends EscapeSyntaxCallMode("callIfNoReturn")
   case CALL extends EscapeSyntaxCallMode("call")
 
-  def value(): String = v
+  def value(): String = _value
 }
 
 object EscapeSyntaxCallMode {
-  def of(mode: String): EscapeSyntaxCallMode = {
-    val all = EscapeSyntaxCallMode.values
-    var i = 0
-    while (i < all.length) {
-      if (all(i).v == mode) return all(i)
-      i += 1
+  def of(mode: String): EscapeSyntaxCallMode = boundary {
+    for (escapeSyntaxCallMode <- values) {
+      if (escapeSyntaxCallMode._value.equals(mode)) {
+        break(escapeSyntaxCallMode)
+      }
     }
     SELECT
   }

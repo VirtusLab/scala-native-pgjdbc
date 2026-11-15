@@ -9,6 +9,21 @@ import org.postgresql.jdbc.FieldMetadata
 
 import java.util.Locale
 
+/** Construct a field based on the information fed to it.
+  * @param columnLabel
+  *   the column label of the field
+  * @param oid
+  *   the OID of the field
+  * @param length
+  *   the length of the field
+  * @param mod
+  *   modifier
+  * @param tableOid
+  *   the OID of the columns' table
+  * @param positionInTable
+  *   the position of column in the table (first column is 1, second column is
+  *   2, etc...)
+  */
 class Field(
     private var columnLabel: String, // Column label
     private val oid: Int, // OID of the type

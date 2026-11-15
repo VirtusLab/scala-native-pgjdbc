@@ -7,6 +7,7 @@
 package org.postgresql.core.v3
 
 import org.postgresql.core.{Oid, PGStream, ParameterList, Utils}
+import org.postgresql.geometric.{PGbox, PGpoint}
 import org.postgresql.jdbc.UUIDArrayAssistant
 import org.postgresql.util.{
   ByteConverter,
@@ -24,18 +25,25 @@ import java.sql.SQLException
 import java.util.Arrays
 
 /** Parameter list for a single-statement V3 query.
+  *
+  * @author
+  *   Oliver Jowett (oliver@opencloud.com)
   */
-class SimpleParameterList(
+private[v3] class SimpleParameterList private[v3] (
     paramCount: Int,
-    private val transferModeRegistry: TypeTransferModeRegistry | Null
+    transferModeRegistry0: TypeTransferModeRegistry | Null
 ) extends V3ParameterList {
+  import SimpleParameterList.*
 
   private val paramValues: Array[AnyRef | Null] =
     new Array[AnyRef | Null](paramCount)
   private val paramTypes: Array[Int] = new Array[Int](paramCount)
+  private val flags: Array[Byte] = new Array[Byte](paramCount)
   private val encoded: Array[Array[Byte] | Null] =
     new Array[Array[Byte] | Null](paramCount)
-  private val flags: Array[Byte] = new Array[Byte](paramCount)
+  private val transferModeRegistry: TypeTransferModeRegistry | Null =
+    transferModeRegistry0
+
   private var pos: Int = 0
 
   @throws[SQLException]
@@ -44,43 +52,48 @@ class SimpleParameterList(
       throw new PSQLException(
         GT.tr(
           "The column index is out of range: {0}, number of columns: {1}.",
-          index.asInstanceOf[AnyRef],
-          paramValues.length.asInstanceOf[AnyRef]
+          Integer.valueOf(index),
+          Integer.valueOf(paramValues.length)
         ),
         PSQLState.INVALID_PARAMETER_VALUE
       )
     }
-    flags(index - 1) = (flags(index - 1) | SimpleParameterList.OUT).toByte
+
+    flags(index - 1) = (flags(index - 1) | OUT).toByte
   }
 
   @throws[SQLException]
-  private def bind(index: Int, value: AnyRef, oid: Int, binary: Byte): Unit = {
-    if (index < 1 || index > paramValues.length) {
+  private def bind(index0: Int, value: AnyRef, oid: Int, binary: Byte): Unit = {
+    if (index0 < 1 || index0 > paramValues.length) {
       throw new PSQLException(
         GT.tr(
           "The column index is out of range: {0}, number of columns: {1}.",
-          index.asInstanceOf[AnyRef],
-          paramValues.length.asInstanceOf[AnyRef]
+          Integer.valueOf(index0),
+          Integer.valueOf(paramValues.length)
         ),
         PSQLState.INVALID_PARAMETER_VALUE
       )
     }
 
-    val idx = index - 1
-    encoded(idx) = null
-    paramValues(idx) = value
-    flags(idx) = (direction(idx) | SimpleParameterList.IN | binary).toByte
+    val index = index0 - 1
 
+    encoded(index) = null
+    paramValues(index) = value
+    flags(index) = (direction(index) | IN | binary).toByte
+
+    // If we are setting something to an UNSPECIFIED NULL, don't overwrite
+    // our existing type for it. We don't need the correct type info to
+    // send this value, and we don't want to overwrite and require a
+    // reparse.
     if (
-      oid == Oid.UNSPECIFIED && paramTypes(
-        idx
-      ) != Oid.UNSPECIFIED && (value eq SimpleParameterList.NULL_OBJECT)
+      oid == Oid.UNSPECIFIED && paramTypes(index) != Oid.UNSPECIFIED &&
+      (value eq NULL_OBJECT)
     ) {
-      return
+      ()
+    } else {
+      paramTypes(index) = oid
+      pos = index + 1
     }
-
-    paramTypes(idx) = oid
-    pos = idx + 1
   }
 
   override def getParameterCount(): Int = paramValues.length
@@ -89,11 +102,15 @@ class SimpleParameterList(
     var count = 0
     var i = 0
     while (i < paramTypes.length) {
-      if ((direction(i) & SimpleParameterList.OUT) == SimpleParameterList.OUT)
+      if ((direction(i) & OUT) == OUT) {
         count += 1
+      }
       i += 1
     }
-    if (count == 0) count = 1
+    // Every function has at least one output.
+    if (count == 0) {
+      count = 1
+    }
     count
   }
 
@@ -101,7 +118,9 @@ class SimpleParameterList(
     var count = 0
     var i = 0
     while (i < paramTypes.length) {
-      if (direction(i) != SimpleParameterList.OUT) count += 1
+      if (direction(i) != OUT) {
+        count += 1
+      }
       i += 1
     }
     count
@@ -111,24 +130,27 @@ class SimpleParameterList(
   override def setIntParameter(index: Int, value: Int): Unit = {
     val data = new Array[Byte](4)
     ByteConverter.int4(data, 0, value)
-    bind(index, data, Oid.INT4, SimpleParameterList.BINARY)
+    bind(index, data, Oid.INT4, BINARY)
   }
 
   @throws[SQLException]
-  override def setLiteralParameter(index: Int, value: String, oid: Int): Unit =
-    bind(index, value, oid, SimpleParameterList.TEXT)
+  override def setLiteralParameter(index: Int, value: String, oid: Int): Unit = {
+    bind(index, value, oid, TEXT)
+  }
 
   @throws[SQLException]
-  override def setStringParameter(index: Int, value: String, oid: Int): Unit =
-    bind(index, value, oid, SimpleParameterList.TEXT)
+  override def setStringParameter(index: Int, value: String, oid: Int): Unit = {
+    bind(index, value, oid, TEXT)
+  }
 
   @throws[SQLException]
   override def setBinaryParameter(
       index: Int,
       value: Array[Byte],
       oid: Int
-  ): Unit =
-    bind(index, value, oid, SimpleParameterList.BINARY)
+  ): Unit = {
+    bind(index, value, oid, BINARY)
+  }
 
   @throws[SQLException]
   override def setBytea(
@@ -136,141 +158,170 @@ class SimpleParameterList(
       data: Array[Byte],
       offset: Int,
       length: Int
-  ): Unit =
-    bind(
-      index,
-      new StreamWrapper(data, offset, length),
-      Oid.BYTEA,
-      SimpleParameterList.BINARY
-    )
+  ): Unit = {
+    bind(index, new StreamWrapper(data, offset, length), Oid.BYTEA, BINARY)
+  }
 
   @throws[SQLException]
-  override def setBytea(index: Int, stream: InputStream, length: Int): Unit =
-    bind(
-      index,
-      new StreamWrapper(stream, length),
-      Oid.BYTEA,
-      SimpleParameterList.BINARY
-    )
+  override def setBytea(index: Int, stream: InputStream, length: Int): Unit = {
+    bind(index, new StreamWrapper(stream, length), Oid.BYTEA, BINARY)
+  }
 
   @throws[SQLException]
-  override def setBytea(index: Int, stream: InputStream): Unit =
-    bind(
-      index,
-      new StreamWrapper(stream),
-      Oid.BYTEA,
-      SimpleParameterList.BINARY
-    )
+  override def setBytea(index: Int, stream: InputStream): Unit = {
+    bind(index, new StreamWrapper(stream), Oid.BYTEA, BINARY)
+  }
 
   @throws[SQLException]
-  override def setBytea(index: Int, writer: ByteStreamWriter): Unit =
-    bind(index, writer, Oid.BYTEA, SimpleParameterList.BINARY)
+  override def setBytea(index: Int, writer: ByteStreamWriter): Unit = {
+    bind(index, writer, Oid.BYTEA, BINARY)
+  }
 
   @throws[SQLException]
-  override def setText(index: Int, stream: InputStream): Unit =
-    bind(index, new StreamWrapper(stream), Oid.TEXT, SimpleParameterList.TEXT)
+  override def setText(index: Int, stream: InputStream): Unit = {
+    bind(index, new StreamWrapper(stream), Oid.TEXT, TEXT)
+  }
 
   @throws[SQLException]
   override def setNull(index: Int, oid: Int): Unit = {
-    var binaryTransfer: Byte = SimpleParameterList.TEXT
+
+    var binaryTransfer: Byte = TEXT
+
     if (
       transferModeRegistry != null && transferModeRegistry.nn
         .useBinaryForReceive(oid)
     ) {
-      binaryTransfer = SimpleParameterList.BINARY
+      binaryTransfer = BINARY
     }
-    bind(index, SimpleParameterList.NULL_OBJECT, oid, binaryTransfer)
+    bind(index, NULL_OBJECT, oid, binaryTransfer)
   }
 
-  override def toString(
-      index: Int,
-      standardConformingStrings: Boolean
-  ): String =
+  override def toString(index: Int, standardConformingStrings: Boolean): String =
     toString(index, SqlSerializationContext.of(standardConformingStrings, true))
 
-  override def toString(
-      index: Int,
-      context: SqlSerializationContext
-  ): String = {
-    val idx = index - 1
-    val paramValue = paramValues(idx)
-    if (paramValue == null) return "?"
-    if (paramValue eq SimpleParameterList.NULL_OBJECT) return "(NULL)"
-
-    var textValue: String = null
-    var typeName: String | Null = null
-
-    if (paramTypes(idx) == Oid.BYTEA) {
+  override def toString(index0: Int, context: SqlSerializationContext): String = {
+    val index = index0 - 1
+    val paramValue = paramValues(index)
+    if (paramValue == null) {
+      "?"
+    } else if (paramValue eq NULL_OBJECT) {
+      "(NULL)"
+    } else if (paramTypes(index) == Oid.BYTEA) {
       try {
-        return PGbytea.toPGLiteral(paramValue.nn.asInstanceOf[AnyRef], context)
+        PGbytea.toPGLiteral(paramValue.nn, context)
       } catch {
         case e: Throwable =>
-          val cause =
-            if (e.isInstanceOf[IOException]) e
-            else new IOException("Error writing bytes to stream", e)
-          throw new PSQLException(
-            GT.tr(
-              "Unable to convert bytea parameter at position {0} to literal",
-              idx.asInstanceOf[AnyRef]
-            ),
-            PSQLState.INVALID_PARAMETER_VALUE,
-            cause
-          ).asInstanceOf[RuntimeException]
-      }
-    }
-
-    if (
-      (flags(idx) & SimpleParameterList.BINARY) == SimpleParameterList.BINARY
-    ) {
-      val bytes = paramValue.asInstanceOf[Array[Byte]]
-      paramTypes(idx) match {
-        case Oid.INT2 =>
-          textValue = java.lang.Short.toString(ByteConverter.int2(bytes, 0))
-          typeName = "int2"
-        case Oid.INT4 =>
-          textValue = Integer.toString(ByteConverter.int4(bytes, 0))
-          typeName = "int4"
-        case Oid.INT8 =>
-          textValue = java.lang.Long.toString(ByteConverter.int8(bytes, 0))
-          typeName = "int8"
-        case Oid.FLOAT4 =>
-          val f = ByteConverter.float4(bytes, 0)
-          if (java.lang.Float.isNaN(f)) return "('NaN'::real)"
-          textValue = java.lang.Float.toString(f)
-          typeName = "real"
-        case Oid.FLOAT8 =>
-          val d = ByteConverter.float8(bytes, 0)
-          if (java.lang.Double.isNaN(d)) return "('NaN'::double precision)"
-          textValue = java.lang.Double.toString(d)
-          typeName = "double precision"
-        case Oid.NUMERIC =>
-          val n = ByteConverter.numeric(bytes)
-          if (n.isInstanceOf[java.lang.Double]) {
-            assert(n.asInstanceOf[java.lang.Double].isNaN())
-            return "('NaN'::numeric)"
+          var cause: Throwable = e
+          if (!cause.isInstanceOf[IOException]) {
+            // This is for compatibilty with the similar handling in QueryExecutorImpl
+            cause = new IOException("Error writing bytes to stream", e)
           }
-          textValue = n.toString()
-          typeName = "numeric"
+          throw sneakyThrow(
+            new PSQLException(
+              GT.tr(
+                "Unable to convert bytea parameter at position {0} to literal",
+                Integer.valueOf(index)
+              ),
+              PSQLState.INVALID_PARAMETER_VALUE,
+              cause
+            )
+          )
+      }
+    } else {
+      binaryOrTextLiteral(index, paramValue.nn, context)
+    }
+  }
+
+  /** Remainder of pgjdbc's `toString(int, SqlSerializationContext)` after the
+    * null and bytea checks: both switch statements over the parameter type.
+    * Returns either the early-return literal of a branch or the
+    * `quoteAndCast` result.
+    */
+  private def binaryOrTextLiteral(
+      index: Int,
+      paramValue: AnyRef,
+      context: SqlSerializationContext
+  ): String = {
+    var textValue: String | Null = null
+    var tpe: String | Null = null
+    var early: String | Null = null
+    if ((flags(index) & BINARY) == BINARY) {
+      // handle some of the numeric types
+      paramTypes(index) match {
+        case Oid.INT2 =>
+          val s: Short =
+            ByteConverter.int2(paramValue.asInstanceOf[Array[Byte]], 0)
+          textValue = java.lang.Short.toString(s)
+          tpe = "int2"
+
+        case Oid.INT4 =>
+          val i: Int =
+            ByteConverter.int4(paramValue.asInstanceOf[Array[Byte]], 0)
+          textValue = Integer.toString(i)
+          tpe = "int4"
+
+        case Oid.INT8 =>
+          val l: Long =
+            ByteConverter.int8(paramValue.asInstanceOf[Array[Byte]], 0)
+          textValue = java.lang.Long.toString(l)
+          tpe = "int8"
+
+        case Oid.FLOAT4 =>
+          val f: Float =
+            ByteConverter.float4(paramValue.asInstanceOf[Array[Byte]], 0)
+          if (java.lang.Float.isNaN(f)) {
+            early = "('NaN'::real)"
+          } else {
+            textValue = java.lang.Float.toString(f)
+            tpe = "real"
+          }
+
+        case Oid.FLOAT8 =>
+          val d: Double =
+            ByteConverter.float8(paramValue.asInstanceOf[Array[Byte]], 0)
+          if (java.lang.Double.isNaN(d)) {
+            early = "('NaN'::double precision)"
+          } else {
+            textValue = java.lang.Double.toString(d)
+            tpe = "double precision"
+          }
+
+        case Oid.NUMERIC =>
+          val n: Number =
+            ByteConverter.numeric(paramValue.asInstanceOf[Array[Byte]])
+          if (n.isInstanceOf[java.lang.Double]) {
+            // Java assert (disabled by default, no -ea), not executed:
+            // assert(n.asInstanceOf[java.lang.Double].isNaN())
+            early = "('NaN'::numeric)"
+          } else {
+            textValue = n.toString()
+            tpe = "numeric"
+          }
+
         case Oid.UUID =>
-          textValue =
-            new UUIDArrayAssistant().buildElement(bytes, 0, 16).toString()
-          typeName = "uuid"
+          textValue = new UUIDArrayAssistant()
+            .buildElement(paramValue.asInstanceOf[Array[Byte]], 0, 16)
+            .toString()
+          tpe = "uuid"
+
         case Oid.POINT =>
-          val p = new org.postgresql.geometric.PGpoint()
-          p.setByteValue(bytes, 0)
-          textValue = p.getValue()
-          typeName = "point"
+          val pgPoint = new PGpoint()
+          pgPoint.setByteValue(paramValue.asInstanceOf[Array[Byte]], 0)
+          textValue = pgPoint.toString()
+          tpe = "point"
+
         case Oid.BOX =>
-          val b = new org.postgresql.geometric.PGbox()
-          b.setByteValue(bytes, 0)
-          textValue = b.getValue()
-          typeName = "box"
+          val pgBox = new PGbox()
+          pgBox.setByteValue(paramValue.asInstanceOf[Array[Byte]], 0)
+          textValue = pgBox.toString()
+          tpe = "box"
+
         case _ =>
-          return "?"
+          early = "?"
       }
     } else {
       textValue = paramValue.toString()
-      typeName = paramTypes(idx) match {
+      tpe = paramTypes(index) match {
         case Oid.INT2        => "int2"
         case Oid.INT4        => "int4"
         case Oid.INT8        => "int8"
@@ -290,22 +341,26 @@ class SimpleParameterList(
         case _               => null
       }
     }
-    SimpleParameterList.quoteAndCast(
-      textValue,
-      typeName,
-      context.getStandardConformingStrings()
-    )
+    if (early != null) {
+      early.nn
+    } else {
+      quoteAndCast(
+        textValue.asInstanceOf[String],
+        tpe,
+        context.getStandardConformingStrings()
+      )
+    }
   }
 
   @throws[SQLException]
   override def checkAllParametersSet(): Unit = {
     var i = 0
     while (i < paramTypes.length) {
-      if (direction(i) != SimpleParameterList.OUT && paramValues(i) == null) {
+      if (direction(i) != OUT && paramValues(i) == null) {
         throw new PSQLException(
           GT.tr(
             "No value specified for parameter {0}.",
-            (i + 1).asInstanceOf[AnyRef]
+            Integer.valueOf(i + 1)
           ),
           PSQLState.INVALID_PARAMETER_VALUE
         )
@@ -317,9 +372,9 @@ class SimpleParameterList(
   override def convertFunctionOutParameters(): Unit = {
     var i = 0
     while (i < paramTypes.length) {
-      if (direction(i) == SimpleParameterList.OUT) {
+      if (direction(i) == OUT) {
         paramTypes(i) = Oid.VOID
-        paramValues(i) = SimpleParameterList.NULL_OBJECT
+        paramValues(i) = NULL_OBJECT
       }
       i += 1
     }
@@ -327,89 +382,116 @@ class SimpleParameterList(
 
   override def getTypeOIDs(): Array[Int] = paramTypes
 
-  def getTypeOID(index: Int): Int = paramTypes(index - 1)
+  //
+  // Package-private V3 accessors
+  //
 
-  def hasUnresolvedTypes(): Boolean = {
-    for (paramType <- paramTypes) {
-      if (paramType == Oid.UNSPECIFIED) return true
-    }
-    false
-  }
+  private[v3] def getTypeOID(index: Int): Int = paramTypes(index - 1)
 
-  def setResolvedType(index: Int, oid: Int): Unit = {
+  private[v3] def hasUnresolvedTypes(): Boolean =
+    paramTypes.exists(paramType => paramType == Oid.UNSPECIFIED)
+
+  private[v3] def setResolvedType(index: Int, oid: Int): Unit = {
+    // only allow overwriting an unknown value or VOID value
     if (
-      paramTypes(index - 1) == Oid.UNSPECIFIED || paramTypes(
-        index - 1
-      ) == Oid.VOID
+      paramTypes(index - 1) == Oid.UNSPECIFIED ||
+      paramTypes(index - 1) == Oid.VOID
     ) {
       paramTypes(index - 1) = oid
     } else if (paramTypes(index - 1) != oid) {
       throw new IllegalArgumentException(
-        "Can't change resolved type for param: " + index + " from " + paramTypes(
-          index - 1
-        ) + " to " + oid
+        "Can't change resolved type for param: " + index + " from "
+          + paramTypes(index - 1) + " to " + oid
       )
     }
   }
 
-  def isNull(index: Int): Boolean =
-    paramValues(index - 1) eq SimpleParameterList.NULL_OBJECT
+  private[v3] def isNull(index: Int): Boolean =
+    paramValues(index - 1) eq NULL_OBJECT
 
-  def isBinary(index: Int): Boolean =
-    (flags(index - 1) & SimpleParameterList.BINARY) != 0
+  private[v3] def isBinary(index: Int): Boolean =
+    (flags(index - 1) & BINARY) != 0
 
   private def direction(index: Int): Byte =
-    (flags(index) & SimpleParameterList.INOUT).toByte
+    (flags(index) & INOUT).toByte
 
-  def getV3Length(index: Int): Int = {
-    val idx = index - 1
-    val value = paramValues(idx)
-    if (value == null || (value eq SimpleParameterList.NULL_OBJECT)) {
+  private[v3] def getV3Length(index0: Int): Int = {
+    val index = index0 - 1
+
+    // Null?
+    val value = paramValues(index)
+    if (value == null || (value eq NULL_OBJECT)) {
       throw new IllegalArgumentException(
         "can't getV3Length() on a null parameter"
       )
     }
 
-    value match {
-      case bytes: Array[Byte @unchecked] => bytes.length
-      case sw: StreamWrapper             => sw.getLength()
-      case bsw: ByteStreamWriter         => bsw.getLength()
-      case _                             =>
-        var enc = this.encoded(idx)
-        if (enc == null) {
-          enc = value.toString().getBytes(StandardCharsets.UTF_8)
-          this.encoded(idx) = enc
+    value.nn match {
+      // Directly encoded?
+      case bytes: Array[Byte] @unchecked => bytes.length
+      // Binary-format bytea?
+      case sw: StreamWrapper => sw.getLength()
+      // Binary-format bytea?
+      case bsw: ByteStreamWriter => bsw.getLength()
+      case other                 =>
+        // Already encoded?
+        var encoded = this.encoded(index)
+        if (encoded == null) {
+          // Encode value and compute actual length using UTF-8.
+          encoded = other.toString().getBytes(StandardCharsets.UTF_8)
+          this.encoded(index) = encoded
         }
-        enc.nn.length
+        encoded.nn.length
     }
   }
 
   @throws[IOException]
-  def writeV3Value(index: Int, pgStream: PGStream): Unit = {
-    val idx = index - 1
-    val paramValue = paramValues(idx)
-    if (paramValue == null || (paramValue eq SimpleParameterList.NULL_OBJECT)) {
+  private[v3] def writeV3Value(index0: Int, pgStream: PGStream): Unit = {
+    val index = index0 - 1
+
+    // Null?
+    val paramValue = paramValues(index)
+    if (paramValue == null || (paramValue eq NULL_OBJECT)) {
       throw new IllegalArgumentException(
         "can't writeV3Value() on a null parameter"
       )
     }
 
-    paramValue match {
-      case bytes: Array[Byte @unchecked] =>
+    paramValue.nn match {
+      // Directly encoded?
+      case bytes: Array[Byte] @unchecked =>
         pgStream.send(bytes)
-      case sw: StreamWrapper =>
+
+      // Binary-format bytea?
+      case streamWrapper: StreamWrapper =>
+        // try-with-resources
+        var primary: Throwable | Null = null
         try {
-          SimpleParameterList.streamBytea(pgStream, sw)
+          streamBytea(pgStream, streamWrapper)
+        } catch {
+          case t: Throwable =>
+            primary = t
+            throw t
         } finally {
-          sw.close()
+          if (primary != null) {
+            try streamWrapper.close()
+            catch { case s: Throwable => primary.nn.addSuppressed(s) }
+          } else {
+            streamWrapper.close()
+          }
         }
+
+      // Streamed bytea?
       case bsw: ByteStreamWriter =>
-        SimpleParameterList.streamByteWriter(pgStream, bsw)
-      case _ =>
-        if (encoded(idx) == null) {
-          encoded(idx) = paramValue.toString().getBytes(StandardCharsets.UTF_8)
+        streamBytea(pgStream, bsw)
+
+      // Encoded string.
+      case other =>
+        if (encoded(index) == null) {
+          encoded(index) =
+            other.asInstanceOf[String].getBytes(StandardCharsets.UTF_8)
         }
-        pgStream.send(encoded(idx).nn)
+        pgStream.send(encoded(index).nn)
     }
   }
 
@@ -445,24 +527,20 @@ class SimpleParameterList(
   override def appendAll(list: ParameterList): Unit = {
     list match {
       case spl: SimpleParameterList =>
+        /* only v3.SimpleParameterList is compatible with this type
+        we need to create copies of our parameters, otherwise the values can be changed */
         val inParamCount = spl.getInParameterCount()
         if ((pos + inParamCount) > paramValues.length) {
           throw new PSQLException(
             GT.tr(
               "Added parameters index out of range: {0}, number of columns: {1}.",
-              (pos + inParamCount).asInstanceOf[AnyRef],
-              paramValues.length.asInstanceOf[AnyRef]
+              Integer.valueOf(pos + inParamCount),
+              Integer.valueOf(paramValues.length)
             ),
             PSQLState.INVALID_PARAMETER_VALUE
           )
         }
-        System.arraycopy(
-          spl.getValues(),
-          0,
-          this.paramValues,
-          pos,
-          inParamCount
-        )
+        System.arraycopy(spl.getValues(), 0, this.paramValues, pos, inParamCount)
         System.arraycopy(
           spl.getParamTypes(),
           0,
@@ -473,12 +551,16 @@ class SimpleParameterList(
         System.arraycopy(spl.getFlags(), 0, this.flags, pos, inParamCount)
         System.arraycopy(spl.getEncoding(), 0, this.encoded, pos, inParamCount)
         pos += inParamCount
-      case _ => // only SimpleParameterList is compatible
+      case _ =>
     }
   }
 
+  /** Useful implementation of toString.
+    * @return
+    *   String representation of the list values
+    */
   override def toString(): String = {
-    val ts = new StringBuilder("<[")
+    val ts = new java.lang.StringBuilder("<[")
     if (paramValues.length > 0) {
       ts.append(toString(1, true))
       var c = 2
@@ -492,53 +574,106 @@ class SimpleParameterList(
   }
 }
 
-object SimpleParameterList {
-  private[v3] val IN: Byte = 1
-  private[v3] val OUT: Byte = 2
-  private[v3] val INOUT: Byte = (IN | OUT).toByte
+private[v3] object SimpleParameterList {
+  private val IN: Byte = 1
+  private val OUT: Byte = 2
+  private val INOUT: Byte = (IN | OUT).toByte
 
-  private[v3] val TEXT: Byte = 0
-  private[v3] val BINARY: Byte = 4
+  private val TEXT: Byte = 0
+  private val BINARY: Byte = 4
 
+  /** Marker object representing NULL; this distinguishes "parameter never set"
+    * from "parameter set to null".
+    */
   private val NULL_OBJECT: AnyRef = new AnyRef()
 
+  /** Escapes a given text value as a literal, wraps it in single quotes, casts
+    * it to the to the given data type, and finally wraps the whole thing in
+    * parentheses.
+    *
+    * For example, "123" and "int4" becomes "('123'::int)"
+    *
+    * The additional parentheses is added to ensure that the surrounding text of
+    * where the parameter value is entered does modify the interpretation of
+    * the value.
+    *
+    * For example if our input SQL is: `SELECT ?b`
+    *
+    * Using a parameter value of '{}' and type of json we'd get:
+    *
+    * {{{
+    * test=# SELECT ('{}'::json)b;
+    *  b
+    * ----
+    *  {}
+    * }}}
+    *
+    * But without the parentheses the result changes:
+    *
+    * {{{
+    * test=# SELECT '{}'::jsonb;
+    * jsonb
+    * -------
+    * {}
+    * }}}
+    */
   private def quoteAndCast(
       text: String,
-      typeName: String | Null,
+      tpe: String | Null,
       standardConformingStrings: Boolean
   ): String = {
-    val sb = new StringBuilder((text.length() + 10) / 10 * 11)
+    val sb = new StringBuilder(
+      (text.length() + 10) / 10 * 11
+    ) // Add 10% for escaping.
     sb.append("('")
     try {
       Utils.escapeLiteral(sb, text, standardConformingStrings)
     } catch {
       case _: SQLException =>
+        // This should only happen if we have an embedded null
+        // and there's not much we can do if we do hit one.
+        //
+        // To force a server side failure, we deliberately include
+        // a zero byte character in the literal to force the server
+        // to reject the command.
         sb.append('\u0000')
     }
     sb.append("'")
-    if (typeName != null) {
+    if (tpe != null) {
       sb.append("::")
-      sb.append(typeName)
+      sb.append(tpe)
     }
     sb.append(")")
     sb.toString()
   }
 
+  /** Throws `e` without wrapping. Scala has no checked exceptions, so the
+    * declared `E` only mirrors pgjdbc's signature; the "return value" exists so
+    * call sites can write `throw sneakyThrow(...)` as in pgjdbc.
+    */
+  private def sneakyThrow[E <: Throwable](e: Throwable): RuntimeException =
+    throw e.asInstanceOf[E]
+
+  //
+  // bytea helper
+  //
+
   @throws[IOException]
   private def streamBytea(pgStream: PGStream, wrapper: StreamWrapper): Unit = {
     val rawData = wrapper.getBytes()
     if (rawData != null) {
-      pgStream.send(rawData, wrapper.getOffset(), wrapper.getLength())
-      return
+      pgStream.send(rawData.nn, wrapper.getOffset(), wrapper.getLength())
+    } else {
+      pgStream.sendStream(wrapper.getStream(), wrapper.getLength())
     }
-    pgStream.sendStream(wrapper.getStream(), wrapper.getLength())
   }
 
+  //
+  // byte stream writer support
+  //
+
   @throws[IOException]
-  private def streamByteWriter(
-      pgStream: PGStream,
-      writer: ByteStreamWriter
-  ): Unit = {
+  private def streamBytea(pgStream: PGStream, writer: ByteStreamWriter): Unit = {
     pgStream.send(writer)
   }
 }

@@ -5,7 +5,7 @@
 
 package org.postgresql.util
 
-import java.lang.reflect.{Constructor, InvocationTargetException}
+import java.lang.reflect.InvocationTargetException
 import java.util.Properties
 
 /** Helper class to instantiate objects. Note: the class is '''NOT''' public
@@ -62,32 +62,40 @@ object ObjectFactory {
       tryString: Boolean,
       stringarg: String | Null
   ): T = {
-    var args: Array[AnyRef | Null] = Array(info)
-    var ctor: Constructor[? <: T] | Null = null
-    val cls: Class[? <: T] =
-      ClassUtils.forName(
-        classname,
-        expectedClass,
-        classOf[ObjectFactory.type].getClassLoader()
-      )
-    try ctor = cls.getConstructor(classOf[Properties])
-    catch {
-      case _: NoSuchMethodException =>
-      // Try String-based constructor later
+    // Scala Native: Scala Native 0.5.8 has no java.lang.reflect.Constructor and no
+    // Class.getConstructor. Classes are found through Scala Native's reflective-instantiation
+    // registry, which holds every class annotated with
+    // @scala.scalanative.reflect.annotation.EnableReflectiveInstantiation and all of its
+    // subclasses (the driver annotates the types pgjdbc instantiates by name: SocketFactory,
+    // AuthenticationPlugin, ...). The lookup order and the exceptions follow pgjdbc:
+    // ClassNotFoundException, ClassCastException (Class.asSubclass), NoSuchMethodException
+    // and InvocationTargetException wrapping anything the constructor throws (Java wraps Errors
+    // too). The two other exceptions of Constructor.newInstance cannot be reproduced:
+    // IllegalArgumentException cannot occur because the constructor is chosen by its parameter
+    // types; InstantiationException (abstract class) is reported as ClassNotFoundException because
+    // the registry only holds instantiatable classes, so an abstract class is indistinguishable
+    // from an unknown one.
+    // TODO: fix upstream when proven correct
+    import scala.scalanative.reflect.Reflect
+    var args: Array[Any] = Array(info)
+    val cls = Reflect
+      .lookupInstantiatableClass(classname)
+      .getOrElse(throw new ClassNotFoundException(classname))
+    // ClassUtils.forName(classname, expectedClass, ...) = Class.forName(...).asSubclass(expectedClass)
+    ClassUtils.asSubclass(cls.runtimeClass, expectedClass)
+    var ctor = cls.getConstructor(classOf[Properties])
+    if (tryString && ctor.isEmpty) {
+      ctor = cls.getConstructor(classOf[String])
+      if (ctor.isDefined) args = Array[Any](stringarg)
     }
-    if (tryString && ctor == null) {
-      try {
-        ctor = cls.getConstructor(classOf[String])
-        args = Array[AnyRef | Null](stringarg)
-      } catch {
-        case _: NoSuchMethodException =>
-        // Try no-argument constructor below
-      }
-    }
-    if (ctor == null) {
+    if (ctor.isEmpty) {
       ctor = cls.getConstructor()
-      args = new Array[AnyRef | Null](0)
+      args = new Array[Any](0)
     }
-    ctor.newInstance(args*)
+    val c = ctor.getOrElse(throw new NoSuchMethodException(classname + ".<init>()"))
+    try c.newInstance(args*).asInstanceOf[T]
+    catch {
+      case t: Throwable => throw new InvocationTargetException(t)
+    }
   }
 }

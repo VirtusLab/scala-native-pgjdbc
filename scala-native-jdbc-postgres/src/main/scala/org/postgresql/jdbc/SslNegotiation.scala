@@ -5,20 +5,22 @@
 
 package org.postgresql.jdbc
 
-enum SslNegotiation(private val v: String) {
+import scala.util.boundary
+import scala.util.boundary.break
+
+enum SslNegotiation(private val _value: String) extends java.lang.Enum[SslNegotiation] {
   case POSTGRES extends SslNegotiation("postgres")
   case DIRECT extends SslNegotiation("direct")
 
-  def value(): String = v
+  def value(): String = _value
 }
 
 object SslNegotiation {
-  def of(mode: String): SslNegotiation = {
-    val all = SslNegotiation.values
-    var i = 0
-    while (i < all.length) {
-      if (all(i).v == mode) return all(i)
-      i += 1
+  def of(mode: String): SslNegotiation = boundary {
+    for (sslNegotiation <- values) {
+      if (sslNegotiation._value.equals(mode)) {
+        break(sslNegotiation)
+      }
     }
     POSTGRES
   }

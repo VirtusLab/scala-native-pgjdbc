@@ -7,37 +7,64 @@ package org.postgresql.core
 
 import org.postgresql.PGProperty
 import org.postgresql.ssl.LibPQFactory
-import org.postgresql.util.{GT, PSQLException, PSQLState}
+import org.postgresql.util.{GT, ObjectFactory, PSQLException, PSQLState}
 
 import java.util.Properties
 import javax.net.SocketFactory
 import javax.net.ssl.SSLSocketFactory
 
-/** Instantiates SocketFactory based on PGProperty.SOCKET_FACTORY.
-  *
-  * Note: In the libpq-backed driver, socket and SSL are managed by libpq.
-  * Custom socket factories are not supported. This class preserves the API
-  * surface but will throw if a custom socket factory is requested.
-  */
+/** Instantiates [[SocketFactory]] based on the `PGProperty#SOCKET_FACTORY`. */
+class SocketFactoryFactory
+
 object SocketFactoryFactory {
 
+  /** Instantiates [[SocketFactory]] based on the `PGProperty#SOCKET_FACTORY`.
+    *
+    * @param info
+    *   connection properties
+    * @return
+    *   socket factory
+    * @throws PSQLException
+    *   if something goes wrong
+    */
   @throws[PSQLException]
   def getSocketFactory(info: Properties): SocketFactory = {
+    // Socket factory
     val socketFactoryClassName = PGProperty.SOCKET_FACTORY.getOrDefault(info)
     if (socketFactoryClassName == null) {
-      return SocketFactory.getDefault()
+      SocketFactory.getDefault()
+    } else {
+      try {
+        ObjectFactory.instantiate(
+          classOf[SocketFactory],
+          socketFactoryClassName,
+          info,
+          true,
+          PGProperty.SOCKET_FACTORY_ARG.getOrDefault(info)
+        )
+      } catch {
+        case e: Exception =>
+          throw new PSQLException(
+            GT.tr(
+              "The SocketFactory class provided {0} could not be instantiated.",
+              socketFactoryClassName
+            ),
+            PSQLState.CONNECTION_FAILURE,
+            e
+          )
+      }
     }
-    // Custom socket factories require reflection (ObjectFactory.instantiate) which
-    // is not available on Scala Native. libpq manages its own sockets.
-    throw new PSQLException(
-      GT.tr(
-        "The SocketFactory class provided {0} could not be instantiated.",
-        socketFactoryClassName
-      ),
-      PSQLState.CONNECTION_FAILURE
-    )
   }
 
+  /** Instantiates [[SSLSocketFactory]] based on the `PGProperty#SSL_FACTORY`.
+    *
+    * @param info
+    *   connection properties
+    * @return
+    *   SSL socket factory
+    * @throws PSQLException
+    *   if something goes wrong
+    */
   @throws[PSQLException]
   def getSslSocketFactory(info: Properties): SSLSocketFactory = {
     val classname = PGProperty.SSL_FACTORY.getOrDefault(info)
@@ -46,15 +73,27 @@ object SocketFactoryFactory {
       || "org.postgresql.ssl.jdbc4.LibPQFactory" == classname
       || "org.postgresql.ssl.LibPQFactory" == classname
     ) {
-      return new LibPQFactory(info)
+      new LibPQFactory(info)
+    } else {
+      try {
+        ObjectFactory.instantiate(
+          classOf[SSLSocketFactory],
+          classname,
+          info,
+          true,
+          PGProperty.SSL_FACTORY_ARG.getOrDefault(info)
+        )
+      } catch {
+        case e: Exception =>
+          throw new PSQLException(
+            GT.tr(
+              "The SSLSocketFactory class provided {0} could not be instantiated.",
+              classname
+            ),
+            PSQLState.CONNECTION_FAILURE,
+            e
+          )
+      }
     }
-    // Custom SSL socket factories require reflection which is not available on Scala Native.
-    throw new PSQLException(
-      GT.tr(
-        "The SSLSocketFactory class provided {0} could not be instantiated.",
-        classname
-      ),
-      PSQLState.CONNECTION_FAILURE
-    )
   }
 }

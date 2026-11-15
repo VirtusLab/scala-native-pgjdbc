@@ -10,29 +10,48 @@ import org.postgresql.util.{GT, PSQLException, PSQLState}
 
 import java.util.Properties
 
-enum GSSEncMode(val value: String) {
+import scala.util.boundary
+import scala.util.boundary.break
+
+enum GSSEncMode(val value: String) extends java.lang.Enum[GSSEncMode] {
+
+  /** Do not use encrypted connections.
+    */
   case DISABLE extends GSSEncMode("disable")
+
+  /** Start with non-encrypted connection, then try encrypted one.
+    */
   case ALLOW extends GSSEncMode("allow")
+
+  /** Start with encrypted connection, fallback to non-encrypted (default).
+    */
   case PREFER extends GSSEncMode("prefer")
+
+  /** Ensure connection is encrypted.
+    */
   case REQUIRE extends GSSEncMode("require")
 
-  def requireEncryption(): Boolean = this.ordinal >= REQUIRE.ordinal
+  def requireEncryption(): Boolean = this.compareTo(REQUIRE) >= 0
 }
 
 object GSSEncMode {
-  private val allValues = GSSEncMode.values
+  private val VALUES: Array[GSSEncMode] = values
 
   @throws[PSQLException]
-  def of(info: Properties): GSSEncMode = {
+  def of(info: Properties): GSSEncMode = boundary {
     val gssEncMode = PGProperty.GSS_ENC_MODE.getOrDefault(info)
-    if (gssEncMode == null) return ALLOW
-    var i = 0
-    while (i < allValues.length) {
-      if (allValues(i).value.equalsIgnoreCase(gssEncMode)) return allValues(i)
-      i += 1
+    // If gssEncMode is not set, fallback to allow
+    if (gssEncMode == null) {
+      break(ALLOW)
+    }
+
+    for (mode <- VALUES) {
+      if (mode.value.equalsIgnoreCase(gssEncMode)) {
+        break(mode)
+      }
     }
     throw new PSQLException(
-      GT.tr("Invalid gssEncMode value: {0}", gssEncMode.asInstanceOf[AnyRef]),
+      GT.tr("Invalid gssEncMode value: {0}", gssEncMode),
       PSQLState.CONNECTION_UNABLE_TO_CONNECT
     )
   }

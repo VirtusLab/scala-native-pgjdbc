@@ -56,6 +56,11 @@ object BashParser {
         case ';' =>
           pos += 1
           Token.Semi
+        case '\n' =>
+          // an unquoted newline separates commands, like ';' (readWord stops at it without
+          // consuming it, so without this case the tokenizer returned Word("") forever)
+          pos += 1
+          Token.Semi
         case '|' =>
           pos += 1
           if (pos < input.length && input(pos) == '|') {
@@ -111,12 +116,18 @@ object BashParser {
             Token.RedirectOp("2>")
           }
         case _ =>
-          Token.Word(readWord())
+          val start = pos
+          val word = readWord()
+          // guarantee progress: a character readWord stops at without consuming must not loop
+          if (pos == start) {
+            pos += 1
+            next()
+          } else Token.Word(word)
       }
     }
 
     private def skipWhitespace(): Unit = {
-      while (pos < input.length && (input(pos) == ' ' || input(pos) == '\t')) {
+      while (pos < input.length && (input(pos) == ' ' || input(pos) == '\t' || input(pos) == '\r')) {
         pos += 1
       }
       if (pos + 1 < input.length && input(pos) == '\\' && input(pos + 1) == '\n') {

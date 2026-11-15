@@ -16,7 +16,7 @@ class ClientInfoTests extends BaseTest:
     stmt.close()
     appName
 
-  conn.test("testSetAppName".ignore) { con =>
+  conn.test("testSetAppName") { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     con.setClientInfo("ApplicationName", "my app")
     assertEquals(getAppName(con), "my app")
@@ -24,7 +24,7 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().getProperty("ApplicationName"), "my app")
   }
 
-  conn.test("testExplicitSetAppNameNotificationIsParsed".ignore) { con =>
+  conn.test("testExplicitSetAppNameNotificationIsParsed") { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     val appName = "test-42"
     val s = con.createStatement()
@@ -34,7 +34,7 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().get("ApplicationName"), appName)
   }
 
-  conn.test("testSetAppNameProps".ignore) { con =>
+  conn.test("testSetAppNameProps") { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     val props = new Properties()
     props.put("ApplicationName", "my app")
@@ -44,7 +44,7 @@ class ClientInfoTests extends BaseTest:
     assertEquals(con.getClientInfo().getProperty("ApplicationName"), "my app")
   }
 
-  conn.test("testWarningOnUnknownName".ignore) { con =>
+  conn.test("testWarningOnUnknownName") { con =>
     try
       con.setClientInfo("NonexistentClientInfoName", "NoValue")
     catch
@@ -53,7 +53,7 @@ class ClientInfoTests extends BaseTest:
     assert(con.getWarnings() != null)
   }
 
-  conn.test("testMissingName".ignore) { con =>
+  conn.test("testMissingName") { con =>
     assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0))
     con.setClientInfo("ApplicationName", "my app")
     con.setClientInfo(new Properties())

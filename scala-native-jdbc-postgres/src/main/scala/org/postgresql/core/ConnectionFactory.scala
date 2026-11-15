@@ -15,16 +15,40 @@ import java.sql.SQLException
 import java.util.Properties
 import java.util.logging.{Level, Logger}
 
+import scala.util.boundary
+import scala.util.boundary.break
+
 /** Handles protocol-specific connection setup.
   */
 abstract class ConnectionFactory {
 
+  /** Implementation of {@link #openConnection} for a particular protocol
+    * version. Implemented by subclasses of {@link ConnectionFactory}.
+    *
+    * @param hostSpecs
+    *   at least one host and port to connect to; multiple elements for
+    *   round-robin failover
+    * @param info
+    *   extra properties controlling the connection; notably, "password" if
+    *   present supplies the password to authenticate with.
+    * @return
+    *   the new, initialized, connection, or <code>null</code> if this protocol
+    *   version is not supported by the server.
+    * @throws SQLException
+    *   if the connection could not be established for a reason other than
+    *   protocol version incompatibility.
+    */
   @throws[SQLException]
   def openConnectionImpl(
       hostSpecs: Array[HostSpec],
       info: Properties
   ): QueryExecutor
 
+  /** Safely close the given stream.
+    *
+    * @param newStream
+    *   The stream to close.
+    */
   protected def closeStream(newStream: PGStream | Null): Unit = {
     if (newStream != null) {
       try {
@@ -45,12 +69,29 @@ object ConnectionFactory {
   private val LOGGER = Logger.getLogger(classOf[ConnectionFactory].getName)
 
   /** Establishes and initializes a new connection.
+    *
+    * <p>If the "protocolVersion" property is specified, only that protocol
+    * version is tried. Otherwise, all protocols are tried in order, falling
+    * back to older protocols as necessary.</p>
+    *
+    * <p>Currently, protocol versions 3 (7.4+) is supported.</p>
+    *
+    * @param hostSpecs
+    *   at least one host and port to connect to; multiple elements for
+    *   round-robin failover
+    * @param info
+    *   extra properties controlling the connection; notably, "password" if
+    *   present supplies the password to authenticate with.
+    * @return
+    *   the new, initialized, connection
+    * @throws SQLException
+    *   if the connection could not be established.
     */
   @throws[SQLException]
   def openConnection(
       hostSpecs: Array[HostSpec],
       info: Properties
-  ): QueryExecutor = {
+  ): QueryExecutor = boundary {
     val protoName = PGProperty.PROTOCOL_VERSION.getOrDefault(info)
 
     if (
@@ -62,7 +103,7 @@ object ConnectionFactory {
       val connectionFactory = new ConnectionFactoryImpl()
       val queryExecutor = connectionFactory.openConnectionImpl(hostSpecs, info)
       if (queryExecutor != null) {
-        return queryExecutor
+        break(queryExecutor)
       }
     }
 

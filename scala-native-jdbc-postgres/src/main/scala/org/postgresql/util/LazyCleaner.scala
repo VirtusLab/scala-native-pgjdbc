@@ -5,22 +5,43 @@
 
 package org.postgresql.util
 
-import LazyCleaner.*
-
 trait LazyCleaner {
+
+  /** Registers an object for cleanup when it becomes phantom reachable.
+    *
+    * @param obj
+    *   the object to monitor for cleanup (should not be the same as action)
+    * @param action
+    *   the action to perform when the object becomes unreachable
+    * @tparam T
+    *   the type of exception that can be thrown during cleanup
+    * @return
+    *   a Cleanable that can be used to manually trigger cleanup
+    */
   def register[T <: Throwable](
       obj: AnyRef,
-      action: CleaningAction[T]
-  ): Cleanable[T]
+      action: LazyCleaner.CleaningAction[T]
+  ): LazyCleaner.Cleanable[T]
 }
 
 object LazyCleaner {
 
+  /** Cleanable interface for objects that can be manually cleaned.
+    *
+    * @tparam T
+    *   the type of exception that can be thrown during cleanup
+    */
   trait Cleanable[T <: Throwable] {
     @throws[T]
     def clean(): Unit
   }
 
+  /** CleaningAction interface for cleanup actions that are notified whether
+    * cleanup occurred due to a leak (automatic) or manual cleanup.
+    *
+    * @tparam T
+    *   the type of exception that can be thrown during cleanup
+    */
   trait CleaningAction[T <: Throwable] {
     @throws[T]
     def onClean(leak: Boolean): Unit

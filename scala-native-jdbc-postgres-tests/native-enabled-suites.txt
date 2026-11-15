@@ -1,0 +1,23 @@
+# Suites compiled and linked into the Native test binary (one *Tests file base name per line).
+# The Native binary links every compiled suite, so suites whose slice is not ported yet are left out
+# until then (PLAN.md §5.3). Widen this list per slice. The JVM build always compiles every suite.
+# Non-suite helpers (TestUtil, BaseTest, SmokeTest, StrangeProxyServer) are always included.
+
+# Slice 1: protocol core
+MiscTests
+ServerErrorTests
+NotifyTests
+ParameterStatusTests
+ClientInfoTests
+DateStyleTests
+SocketTimeoutTests
+NetworkTimeoutTests
+LoginTimeoutTests
+ConnectTimeoutTests
+QueryExecutorTests
+DriverTests
+CompositeQueryParseTests
+SqlCommandParseTests
+EncodingTests
+TimestampUtilsTests
+UtilTests

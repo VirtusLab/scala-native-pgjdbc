@@ -8,6 +8,13 @@ abstract class ResourceBundle {
   def getString(key: String): String
   def getObject(key: String): AnyRef
   def getKeys(): java.util.Enumeration[String]
+
+  /** Returns the base name of this bundle, if known, or null if unknown.
+    * Bundles are only named when loaded by getBundle, which never succeeds on
+    * Scala Native, so this is always null (as for a directly constructed
+    * bundle on the JDK).
+    */
+  def getBaseBundleName(): String = null
 }
 
 object ResourceBundle {

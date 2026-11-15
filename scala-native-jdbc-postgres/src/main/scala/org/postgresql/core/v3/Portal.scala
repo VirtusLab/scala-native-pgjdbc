@@ -8,7 +8,7 @@ package org.postgresql.core.v3
 
 import org.postgresql.core.ResultCursor
 
-import java.lang.ref.PhantomReference
+import java.lang.ref.WeakReference
 import java.nio.charset.StandardCharsets
 
 /** V3 ResultCursor implementation in terms of backend Portals. This holds the
@@ -22,7 +22,10 @@ class Portal(
 
   private val encodedName: Array[Byte] =
     portalName.getBytes(StandardCharsets.UTF_8)
-  private var cleanupRef: PhantomReference[?] | Null = null
+  // Scala Native: WeakReference instead of pgjdbc's PhantomReference, which the 0.5.x
+  // javalib never enqueues (see QueryExecutorImpl.CleanupReference).
+  // TODO: fix upstream when proven correct
+  private var cleanupRef: WeakReference[?] | Null = null
 
   override def close(): Unit = {
     val ref = this.cleanupRef
@@ -39,7 +42,7 @@ class Portal(
 
   def getQuery(): SimpleQuery | Null = query
 
-  def setCleanupRef(cleanupRef: PhantomReference[?]): Unit = {
+  def setCleanupRef(cleanupRef: WeakReference[?]): Unit = {
     this.cleanupRef = cleanupRef
   }
 

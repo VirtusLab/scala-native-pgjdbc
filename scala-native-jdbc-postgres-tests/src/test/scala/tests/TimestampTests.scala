@@ -394,7 +394,7 @@ class TimestampTests extends munit.FunSuite:
       assume(TestUtil.haveIntegerDateTimes(con))
 
       val stmt = con.createStatement()
-      val tsu = con.asInstanceOf[BaseConnection].getTimestampUtils
+      val tsu = con.asInstanceOf[BaseConnection].getTimestampUtils()
 
       // Insert the four timestamp values as raw pg format strings (3 times each)
       for _ <- 0 until 3 do
@@ -494,7 +494,7 @@ class TimestampTests extends munit.FunSuite:
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4)) // Refer to #896
 
       val stmt = con.createStatement()
-      val tsu = con.asInstanceOf[BaseConnection].getTimestampUtils
+      val tsu = con.asInstanceOf[BaseConnection].getTimestampUtils()
 
       // Insert the ten timestamp values as raw pg format strings (3 times each)
       for _ <- 0 until 3 do

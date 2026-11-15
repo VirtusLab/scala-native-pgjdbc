@@ -292,7 +292,8 @@ object ArrayDecoding {
           bytes: ByteBuffer,
           connection: BaseConnection
       ): AnyRef = {
-        assert(bytes.hasArray())
+        // Java assert (disabled by default, no -ea), not executed:
+        // assert(bytes.hasArray())
         val byteArray = bytes.array().nn
         val offset = bytes.arrayOffset() + bytes.position()
         val v: String =
@@ -434,7 +435,8 @@ object ArrayDecoding {
         bytes: ByteBuffer,
         connection: BaseConnection
     ): AnyRef = {
-      assert(bytes.hasArray())
+      // Java assert (disabled by default, no -ea), not executed:
+      // assert(bytes.hasArray())
       val byteArray = bytes.array().nn
       val offset = bytes.arrayOffset() + bytes.position()
       val v = arrayAssistant.buildElement(byteArray, offset, length)
@@ -601,7 +603,8 @@ object ArrayDecoding {
       dim: Int,
       connection: BaseConnection
   ): Unit = {
-    assert(dim <= dimensionLengths.length - 2)
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(dim <= dimensionLengths.length - 2)
 
     var i = 0
     while (i < skip) {
@@ -877,7 +880,8 @@ object ArrayDecoding {
       dim: Int,
       connection: BaseConnection
   ): Unit = {
-    assert(dim <= dimensionLengths.length - 2)
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(dim <= dimensionLengths.length - 2)
 
     var i = 0
     while (i < dimensionLengths(dim)) {

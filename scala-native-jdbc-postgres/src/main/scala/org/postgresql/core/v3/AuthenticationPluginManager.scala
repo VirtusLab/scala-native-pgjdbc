@@ -7,7 +7,7 @@ package org.postgresql.core.v3
 
 import org.postgresql.PGProperty
 import org.postgresql.plugin.{AuthenticationPlugin, AuthenticationRequestType}
-import org.postgresql.util.{GT, PSQLException, PSQLState}
+import org.postgresql.util.{GT, ObjectFactory, PSQLException, PSQLState}
 
 import java.io.IOException
 import java.nio.{ByteBuffer, CharBuffer}
@@ -17,7 +17,7 @@ import java.util.logging.{Level, Logger}
 
 object AuthenticationPluginManager {
   private val LOGGER =
-    Logger.getLogger(classOf[AuthenticationPluginManager.type].getName)
+    Logger.getLogger(classOf[AuthenticationPluginManager].getName)
 
   trait PasswordAction[T, R] {
     @throws[PSQLException]
@@ -26,11 +26,26 @@ object AuthenticationPluginManager {
   }
 
   /** If a password is requested by the server during connection initiation,
-    * this method will be invoked to supply the password.
+    * this method will be invoked to supply the password. This method will only
+    * be invoked if the server actually requests a password, e.g. trust
+    * authentication will skip it entirely.
     *
-    * The caller provides an action method that will be invoked with the char[]
-    * password. After completion, for security reasons the char[] array will be
-    * wiped by filling it with zeroes.
+    * <p>The caller provides a action method that will be invoked with the
+    * {@code char[]} password. After completion, for security reasons the
+    * {@code char[]} array will be wiped by filling it with zeroes. Callers must
+    * not rely on being able to read the password {@code char[]} after the
+    * action has completed.</p>
+    *
+    * @param type
+    *   The authentication type that is being requested
+    * @param info
+    *   The connection properties for the connection
+    * @param action
+    *   The action to invoke with the password
+    * @throws PSQLException
+    *   Throws a PSQLException if the plugin class cannot be instantiated
+    * @throws IOException
+    *   Bubbles up any thrown IOException from the provided action
     */
   @throws[PSQLException]
   @throws[IOException]
@@ -51,12 +66,24 @@ object AuthenticationPluginManager {
         password = passwordText.toCharArray()
       }
     } else {
-      // Custom authentication plugins require reflection (ObjectFactory.instantiate)
-      // which is not available on Scala Native.
-      val msg =
-        GT.tr("Unable to load Authentication Plugin {0}", authPluginClassName)
-      LOGGER.log(Level.FINE, msg)
-      throw new PSQLException(msg, PSQLState.INVALID_PARAMETER_VALUE)
+      var authPlugin: AuthenticationPlugin | Null = null
+      try {
+        authPlugin = ObjectFactory.instantiate(
+          classOf[AuthenticationPlugin],
+          authPluginClassName,
+          info,
+          false,
+          null
+        )
+      } catch {
+        case ex: Exception =>
+          val msg =
+            GT.tr("Unable to load Authentication Plugin {0}", authPluginClassName)
+          LOGGER.log(Level.FINE, msg, ex)
+          throw new PSQLException(msg, PSQLState.INVALID_PARAMETER_VALUE, ex)
+      }
+
+      password = authPlugin.nn.getPassword(`type`)
     }
 
     try {
@@ -68,8 +95,28 @@ object AuthenticationPluginManager {
     }
   }
 
-  /** Helper that wraps withPassword, checks that it is not-null, and encodes it
-    * as a byte array.
+  /** Helper that wraps {@link #withPassword(AuthenticationRequestType,
+    * Properties, PasswordAction)}, checks that it is not-null, and encodes it as
+    * a byte array. Used by internal code paths that require an encoded password
+    * that may be an empty string, but not null.
+    *
+    * <p>The caller provides a callback method that will be invoked with the
+    * {@code byte[]} encoded password. After completion, for security reasons
+    * the {@code byte[]} array will be wiped by filling it with zeroes. Callers
+    * must not rely on being able to read the password {@code byte[]} after the
+    * callback has completed.</p>
+    *
+    * @param type
+    *   The authentication type that is being requested
+    * @param info
+    *   The connection properties for the connection
+    * @param action
+    *   The action to invoke with the encoded password
+    * @throws PSQLException
+    *   Throws a PSQLException if the plugin class cannot be instantiated or if
+    *   the retrieved password is null.
+    * @throws IOException
+    *   Bubbles up any thrown IOException from the provided callback
     */
   @throws[PSQLException]
   @throws[IOException]
@@ -78,6 +125,7 @@ object AuthenticationPluginManager {
       info: Properties,
       action: PasswordAction[Array[Byte], T]
   ): T = {
+    // Checkerframework infers `nullable byte[]` for the return type for unknown reason
     val encodedPassword = withPassword[Array[Byte]](
       `type`,
       info,

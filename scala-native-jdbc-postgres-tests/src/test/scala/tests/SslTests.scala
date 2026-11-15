@@ -83,7 +83,7 @@ class SslTests extends munit.FunSuite:
 
     for sslNegotiation <- SslNegotiation.values do
       if sslNegotiation == SslNegotiation.DIRECT
-        && serverVersion.getVersionNum < ServerVersion.v17.getVersionNum
+        && serverVersion.getVersionNum() < ServerVersion.v17.getVersionNum()
       then () // skip direct connection unless we have version 17
       else
         for sslMode <- SslMode.VALUES do
@@ -91,7 +91,7 @@ class SslTests extends munit.FunSuite:
             () // same as DISABLE + POSTGRESQL
           else
             for channelBinding <- ChannelBinding.values do
-              if serverVersion.getVersionNum < ServerVersion.v11.getVersionNum
+              if serverVersion.getVersionNum() < ServerVersion.v11.getVersionNum()
                 && channelBinding != ChannelBinding.DISABLE
               then () // channel binding requires PG 11+
               else
@@ -117,7 +117,7 @@ class SslTests extends munit.FunSuite:
                                 for role <- Role.values do
                                   if clientCertificate != ClientCertificate.EMPTY && role != Role.CLIENT_CERT_ROLE then
                                     () // skip client certs for non-cert roles
-                                  else if serverVersion.getVersionNum < ServerVersion.v10.getVersionNum && role != Role.CLIENT_CERT_ROLE then
+                                  else if serverVersion.getVersionNum() < ServerVersion.v10.getVersionNum() && role != Role.CLIENT_CERT_ROLE then
                                     () // PG <10 only boolean password_encryption
                                   else if channelBinding == ChannelBinding.REQUIRE && role == Role.CLIENT_CERT_ROLE
                                     && database != TestDatabase.certdb
@@ -163,7 +163,7 @@ class SslTests extends munit.FunSuite:
     if e == null then fail(s"$caseName should result in failure of client validation")
     assertEquals(
       e.getSQLState,
-      PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState,
+      PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState(),
       s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected"
     )
 
@@ -187,7 +187,7 @@ class SslTests extends munit.FunSuite:
     then
       val caseName = s"rootCertificate is missing and sslmode=$sslmode"
       if e == null then fail(s"$caseName should result in FileNotFound exception for root certificate")
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState, s"$caseName ==> CONNECTION_FAILURE is expected")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState(), s"$caseName ==> CONNECTION_FAILURE is expected")
       val fnf = findCause(e, classOf[FileNotFoundException])
       if fnf == null then fail(s"$caseName ==> FileNotFoundException should be present in getCause chain")
       return
@@ -195,13 +195,13 @@ class SslTests extends munit.FunSuite:
     if db.requiresSsl && sslmode == SslMode.DISABLE then
       val caseName = s"sslmode=DISABLE and database $db requires SSL"
       if e == null then fail(s"$caseName should result in connection failure")
-      assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState, s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
+      assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState(), s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
       return
 
     if db.rejectsSsl && sslmode.requireEncryption() then
       val caseName = s"database $db rejects SSL, and sslmode $sslmode requires encryption"
       if e == null then fail(s"$caseName should result in connection failure")
-      assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState, s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
+      assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState(), s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
       return
 
     // Server certificate, server hostname, and client certificate can be validated in any order
@@ -242,7 +242,7 @@ class SslTests extends munit.FunSuite:
       else
         try
           if e == null then fail(s"$caseName ==> connection should fail")
-          assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState, s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
+          assertEquals(e.getSQLState, PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState(), s"$caseName ==> INVALID_AUTHORIZATION_SPECIFICATION is expected")
         catch
           case er: AssertionError =>
             errors.foreach(er.addSuppressed)
@@ -268,7 +268,7 @@ class SslTests extends munit.FunSuite:
     val caseName = s"Server certificate is $clientRootCertificate + sslmode=$sslmode"
     if e == null then fail(s"$caseName should result in failure of server validation")
 
-    assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState, s"$caseName ==> CONNECTION_FAILURE is expected")
+    assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState(), s"$caseName ==> CONNECTION_FAILURE is expected")
     val validatorEx = findCause(e, classOf[CertPathValidatorException])
     if validatorEx == null then
       fail(s"$caseName ==> exception should be caused by CertPathValidatorException, but no CertPathValidatorException is present in the getCause chain")
@@ -281,7 +281,7 @@ class SslTests extends munit.FunSuite:
 
     val caseName = "VERIFY_FULL + hostname that does not match server certificate"
     if e == null then fail(s"$caseName ==> CONNECTION_FAILURE expected")
-    assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState, s"$caseName ==> CONNECTION_FAILURE is expected")
+    assertEquals(e.getSQLState, PSQLState.CONNECTION_FAILURE.getState(), s"$caseName ==> CONNECTION_FAILURE is expected")
     val message = e.getMessage
     if message == null || !message.contains("PgjdbcHostnameVerifier") then
       fail(s"$caseName ==> message should contain 'PgjdbcHostnameVerifier'. Actual message is $message")
@@ -294,35 +294,35 @@ class SslTests extends munit.FunSuite:
     if sslmode == SslMode.DISABLE then
       val caseName = "channelBinding=require + sslmode=disable"
       if e == null then fail(s"$caseName ==> CONNECTION_REJECTED expected")
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState, s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState(), s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
       return true
 
     if db.rejectsSsl then
       val caseName = "channelBinding=require + db.rejectsSsl()"
       if e == null then fail(s"$caseName ==> CONNECTION_REJECTED expected")
       if sslmode == SslMode.PREFER
-        && e.getSQLState == PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState
+        && e.getSQLState == PSQLState.INVALID_AUTHORIZATION_SPECIFICATION.getState()
         && e.getMessage.contains("pg_hba.conf")
       then return true
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState, s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState(), s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
       return true
 
     if sslmode == SslMode.ALLOW && !db.requiresSsl then
       val caseName = "channelBinding=require + sslMode=allow + !db.requiresSsl()"
       if e == null then fail(s"$caseName ==> CONNECTION_REJECTED expected")
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState, s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState(), s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires TLS")
       return true
 
     if db == TestDatabase.certdb then
       val caseName = "channelBinding=require + db=certdb"
       if e == null then fail(s"$caseName ==> CONNECTION_REJECTED expected")
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState, s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires SCRAM auth type, not cert")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState(), s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires SCRAM auth type, not cert")
       return true
 
     if clientRole == Role.MD5_ROLE then
       val caseName = "channelBinding=require + authType=md5"
       if e == null then fail(s"$caseName ==> CONNECTION_REJECTED expected")
-      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState, s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires SCRAM auth type, not md5")
+      assertEquals(e.getSQLState, PSQLState.CONNECTION_REJECTED.getState(), s"$caseName ==> CONNECTION_REJECTED is expected as channelBinding requires SCRAM auth type, not md5")
       return true
 
     false
@@ -342,9 +342,9 @@ class SslTests extends munit.FunSuite:
     val caseName = s"BAD client certificate, and database $db requires one"
     if e == null then fail(s"$caseName should result in failure of client validation")
 
-    if e.getSQLState != PSQLState.CONNECTION_FAILURE.getState
+    if e.getSQLState != PSQLState.CONNECTION_FAILURE.getState()
       && !(clientCertificate == ClientCertificate.BAD
-        && e.getSQLState == PSQLState.CONNECTION_UNABLE_TO_CONNECT.getState)
+        && e.getSQLState == PSQLState.CONNECTION_UNABLE_TO_CONNECT.getState())
     then
       fail(s"$caseName ==> CONNECTION_FAILURE(08006) or CONNECTION_UNABLE_TO_CONNECT(08001) is expected, got ${e.getSQLState}")
 

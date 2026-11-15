@@ -18,7 +18,7 @@ class ConnectTimeoutTests extends munit.FunSuite:
   private val UNREACHABLE_URL = s"jdbc:postgresql://$UNREACHABLE_HOST:5432/test"
   private val CONNECT_TIMEOUT = 5
 
-  test("timeout".ignore) {
+  test("timeout") {
     // Ensure the driver is loaded
     Class.forName("org.postgresql.Driver")
 

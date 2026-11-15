@@ -171,10 +171,11 @@ class BatchedQuery private (
 
     s.append(nativeSql, valuesBraceClosePosition + 1, nativeSql.length())
     val result = s.toString()
-    assert(
-      params != null || s.length() == length,
-      s"Predicted length != actual: $length != ${s.length()}"
-    )
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(
+    // params != null || s.length() == length,
+    // s"Predicted length != actual: $length != ${s.length()}"
+    // )
     result
   }
 

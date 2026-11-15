@@ -11,6 +11,8 @@ import javax.xml.stream.{XMLInputFactory, XMLOutputFactory}
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.sax.SAXTransformerFactory
 
+// Scala Native: lets PgConnection instantiate a configured xmlFactoryFactory class reflectively.
+@scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
 trait PGXmlFactoryFactory {
 
   @throws[ParserConfigurationException]

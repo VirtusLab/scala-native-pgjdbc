@@ -18,20 +18,20 @@ class QueryExecutorTests extends munit.FunSuite:
 
   private def assertBinaryForReceive(con: Connection, oid: Int, expected: Boolean, message: String): Unit =
     assertEquals(
-      con.unwrap(classOf[BaseConnection]).getQueryExecutor.useBinaryForReceive(oid),
+      con.unwrap(classOf[BaseConnection]).getQueryExecutor().useBinaryForReceive(oid),
       expected,
       s"$message, useBinaryForReceive(oid=$oid)"
     )
 
   private def assertBinaryForSend(con: Connection, oid: Int, expected: Boolean, message: String): Unit =
     assertEquals(
-      con.unwrap(classOf[BaseConnection]).getQueryExecutor.useBinaryForSend(oid),
+      con.unwrap(classOf[BaseConnection]).getQueryExecutor().useBinaryForSend(oid),
       expected,
       s"$message, useBinaryForSend(oid=$oid)"
     )
 
-  conn.test("testBinaryTransferOids".ignore) { con =>
-    val queryExecutor = con.unwrap(classOf[BaseConnection]).getQueryExecutor
+  conn.test("testBinaryTransferOids") { con =>
+    val queryExecutor = con.unwrap(classOf[BaseConnection]).getQueryExecutor()
     // get current OIDs (make a copy of them)
     val oidsReceive = new java.util.HashSet(queryExecutor.getBinaryReceiveOids())
     val oidsSend = new java.util.HashSet(queryExecutor.getBinarySendOids())

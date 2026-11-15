@@ -17,6 +17,28 @@ enum BinaryMode:
     props
 
 object TestUtil:
+
+  /** True when the suite runs on Scala Native (javalib reports `java.vm.name` = "Scala Native"). */
+  val isScalaNative: Boolean = System.getProperty("java.vm.name") == "Scala Native"
+
+  /** Why tests that check Java object serialization are assumed away on Scala Native.
+    *
+    * pgjdbc's `PSQLException`/`PSQLWarning` (via `ServerErrorMessage`, which is `Serializable`) must
+    * survive `ObjectOutputStream.writeObject` so that application servers can ship them across JVMs
+    * (RMI/EJB remoting, session replication, distributed caches). The driver itself never serializes
+    * them; the tests only guard that property.
+    *
+    * Java object serialization does not exist on Scala Native: it needs runtime reflection over fields
+    * and constructors, class descriptors and `serialVersionUID` lookup, none of which Scala Native
+    * provides. javalib has no `ObjectOutputStream`; the stub in scala-native-jdbc's core module throws
+    * `UnsupportedOperationException`. There is also no RMI, JNDI or cross-JVM transport that could depend
+    * on the property, so the check has nothing to verify on this platform. The rest of each test (the
+    * driver raising the SQLException / SQLWarning) still runs. The classes keep `Serializable` and
+    * their fields as in pgjdbc, so the JVM build still checks the property.
+    */
+  val NoJavaSerialization: String =
+    "Java object serialization (ObjectOutputStream) does not exist on Scala Native; " +
+      "see TestUtil.NoJavaSerialization"
   def getURL(): String =
     sys.env.getOrElse("PG_TEST_URL", "jdbc:postgresql://localhost:5432/test")
 
@@ -136,7 +158,7 @@ object TestUtil:
   def haveIntegerDateTimes(con: Connection): Boolean =
     con match
       case pg: org.postgresql.jdbc.PgConnection =>
-        pg.getQueryExecutor.getIntegerDateTimes
+        pg.getQueryExecutor().getIntegerDateTimes()
       case _ => false
 
   def haveMinimumServerVersion(con: Connection, version: org.postgresql.core.Version): Boolean =

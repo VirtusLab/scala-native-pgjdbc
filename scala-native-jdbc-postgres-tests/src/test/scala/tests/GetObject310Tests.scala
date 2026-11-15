@@ -48,10 +48,10 @@ class GetObject310Tests extends munit.FunSuite:
   /** Checks if getObject with given column name or index 1 throws an exception with DATA_TYPE_MISMATCH as SQLState */
   private def assertDataTypeMismatch(rs: ResultSet, columnName: String, typeToGet: Class[?]): Unit =
     val ex1 = intercept[PSQLException] { rs.getObject(columnName, typeToGet) }
-    assertEquals(ex1.getSQLState, PSQLState.DATA_TYPE_MISMATCH.getState)
+    assertEquals(ex1.getSQLState, PSQLState.DATA_TYPE_MISMATCH.getState())
 
     val ex2 = intercept[PSQLException] { rs.getObject(1, typeToGet) }
-    assertEquals(ex2.getSQLState, PSQLState.DATA_TYPE_MISMATCH.getState)
+    assertEquals(ex2.getSQLState, PSQLState.DATA_TYPE_MISMATCH.getState())
 
   private def localDate(con: Connection, zoneId: ZoneId, date: String): Unit =
     val saveTZ = TimeZone.getDefault

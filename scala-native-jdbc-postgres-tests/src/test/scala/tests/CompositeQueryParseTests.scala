@@ -29,67 +29,67 @@ class CompositeQueryParseTests extends munit.FunSuite:
       sb.append(query.nativeSql)
     sb.toString
 
-  test("emptyQuery".ignore) {
+  test("emptyQuery") {
     assertEquals(reparse("", true, false, true), "")
   }
 
-  test("whitespaceQuery".ignore) {
+  test("whitespaceQuery") {
     assertEquals(reparse("     ", true, false, true), "")
   }
 
-  test("onlyEmptyQueries".ignore) {
+  test("onlyEmptyQueries") {
     assertEquals(reparse(";;;;  ;  \n;\n", true, false, true), "")
   }
 
-  test("simpleQuery".ignore) {
+  test("simpleQuery") {
     assertEquals(reparse("select 1", true, false, true), "select 1")
   }
 
-  test("simpleBind".ignore) {
+  test("simpleBind") {
     assertEquals(reparse("select ?", true, true, true), "select $1")
   }
 
-  test("unquotedQuestionmark".ignore) {
+  test("unquotedQuestionmark") {
     assertEquals(
       reparse("select '{\"key\": \"val\"}'::jsonb ? 'key'", true, false, true),
       "select '{\"key\": \"val\"}'::jsonb ? 'key'")
   }
 
-  test("repeatedQuestionmark".ignore) {
+  test("repeatedQuestionmark") {
     assertEquals(
       reparse("select '{\"key\": \"val\"}'::jsonb ?? 'key'", true, false, true),
       "select '{\"key\": \"val\"}'::jsonb ? 'key'")
   }
 
-  test("quotedQuestionmark".ignore) {
+  test("quotedQuestionmark") {
     assertEquals(reparse("select '?'", true, false, true), "select '?'")
   }
 
-  test("doubleQuestionmark".ignore) {
+  test("doubleQuestionmark") {
     assertEquals(reparse("select '?', ? ??=> ?", true, true, true), "select '?', $1 ?=> $2")
   }
 
-  test("compositeBasic".ignore) {
+  test("compositeBasic") {
     assertEquals(reparse("select 1; select 2", true, false, true), "select 1;/*cut*/\n select 2")
   }
 
-  test("compositeWithBinds".ignore) {
+  test("compositeWithBinds") {
     assertEquals(reparse("select ?; select ?", true, true, true), "select $1;/*cut*/\n select $1")
   }
 
-  test("trailingSemicolon".ignore) {
+  test("trailingSemicolon") {
     assertEquals(reparse("select 1;", true, false, true), "select 1")
   }
 
-  test("trailingSemicolonAndSpace".ignore) {
+  test("trailingSemicolonAndSpace") {
     assertEquals(reparse("select 1; ", true, false, true), "select 1")
   }
 
-  test("multipleTrailingSemicolons".ignore) {
+  test("multipleTrailingSemicolons") {
     assertEquals(reparse("select 1;;;", true, false, true), "select 1")
   }
 
-  test("hasReturning".ignore) {
+  test("hasReturning") {
     val queries1 = Parser.parseJdbcSql("insert into foo (a,b,c) values (?,?,?) RetuRning a", true, true, false, true, true)
     val query1 = queries1.get(0)
     assert(query1.command.isReturningKeywordPresent(), "The parser should find the word returning")
@@ -103,20 +103,20 @@ class CompositeQueryParseTests extends munit.FunSuite:
     assert(!query3.command.isReturningKeywordPresent(), "The parser should not find the word returning as it is in quotes ")
   }
 
-  test("select".ignore) {
+  test("select") {
     val queries = Parser.parseJdbcSql("select 1 as returning from (update table)", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.SELECT, "This is a select ")
     assert(query.command.isReturningKeywordPresent(), "Returning is OK here as it is not an insert command ")
   }
 
-  test("delete".ignore) {
+  test("delete") {
     val queries = Parser.parseJdbcSql("DeLeTe from foo where a=1", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.DELETE, "This is a delete command")
   }
 
-  test("multiQueryWithBind".ignore) {
+  test("multiQueryWithBind") {
     // braces around (42) are required to puzzle the parser
     val sql = "INSERT INTO inttable(a) VALUES (?);SELECT (42)"
     val queries = Parser.parseJdbcSql(sql, true, true, true, true, true)
@@ -132,19 +132,19 @@ class CompositeQueryParseTests extends munit.FunSuite:
       "query(1) of " + sql)
   }
 
-  test("move".ignore) {
+  test("move") {
     val queries = Parser.parseJdbcSql("MoVe NEXT FROM FOO", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.MOVE, "This is a move command")
   }
 
-  test("update".ignore) {
+  test("update") {
     val queries = Parser.parseJdbcSql("update foo set (a=?,b=?,c=?)", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.UPDATE, "This is an UPDATE command")
   }
 
-  test("insert".ignore) {
+  test("insert") {
     val queries1 = Parser.parseJdbcSql("InSeRt into foo (a,b,c) values (?,?,?) returning a", true, true, false, true, true)
     val query1 = queries1.get(0)
     assertEquals(query1.command.getType(), SqlCommandType.INSERT, "This is an INSERT command")
@@ -154,25 +154,25 @@ class CompositeQueryParseTests extends munit.FunSuite:
     assertEquals(query2.command.getType(), SqlCommandType.SELECT, "This is a SELECT command")
   }
 
-  test("withSelect".ignore) {
+  test("withSelect") {
     val queries = Parser.parseJdbcSql("with update as (update foo set (a=?,b=?,c=?)) select * from update", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.SELECT, "with ... () select")
   }
 
-  test("withInsert".ignore) {
+  test("withInsert") {
     val queries = Parser.parseJdbcSql("with update as (update foo set (a=?,b=?,c=?)) insert into table(select) values(1)", true, true, false, true, true)
     val query = queries.get(0)
     assertEquals(query.command.getType(), SqlCommandType.INSERT, "with ... () insert")
   }
 
-  test("multipleEmptyQueries".ignore) {
+  test("multipleEmptyQueries") {
     assertEquals(
       reparse("select 1; ;\t;select 2", true, false, true),
       "select 1;/*cut*/\n" + "select 2")
   }
 
-  test("compositeWithComments".ignore) {
+  test("compositeWithComments") {
     assertEquals(
       reparse("select 1;/* noop */;select 2", true, false, true),
       "select 1;/*cut*/\n" + "/* noop */;/*cut*/\n" + "select 2")

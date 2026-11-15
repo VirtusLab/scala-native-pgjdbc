@@ -5,7 +5,7 @@
 
 package org.postgresql.jdbc
 
-import org.postgresql.Driver
+import org.postgresql.{Driver, PGRefCursorResultSet}
 import org.postgresql.core.{
   BaseConnection,
   BaseStatement,
@@ -21,6 +21,7 @@ import org.postgresql.core.{
   TypeInfo,
   Utils
 }
+import org.postgresql.util.internal.Nullness
 import org.postgresql.util.{
   ByteConverter,
   GT,
@@ -54,8 +55,10 @@ import java.sql.{
   PreparedStatement,
   ResultSet,
   ResultSetMetaData,
+  NClob,
+  RowId,
   SQLException,
-  SQLFeatureNotSupportedException,
+  SQLType,
   SQLWarning,
   SQLXML,
   Statement,
@@ -87,61 +90,74 @@ import java.util.{
 }
 import java.util.concurrent.TimeUnit
 import java.util.logging.Level
+import scala.util.boundary
+import scala.util.boundary.break
 
-class PgResultSet(
-    val originalQuery: Query | Null,
-    val statement: BaseStatement,
-    val fields: Array[Field],
+class PgResultSet private[jdbc] (
+    protected[jdbc] val originalQuery: Query | Null, // Query we originated from
+    protected[jdbc] val statement: BaseStatement, // the statement we belong to
+    protected[jdbc] val fields: Array[Field], // Field metadata for this resultset.
     tuples: JList[Tuple],
     _cursor: ResultCursor | Null,
-    val maxRows: Int,
-    val maxFieldSize: Int,
-    val rsType: Int,
-    val rsConcurrency: Int,
-    val rsHoldability: Int,
+    protected[jdbc] val maxRows: Int, // Maximum rows in this resultset (might be 0).
+    protected[jdbc] val maxFieldSize: Int, // Maximum field size in this resultset (might be 0).
+    rsType: Int,
+    rsConcurrency: Int,
+    rsHoldability: Int,
     _adaptiveFetch: Boolean
-) extends ResultSet {
+) extends ResultSet
+    with PGRefCursorResultSet {
 
   // Fail-fast on invalid null inputs
-  if (tuples == null) throw new NullPointerException("tuples must be non-null")
-  if (fields == null) throw new NullPointerException("fields must be non-null")
+  if (tuples == null) {
+    throw new NullPointerException("tuples must be non-null")
+  }
+  if (fields == null) {
+    throw new NullPointerException("fields must be non-null")
+  }
 
   // needed for updateable result set support
   private var updateable: Boolean = false
   private var doingUpdates: Boolean = false
   private var updateValues: HashMap[String, Object] | Null = null
-  private var usingOID: Boolean = false
-  private var primaryKeys: JList[PgResultSet#PrimaryKey] | Null = null
+  private var usingOID: Boolean = false // are we using the OID for the primary key?
+  private var primaryKeys: JList[PgResultSet#PrimaryKey] | Null = null // list of primary keys
   private var singleTable: Boolean = false
   private var onlyTable: String = ""
   private var tableName: String | Null = null
   private var deleteStatement: PreparedStatement | Null = null
   private val resultsettype: Int = rsType
   private val resultsetconcurrency: Int = rsConcurrency
-  private var fetchdirection: Int = PgResultSet.FETCH_UNKNOWN
+  private var fetchdirection: Int = ResultSet.FETCH_UNKNOWN
   private var defaultTimeZone: TimeZone | Null = null
-
   protected val connection: BaseConnection =
-    statement.getConnection().asInstanceOf[BaseConnection]
+    statement.getConnection().asInstanceOf[BaseConnection] // the connection we belong to
+  private var timestampUtils: TimestampUtils | Null = null // our own Object because it's not thread safe
 
-  private var timestampUtils: TimestampUtils | Null = null
+  protected var rows: JList[Tuple] | Null = tuples // Current page of results.
+  protected var currentRow: Int = -1 // Index into 'rows' of our current row (0-based)
+  protected var rowOffset: Int = 0 // Offset of row 0 in the actual resultset
+  protected var thisRow: Tuple | Null = null // copy of the current result row
+  protected var warnings: SQLWarning | Null = null // The warning chain
 
-  protected var rows: JList[Tuple] | Null = tuples
-  protected var currentRow: Int = -1
-  protected var rowOffset: Int = 0
-  protected var thisRow: Tuple | Null = null
-  protected var warnings: SQLWarning | Null = null
+  /** True if the last obtained column value was SQL NULL as specified by {@link #wasNull}. The value
+    * is always updated by the {@link #getRawValue} method.
+    */
   protected var wasNullFlag: Boolean = false
   protected var onInsertRow: Boolean = false
+  // are we on the insert row (for JDBC2 updatable resultsets)?
 
-  private var rowBuffer: Tuple | Null = null
+  private var rowBuffer: Tuple | Null = null // updateable rowbuffer
 
-  protected var fetchSize: Int = 0
-  protected var lastUsedFetchSize: Int = tuples.size()
+  protected var fetchSize: Int = 0 // Current fetch size (might be 0).
+  // Constructor doesn't have fetch size and can't be sure if fetch size was used so initial value would be the number of rows
+  protected var lastUsedFetchSize: Int = tuples.size() // Fetch size used during last fetch
   protected var adaptiveFetch: Boolean = _adaptiveFetch
-  protected var cursor: ResultCursor | Null = _cursor
+  protected var cursor: ResultCursor | Null = _cursor // Cursor for fetching additional data.
 
+  // Speed up findColumn by caching lookups
   private var columnNameIndexMap: JMap[String, Integer] | Null = null
+
   private var rsMetaData: ResultSetMetaData | Null = null
   private val lock: ResourceLock = new ResourceLock()
 
@@ -179,19 +195,25 @@ class PgResultSet(
       columnIndex: Int,
       field: Field
   ): Object | Null = {
-    thisRow.nn
+    Nullness.castNonNull(thisRow, "thisRow")
     (getSQLType(columnIndex): @unchecked) match {
       case Types.BOOLEAN | Types.BIT =>
         if (field.getOID() == Oid.BOOL) {
           return java.lang.Boolean.valueOf(getBoolean(columnIndex))
         }
+
         if (field.getOID() == Oid.BIT) {
-          // Let's peek at the data - bit(1) returns a boolean for backwards compat
+          // Let's peek at the data - I tried to use the field.getLength() but it returns 65535 and
+          // it doesn't reflect the real length of the field, which is odd.
+          // If we have 1 byte, it's a bit(1) and return a boolean to preserve the backwards
+          // compatibility. If the value is null, it doesn't really matter
           val data = getRawValue(columnIndex)
           if (data == null || data.nn.length == 1) {
             return java.lang.Boolean.valueOf(getBoolean(columnIndex))
           }
         }
+        // Returning null here will lead to another value processing path for the bit field
+        // which will return a PGobject
         null
       case Types.SQLXML =>
         getSQLXML(columnIndex)
@@ -240,12 +262,29 @@ class PgResultSet(
         }
         // Specialized support for ref cursors is neater.
         if ("refcursor" == `type`) {
-          val cursorName = getString(columnIndex).nn
+          // Fetch all results.
+          val cursorName = Nullness.castNonNull(getString(columnIndex))
+
           val sb = new StringBuilder("FETCH ALL IN ")
           Utils.escapeIdentifier(sb, cursorName)
-          val rs = connection
-            .execSQLQuery(sb.toString(), resultsettype, ResultSet.CONCUR_READ_ONLY)
+
+          // nb: no BEGIN triggered here. This is fine. If someone
+          // committed, and the cursor was not holdable (closing the
+          // cursor), we avoid starting a new xact and promptly causing
+          // it to fail. If the cursor *was* holdable, we don't want a
+          // new xact anyway since holdable cursor state isn't affected
+          // by xact boundaries. If our caller didn't commit at all, or
+          // autocommit was on, then we wouldn't issue a BEGIN anyway.
+          //
+          // We take the scrollability from the statement, but until
+          // we have updatable cursors it must be readonly.
+          val rs =
+            connection.execSQLQuery(sb.toString(), resultsettype, ResultSet.CONCUR_READ_ONLY)
           rs.asInstanceOf[PgResultSet].setRefCursor(cursorName)
+          // In long-running transactions these backend cursors take up memory space
+          // we could close in rs.close(), but if the transaction is closed before the result set,
+          // then
+          // the cursor no longer exists
           rs.asInstanceOf[PgResultSet].closeRefCursor()
           return rs
         }
@@ -258,7 +297,7 @@ class PgResultSet(
           }
           return HStoreConverter.fromString(getString(columnIndex).nn)
         }
-        // Caller determines what to do
+        // Caller determines what to do (JDBC3 overrides in this case)
         null
     }
   }
@@ -280,6 +319,7 @@ class PgResultSet(
   def absolute(index: Int): Boolean = {
     checkScrollable()
 
+    // index is 1-based, but internally we use 0-based indices
     var internalIndex: Int = 0
 
     if (index == 0) {
@@ -289,6 +329,8 @@ class PgResultSet(
 
     val rowsSize = rows.nn.size()
 
+    // if index<0, count from the end of the result set, but check
+    // to be sure that it is not beyond the first index
     if (index < 0) {
       if (index >= -rowsSize) {
         internalIndex = rowsSize + index
@@ -297,6 +339,9 @@ class PgResultSet(
         return false
       }
     } else {
+      // must be the case that index>0,
+      // find the correct place, assuming that
+      // the index is not too large
       if (index <= rowsSize) {
         internalIndex = index - 1
       } else {
@@ -353,63 +398,11 @@ class PgResultSet(
 
   @throws[SQLException]
   protected def makeArray(oid: Int, value: Array[Byte]): SqlArray =
-    new PgArray(connection, oid, value) {
-      def getBaseTypeName(): String =
-        throw new SQLFeatureNotSupportedException()
-      def getBaseType(): Int = throw new SQLFeatureNotSupportedException()
-      def getArray(): AnyRef = throw new SQLFeatureNotSupportedException()
-      def getArray(map: java.util.Map[String, Class[?]] | Null): AnyRef =
-        throw new SQLFeatureNotSupportedException()
-      def getArray(index: Long, count: Int): AnyRef =
-        throw new SQLFeatureNotSupportedException()
-      def getArray(
-          index: Long,
-          count: Int,
-          map: java.util.Map[String, Class[?]] | Null
-      ): AnyRef = throw new SQLFeatureNotSupportedException()
-      def getResultSet(): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(map: java.util.Map[String, Class[?]] | Null): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(index: Long, count: Int): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(
-          index: Long,
-          count: Int,
-          map: java.util.Map[String, Class[?]] | Null
-      ): ResultSet = throw new SQLFeatureNotSupportedException()
-      def free(): Unit = throw new SQLFeatureNotSupportedException()
-    }
+    new PgArray(connection, oid, value)
 
   @throws[SQLException]
   protected def makeArray(oid: Int, value: String): SqlArray =
-    new PgArray(connection, oid, value) {
-      def getBaseTypeName(): String =
-        throw new SQLFeatureNotSupportedException()
-      def getBaseType(): Int = throw new SQLFeatureNotSupportedException()
-      def getArray(): AnyRef = throw new SQLFeatureNotSupportedException()
-      def getArray(map: java.util.Map[String, Class[?]] | Null): AnyRef =
-        throw new SQLFeatureNotSupportedException()
-      def getArray(index: Long, count: Int): AnyRef =
-        throw new SQLFeatureNotSupportedException()
-      def getArray(
-          index: Long,
-          count: Int,
-          map: java.util.Map[String, Class[?]] | Null
-      ): AnyRef = throw new SQLFeatureNotSupportedException()
-      def getResultSet(): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(map: java.util.Map[String, Class[?]] | Null): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(index: Long, count: Int): ResultSet =
-        throw new SQLFeatureNotSupportedException()
-      def getResultSet(
-          index: Long,
-          count: Int,
-          map: java.util.Map[String, Class[?]] | Null
-      ): ResultSet = throw new SQLFeatureNotSupportedException()
-      def free(): Unit = throw new SQLFeatureNotSupportedException()
-    }
+    new PgArray(connection, oid, value)
 
   @throws[SQLException]
   def getArray(i: Int): SqlArray | Null = {
@@ -453,6 +446,13 @@ class PgResultSet(
   def getCharacterStream(i: Int): Reader | Null = {
     val value = getString(i)
     if (value == null) return null
+
+    // Version 7.2 supports AsciiStream for all the PG text types
+    // As the spec/javadoc for this method indicate this is to be used for
+    // large text values (i.e. LONGVARCHAR) PG doesn't have a separate
+    // long string datatype, but with toast the text datatype is capable of
+    // handling very large values. Thus the implementation ends up calling
+    // getString() since there is no current way to stream the value from the server
     new CharArrayReader(value.nn.toCharArray())
   }
 
@@ -490,7 +490,10 @@ class PgResultSet(
       if (oid == Oid.DATE) {
         return getTimestampUtils().toDateBin(tz, value.nn)
       } else if (oid == Oid.TIMESTAMP || oid == Oid.TIMESTAMPTZ) {
-        val timestamp = getTimestamp(i, useCal).nn
+        // If backend provides just TIMESTAMP, we use "cal" timezone
+        // If backend provides TIMESTAMPTZ, we ignore "cal" as we know true instant value
+        val timestamp = Nullness.castNonNull(getTimestamp(i, useCal))
+        // Here we just truncate date to 00:00 in a given time zone
         return getTimestampUtils().convertToDate(timestamp.getTime(), tz)
       } else {
         throw new PSQLException(
@@ -503,7 +506,7 @@ class PgResultSet(
         )
       }
     }
-    getTimestampUtils().toDate(useCal, new String(value.nn, StandardCharsets.UTF_8))
+    getTimestampUtils().toDate(useCal, value.nn)
   }
 
   @throws[SQLException]
@@ -519,12 +522,19 @@ class PgResultSet(
       if (oid == Oid.TIME || oid == Oid.TIMETZ) {
         return getTimestampUtils().toTimeBin(tz, value.nn)
       } else if (oid == Oid.TIMESTAMP || oid == Oid.TIMESTAMPTZ) {
+        // If backend provides just TIMESTAMP, we use "cal" timezone
+        // If backend provides TIMESTAMPTZ, we ignore "cal" as we know true instant value
         val timestamp = getTimestamp(i, useCal)
-        if (timestamp == null) return null
+        if (timestamp == null) {
+          return null
+        }
         val timeMillis = timestamp.nn.getTime()
         if (oid == Oid.TIMESTAMPTZ) {
+          // time zone == UTC since BINARY "timestamp with time zone" is always sent in UTC
+          // So we truncate days
           return new SqlTime(timeMillis % TimeUnit.DAYS.toMillis(1))
         }
+        // Here we just truncate date part
         return getTimestampUtils().convertToTime(timeMillis, tz)
       } else {
         throw new PSQLException(
@@ -537,7 +547,7 @@ class PgResultSet(
         )
       }
     }
-    getTimestampUtils().toTime(useCal, new String(value.nn, StandardCharsets.UTF_8))
+    getTimestampUtils().toTime(useCal, value.nn)
   }
 
   @throws[SQLException]
@@ -556,8 +566,10 @@ class PgResultSet(
         val tz = useCal.getTimeZone()
         return getTimestampUtils().toTimestampBin(tz, row, hasTimeZone)
       } else if (oid == Oid.TIME) {
+        // JDBC spec says getTimestamp of Time and Date must be supported
         val tsWithMicros =
           getTimestampUtils().toTimestampBin(useCal.getTimeZone(), row, false)
+        // If server sends us a TIME, we ensure java counterpart has date of 1970-01-01
         val tsUnixEpochDate =
           new SqlTimestamp(getTime(i, useCal).nn.getTime())
         tsUnixEpochDate.setNanos(tsWithMicros.getNanos())
@@ -567,6 +579,7 @@ class PgResultSet(
         val timeBytesWithoutTimeZone = Arrays.copyOfRange(row, 0, 8)
         val tsWithMicros =
           getTimestampUtils().toTimestampBin(tz, timeBytesWithoutTimeZone, false)
+        // If server sends us a TIMETZ, we ensure java counterpart has date of 1970-01-01
         val tsUnixEpochDate =
           new SqlTimestamp(getTime(i, useCal).nn.getTime())
         tsUnixEpochDate.setNanos(tsWithMicros.getNanos())
@@ -585,7 +598,11 @@ class PgResultSet(
       }
     }
 
+    // If this is actually a timestamptz, the server-provided timezone will override
+    // the one we pass in, which is the desired behaviour. Otherwise, we'll
+    // interpret the timezone-less value in the provided timezone.
     if (oid == Oid.TIME || oid == Oid.TIMETZ) {
+      // If server sends us a TIME, we ensure java counterpart has date of 1970-01-01
       val tsWithMicros = getTimestampUtils().toTimestamp(useCal, value.nn)
       val tsUnixEpochDate =
         new SqlTimestamp(getTimestampUtils().toTime(useCal, value.nn).nn.getTime())
@@ -596,9 +613,6 @@ class PgResultSet(
     getTimestampUtils().toTimestamp(useCal, value.nn)
   }
 
-  // TODO: In Java 8 this constant is missing, later versions (at least 11) have LocalDate#EPOCH:
-  private val LOCAL_DATE_EPOCH: LocalDate = LocalDate.of(1970, 1, 1)
-
   @throws[SQLException]
   private def getOffsetDateTime(i: Int): OffsetDateTime | Null = {
     val value = getRawValue(i)
@@ -607,13 +621,17 @@ class PgResultSet(
     val col = i - 1
     val oid = fields(col).getOID()
 
+    // TODO: Disallow getting OffsetDateTime from a non-TZ field
     if (isBinary(i)) {
       if (oid == Oid.TIMESTAMPTZ || oid == Oid.TIMESTAMP) {
         return getTimestampUtils().toOffsetDateTimeBin(value.nn)
       } else if (oid == Oid.TIMETZ) {
-        return getTimestampUtils().toOffsetTimeBin(value.nn).atDate(LOCAL_DATE_EPOCH)
+        // JDBC spec says timetz must be supported
+        return getTimestampUtils().toOffsetTimeBin(value.nn).atDate(PgResultSet.LOCAL_DATE_EPOCH)
       }
     } else {
+      // string
+
       if (oid == Oid.TIMESTAMPTZ || oid == Oid.TIMESTAMP) {
         val offsetDateTime = getTimestampUtils().toOffsetDateTime(value.nn)
         if (
@@ -652,9 +670,7 @@ class PgResultSet(
       if (isBinary(i)) {
         return getTimestampUtils().toOffsetTimeBin(value.nn)
       } else {
-        return getTimestampUtils().toOffsetTime(
-          new String(getRawValue(i).nn, StandardCharsets.UTF_8)
-        )
+        return getTimestampUtils().toOffsetTime(Nullness.castNonNull(getRawValue(i)))
       }
     }
 
@@ -781,6 +797,10 @@ class PgResultSet(
   ): Object | Null =
     getObjectImpl(findColumn(columnName), map)
 
+  /*
+   * This checks against map for the type of column i, and if found returns an object based on that
+   * mapping. The class must implement the SQLData interface.
+   */
   @throws[SQLException]
   def getObjectImpl(
       i: Int,
@@ -800,6 +820,7 @@ class PgResultSet(
   @throws[SQLException]
   def getRef(i: Int): java.sql.Ref | Null = {
     checkClosed()
+    // The backend doesn't yet have SQL3 REF types
     throw Driver.notImplemented(this.getClass(), "getRef(int)")
   }
 
@@ -812,6 +833,7 @@ class PgResultSet(
     rowOffset + currentRow + 1
   }
 
+  // This one needs some thought, as not all ResultSets come from a statement
   @throws[SQLException]
   def getStatement(): Statement = {
     checkClosed()
@@ -854,18 +876,42 @@ class PgResultSet(
   override def isLast(): Boolean = {
     checkClosed()
     if (onInsertRow) return false
-    val rowsRef = rows.nn
+    val rowsRef = Nullness.castNonNull(this.rows, "rows")
     val rowsSize = rowsRef.size()
-    if (rowsSize == 0) return false
-    if (currentRow != (rowsSize - 1)) return false
+
+    if (rowsSize == 0) {
+      return false // No rows.
+    }
+
+    if (currentRow != (rowsSize - 1)) {
+      return false // Not on the last row of this block.
+    }
+
+    // We are on the last row of the current block.
 
     val cur = this.cursor
-    if (cur == null) return true
-    if (maxRows > 0 && rowOffset + currentRow == maxRows) return true
+    if (cur == null) {
+      // This is the last block and therefore the last row.
+      return true
+    }
 
-    // Prepend the current row and fetch next block to see if more data
-    rowOffset += rowsSize - 1
+    if (maxRows > 0 && rowOffset + currentRow == maxRows) {
+      // We are implicitly limited by maxRows.
+      return true
+    }
 
+    // Now the more painful case begins.
+    // We are on the last row of the current block, but we don't know if the
+    // current block is the last block; we must try to fetch some more data to
+    // find out.
+
+    // We do a fetch of the next block, then prepend the current row to that
+    // block (so currentRow == 0). This works as the current row
+    // must be the last row of the current block if we got this far.
+
+    rowOffset += rowsSize - 1 // Discarding all but one row.
+
+    // Work out how many rows maxRows will let us fetch.
     var fetchRows = fetchSize
     val adaptiveFetchRows = connection
       .getQueryExecutor()
@@ -877,20 +923,25 @@ class PgResultSet(
 
     if (maxRows != 0) {
       if (fetchRows == 0 || rowOffset + fetchRows > maxRows) {
+        // Fetch would exceed maxRows, limit it.
         fetchRows = maxRows - rowOffset
       }
     }
 
+    // Do the actual fetch.
     connection
       .getQueryExecutor()
       .fetch(cur.nn, new CursorResultHandler(), fetchRows, adaptiveFetch)
 
+    // After fetch, update last used fetch size (could be useful during adaptive fetch).
     lastUsedFetchSize = fetchRows
 
-    val rowsRef2 = rows.nn
-    rowsRef2.add(0, thisRow.nn)
+    val rowsRef2 = Nullness.castNonNull(this.rows, "rows")
+    // Now prepend our one saved row and move to it.
+    rowsRef2.add(0, Nullness.castNonNull(thisRow))
     currentRow = 0
 
+    // Finally, now we can tell if we're the last row or not.
     rowsRef2.size() == 1
   }
 
@@ -937,6 +988,7 @@ class PgResultSet(
         PSQLState.INVALID_CURSOR_STATE
       )
     }
+    // have to add 1 since absolute expects a 1-based index
     val index = currentRow + 1 + rows
     if (index < 0) {
       beforeFirst()
@@ -949,8 +1001,8 @@ class PgResultSet(
   def setFetchDirection(direction: Int): Unit = {
     checkClosed()
     direction match {
-      case PgResultSet.FETCH_FORWARD =>
-      case PgResultSet.FETCH_REVERSE | PgResultSet.FETCH_UNKNOWN =>
+      case ResultSet.FETCH_FORWARD =>
+      case ResultSet.FETCH_REVERSE | ResultSet.FETCH_UNKNOWN =>
         checkScrollable()
       case _ =>
         throw new PSQLException(
@@ -1015,14 +1067,14 @@ class PgResultSet(
         )
       }
 
-      val pks = primaryKeys.nn
+      val pks = Nullness.castNonNull(this.primaryKeys, "primaryKeys")
       val numKeys = pks.size()
       var deleteStmt = this.deleteStatement
       if (deleteStmt == null) {
         val deleteSQL =
           new StringBuilder("DELETE FROM ")
             .append(onlyTable)
-            .append(tableName.nn)
+            .append(tableName)
             .append(" where ")
 
         var i = 0
@@ -1058,7 +1110,7 @@ class PgResultSet(
     val ignore = lock.obtain()
     try {
       checkUpdateable()
-      rows.nn
+      Nullness.castNonNull(rows, "rows")
       if (!onInsertRow) {
         throw new PSQLException(
           GT.tr("Not on the insert row."),
@@ -1074,8 +1126,12 @@ class PgResultSet(
       }
       val updValuesNN = updValues.nn
 
+      // loop through the keys in the insertTable and create the sql statement
+      // we have to create the sql every time since the user could insert different
+      // columns each time
+
       val insertSQL =
-        new StringBuilder("INSERT INTO ").append(tableName.nn).append(" (")
+        new StringBuilder("INSERT INTO ").append(tableName).append(" (")
       val paramSQL = new StringBuilder(") values (")
 
       val columnNames = updValuesNN.keySet().iterator()
@@ -1097,7 +1153,7 @@ class PgResultSet(
       insertSQL.append(paramSQL.toString())
       var insertStatement: PreparedStatement | Null = null
 
-      val rowBuf = this.rowBuffer.nn
+      val rowBuf = Nullness.castNonNull(this.rowBuffer)
       try {
         insertStatement = connection.prepareStatement(
           insertSQL.toString(),
@@ -1113,18 +1169,28 @@ class PgResultSet(
         insertStatement.nn.executeUpdate()
 
         if (usingOID) {
+          // we have to get the last inserted OID and put it in the resultset
+
           val insertedOID =
             insertStatement.nn.asInstanceOf[PgStatement].getLastOID()
+
           updValuesNN.put("oid", java.lang.Long.valueOf(insertedOID))
+
         }
 
-        updateRowBuffer(insertStatement, rowBuf, updValuesNN)
+        // update the underlying row to the new inserted data
+        updateRowBuffer(insertStatement, rowBuf, Nullness.castNonNull(updValuesNN))
       } finally {
         JdbcBlackHole.close(insertStatement)
       }
 
-      rows.nn.add(rowBuf)
+      Nullness.castNonNull(rows).add(rowBuf)
+
+      // we should now reflect the current data in thisRow
+      // that way getXXX will get the newly inserted data
       thisRow = rowBuf
+
+      // need to clear this in case of another insert
       clearRowBuffer(false)
     } finally ignore.close()
   }
@@ -1134,7 +1200,8 @@ class PgResultSet(
     val ignore = lock.obtain()
     try {
       checkUpdateable()
-      rows.nn
+      Nullness.castNonNull(rows, "rows")
+
       if (currentRow < 0 || currentRow >= rows.nn.size()) {
         thisRow = null
         rowBuffer = null
@@ -1151,21 +1218,28 @@ class PgResultSet(
     val ignore = lock.obtain()
     try {
       checkUpdateable()
+
+      // make sure the underlying data is null
       clearRowBuffer(false)
+
       onInsertRow = true
       doingUpdates = false
     } finally ignore.close()
   }
 
+  // rowBuffer is the temporary storage for the row
   @throws[SQLException]
   private def clearRowBuffer(copyCurrentRow: Boolean): Unit = {
     val ignore = lock.obtain()
     try {
+      // inserts want an empty array while updates want a copy of the current row
       if (copyCurrentRow) {
-        rowBuffer = thisRow.nn.updateableCopy()
+        rowBuffer = Nullness.castNonNull(thisRow, "thisRow").updateableCopy()
       } else {
         rowBuffer = new Tuple(fields.length)
       }
+
+      // clear the updateValues hash map for the next set of updates
       val updValues = this.updateValues
       if (updValues != null) {
         updValues.nn.clear()
@@ -1207,14 +1281,18 @@ class PgResultSet(
         val reader = new InputStreamReader(x, StandardCharsets.US_ASCII)
         val data = new Array[Char](length)
         var numRead = 0
-        var done = false
-        while (!done) {
-          val n = reader.read(data, numRead, length - numRead)
-          if (n == -1) {
-            done = true
-          } else {
+        boundary {
+          while (true) {
+            val n = reader.read(data, numRead, length - numRead)
+            if (n == -1) {
+              break()
+            }
+
             numRead += n
-            if (numRead == length) done = true
+
+            if (numRead == length) {
+              break()
+            }
           }
         }
         updateString(columnIndex, new String(data, 0, numRead))
@@ -1251,14 +1329,18 @@ class PgResultSet(
       val data = new Array[Byte](length)
       var numRead = 0
       try {
-        var done = false
-        while (!done) {
-          val n = x.read(data, numRead, length - numRead)
-          if (n == -1) {
-            done = true
-          } else {
+        boundary {
+          while (true) {
+            val n = x.read(data, numRead, length - numRead)
+            if (n == -1) {
+              break()
+            }
+
             numRead += n
-            if (numRead == length) done = true
+
+            if (numRead == length) {
+              break()
+            }
           }
         }
       } catch {
@@ -1272,6 +1354,8 @@ class PgResultSet(
       if (numRead == length) {
         updateBytes(columnIndex, data)
       } else {
+        // the stream contained less data than they said
+        // perhaps this is an error?
         val data2 = new Array[Byte](numRead)
         System.arraycopy(data, 0, data2, 0, numRead)
         updateBytes(columnIndex, data2)
@@ -1315,14 +1399,18 @@ class PgResultSet(
       try {
         val data = new Array[Char](length)
         var numRead = 0
-        var done = false
-        while (!done) {
-          val n = x.read(data, numRead, length - numRead)
-          if (n == -1) {
-            done = true
-          } else {
+        boundary {
+          while (true) {
+            val n = x.read(data, numRead, length - numRead)
+            if (n == -1) {
+              break()
+            }
+
             numRead += n
-            if (numRead == length) done = true
+
+            if (numRead == length) {
+              break()
+            }
           }
         }
         updateString(columnIndex, new String(data, 0, numRead))
@@ -1405,7 +1493,7 @@ class PgResultSet(
         PSQLState.INVALID_CURSOR_STATE
       )
     }
-    if (isBeforeFirst() || isAfterLast() || rows.nn.isEmpty()) return
+    if (isBeforeFirst() || isAfterLast() || Nullness.castNonNull(rows, "rows").isEmpty()) return
 
     val selectSQL = new StringBuilder("select ")
 
@@ -1420,10 +1508,10 @@ class PgResultSet(
     selectSQL
       .append(" from ")
       .append(onlyTable)
-      .append(tableName.nn)
+      .append(tableName)
       .append(" where ")
 
-    val pks = primaryKeys.nn
+    val pks = Nullness.castNonNull(this.primaryKeys, "primaryKeys")
     val numKeys = pks.size()
 
     var k = 0
@@ -1438,6 +1526,8 @@ class PgResultSet(
     if (connection.getLogger().isLoggable(Level.FINE)) {
       connection.getLogger().log(Level.FINE, "selecting {0}", sqlText)
     }
+    // because updateable result sets do not yet support binary transfers we must request refresh
+    // with updateable result set to get field data in correct format
     var selectStatement: PreparedStatement | Null = null
     try {
       selectStatement = connection.prepareStatement(
@@ -1452,13 +1542,14 @@ class PgResultSet(
       }
       val rs = selectStatement.nn.executeQuery().asInstanceOf[PgResultSet]
       if (rs.next()) {
+        // we know that the row is updatable as it was tested above.
         if (rs.thisRow == null) {
           rowBuffer = null
         } else {
-          rowBuffer = rs.thisRow.nn.updateableCopy()
+          rowBuffer = Nullness.castNonNull(rs.thisRow).updateableCopy()
         }
       }
-      rows.nn.set(currentRow, rowBuffer.nn)
+      Nullness.castNonNull(rows).set(currentRow, Nullness.castNonNull(rowBuffer))
       thisRow = rowBuffer
       connection.getLogger().log(Level.FINE, "done updates")
       rs.close()
@@ -1478,7 +1569,7 @@ class PgResultSet(
           PSQLState.INVALID_CURSOR_STATE
         )
       }
-      val rowsRef = rows.nn
+      val rowsRef = Nullness.castNonNull(this.rows, "rows")
       if (isBeforeFirst() || isAfterLast() || rowsRef.isEmpty()) {
         throw new PSQLException(
           GT.tr(
@@ -1487,12 +1578,14 @@ class PgResultSet(
           PSQLState.INVALID_CURSOR_STATE
         )
       }
-      if (!doingUpdates) return
+      if (!doingUpdates) {
+        return // No work pending.
+      }
 
       val updateSQL =
-        new StringBuilder("UPDATE " + onlyTable + tableName.nn + " SET  ")
+        new StringBuilder("UPDATE " + onlyTable + tableName + " SET  ")
 
-      val updValues = this.updateValues.nn
+      val updValues = Nullness.castNonNull(this.updateValues)
       val numColumns = updValues.size()
       val columns = updValues.keySet().iterator()
 
@@ -1507,7 +1600,7 @@ class PgResultSet(
 
       updateSQL.append(" WHERE ")
 
-      val pks = primaryKeys.nn
+      val pks = Nullness.castNonNull(this.primaryKeys, "primaryKeys")
       val numKeys = pks.size()
 
       var j = 0
@@ -1545,7 +1638,7 @@ class PgResultSet(
         JdbcBlackHole.close(updateStatement)
       }
 
-      val rowBuf = this.rowBuffer.nn
+      val rowBuf = Nullness.castNonNull(this.rowBuffer, "rowBuffer")
       updateRowBuffer(null, rowBuf, updValues)
 
       connection.getLogger().log(Level.FINE, "copying data")
@@ -1737,7 +1830,7 @@ class PgResultSet(
 
   /** Is this ResultSet updateable? */
   @throws[SQLException]
-  def isUpdateable(): Boolean = {
+  private[jdbc] def isUpdateable(): Boolean = {
     checkClosed()
 
     if (resultsetconcurrency == ResultSet.CONCUR_READ_ONLY) {
@@ -1749,7 +1842,9 @@ class PgResultSet(
       )
     }
 
-    if (updateable) return true
+    if (updateable) {
+      return true
+    }
 
     connection.getLogger().log(Level.FINE, "checking if rs is updateable")
 
@@ -1759,19 +1854,142 @@ class PgResultSet(
       connection.getLogger().log(Level.FINE, "tableName is not found")
       return false
     }
+
     if (!singleTable) {
       connection.getLogger().log(Level.FINE, "not a single table")
       return false
     }
 
     usingOID = false
+
     connection.getLogger().log(Level.FINE, "getting primary keys")
 
-    // Primary key lookup via PgDatabaseMetaData.getPrimaryUniqueKeys is not yet
-    // ported. Tests exercising updateable result sets will need this later.
-    throw Driver.notImplemented(this.getClass(), "isUpdateable(primary keys)")
+    //
+    // Contains the primary key?
+    //
+
+    val primaryKeys: JList[PgResultSet#PrimaryKey] = new ArrayList[PgResultSet#PrimaryKey]()
+    this.primaryKeys = primaryKeys
+
+    var i = 0
+    var numPKcolumns = 0
+
+    // otherwise go and get the primary keys and create a list of keys
+    val s: Array[String | Null] = PgResultSet.quotelessTableName(Nullness.castNonNull(tableName))
+    val quotelessTableName: String = Nullness.castNonNull(s(0)).asInstanceOf[String]
+    val quotelessSchemaName: String | Null = s(1)
+    val rs: ResultSet =
+      getPrimaryUniqueKeys(connection.getMetaData(), "", quotelessSchemaName, quotelessTableName)
+
+    var lastConstraintName: String | Null = null
+
+    boundary {
+      while (rs.next()) {
+        val constraintName: String =
+          Nullness.castNonNull(rs.getString(6)) // get the constraintName
+        if (lastConstraintName == null || !lastConstraintName.nn.equals(constraintName)) {
+          if (lastConstraintName != null) {
+            if (i == numPKcolumns && numPKcolumns > 0) {
+              break()
+            }
+            connection
+              .getLogger()
+              .log(
+                Level.FINE,
+                "no of keys={0} from constraint {1}",
+                Array[Object](java.lang.Integer.valueOf(i), lastConstraintName)
+              )
+          }
+          i = 0
+          numPKcolumns = 0
+
+          primaryKeys.clear()
+          lastConstraintName = constraintName
+        }
+        numPKcolumns += 1
+
+        val isNotNull = rs.getBoolean("IS_NOT_NULL")
+
+        /* make sure that only unique keys with all non-null attributes are handled */
+        if (isNotNull) {
+          val columnName: String = Nullness.castNonNull(rs.getString(4)) // get the columnName
+          val index = findColumnIndex(columnName)
+
+          /* make sure that the user has included the primary key in the resultset */
+          if (index > 0) {
+            i += 1
+            primaryKeys.add(new PrimaryKey(index, columnName)) // get the primary key information
+          }
+        }
+      }
+    }
+
+    rs.close()
+    connection
+      .getLogger()
+      .log(
+        Level.FINE,
+        "no of keys={0} from constraint {1}",
+        Array[Object](java.lang.Integer.valueOf(i), lastConstraintName)
+      )
+
+    /*
+    it is only updatable if the primary keys are available in the resultset
+     */
+    updateable = (i == numPKcolumns) && (numPKcolumns > 0)
+
+    connection
+      .getLogger()
+      .log(Level.FINE, "checking primary key {0}", java.lang.Boolean.valueOf(updateable))
+
+    /*
+      if we haven't found a primary key we can check to see if the query includes the oid
+      This is now a questionable check as oid's have been deprecated. Might still be useful for
+      catalog tables, but again the query would have to include the oid.
+     */
+    if (!updateable) {
+      val oidIndex = findColumnIndex("oid") // 0 if not present
+
+      // oidIndex will be >0 if the oid was in the select list
+      if (oidIndex > 0) {
+        primaryKeys.add(new PrimaryKey(oidIndex, "oid"))
+        usingOID = true
+        updateable = true
+      }
+    }
+
+    if (!updateable) {
+      throw new PSQLException(
+        GT.tr("No eligible primary or unique key found for table {0}.", tableName),
+        PSQLState.INVALID_CURSOR_STATE
+      )
+    }
+
+    updateable
   }
 
+  /** pgjdbc calls `((PgDatabaseMetaData) connection.getMetaData()).getPrimaryUniqueKeys("",
+    * quotelessSchemaName, quotelessTableName)` directly from isUpdateable().
+    */
+  // TODO(slice: Metadata): PgDatabaseMetaData is still an abstract skeleton and has no
+  // getPrimaryUniqueKeys(catalog, schema, table) yet. Once it is ported, replace this helper with
+  // the direct call `metaData.asInstanceOf[PgDatabaseMetaData].getPrimaryUniqueKeys(...)`.
+  @throws[SQLException]
+  private def getPrimaryUniqueKeys(
+      metaData: java.sql.DatabaseMetaData,
+      catalog: String | Null,
+      schema: String | Null,
+      table: String
+  ): ResultSet =
+    throw Driver.notImplemented(classOf[PgDatabaseMetaData], "getPrimaryUniqueKeys")
+
+  /** Turn on/off adaptive fetch for ResultSet.
+    *
+    * @param adaptiveFetch
+    *   desired state of adaptive fetch.
+    * @throws SQLException
+    *   exception returned if ResultSet is closed
+    */
   @throws[SQLException]
   def setAdaptiveFetch(adaptiveFetch: Boolean): Unit = {
     checkClosed()
@@ -1779,17 +1997,26 @@ class PgResultSet(
     this.adaptiveFetch = adaptiveFetch
   }
 
+  /** Update adaptive fetch cache during changing state of adaptive fetch inside
+    * ResultSet. Update inside AdaptiveFetchCache is required to collect data
+    * about max result row length for that query to compute adaptive fetch size.
+    *
+    * @param newAdaptiveFetch
+    *   new state of adaptive fetch
+    */
   private def updateQueryInsideAdaptiveFetchCache(
       newAdaptiveFetch: Boolean
   ): Unit = {
     if (Objects.nonNull(cursor)) {
       val resultCursor = cursor.nn
       if (!this.adaptiveFetch && newAdaptiveFetch) {
+        // If we are here, that means we want to be added to adaptive fetch.
         connection
           .getQueryExecutor()
           .addQueryToAdaptiveFetchCache(true, resultCursor)
       }
       if (this.adaptiveFetch && !newAdaptiveFetch && Objects.nonNull(cursor)) {
+        // If we are here, that means we want to be removed from adaptive fetch.
         connection
           .getQueryExecutor()
           .removeQueryFromAdaptiveFetchCache(true, resultCursor)
@@ -1797,6 +2024,13 @@ class PgResultSet(
     }
   }
 
+  /** Get state of adaptive fetch for resultSet.
+    *
+    * @return
+    *   state of adaptive fetch (turned on or off)
+    * @throws SQLException
+    *   exception returned if ResultSet is closed
+    */
   @throws[SQLException]
   def getAdaptiveFetch(): Boolean = {
     checkClosed()
@@ -1846,6 +2080,8 @@ class PgResultSet(
           return
         }
         (getSQLType(columnIndex + 1): @unchecked) match {
+
+          // boolean needs to be formatted as t or f instead of true or false
           case Types.BIT | Types.BOOLEAN =>
             rowBuffer.set(
               columnIndex,
@@ -1855,6 +2091,10 @@ class PgResultSet(
                 else "f"
               )
             )
+          //
+          // toString() isn't enough for date and time types; we must format it correctly
+          // or we won't be able to re-parse it.
+          //
           case Types.DATE =>
             rowBuffer.set(
               columnIndex,
@@ -1939,7 +2179,7 @@ class PgResultSet(
     val generatedKeys = insertStatement.nn.getGeneratedKeys()
     try {
       generatedKeys.next()
-      val pks = primaryKeys.nn
+      val pks = Nullness.castNonNull(this.primaryKeys)
       val numKeys = pks.size()
       var i = 0
       while (i < numKeys) {
@@ -1996,7 +2236,14 @@ class PgResultSet(
 
   private var refCursorName: String | Null = null
 
-  def getRefCursor(): String | Null = refCursorName
+  @SuppressWarnings(Array("deprecation"))
+  override def getRefCursor(): String | Null = {
+    // Can't check this because the PGRefCursorResultSet
+    // interface doesn't allow throwing a SQLException
+    //
+    // checkClosed();
+    refCursorName
+  }
 
   private def setRefCursor(refCursorName: String): Unit = {
     this.refCursorName = refCursorName
@@ -2020,6 +2267,14 @@ class PgResultSet(
     if (adaptiveFetch) lastUsedFetchSize else fetchSize
   }
 
+  /** Get fetch size used during last fetch. Returned value can be useful if
+    * using adaptive fetch.
+    *
+    * @return
+    *   fetch size used during last fetch.
+    * @throws SQLException
+    *   exception returned if ResultSet is closed
+    */
   @throws[SQLException]
   def getLastUsedFetchSize(): Int = {
     checkClosed()
@@ -2029,7 +2284,7 @@ class PgResultSet(
   @throws[SQLException]
   override def next(): Boolean = {
     checkClosed()
-    val rowsRef = rows.nn
+    val rowsRef = Nullness.castNonNull(rows, "rows")
 
     if (onInsertRow) {
       throw new PSQLException(
@@ -2044,10 +2299,11 @@ class PgResultSet(
         currentRow = rowsRef.size()
         thisRow = null
         rowBuffer = null
-        return false
+        return false // End of the resultset.
       }
 
-      rowOffset += rowsRef.size()
+      // Ask for some more data.
+      rowOffset += rowsRef.size() // We are discarding some data.
 
       var fetchRows = fetchSize
       val adaptiveFetchRows = connection
@@ -2058,19 +2314,26 @@ class PgResultSet(
       }
       if (maxRows != 0) {
         if (fetchRows == 0 || rowOffset + fetchRows > maxRows) {
+          // Fetch would exceed maxRows, limit it.
           fetchRows = maxRows - rowOffset
         }
       }
 
+      // Execute the fetch and update this resultset.
       connection
         .getQueryExecutor()
         .fetch(cur.nn, new CursorResultHandler(), fetchRows, adaptiveFetch)
 
+      // .fetch(...) could update this.cursor, and cursor==null means
+      // there are no more rows to fetch
       closeRefCursor()
 
+      // After fetch, update last used fetch size (could be useful for adaptive fetch).
       lastUsedFetchSize = fetchRows
+
       currentRow = 0
 
+      // Test the new rows array.
       if (rows == null || rows.nn.isEmpty()) {
         thisRow = null
         rowBuffer = null
@@ -2092,8 +2355,15 @@ class PgResultSet(
     }
   }
 
+  /*
+  used by PgStatement.closeForNextExecution to avoid
+  closing the firstUnclosedResult twice.
+  checkCompletion above modifies firstUnclosedResult
+  fixes issue #684
+   */
   @throws[SQLException]
-  protected def closeInternally(): Unit = {
+  protected[jdbc] def closeInternally(): Unit = {
+    // release resources held (memory for tuples)
     rows = null
     thisRow = null
     rowBuffer = null
@@ -2106,6 +2376,11 @@ class PgResultSet(
     closeRefCursor()
   }
 
+  /** Closes {@code <unnamed portal 1>} if no more fetch calls expected
+    * ({@code cursor==null})
+    * @throws SQLException
+    *   if portal close fails
+    */
   @throws[SQLException]
   private def closeRefCursor(): Unit = {
     val name = this.refCursorName
@@ -2135,9 +2410,14 @@ class PgResultSet(
     val value = getRawValue(columnIndex)
     if (value == null) return null.asInstanceOf[String]
 
+    // varchar in binary is same as text, other binary fields are converted to their text format
     if (isBinary(columnIndex) && getSQLType(columnIndex) != Types.VARCHAR) {
       val field = fields(columnIndex - 1)
       val ts = getTimestampUtils()
+      // internalGetObject is used in getObject(int), so we can't easily alter the returned type
+      // Currently, internalGetObject delegates to getTime(), getTimestamp(), so it has issues
+      // with timezone conversions.
+      // However, as we know the explicit oids, we can do a better job here
       field.getOID() match {
         case Oid.TIME        => return ts.toString(ts.toLocalTimeBin(value.nn))
         case Oid.TIMETZ      => return ts.toStringOffsetTimeBin(value.nn)
@@ -2146,9 +2426,12 @@ class PgResultSet(
         case Oid.TIMESTAMPTZ => return ts.toStringOffsetDateTime(value.nn)
         case _               => ()
       }
-      thisRow.nn
+      // internalGetObject requires thisRow to be non-null
+      Nullness.castNonNull(thisRow, "thisRow")
       var obj = internalGetObject(columnIndex, field)
       if (obj == null) {
+        // internalGetObject() knows jdbc-types and some extra like hstore. It does not know of
+        // PGobject based types like geometric types but getObject does
         obj = getObject(columnIndex)
         if (obj == null) return null.asInstanceOf[String]
         return obj.nn.toString()
@@ -2174,6 +2457,34 @@ class PgResultSet(
     }
   }
 
+  /** Retrieves the value of the designated column in the current row of this
+    * <code>ResultSet</code> object as a <code>boolean</code> in the Java
+    * programming language.
+    *
+    * <p>If the designated column has a Character datatype and is one of the
+    * following values: "1", "true", "t", "yes", "y" or "on", a value of
+    * <code>true</code> is returned. If the designated column has a Character
+    * datatype and is one of the following values: "0", "false", "f", "no", "n"
+    * or "off", a value of <code>false</code> is returned. Leading or trailing
+    * whitespace is ignored, and case does not matter.</p>
+    *
+    * <p>If the designated column has a Numeric datatype and is a 1, a value of
+    * <code>true</code> is returned. If the designated column has a Numeric
+    * datatype and is a 0, a value of <code>false</code> is returned.</p>
+    *
+    * @param columnIndex
+    *   the first column is 1, the second is 2, ...
+    * @return
+    *   the column value; if the value is SQL <code>NULL</code>, the value
+    *   returned is <code>false</code>
+    * @exception SQLException
+    *   if the columnIndex is not valid; if a database access error occurs; if
+    *   this method is called on a closed result set or is an invalid cast to
+    *   boolean type.
+    * @see
+    *   <a href="https://www.postgresql.org/docs/current/static/datatype-boolean.html">PostgreSQL
+    *   Boolean Type</a>
+    */
   @throws[SQLException]
   override def getBoolean(columnIndex: Int): Boolean = {
     connection
@@ -2187,7 +2498,7 @@ class PgResultSet(
       val v = value.nn
       return (1 == v.length) &&
         ((116 == v(0) && !isBinary(columnIndex)) ||
-          (1 == v(0) && isBinary(columnIndex)))
+          (1 == v(0) && isBinary(columnIndex))) // 116 = 't'
     }
 
     if (isBinary(columnIndex)) {
@@ -2198,12 +2509,21 @@ class PgResultSet(
       )
     }
 
-    val stringValue = getString(columnIndex).nn
+    val stringValue = Nullness.castNonNull(getString(columnIndex))
     BooleanTypeUtil.castToBoolean(stringValue)
   }
 
   /** Helper method to check if boolean-to-numeric conversion should be
-    * attempted.
+    * attempted. If convertBooleanToNumeric property is enabled and the column
+    * is a boolean type, converts PostgreSQL boolean values ('t' or 'f') to
+    * numeric values (1 or 0).
+    *
+    * @param stringValue
+    *   the string value from the database
+    * @param columnIndex
+    *   the column index to check if it's a boolean column
+    * @return
+    *   numeric value (0 or 1) if conversion applied, -1 if no conversion needed
     */
   private def tryConvertBooleanToNumeric(
       stringValue: String | Null,
@@ -2211,25 +2531,30 @@ class PgResultSet(
   ): Int = {
     if (stringValue == null || stringValue.nn.isEmpty()) return -1
 
+    // Cache property lookup for performance
     if (convertBooleanToNumericCache == null) {
       convertBooleanToNumericCache =
         java.lang.Boolean.valueOf(connection.getConvertBooleanToNumeric())
     }
 
+    // Only attempt conversion if the property is enabled
     if (!convertBooleanToNumericCache.nn.booleanValue()) return -1
 
     val trimmed = stringValue.nn.trim().nn
     if (trimmed.isEmpty()) return -1
 
+    // Check if the column is actually a boolean type for better accuracy
     val col = columnIndex - 1
     val isBooleanColumn = fields(col).getOID() == Oid.BOOL
 
+    // Only check for boolean values if it's actually a boolean column to avoid false positives
     if (isBooleanColumn && trimmed.length() == 1) {
       val c = trimmed.charAt(0)
       if (c == 't') return 1
       if (c == 'f') return 0
     }
 
+    // Not a recognizable boolean value
     -1
   }
 
@@ -2239,10 +2564,12 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getByte columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0.toByte
+    if (value == null) return 0.toByte // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
+      // there is no Oid for byte so must always do conversion from
+      // some other numeric type
       return PgResultSet
         .readLongValue(
           value.nn,
@@ -2265,7 +2592,8 @@ class PgResultSet(
           )
           .toByte
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Fast path failed, use slower parsing below
       }
     }
 
@@ -2274,11 +2602,15 @@ class PgResultSet(
       val s = s0.nn.trim().nn
       if (s.isEmpty()) return 0.toByte
       try {
+        // try the optimal parse
         return java.lang.Byte.parseByte(s)
       } catch {
         case _: NumberFormatException =>
+          // Check if this might be a boolean value that should be converted to numeric
           val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
           if (booleanValue != -1) return booleanValue.toByte
+
+          // didn't work, assume the column is not a byte
           try {
             val n = new JBigDecimal(s)
             val i = n.toBigInteger().nn
@@ -2300,7 +2632,7 @@ class PgResultSet(
           }
       }
     }
-    0.toByte
+    0.toByte // SQL NULL
   }
 
   @throws[SQLException]
@@ -2309,7 +2641,7 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getShort columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0.toShort
+    if (value == null) return 0.toShort // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
@@ -2338,10 +2670,13 @@ class PgResultSet(
           )
           .toShort
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Fast path failed, use slower parsing below
       }
     }
     val s = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
     if (booleanValue != -1) return booleanValue.toShort
 
@@ -2354,7 +2689,7 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getInt columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0
+    if (value == null) return 0 // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
@@ -2384,10 +2719,13 @@ class PgResultSet(
           )
           .toInt
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Fast path failed, use slower parsing below
       }
     }
     val s = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
     if (booleanValue != -1) return booleanValue
 
@@ -2400,7 +2738,7 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getLong columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0L
+    if (value == null) return 0L // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
@@ -2426,10 +2764,13 @@ class PgResultSet(
           java.lang.Long.MAX_VALUE
         )
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Fast path failed, use slower parsing below
       }
     }
     val s = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
     if (booleanValue != -1) return booleanValue.toLong
 
@@ -2442,7 +2783,7 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getFloat columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0.0f
+    if (value == null) return 0.0f // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
@@ -2454,6 +2795,8 @@ class PgResultSet(
     }
 
     val s = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
     if (booleanValue != -1) return booleanValue.toFloat
 
@@ -2466,7 +2809,7 @@ class PgResultSet(
       .getLogger()
       .log(Level.FINEST, "  getDouble columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
-    if (value == null) return 0.0
+    if (value == null) return 0.0 // SQL NULL
 
     if (isBinary(columnIndex)) {
       val col = columnIndex - 1
@@ -2478,6 +2821,8 @@ class PgResultSet(
     }
 
     val s = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(s, columnIndex)
     if (booleanValue != -1) return booleanValue.toDouble
 
@@ -2537,11 +2882,14 @@ class PgResultSet(
         res = PgResultSet.scaleBigDecimal(res, scale)
         return res
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Fast conversion to BigDecimal failed, try slower approach below
       }
     }
 
     val stringValue = getFixedString(columnIndex)
+
+    // Check if this might be a boolean value that should be converted to numeric
     val booleanValue = tryConvertBooleanToNumeric(stringValue, columnIndex)
     if (booleanValue != -1) {
       val res = JBigDecimal.valueOf(booleanValue.toLong)
@@ -2559,6 +2907,15 @@ class PgResultSet(
     PgResultSet.toBigDecimal(stringValue, scale)
   }
 
+  /** {@inheritDoc}
+    *
+    * <p>In normal use, the bytes represent the raw values returned by the
+    * backend. However, if the column is an OID, then it is assumed to refer to
+    * a Large Object, and that object is returned as a byte array.</p>
+    *
+    * <p><b>Be warned</b> If the large object is huge, then you may run out of
+    * memory.</p>
+    */
   @throws[SQLException]
   override def getBytes(columnIndex: Int): Array[Byte] = {
     connection
@@ -2568,6 +2925,7 @@ class PgResultSet(
     if (value == null) return null.asInstanceOf[Array[Byte]]
 
     if (isBinary(columnIndex)) {
+      // If the data is already binary then just return it
       return value.nn
     }
     if (fields(columnIndex - 1).getOID() == Oid.BYTEA) {
@@ -2608,7 +2966,14 @@ class PgResultSet(
       .log(Level.FINEST, "  getAsciiStream columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
     if (value == null) return null
-    val stringValue = getString(columnIndex).nn
+
+    // Version 7.2 supports AsciiStream for all the PG text types
+    // As the spec/javadoc for this method indicate this is to be used for
+    // large text values (i.e. LONGVARCHAR) PG doesn't have a separate
+    // long string datatype, but with toast the text datatype is capable of
+    // handling very large values. Thus the implementation ends up calling
+    // getString() since there is no current way to stream the value from the server
+    val stringValue = Nullness.castNonNull(getString(columnIndex))
     new ByteArrayInputStream(stringValue.getBytes(StandardCharsets.US_ASCII))
   }
 
@@ -2619,7 +2984,14 @@ class PgResultSet(
       .log(Level.FINEST, "  getUnicodeStream columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
     if (value == null) return null
-    val stringValue = getString(columnIndex).nn
+
+    // Version 7.2 supports AsciiStream for all the PG text types
+    // As the spec/javadoc for this method indicate this is to be used for
+    // large text values (i.e. LONGVARCHAR) PG doesn't have a separate
+    // long string datatype, but with toast the text datatype is capable of
+    // handling very large values. Thus the implementation ends up calling
+    // getString() since there is no current way to stream the value from the server
+    val stringValue = Nullness.castNonNull(getString(columnIndex))
     new ByteArrayInputStream(stringValue.getBytes(StandardCharsets.UTF_8))
   }
 
@@ -2630,6 +3002,13 @@ class PgResultSet(
       .log(Level.FINEST, "  getBinaryStream columnIndex: {0}", columnIndex)
     val value = getRawValue(columnIndex)
     if (value == null) return null
+
+    // Version 7.2 supports BinaryStream for all PG bytea type
+    // As the spec/javadoc for this method indicate this is to be used for
+    // large binary values (i.e. LONGVARBINARY) PG doesn't have a separate
+    // long binary datatype, but with toast the bytea datatype is capable of
+    // handling very large values. Thus the implementation ends up calling
+    // getBytes() since there is no current way to stream the value from the server
     val b = getBytes(columnIndex)
     if (b != null) new ByteArrayInputStream(b) else null
   }
@@ -2733,6 +3112,8 @@ class PgResultSet(
     if (value == null) return null
 
     val field = fields(columnIndex - 1)
+
+    // some fields can be null, mainly from those returned by MetaData methods
     if (field == null) {
       wasNullFlag = true
       return null
@@ -2801,14 +3182,31 @@ class PgResultSet(
     0
   }
 
-  /** Returns the OID of a field. */
+  /** Returns the OID of a field. It is used internally by the driver.
+    *
+    * @param field
+    *   field index
+    * @return
+    *   OID of a field
+    */
   def getColumnOID(field: Int): Int =
     fields(field - 1).getOID()
 
-  /** Fix get*() methods on Money fields. */
+  /** This is used to fix get*() methods on Money fields. It should only be used
+    * by those methods!
+    *
+    * <p>It converts ($##.##) to -##.## and $##.## to ##.##</p>
+    *
+    * @param col
+    *   column position (1-based)
+    * @return
+    *   numeric-parsable representation of money string literal
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
   def getFixedString(col: Int): String | Null = {
-    val stringValue = getString(col).nn
+    val stringValue = Nullness.castNonNull(getString(col))
     PgResultSet.trimMoney(stringValue)
   }
 
@@ -2831,7 +3229,7 @@ class PgResultSet(
     if (field.isTypeInitialized()) return
     val typeInfo = connection.getTypeInfo()
     val oid = field.getOID()
-    val pgType = typeInfo.getPGType(oid).nn
+    val pgType = Nullness.castNonNull(typeInfo.getPGType(oid))
     val sqlType = typeInfo.getSQLType(pgType)
     field.setSQLType(sqlType)
     field.setPGType(pgType)
@@ -2849,12 +3247,14 @@ class PgResultSet(
       )
     }
     if (updateValues == null) {
+      // allow every column to be updated without a rehash.
       updateValues = new HashMap[String, Object](
         (fields.length / 0.75).toInt,
         0.75f
       )
     }
-    rows.nn
+    Nullness.castNonNull(updateValues, "updateValues")
+    Nullness.castNonNull(rows, "rows")
   }
 
   @throws[SQLException]
@@ -2867,6 +3267,9 @@ class PgResultSet(
     }
   }
 
+  /*
+   * for jdbc3 to call internally
+   */
   protected def isResultSetClosed(): Boolean = rows == null
 
   @throws[SQLException]
@@ -2883,6 +3286,17 @@ class PgResultSet(
     }
   }
 
+  /** Checks that the result set is not closed, it's positioned on a valid row
+    * and that the given column number is valid. Also updates the
+    * {@link #wasNullFlag} to correct value.
+    *
+    * @param column
+    *   The column number to check. Range starts from 1.
+    * @return
+    *   raw value or null
+    * @throws SQLException
+    *   If state or column is invalid.
+    */
   @throws[SQLException]
   protected def getRawValue(column: Int): Array[Byte] | Null = {
     checkClosed()
@@ -2900,13 +3314,20 @@ class PgResultSet(
     bytes
   }
 
+  /** Returns true if the value of the given column is in binary format.
+    *
+    * @param column
+    *   The column to check. Range starts from 1.
+    * @return
+    *   True if the column is in binary format.
+    */
   protected def isBinary(column: Int): Boolean =
     fields(column - 1).getFormat() == Field.BINARY_FORMAT
 
-  // ----------------- Helpers -------------------
-
   private def initRowBuffer(): Unit = {
-    thisRow = rows.nn.get(currentRow)
+    thisRow = Nullness.castNonNull(rows, "rows").get(currentRow)
+    // We only need a copy of the current row if we're going to
+    // modify it via an updatable resultset.
     if (resultsetconcurrency == ResultSet.CONCUR_UPDATABLE) {
       rowBuffer = thisRow.nn.updateableCopy()
     } else {
@@ -2926,6 +3347,8 @@ class PgResultSet(
 
   @throws[SQLException]
   private def trimBytes(columnIndex: Int, bytes: Array[Byte]): Array[Byte] = {
+    // we need to trim if maxsize is set and the length is greater than maxsize and the
+    // type of this column is a candidate for trimming
     if (
       maxFieldSize > 0 && bytes.length > maxFieldSize && isColumnTrimmable(
         columnIndex
@@ -2941,6 +3364,8 @@ class PgResultSet(
 
   @throws[SQLException]
   private def trimString(columnIndex: Int, string: String): String = {
+    // we need to trim if maxsize is set and the length is greater than maxsize and the
+    // type of this column is a candidate for trimming
     if (
       maxFieldSize > 0 && string.length() > maxFieldSize && isColumnTrimmable(
         columnIndex
@@ -2996,14 +3421,20 @@ class PgResultSet(
     new UUID(ByteConverter.int8(data, 0), ByteConverter.int8(data, 8))
   }
 
-  private class PrimaryKey(val index: Int, val name: String) {
+  private class PrimaryKey(
+      val index: Int, // where in the result set is this primaryKey
+      val name: String // what is the columnName of this primary Key
+  ) {
     @throws[SQLException]
     def getValue(): Object | Null = getObject(index)
   }
 
-  /** Used to add rows to an already existing ResultSet (e.g. generated keys). */
-  def addRows(tuples: JList[Tuple]): Unit = {
-    rows.nn.addAll(tuples)
+  /** Used to add rows to an already existing ResultSet that exactly match the
+    * existing rows. Currently only used for assembling generated keys from
+    * batch statement execution.
+    */
+  private[jdbc] def addRows(tuples: JList[Tuple]): Unit = {
+    Nullness.castNonNull(rows, "rows").addAll(tuples)
   }
 
   @throws[SQLException]
@@ -3318,6 +3749,7 @@ class PgResultSet(
             ex
           )
       }
+      // JSR-310 support
     } else if (`type` == classOf[LocalDate]) {
       return `type`.cast(getLocalDate(columnIndex))
     } else if (`type` == classOf[LocalTime]) {
@@ -3367,6 +3799,52 @@ class PgResultSet(
     getObjectImpl(i, map)
 
   @throws[SQLException]
+  override def updateObject(
+      columnIndex: Int,
+      x: Object | Null,
+      targetSqlType: SQLType,
+      scaleOrLength: Int
+  ): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateObject")
+
+  @throws[SQLException]
+  override def updateObject(
+      columnLabel: String,
+      x: Object | Null,
+      targetSqlType: SQLType,
+      scaleOrLength: Int
+  ): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateObject")
+
+  @throws[SQLException]
+  override def updateObject(columnIndex: Int, x: Object | Null, targetSqlType: SQLType): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateObject")
+
+  @throws[SQLException]
+  override def updateObject(columnLabel: String, x: Object | Null, targetSqlType: SQLType): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateObject")
+
+  @throws[SQLException]
+  def getRowId(columnIndex: Int): RowId | Null = {
+    connection
+      .getLogger()
+      .log(Level.FINEST, "  getRowId columnIndex: {0}", columnIndex)
+    throw Driver.notImplemented(this.getClass(), "getRowId(int)")
+  }
+
+  @throws[SQLException]
+  def getRowId(columnName: String): RowId | Null =
+    getRowId(findColumn(columnName))
+
+  @throws[SQLException]
+  def updateRowId(columnIndex: Int, x: RowId | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateRowId(int, RowId)")
+
+  @throws[SQLException]
+  def updateRowId(columnName: String, x: RowId | Null): Unit =
+    updateRowId(findColumn(columnName), x)
+
+  @throws[SQLException]
   def getHoldability(): Int =
     throw Driver.notImplemented(this.getClass(), "getHoldability()")
 
@@ -3374,32 +3852,95 @@ class PgResultSet(
   def isClosed(): Boolean = rows == null
 
   @throws[SQLException]
+  def updateNString(columnIndex: Int, nString: String | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNString(int, String)")
+
+  @throws[SQLException]
+  def updateNString(columnName: String, nString: String | Null): Unit =
+    updateNString(findColumn(columnName), nString)
+
+  @throws[SQLException]
+  def updateNClob(columnIndex: Int, nClob: NClob | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNClob(int, NClob)")
+
+  @throws[SQLException]
+  def updateNClob(columnName: String, nClob: NClob | Null): Unit =
+    updateNClob(findColumn(columnName), nClob)
+
+  @throws[SQLException]
+  def updateNClob(columnIndex: Int, reader: Reader | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNClob(int, Reader)")
+
+  @throws[SQLException]
+  def updateNClob(columnName: String, reader: Reader | Null): Unit =
+    updateNClob(findColumn(columnName), reader)
+
+  @throws[SQLException]
+  def updateNClob(columnIndex: Int, reader: Reader | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNClob(int, Reader, long)")
+
+  @throws[SQLException]
+  def updateNClob(columnName: String, reader: Reader | Null, length: Long): Unit =
+    updateNClob(findColumn(columnName), reader, length)
+
+  @throws[SQLException]
+  def getNClob(columnIndex: Int): NClob | Null = {
+    connection
+      .getLogger()
+      .log(Level.FINEST, "  getNClob columnIndex: {0}", columnIndex)
+    throw Driver.notImplemented(this.getClass(), "getNClob(int)")
+  }
+
+  @throws[SQLException]
+  def getNClob(columnName: String): NClob | Null =
+    getNClob(findColumn(columnName))
+
+  @throws[SQLException]
+  def updateBlob(columnIndex: Int, inputStream: InputStream | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateBlob(int, InputStream, long)")
+
+  @throws[SQLException]
+  def updateBlob(columnName: String, inputStream: InputStream | Null, length: Long): Unit =
+    updateBlob(findColumn(columnName), inputStream, length)
+
+  @throws[SQLException]
+  def updateBlob(columnIndex: Int, inputStream: InputStream | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateBlob(int, InputStream)")
+
+  @throws[SQLException]
+  def updateBlob(columnName: String, inputStream: InputStream | Null): Unit =
+    updateBlob(findColumn(columnName), inputStream)
+
+  @throws[SQLException]
+  def updateClob(columnIndex: Int, reader: Reader | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateClob(int, Reader, long)")
+
+  @throws[SQLException]
+  def updateClob(columnName: String, reader: Reader | Null, length: Long): Unit =
+    updateClob(findColumn(columnName), reader, length)
+
+  @throws[SQLException]
+  def updateClob(columnIndex: Int, reader: Reader | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateClob(int, Reader)")
+
+  @throws[SQLException]
+  def updateClob(columnName: String, reader: Reader | Null): Unit =
+    updateClob(findColumn(columnName), reader)
+
+  @throws[SQLException]
   def getSQLXML(columnIndex: Int): SQLXML | Null = {
     connection
       .getLogger()
       .log(Level.FINEST, "  getSQLXML columnIndex: {0}", columnIndex)
     val data = getString(columnIndex)
-    if (data == null) return null
-    new PgSQLXML(connection, data.nn) {
-      def free(): Unit = throw new SQLFeatureNotSupportedException()
-      def getBinaryStream(): java.io.InputStream =
-        throw new SQLFeatureNotSupportedException()
-      def getCharacterStream(): java.io.Reader =
-        throw new SQLFeatureNotSupportedException()
-      def getSource[T <: javax.xml.transform.Source](
-          sourceClass: Class[T] | Null
-      ): T = throw new SQLFeatureNotSupportedException()
-      def getString(): String = throw new SQLFeatureNotSupportedException()
-      def setBinaryStream(): java.io.OutputStream =
-        throw new SQLFeatureNotSupportedException()
-      def setCharacterStream(): java.io.Writer =
-        throw new SQLFeatureNotSupportedException()
-      def setResult[T <: javax.xml.transform.Result](
-          resultClass: Class[T] | Null
-      ): T = throw new SQLFeatureNotSupportedException()
-      def setString(value: String | Null): Unit =
-        throw new SQLFeatureNotSupportedException()
+    if (data == null) {
+      return null
     }
+
+    // TODO(slice: PgSQLXML): pgjdbc returns `new PgSQLXML(connection, data)`. PgSQLXML is still
+    // an abstract skeleton (XML support is out of scope for this slice), so this throws the
+    // standard not-implemented exception until it is ported (ISS-247).
+    throw Driver.notImplemented(classOf[PgSQLXML], "PgSQLXML(BaseConnection, String)")
   }
 
   @throws[SQLException]
@@ -3415,16 +3956,111 @@ class PgResultSet(
     updateSQLXML(findColumn(columnName), xmlObject)
 
   @throws[SQLException]
+  def getNString(columnIndex: Int): String | Null = {
+    connection
+      .getLogger()
+      .log(Level.FINEST, "  getNString columnIndex: {0}", columnIndex)
+    throw Driver.notImplemented(this.getClass(), "getNString(int)")
+  }
+
+  @throws[SQLException]
+  def getNString(columnName: String): String | Null =
+    getNString(findColumn(columnName))
+
+  @throws[SQLException]
+  def getNCharacterStream(columnIndex: Int): Reader | Null = {
+    connection
+      .getLogger()
+      .log(Level.FINEST, "  getNCharacterStream columnIndex: {0}", columnIndex)
+    throw Driver.notImplemented(this.getClass(), "getNCharacterStream(int)")
+  }
+
+  @throws[SQLException]
+  def getNCharacterStream(columnName: String): Reader | Null =
+    getNCharacterStream(findColumn(columnName))
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnIndex: Int, x: Reader | Null, length: Int): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNCharacterStream(int, Reader, int)")
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnName: String, x: Reader | Null, length: Int): Unit =
+    updateNCharacterStream(findColumn(columnName), x, length)
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnIndex: Int, x: Reader | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNCharacterStream(int, Reader)")
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnName: String, x: Reader | Null): Unit =
+    updateNCharacterStream(findColumn(columnName), x)
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnIndex: Int, x: Reader | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateNCharacterStream(int, Reader, long)")
+
+  @throws[SQLException]
+  def updateNCharacterStream(columnName: String, x: Reader | Null, length: Long): Unit =
+    updateNCharacterStream(findColumn(columnName), x, length)
+
+  @throws[SQLException]
+  def updateCharacterStream(columnIndex: Int, reader: Reader | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateCharacterStream(int, Reader, long)")
+
+  @throws[SQLException]
+  def updateCharacterStream(columnName: String, reader: Reader | Null, length: Long): Unit =
+    updateCharacterStream(findColumn(columnName), reader, length)
+
+  @throws[SQLException]
+  def updateCharacterStream(columnIndex: Int, reader: Reader | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateCharacterStream(int, Reader)")
+
+  @throws[SQLException]
+  def updateCharacterStream(columnName: String, reader: Reader | Null): Unit =
+    updateCharacterStream(findColumn(columnName), reader)
+
+  @throws[SQLException]
+  def updateBinaryStream(columnIndex: Int, inputStream: InputStream | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateBinaryStream(int, InputStream, long)")
+
+  @throws[SQLException]
+  def updateBinaryStream(columnName: String, inputStream: InputStream | Null, length: Long): Unit =
+    updateBinaryStream(findColumn(columnName), inputStream, length)
+
+  @throws[SQLException]
+  def updateBinaryStream(columnIndex: Int, inputStream: InputStream | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateBinaryStream(int, InputStream)")
+
+  @throws[SQLException]
+  def updateBinaryStream(columnName: String, inputStream: InputStream | Null): Unit =
+    updateBinaryStream(findColumn(columnName), inputStream)
+
+  @throws[SQLException]
+  def updateAsciiStream(columnIndex: Int, inputStream: InputStream | Null, length: Long): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateAsciiStream(int, InputStream, long)")
+
+  @throws[SQLException]
+  def updateAsciiStream(columnName: String, inputStream: InputStream | Null, length: Long): Unit =
+    updateAsciiStream(findColumn(columnName), inputStream, length)
+
+  @throws[SQLException]
+  def updateAsciiStream(columnIndex: Int, inputStream: InputStream | Null): Unit =
+    throw Driver.notImplemented(this.getClass(), "updateAsciiStream(int, InputStream)")
+
+  @throws[SQLException]
+  def updateAsciiStream(columnName: String, inputStream: InputStream | Null): Unit =
+    updateAsciiStream(findColumn(columnName), inputStream)
+
+  @throws[SQLException]
   def isWrapperFor(iface: Class[?]): Boolean =
     iface.isAssignableFrom(getClass())
 
   @throws[SQLException]
   def unwrap[T](iface: Class[T]): T = {
     if (iface.isAssignableFrom(getClass())) {
-      iface.cast(this)
-    } else {
-      throw new SQLException("Cannot unwrap to " + iface.getName())
+      return iface.cast(this)
     }
+    throw new SQLException("Cannot unwrap to " + iface.getName())
   }
 
   private def getDefaultCalendar(): Calendar = {
@@ -3442,202 +4078,34 @@ class PgResultSet(
     if (timestampUtils == null) {
       timestampUtils = new TimestampUtils(
         !connection.getQueryExecutor().getIntegerDateTimes(),
-        new QueryExecutorTimeZoneProvider(connection.getQueryExecutor())
-          .asInstanceOf[Provider[TimeZone]]
+        new QueryExecutorTimeZoneProvider(connection.getQueryExecutor()): Provider[TimeZone]
       )
     }
     timestampUtils.nn
   }
 
+  /** This is here to be used by metadata functions
+    * to make all column labels upper case.
+    * Because postgres folds columns to lower case in queries it will be easier
+    * to change the fields after the fact rather than try to coerce all the columns
+    * to upper case in the queries as this would require surrounding all columns with " and
+    * escaping them making them even harder to read than they are now.
+    * @return PgResultSet
+    */
   protected def upperCaseFieldLabels(): PgResultSet = {
-    var i = 0
-    while (i < fields.length) {
-      fields(i).upperCaseLabel()
-      i += 1
+    for (field <- fields) {
+      field.upperCaseLabel()
     }
     this
   }
-
-  // ========================================================================
-  // JDBC 4.x methods inherited from java.sql.ResultSet (Scala Native javalib)
-  // that pgjdbc's PgResultSet.java does not override. Stubbed here so this
-  // class can remain concrete. They throw SQLFeatureNotSupportedException to
-  // match the JDBC spec expectation for "optional" methods.
-  // ========================================================================
-  private def nsfe(name: String): java.sql.SQLFeatureNotSupportedException =
-    new java.sql.SQLFeatureNotSupportedException(
-      s"$name is not supported"
-    )
-
-  override def getNCharacterStream(columnIndex: Int): Reader =
-    throw nsfe("getNCharacterStream(int)")
-  override def getNCharacterStream(columnLabel: String): Reader =
-    throw nsfe("getNCharacterStream(String)")
-  override def getNClob(columnIndex: Int): java.sql.NClob =
-    throw nsfe("getNClob(int)")
-  override def getNClob(columnLabel: String): java.sql.NClob =
-    throw nsfe("getNClob(String)")
-  override def getNString(columnIndex: Int): String =
-    throw nsfe("getNString(int)")
-  override def getNString(columnLabel: String): String =
-    throw nsfe("getNString(String)")
-  override def getRowId(columnIndex: Int): java.sql.RowId =
-    throw nsfe("getRowId(int)")
-  override def getRowId(columnLabel: String): java.sql.RowId =
-    throw nsfe("getRowId(String)")
-
-  override def updateAsciiStream(
-      columnIndex: Int,
-      x: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateAsciiStream(int,InputStream,long)")
-  override def updateAsciiStream(
-      columnLabel: String,
-      x: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateAsciiStream(String,InputStream,long)")
-  override def updateAsciiStream(
-      columnIndex: Int,
-      x: java.io.InputStream
-  ): Unit = throw nsfe("updateAsciiStream(int,InputStream)")
-  override def updateAsciiStream(
-      columnLabel: String,
-      x: java.io.InputStream
-  ): Unit = throw nsfe("updateAsciiStream(String,InputStream)")
-
-  override def updateBinaryStream(
-      columnIndex: Int,
-      x: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateBinaryStream(int,InputStream,long)")
-  override def updateBinaryStream(
-      columnLabel: String,
-      x: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateBinaryStream(String,InputStream,long)")
-  override def updateBinaryStream(
-      columnIndex: Int,
-      x: java.io.InputStream
-  ): Unit = throw nsfe("updateBinaryStream(int,InputStream)")
-  override def updateBinaryStream(
-      columnLabel: String,
-      x: java.io.InputStream
-  ): Unit = throw nsfe("updateBinaryStream(String,InputStream)")
-
-  override def updateBlob(
-      columnIndex: Int,
-      inputStream: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateBlob(int,InputStream,long)")
-  override def updateBlob(
-      columnLabel: String,
-      inputStream: java.io.InputStream,
-      length: Long
-  ): Unit = throw nsfe("updateBlob(String,InputStream,long)")
-  override def updateBlob(
-      columnIndex: Int,
-      inputStream: java.io.InputStream
-  ): Unit = throw nsfe("updateBlob(int,InputStream)")
-  override def updateBlob(
-      columnLabel: String,
-      inputStream: java.io.InputStream
-  ): Unit = throw nsfe("updateBlob(String,InputStream)")
-
-  override def updateCharacterStream(
-      columnIndex: Int,
-      x: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateCharacterStream(int,Reader,long)")
-  override def updateCharacterStream(
-      columnLabel: String,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateCharacterStream(String,Reader,long)")
-  override def updateCharacterStream(
-      columnIndex: Int,
-      x: Reader
-  ): Unit = throw nsfe("updateCharacterStream(int,Reader)")
-  override def updateCharacterStream(
-      columnLabel: String,
-      reader: Reader
-  ): Unit = throw nsfe("updateCharacterStream(String,Reader)")
-
-  override def updateClob(
-      columnIndex: Int,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateClob(int,Reader,long)")
-  override def updateClob(
-      columnLabel: String,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateClob(String,Reader,long)")
-  override def updateClob(columnIndex: Int, reader: Reader): Unit =
-    throw nsfe("updateClob(int,Reader)")
-  override def updateClob(columnLabel: String, reader: Reader): Unit =
-    throw nsfe("updateClob(String,Reader)")
-
-  override def updateNCharacterStream(
-      columnIndex: Int,
-      x: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateNCharacterStream(int,Reader,long)")
-  override def updateNCharacterStream(
-      columnLabel: String,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateNCharacterStream(String,Reader,long)")
-  override def updateNCharacterStream(columnIndex: Int, x: Reader): Unit =
-    throw nsfe("updateNCharacterStream(int,Reader)")
-  override def updateNCharacterStream(
-      columnLabel: String,
-      reader: Reader
-  ): Unit = throw nsfe("updateNCharacterStream(String,Reader)")
-
-  override def updateNClob(
-      columnIndex: Int,
-      nClob: java.sql.NClob
-  ): Unit = throw nsfe("updateNClob(int,NClob)")
-  override def updateNClob(
-      columnLabel: String,
-      nClob: java.sql.NClob
-  ): Unit = throw nsfe("updateNClob(String,NClob)")
-  override def updateNClob(
-      columnIndex: Int,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateNClob(int,Reader,long)")
-  override def updateNClob(
-      columnLabel: String,
-      reader: Reader,
-      length: Long
-  ): Unit = throw nsfe("updateNClob(String,Reader,long)")
-  override def updateNClob(columnIndex: Int, reader: Reader): Unit =
-    throw nsfe("updateNClob(int,Reader)")
-  override def updateNClob(columnLabel: String, reader: Reader): Unit =
-    throw nsfe("updateNClob(String,Reader)")
-
-  override def updateNString(columnIndex: Int, nString: String): Unit =
-    throw nsfe("updateNString(int,String)")
-  override def updateNString(columnLabel: String, nString: String): Unit =
-    throw nsfe("updateNString(String,String)")
-
-  override def updateRowId(columnIndex: Int, x: java.sql.RowId): Unit =
-    throw nsfe("updateRowId(int,RowId)")
-  override def updateRowId(columnLabel: String, x: java.sql.RowId): Unit =
-    throw nsfe("updateRowId(String,RowId)")
 }
 
-/** Companion for PgResultSet. Exposes the string-to-number conversion helpers
-  * used by ArrayDecoding (landed in wave 5.7e) and houses static helpers used
-  * inside PgResultSet itself.
-  */
 object PgResultSet {
 
-  // JDBC ResultSet fetch direction constants (java.sql.ResultSet in standard JDBC)
-  final val FETCH_FORWARD: Int = 1000
-  final val FETCH_REVERSE: Int = 1001
-  final val FETCH_UNKNOWN: Int = 1002
+  // TODO: In Java 8 this constant is missing, later versions (at least 11) have LocalDate#EPOCH:
+  private val LOCAL_DATE_EPOCH: LocalDate = LocalDate.of(1970, 1, 1)
+
+  // ----------------- Formatting Methods -------------------
 
   private val SHORTMAX: JBigInteger = new JBigInteger(
     java.lang.Short.toString(java.lang.Short.MAX_VALUE)
@@ -3657,30 +4125,48 @@ object PgResultSet {
   private val LONGMIN: JBigInteger = new JBigInteger(
     java.lang.Long.toString(java.lang.Long.MIN_VALUE)
   )
-  private[jdbc] val BYTEMAX: JBigInteger = new JBigInteger(
+  private val BYTEMAX: JBigInteger = new JBigInteger(
     java.lang.Byte.toString(java.lang.Byte.MAX_VALUE)
   )
-  private[jdbc] val BYTEMIN: JBigInteger = new JBigInteger(
+  private val BYTEMIN: JBigInteger = new JBigInteger(
     java.lang.Byte.toString(java.lang.Byte.MIN_VALUE)
   )
 
-  // Float/Double boundaries for long conversion
+  // Scala Native: pgjdbc uses StrictMath.nextDown/nextUp; Scala Native 0.5.8's javalib has no
+  // java.lang.StrictMath, so the call would not link. Math.nextDown/nextUp return the same values
+  // (they are exact IEEE 754 operations).
   private val LONG_MAX_FLOAT: Float =
-    Math.nextDown(java.lang.Long.MAX_VALUE.toFloat).toFloat
+    Math.nextDown(java.lang.Long.MAX_VALUE.toFloat)
   private val LONG_MIN_FLOAT: Float =
-    Math.nextUp(java.lang.Long.MIN_VALUE.toFloat).toFloat
+    Math.nextUp(java.lang.Long.MIN_VALUE.toFloat)
   private val LONG_MAX_DOUBLE: Double =
     Math.nextDown(java.lang.Long.MAX_VALUE.toDouble)
   private val LONG_MIN_DOUBLE: Double =
     Math.nextUp(java.lang.Long.MIN_VALUE.toDouble)
 
+  /** A dummy exception thrown when fast byte[] to number parsing fails and no
+    * value can be returned. The exact stack trace does not matter because the
+    * exception is always caught and is not visible to users.
+    */
+  @SuppressWarnings(Array("StaticAssignmentOfThrowable"))
   private val FAST_NUMBER_FAILED: NumberFormatException =
     new NumberFormatException() {
+
+      // Override fillInStackTrace to prevent memory leak via Throwable.backtrace hidden field
+      // The field is not observable via reflection, however when throwable contains stacktrace, it
+      // does
+      // hold strong references to user objects (e.g. classes -> classloaders), thus it might lead to
+      // OutOfMemory conditions.
       override def fillInStackTrace(): Throwable = this
     }
 
-  /** NullObject — simple extension of PGobject that always returns null values. */
-  class NullObject(t: String) extends PGobject {
+  //
+  // We need to specify the type of NULL when updating a column to NULL, so
+  // NullObject is a simple extension of PGobject that always returns null
+  // values but retains column type info.
+  //
+
+  private[jdbc] class NullObject private[jdbc] (t: String) extends PGobject {
     this.`type` = t
     override def getValue(): String | Null = null
   }
@@ -3713,7 +4199,7 @@ object PgResultSet {
               )
           }
       }
-    } else 0.toShort
+    } else 0.toShort // SQL NULL
   }
 
   @throws[SQLException]
@@ -3744,7 +4230,7 @@ object PgResultSet {
               )
           }
       }
-    } else 0
+    } else 0 // SQL NULL
   }
 
   @throws[SQLException]
@@ -3775,18 +4261,19 @@ object PgResultSet {
               )
           }
       }
-    } else 0L
+    } else 0L // SQL NULL
   }
 
   @throws[SQLException]
   def toBigDecimal(sIn: String | Null): JBigDecimal | Null = {
     if (sIn == null) return null
+    val s = sIn.nn.trim().nn
     try {
-      new JBigDecimal(sIn.nn.trim().nn)
+      new JBigDecimal(s)
     } catch {
       case _: NumberFormatException =>
         throw new PSQLException(
-          GT.tr("Bad value for type {0} : {1}", "BigDecimal", sIn),
+          GT.tr("Bad value for type {0} : {1}", "BigDecimal", s),
           PSQLState.NUMERIC_VALUE_OUT_OF_RANGE
         )
     }
@@ -3800,7 +4287,7 @@ object PgResultSet {
   }
 
   @throws[PSQLException]
-  private[jdbc] def scaleBigDecimal(
+  private def scaleBigDecimal(
       `val`: JBigDecimal,
       scale: Int
   ): JBigDecimal = {
@@ -3844,14 +4331,20 @@ object PgResultSet {
             PSQLState.NUMERIC_VALUE_OUT_OF_RANGE
           )
       }
-    } else 0.0
+    } else 0.0 // SQL NULL
   }
 
-  /** Trim money-formatted string literals into parseable numeric form. */
-  private[jdbc] def trimMoney(s: String | Null): String | Null = {
+  private def trimMoney(s: String | Null): String | Null = {
     if (s == null) return null
+
+    // if we don't have at least 2 characters it can't be money.
     if (s.nn.length() < 2) return s
+
+    // Handle Money
     val ch = s.nn.charAt(0)
+
+    // optimise for non-money type: return immediately with one check
+    // if the first char cannot be '(', '$' or '-'
     if (ch > '-') return s
 
     var out = s.nn
@@ -3865,7 +4358,38 @@ object PgResultSet {
     out
   }
 
-  /** Crack table name / schema from a fully qualified table name. */
+  /** Cracks out the table name and schema (if it exists) from a fully qualified
+    * table name.
+    *
+    * @param fullname
+    *   string that we are trying to crack. Test cases:
+    *
+    * {{{
+    *
+    *                 Table: table
+    *                                 ()
+    *
+    *                 "Table": Table
+    *                                 ()
+    *
+    *                 Schema.Table:
+    *                                 table (schema)
+    *
+    *                                 "Schema"."Table": Table
+    *                                                 (Schema)
+    *
+    *                                 "Schema"."Dot.Table": Dot.Table
+    *                                                 (Schema)
+    *
+    *                                 Schema."Dot.Table": Dot.Table
+    *                                                 (schema)
+    *
+    * }}}
+    *
+    * @return
+    *   String array with element zero always being the tablename and element 1
+    *   the schema name which may be a zero length string.
+    */
   def quotelessTableName(fullname: String): Array[String | Null] = {
     val parts: Array[String | Null] = Array[String | Null](null, "")
     var acc = new StringBuilder()
@@ -3876,15 +4400,16 @@ object PgResultSet {
       c match {
         case '"' =>
           if ((i < fullname.length() - 1) && (fullname.charAt(i + 1) == '"')) {
+            // two consecutive quotes - keep one
             i += 1
-            acc.append(c)
-          } else {
+            acc.append(c) // keep the quote
+          } else { // Discard it
             betweenQuotes = !betweenQuotes
           }
         case '.' =>
-          if (betweenQuotes) {
+          if (betweenQuotes) { // Keep it
             acc.append(c)
-          } else {
+          } else { // Have schema name
             parts(1) = acc.toString()
             acc = new StringBuilder()
           }
@@ -3893,6 +4418,7 @@ object PgResultSet {
       }
       i += 1
     }
+    // Always put table in slot 0
     parts(0) = acc.toString()
     parts
   }
@@ -3903,6 +4429,9 @@ object PgResultSet {
   ): JMap[String, Integer] = {
     val columnNameIndexMap: JMap[String, Integer] =
       new HashMap[String, Integer](fields.length * 2)
+    // The JDBC spec says when you have duplicate columns names,
+    // the first one should be returned. So load the map in
+    // reverse order so the first ones will overwrite later ones.
     var i = fields.length - 1
     while (i >= 0) {
       val columnLabel = fields(i).getColumnLabel()
@@ -3919,9 +4448,20 @@ object PgResultSet {
     columnNameIndexMap
   }
 
-  /** Fast byte[] to BigDecimal parser. */
+  /** Optimised byte[] to number parser. This code does not handle null values,
+    * so the caller must do checkResultSet and handle null values prior to
+    * calling this function.
+    *
+    * @param bytes
+    *   integer represented as a sequence of ASCII bytes
+    * @return
+    *   The parsed number.
+    * @throws NumberFormatException
+    *   If the number is invalid or the out of range for fast parsing. The
+    *   value must then be parsed by {@link #toBigDecimal(String, int)}.
+    */
   @throws[NumberFormatException]
-  private[jdbc] def getFastBigDecimal(bytes: Array[Byte]): JBigDecimal = {
+  private def getFastBigDecimal(bytes: Array[Byte]): JBigDecimal = {
     if (bytes.length == 0) {
       throw FAST_NUMBER_FAILED
     }
@@ -3965,17 +4505,33 @@ object PgResultSet {
     JBigDecimal.valueOf(`val`, scale)
   }
 
-  /** Converts any numeric binary field to double value. */
+  /** Converts any numeric binary field to double value. This method does no
+    * overflow checking.
+    *
+    * @param bytes
+    *   The bytes of the numeric field.
+    * @param oid
+    *   The oid of the field.
+    * @param targetType
+    *   The target type. Used for error reporting.
+    * @return
+    *   The value as double.
+    * @throws PSQLException
+    *   If the field type is not supported numeric type.
+    */
   @throws[PSQLException]
-  private[jdbc] def readDoubleValue(
+  private def readDoubleValue(
       bytes: Array[Byte],
       oid: Int,
       targetType: String
   ): Double = {
+    // currently implemented binary encoded fields
     oid match {
       case Oid.INT2 => ByteConverter.int2(bytes, 0).toDouble
       case Oid.INT4 => ByteConverter.int4(bytes, 0).toDouble
-      case Oid.INT8 => ByteConverter.int8(bytes, 0).toDouble
+      case Oid.INT8 =>
+        // might not fit but there still should be no overflow checking
+        ByteConverter.int8(bytes, 0).toDouble
       case Oid.FLOAT4 => ByteConverter.float4(bytes, 0).toDouble
       case Oid.FLOAT8 => ByteConverter.float8(bytes, 0)
       case Oid.NUMERIC =>
@@ -3992,21 +4548,47 @@ object PgResultSet {
     }
   }
 
-  /** Converts any numeric binary field to long value with range checking. */
+  /** Converts any numeric binary field to long value.
+    *
+    * <p>This method is used by getByte,getShort,getInt and getLong. It must
+    * support a subset of the following java types that use Binary encoding.
+    * (fields that use text encoding use a different code path).
+    *
+    * <code>byte,short,int,long,float,double,BigDecimal,boolean,string</code>.
+    * </p>
+    *
+    * @param bytes
+    *   The bytes of the numeric field.
+    * @param oid
+    *   The oid of the field.
+    * @param minVal
+    *   the minimum value allowed.
+    * @param maxVal
+    *   the maximum value allowed.
+    * @param targetType
+    *   The target type. Used for error reporting.
+    * @return
+    *   The value as long.
+    * @throws PSQLException
+    *   If the field type is not supported numeric type or if the value is out
+    *   of range.
+    */
   @throws[PSQLException]
-  private[jdbc] def readLongValue(
+  private def readLongValue(
       bytes: Array[Byte],
       oid: Int,
       minVal: Long,
       maxVal: Long,
       targetType: String
   ): Long = {
+    // currently implemented binary encoded fields
     val `val`: Long = oid match {
       case Oid.INT2 => ByteConverter.int2(bytes, 0).toLong
       case Oid.INT4 => ByteConverter.int4(bytes, 0).toLong
       case Oid.INT8 => ByteConverter.int8(bytes, 0)
       case Oid.FLOAT4 =>
         val f = ByteConverter.float4(bytes, 0)
+        // for float values we know to be within values of long, just cast directly to long
         if (f <= LONG_MAX_FLOAT && f >= LONG_MIN_FLOAT) {
           f.toLong
         } else {
@@ -4017,6 +4599,7 @@ object PgResultSet {
         }
       case Oid.FLOAT8 =>
         val d = ByteConverter.float8(bytes, 0)
+        // for double values within the values of a long, just directly cast to long
         if (d <= LONG_MAX_DOUBLE && d >= LONG_MIN_DOUBLE) {
           d.toLong
         } else {

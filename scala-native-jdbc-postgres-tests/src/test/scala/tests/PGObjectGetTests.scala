@@ -33,7 +33,7 @@ class PGObjectGetTests extends munit.FunSuite:
   private def printObject(obj: Any): String = obj match
     case null => "null"
     case pg: PGobject =>
-      s"${pg.getClass.getSimpleName}(type=${pg.getType}, value=${pg.getValue})"
+      s"${pg.getClass.getSimpleName}(type=${pg.getType()}, value=${pg.getValue()})"
     case other => String.valueOf(other)
 
   private def testGet(

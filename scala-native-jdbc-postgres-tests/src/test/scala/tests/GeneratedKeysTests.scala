@@ -410,7 +410,7 @@ class GeneratedKeysTests extends munit.FunSuite:
 
       // The below "prepareThreshold - 1" executions ensure that bind failure would happen
       // exactly on prepareThreshold execution (the first one when server flips to server-prepared)
-      val prepareThreshold = ps.unwrap(classOf[PGStatement]).getPrepareThreshold
+      val prepareThreshold = ps.unwrap(classOf[PGStatement]).getPrepareThreshold()
       for i <- 0 until prepareThreshold - 1 do
         ps.executeUpdate()
       try
@@ -420,7 +420,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       catch
         case e: SQLException =>
           // Expected error: value too long for type character varying(5)
-          if PSQLState.STRING_DATA_RIGHT_TRUNCATION.getState != e.getSQLState then
+          if PSQLState.STRING_DATA_RIGHT_TRUNCATION.getState() != e.getSQLState then
             throw e
       // Send a valid value on the next request
       ps.setString(1, "TEST")

@@ -5,6 +5,7 @@
 
 package org.postgresql.util
 
+import java.lang.management.ManagementFactory
 import java.util.logging.{Level, Logger}
 
 object PGPropertyMaxResultBufferParser {
@@ -75,8 +76,7 @@ object PGPropertyMaxResultBufferParser {
   ): Long = {
     val realValue = value.substring(0, value.length - percentPhraseLength)
     val percent = realValue.toDouble / 100
-    val maxMemory = Runtime.getRuntime.maxMemory()
-    (percent * maxMemory).toLong
+    (percent * ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax()).toLong
   }
 
   @throws[PSQLException]
@@ -119,9 +119,8 @@ object PGPropertyMaxResultBufferParser {
   }
 
   private def adjustResultSize(value: Long): Long = {
-    val maxMemory = Runtime.getRuntime.maxMemory()
-    if (value > 0.9 * maxMemory) {
-      val newResult = (0.9 * maxMemory).toLong
+    if (value > 0.9 * ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax()) {
+      val newResult = (0.9 * ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax()).toLong
       LOGGER.log(
         Level.WARNING,
         GT.tr(

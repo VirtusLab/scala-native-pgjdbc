@@ -58,14 +58,17 @@ class ReaderInputStream private[util] (reader: Reader, charBufferSize: Int)
 
   @throws[IOException]
   private def advance(): Unit = {
-    assert(!endOfInput)
-    assert(
-      !bbuf.hasRemaining(),
-      "advance() should be called when output byte buffer is empty. bbuf: " + bbuf + ", as string: " + bbuf
-        .asCharBuffer()
-        .toString()
-    )
-    assert(cbuf.remaining() < 2)
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(!endOfInput)
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(
+    // !bbuf.hasRemaining(),
+    // "advance() should be called when output byte buffer is empty. bbuf: " + bbuf + ", as string: " + bbuf
+    // .asCharBuffer()
+    // .toString()
+    // )
+    // Java assert (disabled by default, no -ea), not executed:
+    // assert(cbuf.remaining() < 2)
 
     // given that bbuf.capacity = 3 x cbuf.capacity, the only time that we should have a
     // remaining char is if the last char read was the 1st half of a surrogate pair

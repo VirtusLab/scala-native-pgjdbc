@@ -9,6 +9,8 @@ package org.postgresql.sspi
 import java.io.IOException
 import java.sql.SQLException
 
+import scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
+
 /** Use Waffle-JNI to support SSPI authentication when PgJDBC is running on a
   * Windows client and talking to a Windows server.
   *
@@ -17,6 +19,9 @@ import java.sql.SQLException
   * In the Scala Native reimplementation, libpq handles SSPI authentication
   * natively.
   */
+// Scala Native: ConnectionFactoryImpl.createSSPI looks SSPIClient up by name, as pgjdbc does with
+// Class.forName + getDeclaredConstructor; that needs reflective instantiation enabled.
+@EnableReflectiveInstantiation
 trait ISSPIClient {
   def isSSPISupported(): Boolean
 
