@@ -29,7 +29,9 @@ import scala.util.boundary
 import scala.util.boundary.break
 
 abstract class QueryExecutorBase @throws[SQLException] protected (
-    protected final val pgStream: PGStream,
+    // Java `protected` includes package access: protected[core] (tests read it, as pgjdbc's
+    // ConnectionTest.pGStreamSettings does through reflection).
+    protected[core] final val pgStream: PGStream,
     cancelSignalTimeout: Int,
     info: Properties
 ) extends QueryExecutor {

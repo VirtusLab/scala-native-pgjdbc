@@ -45,7 +45,7 @@ CloseOnCompletionTests
 ColumnSanitiserDisabledTests
 ColumnSanitiserEnabledTests
 ConcurrentStatementFetchTests
-# ConnectionTests: excluded until the reflection-test decision (pGStreamSettings uses Class.getDeclaredField, which does not link)
+ConnectionTests
 CursorFetchTests
 CustomTypeWithBinaryTransferTests
 DatabaseEncodingTests
@@ -53,6 +53,8 @@ DateTests
 EnumTests
 GeneratedKeysTests
 GetObject310Tests
+GetObject310InfinityTests
+TimezoneCachingTests
 GetXXXTests
 IntervalTests
 IsValidTests

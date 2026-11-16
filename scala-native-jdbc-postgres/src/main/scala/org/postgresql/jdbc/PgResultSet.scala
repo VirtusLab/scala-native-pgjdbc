@@ -129,7 +129,9 @@ class PgResultSet private[jdbc] (
   private val resultsettype: Int = rsType
   private val resultsetconcurrency: Int = rsConcurrency
   private var fetchdirection: Int = ResultSet.FETCH_UNKNOWN
-  private var defaultTimeZone: TimeZone | Null = null
+  // Scala Native: pgjdbc's field is private; private[jdbc] lets TimezoneCachingTests read the cache
+  // without reflection (Scala Native has no Class.getDeclaredField). Runtime behaviour is unchanged.
+  private[jdbc] var defaultTimeZone: TimeZone | Null = null
   protected val connection: BaseConnection =
     statement.getConnection().asInstanceOf[BaseConnection] // the connection we belong to
   private var timestampUtils: TimestampUtils | Null = null // our own Object because it's not thread safe

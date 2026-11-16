@@ -446,14 +446,13 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- pGStreamSettings ---
-  connFixture.test("pGStreamSettings - PGStream socket settings are preserved".ignore) { _ =>
+  connFixture.test("pGStreamSettings - PGStream socket settings are preserved") { _ =>
     val con = TestUtil.openDB()
     try {
       val queryExecutor = con.asInstanceOf[PgConnection].getQueryExecutor()
 
-      val f = queryExecutor.getClass().getSuperclass().getDeclaredField("pgStream")
-      f.setAccessible(true)
-      val pgStream = f.get(queryExecutor).asInstanceOf[PGStream]
+      // pgjdbc reads the protected field through reflection; Scala Native has none, see PlatformTestAccess.
+      val pgStream = PlatformTestAccess.pgStream(queryExecutor)
       pgStream.setNetworkTimeout(1000)
       pgStream.getSocket().setKeepAlive(true)
       pgStream.getSocket().setSendBufferSize(8192)

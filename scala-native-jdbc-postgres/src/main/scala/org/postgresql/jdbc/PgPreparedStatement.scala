@@ -90,7 +90,9 @@ class PgPreparedStatement private[jdbc] (
   protected[jdbc] val preparedParameters: ParameterList =
     this.preparedQuery.query.createParameterList() // Parameter values for prepared statement.
 
-  private var defaultTimeZone: TimeZone | Null = null
+  // Scala Native: pgjdbc's field is private; private[jdbc] lets TimezoneCachingTests read the cache
+  // without reflection (Scala Native has no Class.getDeclaredField). Runtime behaviour is unchanged.
+  private[jdbc] var defaultTimeZone: TimeZone | Null = null
 
   @throws[SQLException]
   private[jdbc] def this(

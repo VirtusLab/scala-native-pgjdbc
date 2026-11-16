@@ -2,7 +2,6 @@ package tests
 
 /** Ported from pgjdbc's TimezoneCachingTest.java. */
 
-import java.lang.reflect.Field
 import java.sql.{BatchUpdateException, Connection, Date, PreparedStatement, ResultSet, SQLException, Statement, Time, Timestamp, Types}
 import java.util.{Calendar, GregorianCalendar, TimeZone}
 import org.postgresql.core.BaseConnection
@@ -32,12 +31,8 @@ class TimezoneCachingTests extends BaseTest:
    * Returns null if the field does not exist or is not accessible.
    */
   private def getTimeZoneCache(obj: Any): TimeZone | Null =
-    try
-      val defaultTimeZoneField = obj.getClass.getDeclaredField("defaultTimeZone")
-      defaultTimeZoneField.setAccessible(true)
-      defaultTimeZoneField.get(obj).asInstanceOf[TimeZone]
-    catch
-      case _: Exception => null
+    // pgjdbc reads the private field through reflection; Scala Native has none, see PlatformTestAccess.
+    PlatformTestAccess.timeZoneCache(obj)
 
   /**
    * Helper to verify a timestamp stored in testtz matches expectations when read back
@@ -55,7 +50,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: PreparedStatement cached timezone instance ---
 
-  fixture.test("PreparedStatement - cached timezone instance is set/cleared as expected".ignore) { con =>
+  fixture.test("PreparedStatement - cached timezone instance is set/cleared as expected") { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     @SuppressWarnings(Array("deprecation"))
@@ -119,7 +114,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: PreparedStatement cached timezone usage ---
 
-  fixture.test("PreparedStatement - cached timezone is used correctly".ignore) { con =>
+  fixture.test("PreparedStatement - cached timezone is used correctly") { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     var stmt: Statement | Null = null
@@ -228,7 +223,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: ResultSet cached timezone instance ---
 
-  fixture.test("ResultSet - cached timezone instance is set/cleared as expected".ignore) { con =>
+  fixture.test("ResultSet - cached timezone instance is set/cleared as expected") { con =>
     @SuppressWarnings(Array("deprecation"))
     val ts = new Timestamp(2016 - 1900, 0, 31, 0, 0, 0, 0)
     val tz = TimeZone.getDefault
@@ -276,7 +271,7 @@ class TimezoneCachingTests extends BaseTest:
 
   // --- Test: ResultSet cached timezone usage ---
 
-  fixture.test("ResultSet - cached timezone is used correctly".ignore) { con =>
+  fixture.test("ResultSet - cached timezone is used correctly") { con =>
     var stmt: Statement | Null = null
     var pstmt: PreparedStatement | Null = null
     var rs: ResultSet | Null = null

@@ -34,9 +34,14 @@ class GetObject310InfinityTests extends munit.FunSuite {
       else if (klass == classOf[OffsetDateTime] && !pgType.startsWith("timestamp")) ()
       else if (klass == classOf[LocalDateTime] && pgType == "timestamp with time zone") ()
       else {
-        val fieldName = if (expression.startsWith("-")) "MIN" else "MAX"
-        val field = klass.getField(fieldName)
-        val expected = field.get(null)
+        // pgjdbc reads the public static MIN/MAX field by name with klass.getField; Scala Native has no
+        // field reflection, so the same constants are named directly.
+        val isMin = expression.startsWith("-")
+        val expected: AnyRef =
+          if (klass == classOf[LocalDate]) (if (isMin) LocalDate.MIN else LocalDate.MAX)
+          else if (klass == classOf[LocalDateTime]) (if (isMin) LocalDateTime.MIN else LocalDateTime.MAX)
+          else if (klass == classOf[OffsetDateTime]) (if (isMin) OffsetDateTime.MIN else OffsetDateTime.MAX)
+          else throw new IllegalStateException("No min/max field in " + klass)
         cases += TestCase(binaryMode, expression, pgType, klass, expected)
       }
     }
@@ -56,7 +61,7 @@ class GetObject310InfinityTests extends munit.FunSuite {
       }
     )
 
-    fixture.test(tc.name.ignore) { con =>
+    fixture.test(tc.name) { con =>
       val stmt = con.prepareStatement(s"select '${tc.expression}'::${tc.pgType}")
       try {
         val rs = stmt.executeQuery()
