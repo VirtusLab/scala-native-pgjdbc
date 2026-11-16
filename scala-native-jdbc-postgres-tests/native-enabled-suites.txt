@@ -82,3 +82,16 @@ TimestampTests
 TimezoneTests
 UUIDTests
 UpsertTests
+
+# Slice 3: data sources and suites whose files were already ported
+BaseDataSourceTests
+BaseDataSourceFailoverUrlsTests
+CaseOptimiserDataSourceTests
+PGPropertyTests
+PGTimeTests
+PGTimestampTests
+ParameterMetaDataTests
+SimpleDataSourceTests
+SimpleDataSourceWithSetURLTests
+SimpleDataSourceWithUrlTests
+WrapperTests

@@ -55,7 +55,7 @@ class CaseOptimiserDataSourceTests extends munit.FunSuite:
       bds = null
   )
 
-  fixture.test("dataSourceDisabledSanitiserPropertySucceeds".ignore) { _ =>
+  fixture.test("dataSourceDisabledSanitiserPropertySucceeds") { _ =>
     val label = "FOO"
     val conn = getDataSourceConnection()
     try

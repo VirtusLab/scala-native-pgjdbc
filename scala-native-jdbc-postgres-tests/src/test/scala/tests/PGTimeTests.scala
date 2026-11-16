@@ -128,7 +128,7 @@ class PGTimeTests extends munit.FunSuite:
     pstmt1.close()
 
   // --- testTimeWithInterval ---
-  timeConn.test("testTimeWithInterval - PGTime + PGInterval produces correct results".ignore) { con =>
+  timeConn.test("testTimeWithInterval - PGTime + PGInterval produces correct results") { con =>
     assume(TestUtil.haveIntegerDateTimes(con))
 
     val cal = Calendar.getInstance()
@@ -151,7 +151,7 @@ class PGTimeTests extends munit.FunSuite:
   }
 
   // --- testTimeInsertAndSelect ---
-  timeConn.test("testTimeInsertAndSelect - insert and select PGTime with time/timetz columns".ignore) { con =>
+  timeConn.test("testTimeInsertAndSelect - insert and select PGTime with time/timetz columns") { con =>
     val cal = Calendar.getInstance()
     cal.set(1970, Calendar.JANUARY, 1)
 

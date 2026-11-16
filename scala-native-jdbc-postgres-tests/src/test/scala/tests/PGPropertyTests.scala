@@ -1,6 +1,5 @@
 package tests
 
-import java.beans.{BeanInfo, Introspector, PropertyDescriptor}
 import java.sql.DriverPropertyInfo
 import java.util.{ArrayList, Locale, Properties, TreeMap}
 
@@ -27,7 +26,7 @@ class PGPropertyTests extends munit.FunSuite:
       System.setProperty("ssl", bootSSLPropertyValue)
 
   // --- getSetAllProperties ---
-  test("getSetAllProperties - get and set all default values and choices".ignore) {
+  test("getSetAllProperties - get and set all default values and choices") {
     val properties = new Properties()
     for property <- PGProperty.values do
       val value = property.getOrDefault(properties)
@@ -43,7 +42,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- sortOrder ---
-  test("sortOrder - PGProperty names should be sorted in ascending order".ignore) {
+  test("sortOrder - PGProperty names should be sorted in ascending order") {
     var prevName: String = null
     for property <- PGProperty.values do
       val name = property.name()
@@ -56,7 +55,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- enumConstantNaming ---
-  test("enumConstantNaming - enum constant naming follows underlying property naming".ignore) {
+  test("enumConstantNaming - enum constant naming follows underlying property naming") {
     for property <- PGProperty.values do
       val enumName = property.name().replaceAll("_", "")
       assertEquals(
@@ -67,7 +66,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- driverGetPropertyInfo ---
-  test("driverGetPropertyInfo - driver returns correct property info from URL".ignore) {
+  test("driverGetPropertyInfo - driver returns correct property info from URL") {
     val driver = new Driver()
     val infos = driver.getPropertyInfo(
       "jdbc:postgresql://localhost/test?user=fred&password=secret&ssl=true",
@@ -83,14 +82,17 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- dataSourceProperties ---
-  test("dataSourceProperties - datasource has getter and setter for all properties".ignore) {
+  test("dataSourceProperties - datasource has getter and setter for all properties") {
     val dataSource = new PGSimpleDataSource()
-    val info = Introspector.getBeanInfo(dataSource.getClass())
+    // pgjdbc: BeanInfo info = Introspector.getBeanInfo(dataSource.getClass()). Scala Native has no
+    // java.beans, so the properties come from PlatformTestAccess (Introspector on the JVM, a
+    // compile-time macro on Native); see BeanProperty.
+    val info = PlatformTestAccess.beanProperties[PGSimpleDataSource]
 
     // index PropertyDescriptors by name
-    val propertyDescriptors = new TreeMap[String, PropertyDescriptor](String.CASE_INSENSITIVE_ORDER)
-    for pd <- info.getPropertyDescriptors() do
-      propertyDescriptors.put(pd.getName(), pd)
+    val propertyDescriptors = new TreeMap[String, BeanProperty](String.CASE_INSENSITIVE_ORDER)
+    for pd <- info do
+      propertyDescriptors.put(pd.name, pd)
 
     // test for the existence of all read methods (getXXX/isXXX) and write methods (setXXX)
     for property <- PGProperty.values do
@@ -99,14 +101,12 @@ class PGPropertyTests extends munit.FunSuite:
           propertyDescriptors.containsKey(property.getName()),
           s"Missing getter/setter for property [${property.getName()}] in [${classOf[BaseDataSource]}]"
         )
-        assertNotEquals(
-          propertyDescriptors.get(property.getName()).getReadMethod(),
-          null,
+        assert(
+          propertyDescriptors.get(property.getName()).readMethod != null,
           s"No getter for property [${property.getName()}] in [${classOf[BaseDataSource]}]"
         )
-        assertNotEquals(
-          propertyDescriptors.get(property.getName()).getWriteMethod(),
-          null,
+        assert(
+          propertyDescriptors.get(property.getName()).writeMethod != null,
           s"No setter for property [${property.getName()}] in [${classOf[BaseDataSource]}]"
         )
 
@@ -114,12 +114,12 @@ class PGPropertyTests extends munit.FunSuite:
     for property <- PGProperty.values do
       if !property.getName().startsWith("PG") && property != PGProperty.SERVICE then
         val propertyValue =
-          propertyDescriptors.get(property.getName()).getReadMethod().invoke(dataSource)
-        propertyDescriptors.get(property.getName()).getWriteMethod().invoke(dataSource, propertyValue)
+          propertyDescriptors.get(property.getName()).readMethod.nn(dataSource)
+        propertyDescriptors.get(property.getName()).writeMethod.nn(dataSource, propertyValue)
   }
 
   // --- overWriteDSProperties ---
-  test("overWriteDSProperties - setURL does not overwrite autosave".ignore) {
+  test("overWriteDSProperties - setURL does not overwrite autosave") {
     val dataSource = new PGSimpleDataSource()
     dataSource.setAutosave(AutoSave.CONSERVATIVE)
     dataSource.setURL("jdbc:postgresql://localhost:5432/postgres")
@@ -127,14 +127,16 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- isPresentWithParseURLResult ---
-  test("isPresentWithParseURLResult - isPresent returns correct result".ignore) {
+  test("isPresentWithParseURLResult - isPresent returns correct result") {
     val givenProperties = new Properties()
     givenProperties.setProperty("user", TestUtil.getUser())
     givenProperties.setProperty("password", TestUtil.getPassword())
 
     val sysProperties = System.getProperties()
     sysProperties.remove("ssl")
-    System.setProperties(sysProperties)
+    // pgjdbc: System.setProperties(sysProperties). Scala Native's javalib has no setProperties; see
+    // PlatformTestAccess.setSystemProperties.
+    PlatformTestAccess.setSystemProperties(sysProperties)
     var parsedProperties = Driver.parseURL(TestUtil.getURL(), givenProperties)
     assert(
       !PGProperty.SSL.isPresent(parsedProperties),
@@ -165,7 +167,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- presenceCheck ---
-  test("presenceCheck - isPresent works correctly".ignore) {
+  test("presenceCheck - isPresent works correctly") {
     val empty = new Properties()
     val value = PGProperty.READ_ONLY.getOrDefault(empty)
     assert(value != null, "default value should not be null")
@@ -173,7 +175,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- encodedUrlValues ---
-  test("encodedUrlValues - encoded URL values are decoded correctly".ignore) {
+  test("encodedUrlValues - encoded URL values are decoded correctly") {
     val databaseName = "d&a%ta+base"
     val userName = "&u%ser"
     val password = "p%a&s^s#w!o@r*"
@@ -189,7 +191,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- lowerCamelCase ---
-  test("lowerCamelCase - property names follow lowerCamelCase convention".ignore) {
+  test("lowerCamelCase - property names follow lowerCamelCase convention") {
     // Legacy properties excluded for backward compatibility
     val excluded = new ArrayList[String]()
     excluded.add("LOG_LEVEL")
@@ -226,7 +228,7 @@ class PGPropertyTests extends munit.FunSuite:
   }
 
   // --- encodedUrlValuesFromDataSource ---
-  test("encodedUrlValuesFromDataSource - datasource encodes URL values correctly".ignore) {
+  test("encodedUrlValuesFromDataSource - datasource encodes URL values correctly") {
     val databaseName = "d&a%ta+base"
     val userName = "&u%ser"
     val password = "p%a&s^s#w!o@r*"

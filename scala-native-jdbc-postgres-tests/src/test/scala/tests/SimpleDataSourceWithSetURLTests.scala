@@ -18,7 +18,7 @@ class SimpleDataSourceWithSetURLTests extends BaseDataSourceTests:
       bds.setPassword(TestUtil.getPassword())
       bds.setProtocolVersion(TestUtil.getProtocolVersion())
 
-  dsFixture.test("testGetURL".ignore) { _ =>
+  dsFixture.test("testGetURL") { _ =>
     con = getDataSourceConnection()
     val url = bds.getURL()
     val properties = parseURL(url, null)
@@ -29,7 +29,7 @@ class SimpleDataSourceWithSetURLTests extends BaseDataSourceTests:
     con.close()
   }
 
-  dsFixture.test("testSetURL".ignore) { _ =>
+  dsFixture.test("testSetURL") { _ =>
     initializeDataSource()
     assertEquals(bds.getServerName(), TestUtil.getServer())
     assertEquals(bds.getPortNumber(), TestUtil.getPort().toInt)

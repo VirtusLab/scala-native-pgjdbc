@@ -40,6 +40,25 @@ object TestUtil:
     "Java object serialization (ObjectOutputStream) does not exist on Scala Native; " +
       "see TestUtil.NoJavaSerialization"
 
+  /** Why pgjdbc's JNDI test (BaseDataSourceTest.testJndi) is assumed away on Scala Native.
+    *
+    * The test binds a DataSource into a JNDI `InitialContext` backed by pgjdbc's MiniJndiContext and
+    * looks it up again: the context stores `BaseDataSource.getReference()` and dereferences it by
+    * creating the named `ObjectFactory` (PGObjectFactory) with
+    * `Class.forName(name).getDeclaredConstructor().newInstance()`, falling back to Java serialization
+    * (`java.rmi.MarshalledObject`) for non-Referenceable objects.
+    *
+    * Scala Native has none of that: no `javax.naming.InitialContext` or naming SPI, no
+    * `Class.getDeclaredConstructor` (a reachable call does not link), no RMI and no Java
+    * serialization. There is no JNDI container a Native application could look a DataSource up in,
+    * so the test has nothing to check on this platform. The JVM build keeps it; the Reference
+    * round trip itself (`getReference`/`setFromReference`) still runs on Native in
+    * BaseDataSourceFailoverUrlsTests. The JVM helper is in `.jvm/src/test/scala/tests/PlatformTestAccess.scala`.
+    */
+  val NoJndi: String =
+    "JNDI (javax.naming.InitialContext, reflective ObjectFactory construction) does not exist on " +
+      "Scala Native; see TestUtil.NoJndi"
+
   /** Why tests that check the runtime class of a reference array differ on Scala Native.
     *
     * On the JVM every reference array knows its element type: a `String[]` reports

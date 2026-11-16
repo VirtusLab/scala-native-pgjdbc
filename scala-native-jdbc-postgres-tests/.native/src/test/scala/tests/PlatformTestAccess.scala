@@ -22,3 +22,30 @@ object PlatformTestAccess:
     */
   def timeZoneCache(obj: Any): TimeZone | Null =
     org.postgresql.jdbc.NativeTestAccess.defaultTimeZone(obj)
+
+  /** The JavaBeans properties of `T` (pgjdbc PGPropertyTest.dataSourceProperties uses
+    * `java.beans.Introspector`), computed at compile time by [[BeanIntrospection]] because Scala
+    * Native has no java.beans and no `Method.invoke`.
+    */
+  inline def beanProperties[T]: Array[BeanProperty] = BeanIntrospection.properties[T]
+
+  /** `System.setProperties(props)` (pgjdbc PGPropertyTest.isPresentWithParseURLResult).
+    *
+    * Scala Native's javalib (checked 0.5.12) has no `System.setProperties`; a reachable call does not
+    * link. Its `System.getProperties()` returns the live system properties object, so the test's
+    * `System.setProperties(System.getProperties())` (after editing that object in place) changes
+    * nothing. This checks that it really is that object and does nothing; anything else would need
+    * the missing method.
+    */
+  def setSystemProperties(props: java.util.Properties): Unit =
+    if !(props eq System.getProperties()) then
+      throw new UnsupportedOperationException(
+        "System.setProperties with a different Properties object is not available on Scala Native"
+      )
+
+  /** Never called: BaseDataSourceTests.testJndi is skipped on Scala Native (TestUtil.NoJndi). It
+    * exists so the shared test links; javax.naming.InitialContext, java.rmi.MarshalledObject and
+    * `Class.getDeclaredConstructor` used by the JVM version do not exist here.
+    */
+  def jndiRebindAndLookup(name: String, obj: Object): Object =
+    throw new UnsupportedOperationException(TestUtil.NoJndi)

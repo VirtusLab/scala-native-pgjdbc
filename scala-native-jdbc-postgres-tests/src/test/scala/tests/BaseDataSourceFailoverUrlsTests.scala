@@ -31,42 +31,42 @@ class BaseDataSourceFailoverUrlsTests extends munit.FunSuite:
     bds.initializeFrom(bds)
     assertUrlWithoutParamsEquals(expected, bds.getURL())
 
-  test("fullDefault".ignore) {
+  test("fullDefault") {
     roundTripFromUrl(
       "jdbc:postgresql://server/database",
       s"jdbc:postgresql://server:${DEFAULT_PORT}/database"
     )
   }
 
-  test("twoNoPorts".ignore) {
+  test("twoNoPorts") {
     roundTripFromUrl(
       "jdbc:postgresql://server1,server2/database",
       s"jdbc:postgresql://server1:${DEFAULT_PORT},server2:${DEFAULT_PORT}/database"
     )
   }
 
-  test("twoWithPorts".ignore) {
+  test("twoWithPorts") {
     roundTripFromUrl(
       "jdbc:postgresql://server1:1234,server2:2345/database",
       "jdbc:postgresql://server1:1234,server2:2345/database"
     )
   }
 
-  test("twoFirstPort".ignore) {
+  test("twoFirstPort") {
     roundTripFromUrl(
       "jdbc:postgresql://server1,server2:2345/database",
       s"jdbc:postgresql://server1:${DEFAULT_PORT},server2:2345/database"
     )
   }
 
-  test("twoLastPort".ignore) {
+  test("twoLastPort") {
     roundTripFromUrl(
       "jdbc:postgresql://server1:2345,server2/database",
       s"jdbc:postgresql://server1:2345,server2:${DEFAULT_PORT}/database"
     )
   }
 
-  test("nullPorts".ignore) {
+  test("nullPorts") {
     val bds = newDS()
     bds.setDatabaseName("database")
     bds.setPortNumbers(null)
@@ -75,7 +75,7 @@ class BaseDataSourceFailoverUrlsTests extends munit.FunSuite:
     assertEquals(bds.getPortNumbers()(0), 0)
   }
 
-  test("emptyPorts".ignore) {
+  test("emptyPorts") {
     val bds = newDS()
     bds.setDatabaseName("database")
     bds.setPortNumbers(new Array[Int](0))
@@ -84,7 +84,7 @@ class BaseDataSourceFailoverUrlsTests extends munit.FunSuite:
     assertEquals(bds.getPortNumbers()(0), 0)
   }
 
-  test("wrongNumberOfPorts".ignore) {
+  test("wrongNumberOfPorts") {
     val bds = newDS()
     bds.setDatabaseName("database")
     bds.setServerNames(Array("localhost", "localhost1"))

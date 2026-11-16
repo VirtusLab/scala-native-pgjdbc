@@ -14,7 +14,7 @@ class SimpleDataSourceTests extends BaseDataSourceTests:
       bds = new SimpleDataSource()
       setupDataSource(bds)
 
-  dsFixture.test("testTypoPostgresUrl".ignore) { _ =>
+  dsFixture.test("testTypoPostgresUrl") { _ =>
     val ds = new PGSimpleDataSource()
     val url = "jdbc:postgres://localhost:5432/test"
     intercept[IllegalArgumentException] {

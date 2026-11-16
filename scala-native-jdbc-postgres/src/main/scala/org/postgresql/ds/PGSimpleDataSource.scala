@@ -8,25 +8,24 @@ package org.postgresql.ds
 import org.postgresql.ds.common.BaseDataSource
 import org.postgresql.util.DriverInfo
 
-import java.io.{
-  IOException,
-  ObjectInputStream,
-  ObjectOutputStream,
-  Serializable
-}
+import java.io.IOException
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.io.Serializable
 import java.sql.SQLException
+
 import javax.sql.DataSource
 
-/** Simple DataSource which does not perform connection pooling. In order to use
-  * the DataSource, you must set the property databaseName. The settings for
-  * serverName, portNumber, user, and password are optional. Note: these
-  * properties are declared in the superclass.
+/** Simple DataSource which does not perform connection pooling. In order to use the DataSource, you
+  * must set the property databaseName. The settings for serverName, portNumber, user, and password
+  * are optional. Note: these properties are declared in the superclass.
+  *
+  * @author
+  *   Aaron Mulder (ammulder@chariotsolutions.com)
   */
-class PGSimpleDataSource
-    extends BaseDataSource
-    with DataSource
-    with Serializable {
+class PGSimpleDataSource extends BaseDataSource with DataSource with Serializable {
 
+  /** Gets a description of this DataSource. */
   override def getDescription(): String =
     "Non-Pooling DataSource from " + DriverInfo.DRIVER_FULL_NAME
 
