@@ -230,6 +230,10 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     )
   )
   .nativeSettings(
+    // pgjdbc's suites share one database (fixed table and schema names, SchemaTests creates a
+    // schema named after the user, which captures every unqualified CREATE TABLE while it exists),
+    // so suites must run one at a time, as they do in the single forked JVM.
+    Test / parallelExecution := false,
     // Slice gating: only the suites listed in native-enabled-suites.txt are compiled for Native
     // (the binary links every compiled suite, so unported slices would block linking).
     Test / unmanagedSources / excludeFilter := {

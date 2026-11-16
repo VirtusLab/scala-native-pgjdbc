@@ -1,0 +1,634 @@
+
+## A. createArrayOf + setArray, mode=extended
+A extended int4        {}           text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A extended int4        {null}       text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A extended int4        {null,null}  text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A extended int4        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended int4        {{null}}     text:integer[] | text:{{NULL}} | int4:2 | int4:1 | _int4:Array[[null]]
+A extended int8        {}           text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A extended int8        {null}       text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A extended int8        {null,null}  text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A extended int8        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended int8        {{null}}     text:bigint[] | text:{{NULL}} | int4:2 | int4:1 | _int8:Array[[null]]
+A extended int2        {}           text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A extended int2        {null}       text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A extended int2        {null,null}  text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A extended int2        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended int2        {{null}}     text:smallint[] | text:{{NULL}} | int4:2 | int4:1 | _int2:Array[[null]]
+A extended float8      {}           text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A extended float8      {null}       text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A extended float8      {null,null}  text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A extended float8      {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended float8      {{null}}     text:double precision[] | text:{{NULL}} | int4:2 | int4:1 | _float8:Array[[null]]
+A extended numeric     {}           text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A extended numeric     {null}       text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A extended numeric     {null,null}  text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A extended numeric     {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended numeric     {{null}}     text:numeric[] | text:{{NULL}} | int4:2 | int4:1 | _numeric:Array[[null]]
+A extended bool        {}           text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A extended bool        {null}       text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A extended bool        {null,null}  text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A extended bool        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended bool        {{null}}     text:boolean[] | text:{{NULL}} | int4:2 | int4:1 | _bool:Array[[null]]
+A extended text        {}           text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A extended text        {null}       text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A extended text        {null,null}  text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A extended text        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended text        {{null}}     text:text[] | text:{{NULL}} | int4:2 | int4:1 | _text:Array[[null]]
+A extended varchar     {}           text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A extended varchar     {null}       text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A extended varchar     {null,null}  text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A extended varchar     {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended varchar     {{null}}     text:character varying[] | text:{{NULL}} | int4:2 | int4:1 | _varchar:Array[[null]]
+A extended bytea       {}           text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A extended bytea       {null}       text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A extended bytea       {null,null}  text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A extended bytea       {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended bytea       {{null}}     text:bytea[] | text:{{NULL}} | int4:2 | int4:1 | _bytea:Array[[null]]
+A extended date        {}           text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A extended date        {null}       text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A extended date        {null,null}  text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A extended date        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended date        {{null}}     text:date[] | text:{{NULL}} | int4:2 | int4:1 | _date:Array[[null]]
+A extended timestamptz {}           text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A extended timestamptz {null}       text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A extended timestamptz {null,null}  text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A extended timestamptz {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended timestamptz {{null}}     text:timestamp with time zone[] | text:{{NULL}} | int4:2 | int4:1 | _timestamptz:Array[[null]]
+A extended uuid        {}           text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A extended uuid        {null}       text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A extended uuid        {null,null}  text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A extended uuid        {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended uuid        {{null}}     text:uuid[] | text:{{NULL}} | int4:2 | int4:1 | _uuid:Array[[null]]
+A extended jsonb       {}           text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A extended jsonb       {null}       text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A extended jsonb       {null,null}  text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A extended jsonb       {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended jsonb       {{null}}     text:jsonb[] | text:{{NULL}} | int4:2 | int4:1 | _jsonb:Array[[null]]
+A extended point       {}           text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A extended point       {null}       text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A extended point       {null,null}  text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A extended point       {{}}         ERR 22P02 ERROR: malformed array literal: "{{}}"   Detail: Unexpected "}" character.   Where: unname
+A extended point       {{null}}     text:point[] | text:{{NULL}} | int4:2 | int4:1 | _point:Array[[null]]
+
+## B. setObject strategies for arrays without element info, mode=extended
+B extended {}           S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {}           S1 unknown literal               C1 insert int[] col        upd=1
+B extended {}           S1 unknown literal               C2 insert text[] col       upd=1
+B extended {}           S1 unknown literal               C3 insert date[] col       upd=1
+B extended {}           S1 unknown literal               C4 update int[] col        upd=0
+B extended {}           S1 unknown literal               C5 where int_arr = ?       int8:1
+B extended {}           S1 unknown literal               C6 1 = any(?)              bool:false
+B extended {}           S1 unknown literal               C7 'a' = any(?)            bool:false
+B extended {}           S1 unknown literal               C8 select ? (no ctx)       text:{}
+B extended {}           S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {}           S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {}           S1 unknown literal               C11 ?::int[]               _int4:Array[]
+B extended {}           S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B extended {}           S1 unknown literal               C13 int_arr || ?           _int4:Array[1]
+B extended {}           S1 unknown literal               C14 int_arr @> ?           bool:true
+B extended {}           S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[]
+B extended {}           S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {}           S2 text[]                        C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {}           S2 text[]                        C2 insert text[] col       upd=1
+B extended {}           S2 text[]                        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type text[]   Hint: You wi
+B extended {}           S2 text[]                        C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {}           S2 text[]                        C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = text[]   Hint: No operator matches the given n
+B extended {}           S2 text[]                        C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = text   Hint: No operator matches the given name 
+B extended {}           S2 text[]                        C7 'a' = any(?)            bool:false
+B extended {}           S2 text[]                        C8 select ? (no ctx)       _text:Array[]
+B extended {}           S2 text[]                        C9 cardinality(?)          int4:0
+B extended {}           S2 text[]                        C10 array_length(?,1)      int4:null
+B extended {}           S2 text[]                        C11 ?::int[]               _int4:Array[]
+B extended {}           S2 text[]                        C12 unnest(?)              int8:0
+B extended {}           S2 text[]                        C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || text[]   Hint: No operator matches the given 
+B extended {}           S2 text[]                        C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> text[]   Hint: No operator matches the given 
+B extended {}           S2 text[]                        C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type text[] to integer[]   Position: 30
+B extended {}           S2 text[]                        C16 array_to_string(?,',') text:
+B extended {}           S3 varchar[] (JVM String[])      C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {}           S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B extended {}           S3 varchar[] (JVM String[])      C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type character varying[]  
+B extended {}           S3 varchar[] (JVM String[])      C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {}           S3 varchar[] (JVM String[])      C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = character varying[]   Hint: No operator matche
+B extended {}           S3 varchar[] (JVM String[])      C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = character varying   Hint: No operator matches th
+B extended {}           S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:false
+B extended {}           S3 varchar[] (JVM String[])      C8 select ? (no ctx)       _varchar:Array[]
+B extended {}           S3 varchar[] (JVM String[])      C9 cardinality(?)          int4:0
+B extended {}           S3 varchar[] (JVM String[])      C10 array_length(?,1)      int4:null
+B extended {}           S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[]
+B extended {}           S3 varchar[] (JVM String[])      C12 unnest(?)              int8:0
+B extended {}           S3 varchar[] (JVM String[])      C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || character varying[]   Hint: No operator match
+B extended {}           S3 varchar[] (JVM String[])      C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> character varying[]   Hint: No operator match
+B extended {}           S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type character varying[] to integer[]   Position: 30
+B extended {}           S3 varchar[] (JVM String[])      C16 array_to_string(?,',') text:
+B extended {}           S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B extended {}           S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B extended {}           S4 int4[] (JVM Integer[])        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type integer[]   Hint: You
+B extended {}           S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B extended {}           S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:2
+B extended {}           S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:false
+B extended {}           S4 int4[] (JVM Integer[])        C7 'a' = any(?)            ERR 22P02 ERROR: invalid input syntax for type integer: "a"   Position: 8
+B extended {}           S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       _int4:Array[]
+B extended {}           S4 int4[] (JVM Integer[])        C9 cardinality(?)          int4:0
+B extended {}           S4 int4[] (JVM Integer[])        C10 array_length(?,1)      int4:null
+B extended {}           S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[]
+B extended {}           S4 int4[] (JVM Integer[])        C12 unnest(?)              int8:0
+B extended {}           S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1]
+B extended {}           S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:true
+B extended {}           S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[]
+B extended {}           S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') text:
+B extended {null}       S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null}       S1 unknown literal               C1 insert int[] col        upd=1
+B extended {null}       S1 unknown literal               C2 insert text[] col       upd=1
+B extended {null}       S1 unknown literal               C3 insert date[] col       upd=1
+B extended {null}       S1 unknown literal               C4 update int[] col        upd=0
+B extended {null}       S1 unknown literal               C5 where int_arr = ?       int8:1
+B extended {null}       S1 unknown literal               C6 1 = any(?)              bool:null
+B extended {null}       S1 unknown literal               C7 'a' = any(?)            bool:null
+B extended {null}       S1 unknown literal               C8 select ? (no ctx)       text:{NULL}
+B extended {null}       S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null}       S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null}       S1 unknown literal               C11 ?::int[]               _int4:Array[null]
+B extended {null}       S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B extended {null}       S1 unknown literal               C13 int_arr || ?           _int4:Array[1,null]
+B extended {null}       S1 unknown literal               C14 int_arr @> ?           bool:false
+B extended {null}       S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[null]
+B extended {null}       S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null}       S2 text[]                        C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {null}       S2 text[]                        C2 insert text[] col       upd=1
+B extended {null}       S2 text[]                        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type text[]   Hint: You wi
+B extended {null}       S2 text[]                        C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {null}       S2 text[]                        C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = text[]   Hint: No operator matches the given n
+B extended {null}       S2 text[]                        C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = text   Hint: No operator matches the given name 
+B extended {null}       S2 text[]                        C7 'a' = any(?)            bool:null
+B extended {null}       S2 text[]                        C8 select ? (no ctx)       _text:Array[null]
+B extended {null}       S2 text[]                        C9 cardinality(?)          int4:1
+B extended {null}       S2 text[]                        C10 array_length(?,1)      int4:1
+B extended {null}       S2 text[]                        C11 ?::int[]               _int4:Array[null]
+B extended {null}       S2 text[]                        C12 unnest(?)              int8:1
+B extended {null}       S2 text[]                        C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || text[]   Hint: No operator matches the given 
+B extended {null}       S2 text[]                        C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> text[]   Hint: No operator matches the given 
+B extended {null}       S2 text[]                        C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type text[] to integer[]   Position: 30
+B extended {null}       S2 text[]                        C16 array_to_string(?,',') text:
+B extended {null}       S3 varchar[] (JVM String[])      C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {null}       S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B extended {null}       S3 varchar[] (JVM String[])      C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type character varying[]  
+B extended {null}       S3 varchar[] (JVM String[])      C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {null}       S3 varchar[] (JVM String[])      C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = character varying[]   Hint: No operator matche
+B extended {null}       S3 varchar[] (JVM String[])      C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = character varying   Hint: No operator matches th
+B extended {null}       S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:null
+B extended {null}       S3 varchar[] (JVM String[])      C8 select ? (no ctx)       _varchar:Array[null]
+B extended {null}       S3 varchar[] (JVM String[])      C9 cardinality(?)          int4:1
+B extended {null}       S3 varchar[] (JVM String[])      C10 array_length(?,1)      int4:1
+B extended {null}       S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[null]
+B extended {null}       S3 varchar[] (JVM String[])      C12 unnest(?)              int8:1
+B extended {null}       S3 varchar[] (JVM String[])      C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || character varying[]   Hint: No operator match
+B extended {null}       S3 varchar[] (JVM String[])      C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> character varying[]   Hint: No operator match
+B extended {null}       S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type character varying[] to integer[]   Position: 30
+B extended {null}       S3 varchar[] (JVM String[])      C16 array_to_string(?,',') text:
+B extended {null}       S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B extended {null}       S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B extended {null}       S4 int4[] (JVM Integer[])        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type integer[]   Hint: You
+B extended {null}       S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B extended {null}       S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:2
+B extended {null}       S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:null
+B extended {null}       S4 int4[] (JVM Integer[])        C7 'a' = any(?)            ERR 22P02 ERROR: invalid input syntax for type integer: "a"   Position: 8
+B extended {null}       S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       _int4:Array[null]
+B extended {null}       S4 int4[] (JVM Integer[])        C9 cardinality(?)          int4:1
+B extended {null}       S4 int4[] (JVM Integer[])        C10 array_length(?,1)      int4:1
+B extended {null}       S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[null]
+B extended {null}       S4 int4[] (JVM Integer[])        C12 unnest(?)              int8:1
+B extended {null}       S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1,null]
+B extended {null}       S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:false
+B extended {null}       S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[null]
+B extended {null}       S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') text:
+B extended {null,null}  S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B extended {null,null}  S1 unknown literal               C1 insert int[] col        upd=1
+B extended {null,null}  S1 unknown literal               C2 insert text[] col       upd=1
+B extended {null,null}  S1 unknown literal               C3 insert date[] col       upd=1
+B extended {null,null}  S1 unknown literal               C4 update int[] col        upd=0
+B extended {null,null}  S1 unknown literal               C5 where int_arr = ?       int8:1
+B extended {null,null}  S1 unknown literal               C6 1 = any(?)              bool:null
+B extended {null,null}  S1 unknown literal               C7 'a' = any(?)            bool:null
+B extended {null,null}  S1 unknown literal               C8 select ? (no ctx)       text:{NULL,NULL}
+B extended {null,null}  S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null,null}  S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null,null}  S1 unknown literal               C11 ?::int[]               _int4:Array[null,null]
+B extended {null,null}  S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B extended {null,null}  S1 unknown literal               C13 int_arr || ?           _int4:Array[1,null,null]
+B extended {null,null}  S1 unknown literal               C14 int_arr @> ?           bool:false
+B extended {null,null}  S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[null,null]
+B extended {null,null}  S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B extended {null,null}  S2 text[]                        C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {null,null}  S2 text[]                        C2 insert text[] col       upd=1
+B extended {null,null}  S2 text[]                        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type text[]   Hint: You wi
+B extended {null,null}  S2 text[]                        C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type text[]   Hint: You 
+B extended {null,null}  S2 text[]                        C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = text[]   Hint: No operator matches the given n
+B extended {null,null}  S2 text[]                        C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = text   Hint: No operator matches the given name 
+B extended {null,null}  S2 text[]                        C7 'a' = any(?)            bool:null
+B extended {null,null}  S2 text[]                        C8 select ? (no ctx)       _text:Array[null,null]
+B extended {null,null}  S2 text[]                        C9 cardinality(?)          int4:2
+B extended {null,null}  S2 text[]                        C10 array_length(?,1)      int4:2
+B extended {null,null}  S2 text[]                        C11 ?::int[]               _int4:Array[null,null]
+B extended {null,null}  S2 text[]                        C12 unnest(?)              int8:2
+B extended {null,null}  S2 text[]                        C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || text[]   Hint: No operator matches the given 
+B extended {null,null}  S2 text[]                        C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> text[]   Hint: No operator matches the given 
+B extended {null,null}  S2 text[]                        C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type text[] to integer[]   Position: 30
+B extended {null,null}  S2 text[]                        C16 array_to_string(?,',') text:
+B extended {null,null}  S3 varchar[] (JVM String[])      C1 insert int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {null,null}  S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B extended {null,null}  S3 varchar[] (JVM String[])      C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type character varying[]  
+B extended {null,null}  S3 varchar[] (JVM String[])      C4 update int[] col        ERR 42804 ERROR: column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended {null,null}  S3 varchar[] (JVM String[])      C5 where int_arr = ?       ERR 42883 ERROR: operator does not exist: integer[] = character varying[]   Hint: No operator matche
+B extended {null,null}  S3 varchar[] (JVM String[])      C6 1 = any(?)              ERR 42883 ERROR: operator does not exist: integer = character varying   Hint: No operator matches th
+B extended {null,null}  S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:null
+B extended {null,null}  S3 varchar[] (JVM String[])      C8 select ? (no ctx)       _varchar:Array[null,null]
+B extended {null,null}  S3 varchar[] (JVM String[])      C9 cardinality(?)          int4:2
+B extended {null,null}  S3 varchar[] (JVM String[])      C10 array_length(?,1)      int4:2
+B extended {null,null}  S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[null,null]
+B extended {null,null}  S3 varchar[] (JVM String[])      C12 unnest(?)              int8:2
+B extended {null,null}  S3 varchar[] (JVM String[])      C13 int_arr || ?           ERR 42883 ERROR: operator does not exist: integer[] || character varying[]   Hint: No operator match
+B extended {null,null}  S3 varchar[] (JVM String[])      C14 int_arr @> ?           ERR 42883 ERROR: operator does not exist: integer[] @> character varying[]   Hint: No operator match
+B extended {null,null}  S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      ERR 42846 ERROR: COALESCE could not convert type character varying[] to integer[]   Position: 30
+B extended {null,null}  S3 varchar[] (JVM String[])      C16 array_to_string(?,',') text:
+B extended {null,null}  S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B extended {null,null}  S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B extended {null,null}  S4 int4[] (JVM Integer[])        C3 insert date[] col       ERR 42804 ERROR: column "date_arr" is of type date[] but expression is of type integer[]   Hint: You
+B extended {null,null}  S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B extended {null,null}  S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:2
+B extended {null,null}  S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:null
+B extended {null,null}  S4 int4[] (JVM Integer[])        C7 'a' = any(?)            ERR 22P02 ERROR: invalid input syntax for type integer: "a"   Position: 8
+B extended {null,null}  S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       _int4:Array[null,null]
+B extended {null,null}  S4 int4[] (JVM Integer[])        C9 cardinality(?)          int4:2
+B extended {null,null}  S4 int4[] (JVM Integer[])        C10 array_length(?,1)      int4:2
+B extended {null,null}  S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[null,null]
+B extended {null,null}  S4 int4[] (JVM Integer[])        C12 unnest(?)              int8:2
+B extended {null,null}  S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1,null,null]
+B extended {null,null}  S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:false
+B extended {null,null}  S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[null,null]
+B extended {null,null}  S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') text:
+
+## C. statement reuse past prepareThreshold, mixing typed and unknown, mode=extended
+C extended ok updates=111111111111
+
+## A. createArrayOf + setArray, mode=simple
+A simple   int4        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int4        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int4        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int4        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int4        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int8        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int8        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int8        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int8        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int8        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int2        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int2        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int2        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int2        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   int2        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   float8      {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   float8      {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   float8      {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   float8      {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   float8      {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   numeric     {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   numeric     {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   numeric     {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   numeric     {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   numeric     {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bool        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bool        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bool        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bool        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bool        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   text        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   text        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   text        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   text        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   text        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   varchar     {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   varchar     {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   varchar     {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   varchar     {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   varchar     {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bytea       {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bytea       {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bytea       {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bytea       {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   bytea       {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   date        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   date        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   date        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   date        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   date        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   timestamptz {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   timestamptz {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   timestamptz {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   timestamptz {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   timestamptz {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   uuid        {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   uuid        {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   uuid        {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   uuid        {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   uuid        {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   jsonb       {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   jsonb       {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   jsonb       {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   jsonb       {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   jsonb       {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   point       {}           ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   point       {null}       ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   point       {null,null}  ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   point       {{}}         ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+A simple   point       {{null}}     ERR 42883 ERROR: function array_ndims(text) does not exist   Hint: No function matches the given nam
+
+## B. setObject strategies for arrays without element info, mode=simple
+B simple   {}           S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {}           S1 unknown literal               C1 insert int[] col        upd=1
+B simple   {}           S1 unknown literal               C2 insert text[] col       upd=1
+B simple   {}           S1 unknown literal               C3 insert date[] col       upd=1
+B simple   {}           S1 unknown literal               C4 update int[] col        upd=0
+B simple   {}           S1 unknown literal               C5 where int_arr = ?       int8:1
+B simple   {}           S1 unknown literal               C6 1 = any(?)              bool:false
+B simple   {}           S1 unknown literal               C7 'a' = any(?)            bool:false
+B simple   {}           S1 unknown literal               C8 select ? (no ctx)       text:{}
+B simple   {}           S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S1 unknown literal               C11 ?::int[]               _int4:Array[]
+B simple   {}           S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {}           S1 unknown literal               C13 int_arr || ?           _int4:Array[1]
+B simple   {}           S1 unknown literal               C14 int_arr @> ?           bool:true
+B simple   {}           S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[]
+B simple   {}           S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S2 text[]                        C1 insert int[] col        upd=1
+B simple   {}           S2 text[]                        C2 insert text[] col       upd=1
+B simple   {}           S2 text[]                        C3 insert date[] col       upd=1
+B simple   {}           S2 text[]                        C4 update int[] col        upd=0
+B simple   {}           S2 text[]                        C5 where int_arr = ?       int8:2
+B simple   {}           S2 text[]                        C6 1 = any(?)              bool:false
+B simple   {}           S2 text[]                        C7 'a' = any(?)            bool:false
+B simple   {}           S2 text[]                        C8 select ? (no ctx)       text:{}
+B simple   {}           S2 text[]                        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S2 text[]                        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S2 text[]                        C11 ?::int[]               _int4:Array[]
+B simple   {}           S2 text[]                        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {}           S2 text[]                        C13 int_arr || ?           _int4:Array[1]
+B simple   {}           S2 text[]                        C14 int_arr @> ?           bool:true
+B simple   {}           S2 text[]                        C15 coalesce(int[],?)      _int4:Array[]
+B simple   {}           S2 text[]                        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S3 varchar[] (JVM String[])      C1 insert int[] col        upd=1
+B simple   {}           S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B simple   {}           S3 varchar[] (JVM String[])      C3 insert date[] col       upd=1
+B simple   {}           S3 varchar[] (JVM String[])      C4 update int[] col        upd=0
+B simple   {}           S3 varchar[] (JVM String[])      C5 where int_arr = ?       int8:3
+B simple   {}           S3 varchar[] (JVM String[])      C6 1 = any(?)              bool:false
+B simple   {}           S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:false
+B simple   {}           S3 varchar[] (JVM String[])      C8 select ? (no ctx)       text:{}
+B simple   {}           S3 varchar[] (JVM String[])      C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S3 varchar[] (JVM String[])      C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[]
+B simple   {}           S3 varchar[] (JVM String[])      C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {}           S3 varchar[] (JVM String[])      C13 int_arr || ?           _int4:Array[1]
+B simple   {}           S3 varchar[] (JVM String[])      C14 int_arr @> ?           bool:true
+B simple   {}           S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      _int4:Array[]
+B simple   {}           S3 varchar[] (JVM String[])      C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B simple   {}           S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B simple   {}           S4 int4[] (JVM Integer[])        C3 insert date[] col       upd=1
+B simple   {}           S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B simple   {}           S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:4
+B simple   {}           S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:false
+B simple   {}           S4 int4[] (JVM Integer[])        C7 'a' = any(?)            bool:false
+B simple   {}           S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       text:{}
+B simple   {}           S4 int4[] (JVM Integer[])        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S4 int4[] (JVM Integer[])        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {}           S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[]
+B simple   {}           S4 int4[] (JVM Integer[])        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {}           S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1]
+B simple   {}           S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:true
+B simple   {}           S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[]
+B simple   {}           S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null}       S1 unknown literal               C1 insert int[] col        upd=1
+B simple   {null}       S1 unknown literal               C2 insert text[] col       upd=1
+B simple   {null}       S1 unknown literal               C3 insert date[] col       upd=1
+B simple   {null}       S1 unknown literal               C4 update int[] col        upd=0
+B simple   {null}       S1 unknown literal               C5 where int_arr = ?       int8:1
+B simple   {null}       S1 unknown literal               C6 1 = any(?)              bool:null
+B simple   {null}       S1 unknown literal               C7 'a' = any(?)            bool:null
+B simple   {null}       S1 unknown literal               C8 select ? (no ctx)       text:{NULL}
+B simple   {null}       S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S1 unknown literal               C11 ?::int[]               _int4:Array[null]
+B simple   {null}       S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null}       S1 unknown literal               C13 int_arr || ?           _int4:Array[1,null]
+B simple   {null}       S1 unknown literal               C14 int_arr @> ?           bool:false
+B simple   {null}       S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[null]
+B simple   {null}       S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S2 text[]                        C1 insert int[] col        upd=1
+B simple   {null}       S2 text[]                        C2 insert text[] col       upd=1
+B simple   {null}       S2 text[]                        C3 insert date[] col       upd=1
+B simple   {null}       S2 text[]                        C4 update int[] col        upd=0
+B simple   {null}       S2 text[]                        C5 where int_arr = ?       int8:2
+B simple   {null}       S2 text[]                        C6 1 = any(?)              bool:null
+B simple   {null}       S2 text[]                        C7 'a' = any(?)            bool:null
+B simple   {null}       S2 text[]                        C8 select ? (no ctx)       text:{NULL}
+B simple   {null}       S2 text[]                        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S2 text[]                        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S2 text[]                        C11 ?::int[]               _int4:Array[null]
+B simple   {null}       S2 text[]                        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null}       S2 text[]                        C13 int_arr || ?           _int4:Array[1,null]
+B simple   {null}       S2 text[]                        C14 int_arr @> ?           bool:false
+B simple   {null}       S2 text[]                        C15 coalesce(int[],?)      _int4:Array[null]
+B simple   {null}       S2 text[]                        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S3 varchar[] (JVM String[])      C1 insert int[] col        upd=1
+B simple   {null}       S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B simple   {null}       S3 varchar[] (JVM String[])      C3 insert date[] col       upd=1
+B simple   {null}       S3 varchar[] (JVM String[])      C4 update int[] col        upd=0
+B simple   {null}       S3 varchar[] (JVM String[])      C5 where int_arr = ?       int8:3
+B simple   {null}       S3 varchar[] (JVM String[])      C6 1 = any(?)              bool:null
+B simple   {null}       S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:null
+B simple   {null}       S3 varchar[] (JVM String[])      C8 select ? (no ctx)       text:{NULL}
+B simple   {null}       S3 varchar[] (JVM String[])      C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S3 varchar[] (JVM String[])      C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[null]
+B simple   {null}       S3 varchar[] (JVM String[])      C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null}       S3 varchar[] (JVM String[])      C13 int_arr || ?           _int4:Array[1,null]
+B simple   {null}       S3 varchar[] (JVM String[])      C14 int_arr @> ?           bool:false
+B simple   {null}       S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      _int4:Array[null]
+B simple   {null}       S3 varchar[] (JVM String[])      C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B simple   {null}       S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B simple   {null}       S4 int4[] (JVM Integer[])        C3 insert date[] col       upd=1
+B simple   {null}       S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B simple   {null}       S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:4
+B simple   {null}       S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:null
+B simple   {null}       S4 int4[] (JVM Integer[])        C7 'a' = any(?)            bool:null
+B simple   {null}       S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       text:{NULL}
+B simple   {null}       S4 int4[] (JVM Integer[])        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S4 int4[] (JVM Integer[])        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null}       S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[null]
+B simple   {null}       S4 int4[] (JVM Integer[])        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null}       S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1,null]
+B simple   {null}       S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:false
+B simple   {null}       S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[null]
+B simple   {null}       S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S0 setObject(arr) [port today]   C1 insert int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C2 insert text[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C3 insert date[] col       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C4 update int[] col        ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C6 1 = any(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C9 cardinality(?)          ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C11 ?::int[]               ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C12 unnest(?)              ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C13 int_arr || ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S0 setObject(arr) [port today]   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of scala.scalanative.runtime.ObjectArray to type Types.ARRAY
+B simple   {null,null}  S1 unknown literal               C1 insert int[] col        upd=1
+B simple   {null,null}  S1 unknown literal               C2 insert text[] col       upd=1
+B simple   {null,null}  S1 unknown literal               C3 insert date[] col       upd=1
+B simple   {null,null}  S1 unknown literal               C4 update int[] col        upd=0
+B simple   {null,null}  S1 unknown literal               C5 where int_arr = ?       int8:1
+B simple   {null,null}  S1 unknown literal               C6 1 = any(?)              bool:null
+B simple   {null,null}  S1 unknown literal               C7 'a' = any(?)            bool:null
+B simple   {null,null}  S1 unknown literal               C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   {null,null}  S1 unknown literal               C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S1 unknown literal               C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S1 unknown literal               C11 ?::int[]               _int4:Array[null,null]
+B simple   {null,null}  S1 unknown literal               C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null,null}  S1 unknown literal               C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   {null,null}  S1 unknown literal               C14 int_arr @> ?           bool:false
+B simple   {null,null}  S1 unknown literal               C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   {null,null}  S1 unknown literal               C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S2 text[]                        C1 insert int[] col        upd=1
+B simple   {null,null}  S2 text[]                        C2 insert text[] col       upd=1
+B simple   {null,null}  S2 text[]                        C3 insert date[] col       upd=1
+B simple   {null,null}  S2 text[]                        C4 update int[] col        upd=0
+B simple   {null,null}  S2 text[]                        C5 where int_arr = ?       int8:2
+B simple   {null,null}  S2 text[]                        C6 1 = any(?)              bool:null
+B simple   {null,null}  S2 text[]                        C7 'a' = any(?)            bool:null
+B simple   {null,null}  S2 text[]                        C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   {null,null}  S2 text[]                        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S2 text[]                        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S2 text[]                        C11 ?::int[]               _int4:Array[null,null]
+B simple   {null,null}  S2 text[]                        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null,null}  S2 text[]                        C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   {null,null}  S2 text[]                        C14 int_arr @> ?           bool:false
+B simple   {null,null}  S2 text[]                        C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   {null,null}  S2 text[]                        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S3 varchar[] (JVM String[])      C1 insert int[] col        upd=1
+B simple   {null,null}  S3 varchar[] (JVM String[])      C2 insert text[] col       upd=1
+B simple   {null,null}  S3 varchar[] (JVM String[])      C3 insert date[] col       upd=1
+B simple   {null,null}  S3 varchar[] (JVM String[])      C4 update int[] col        upd=0
+B simple   {null,null}  S3 varchar[] (JVM String[])      C5 where int_arr = ?       int8:3
+B simple   {null,null}  S3 varchar[] (JVM String[])      C6 1 = any(?)              bool:null
+B simple   {null,null}  S3 varchar[] (JVM String[])      C7 'a' = any(?)            bool:null
+B simple   {null,null}  S3 varchar[] (JVM String[])      C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   {null,null}  S3 varchar[] (JVM String[])      C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S3 varchar[] (JVM String[])      C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S3 varchar[] (JVM String[])      C11 ?::int[]               _int4:Array[null,null]
+B simple   {null,null}  S3 varchar[] (JVM String[])      C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null,null}  S3 varchar[] (JVM String[])      C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   {null,null}  S3 varchar[] (JVM String[])      C14 int_arr @> ?           bool:false
+B simple   {null,null}  S3 varchar[] (JVM String[])      C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   {null,null}  S3 varchar[] (JVM String[])      C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C1 insert int[] col        upd=1
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C2 insert text[] col       upd=1
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C3 insert date[] col       upd=1
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C4 update int[] col        upd=0
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C5 where int_arr = ?       int8:4
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C6 1 = any(?)              bool:null
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C7 'a' = any(?)            bool:null
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C9 cardinality(?)          ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C10 array_length(?,1)      ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C11 ?::int[]               _int4:Array[null,null]
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C12 unnest(?)              ERR 42725 ERROR: function unnest(unknown) is not unique   Hint: Could not choose a best candidate fu
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C14 int_arr @> ?           bool:false
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   {null,null}  S4 int4[] (JVM Integer[])        C16 array_to_string(?,',') ERR 42804 ERROR: could not determine polymorphic type because input has type unknown
+
+## C. statement reuse past prepareThreshold, mixing typed and unknown, mode=simple
+C simple ok updates=111111111111

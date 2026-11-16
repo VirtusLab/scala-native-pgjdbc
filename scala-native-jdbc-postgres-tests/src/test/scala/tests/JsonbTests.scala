@@ -31,7 +31,7 @@ class JsonbTests extends munit.FunSuite:
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
     val fixture = jsonbFixture(binaryMode)
 
-    fixture.test(s"testJsonbNonPreparedStatement ($binaryMode)".ignore) { con =>
+    fixture.test(s"testJsonbNonPreparedStatement ($binaryMode)") { con =>
       val stmt = con.createStatement()
       val rs = stmt.executeQuery("SELECT count(1) FROM jsonbtest WHERE detail ? 'a' = false;")
       assert(rs.next())
@@ -40,7 +40,7 @@ class JsonbTests extends munit.FunSuite:
       stmt.close()
     }
 
-    fixture.test(s"testJsonbPreparedStatement ($binaryMode)".ignore) { con =>
+    fixture.test(s"testJsonbPreparedStatement ($binaryMode)") { con =>
       val stmt = con.prepareStatement("SELECT count(1) FROM jsonbtest WHERE detail ?? 'a' = false;")
       val rs = stmt.executeQuery()
       assert(rs.next())
@@ -49,11 +49,11 @@ class JsonbTests extends munit.FunSuite:
       stmt.close()
     }
 
-    fixture.test(s"jsonbArray ($binaryMode)".ignore) { con =>
+    fixture.test(s"jsonbArray ($binaryMode)") { con =>
       jsonArrayGet(con, "jsonb", classOf[String])
     }
 
-    fixture.test(s"jsonArray ($binaryMode)".ignore) { con =>
+    fixture.test(s"jsonArray ($binaryMode)") { con =>
       jsonArrayGet(con, "json", classOf[String])
     }
 

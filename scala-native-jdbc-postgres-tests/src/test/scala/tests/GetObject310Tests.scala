@@ -145,7 +145,7 @@ class GetObject310Tests extends munit.FunSuite:
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
     val fixture = tableFixture(binaryMode)
 
-    fixture.test(s"testGetLocalDate (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalDate (binary=$binaryMode)") { con =>
       assume(TestUtil.haveIntegerDateTimes(con), "requires integer date/times")
 
       val zoneIdsToTest = new ArrayList[String]()
@@ -188,7 +188,7 @@ class GetObject310Tests extends munit.FunSuite:
           localDate(con, zone, date)
     }
 
-    fixture.test(s"testGetOffsetTime (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetOffsetTime (binary=$binaryMode)") { con =>
       val timesToTest = List(
         "00:00:00+00:00", "00:00:00+00:30",
         "01:02:03.333444+02:00", "23:59:59.999999-12:00",
@@ -223,7 +223,7 @@ class GetObject310Tests extends munit.FunSuite:
           stmt.close()
     }
 
-    fixture.test(s"testGetLocalTime (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalTime (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         stmt.executeUpdate(TestUtil.insertSQL("table1", "time_without_time_zone_column", "TIME '04:05:06.123456'"))
@@ -245,7 +245,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testGetLocalTimeMax (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalTimeMax (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         stmt.executeUpdate(TestUtil.insertSQL("table1", "time_without_time_zone_column", "TIME '24:00'"))
@@ -262,7 +262,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testGetLocalTimeNull (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalTimeNull (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         stmt.executeUpdate(TestUtil.insertSQL("table1", "time_without_time_zone_column", "NULL"))
@@ -278,7 +278,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testGetLocalTimeInvalidType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalTimeInvalidType (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         stmt.executeUpdate(TestUtil.insertSQL("table1", "time_with_time_zone_column", "TIME '04:05:06.123456-08:00'"))
@@ -295,7 +295,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testGetLocalDateTime (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetLocalDateTime (binary=$binaryMode)") { con =>
       assume(TestUtil.haveIntegerDateTimes(con), "requires integer date/times")
 
       val zoneIdsToTest = new ArrayList[String]()
@@ -338,14 +338,14 @@ class GetObject310Tests extends munit.FunSuite:
           localTimestamps(con, zone, date)
     }
 
-    fixture.test(s"testGetTimestampWithTimeZone (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testGetTimestampWithTimeZone (binary=$binaryMode)") { con =>
       runGetOffsetDateTime(con, UTC)
       runGetOffsetDateTime(con, GMT03)
       runGetOffsetDateTime(con, GMT05)
       runGetOffsetDateTime(con, GMT13)
     }
 
-    fixture.test(s"testBcDate (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testBcDate (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         val rs = stmt.executeQuery("SELECT '1582-09-30 BC'::date")
@@ -361,7 +361,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testBcTimestamp (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testBcTimestamp (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         val rs = stmt.executeQuery("SELECT '1582-09-30 12:34:56 BC'::timestamp")
@@ -377,7 +377,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testBcTimestamptz (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testBcTimestamptz (binary=$binaryMode)") { con =>
       val stmt = con.createStatement()
       try
         val rs = stmt.executeQuery("SELECT '1582-09-30 12:34:56Z BC'::timestamp")
@@ -393,7 +393,7 @@ class GetObject310Tests extends munit.FunSuite:
         stmt.close()
     }
 
-    fixture.test(s"testProlepticCalendarTimestamp (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testProlepticCalendarTimestamp (binary=$binaryMode)") { con =>
       // date time ranges and CTEs are both new with 8.4
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),
         "requires server version >= 8.4")
@@ -408,7 +408,7 @@ class GetObject310Tests extends munit.FunSuite:
       runProlepticTests(con, classOf[LocalDateTime], "'1582-09-30 00:00'::timestamp, '1582-10-16 00:00'::timestamp", range)
     }
 
-    fixture.test(s"testProlepticCalendarTimestamptz (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testProlepticCalendarTimestamptz (binary=$binaryMode)") { con =>
       // date time ranges and CTEs are both new with 8.4
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),
         "requires server version >= 8.4")

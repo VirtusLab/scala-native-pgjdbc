@@ -8,34 +8,51 @@ package org.postgresql.util
 import java.sql.Time
 import java.util.Calendar
 
-/** This class augments the Java built-in Time to allow for explicit setting of
-  * the time zone.
+/** This class augments the Java built-in Time to allow for explicit setting of the time zone.
   */
-class PGTime(time: Long, private var calendar: Calendar | Null)
+class PGTime(time: Long, calendar0: Calendar | Null)
+    /** Constructs a <code>PGTime</code> with the given calendar object. The calendar object is
+      * optional. If absent, the driver will treat the time as <code>time without time zone</code>.
+      * When present, the driver will treat the time as a <code>time with time zone</code> using the
+      * <code>TimeZone</code> in the calendar object. Furthermore, this calendar will be used instead
+      * of the calendar object passed to {@link PreparedStatement#setTime(int, Time, Calendar)}.
+      *
+      * @param time milliseconds since January 1, 1970, 00:00:00 GMT; a negative number is milliseconds
+      *        before January 1, 1970, 00:00:00 GMT.
+      * @param calendar the calendar object containing the time zone or <code>null</code>.
+      * @see Time#Time(long)
+      */
     extends Time(time) {
 
-  /** Constructs a `PGTime` without a time zone.
-    *
-    * @param time
-    *   milliseconds since January 1, 1970, 00:00:00 GMT; a negative number is
-    *   milliseconds before January 1, 1970, 00:00:00 GMT.
+  /** The optional calendar for this time.
     */
-  def this(time: Long) = this(time, null)
+  private var calendar: Calendar | Null = calendar0
+
+  /** Constructs a <code>PGTime</code> without a time zone.
+    *
+    * @param time milliseconds since January 1, 1970, 00:00:00 GMT; a negative number is milliseconds
+    *        before January 1, 1970, 00:00:00 GMT.
+    * @see Time#Time(long)
+    */
+  def this(time: Long) = {
+    this(time, null)
+  }
 
   /** Sets the calendar object for this time.
     *
-    * @param calendar
-    *   the calendar object or `null`.
+    * @param calendar the calendar object or <code>null</code>.
     */
-  def setCalendar(calendar: Calendar | Null): Unit =
+  def setCalendar(calendar: Calendar | Null): Unit = {
     this.calendar = calendar
+  }
 
   /** Returns the calendar object for this time.
     *
-    * @return
-    *   the calendar or `null`.
+    * @return the calendar or <code>null</code>.
     */
-  def getCalendar(): Calendar | Null = calendar
+  def getCalendar(): Calendar | Null = {
+    calendar
+  }
 
   override def hashCode(): Int = {
     val prime = 31
@@ -45,25 +62,26 @@ class PGTime(time: Long, private var calendar: Calendar | Null)
   }
 
   override def equals(o: Any): Boolean = {
-    if (this.asInstanceOf[AnyRef] eq o.asInstanceOf[AnyRef]) {
+    if (this eq o.asInstanceOf[AnyRef]) {
       return true
     }
-    o match {
-      case null                                            => false
-      case other: AnyRef if getClass() != other.getClass() => false
-      case _                                               =>
-        if (!super.equals(o)) return false
-        val pgTime = o.asInstanceOf[PGTime]
-        if (calendar != null) calendar.equals(pgTime.calendar)
-        else pgTime.calendar == null
+    if (o == null || (getClass() ne o.asInstanceOf[AnyRef].getClass())) {
+      return false
     }
+    if (!super.equals(o)) {
+      return false
+    }
+
+    val pgTime = o.asInstanceOf[PGTime]
+
+    if (calendar != null) calendar.equals(pgTime.calendar) else pgTime.calendar == null
   }
 
   override def clone(): AnyRef = {
     val clone = super.clone().asInstanceOf[PGTime]
-    val c = getCalendar()
-    if (c != null) {
-      clone.setCalendar(c.clone().asInstanceOf[Calendar])
+    val calendar = getCalendar()
+    if (calendar != null) {
+      clone.setCalendar(calendar.clone().asInstanceOf[Calendar])
     }
     clone
   }

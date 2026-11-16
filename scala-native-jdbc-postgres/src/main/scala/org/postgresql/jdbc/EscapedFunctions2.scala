@@ -9,31 +9,29 @@ import org.postgresql.util.GT
 import org.postgresql.util.PSQLException
 import org.postgresql.util.PSQLState
 
+import java.lang.StringBuilder
 import java.sql.SQLException
-import java.util.{List => JList, Locale}
-import java.util.concurrent.{ConcurrentHashMap, ConcurrentMap}
+import java.util.{List => JList}
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentMap
 
-/** This class stores supported escaped functions.
-  *
-  * Note: this is a pgjdbc-internal class, so it is not supposed to be used
-  * outside of the driver.
-  *
-  * The original Java implementation looks up handlers reflectively via
-  * [[java.lang.reflect.Method]]. Scala Native has no reflection, so we expose
-  * an explicit functional handler type instead; the semantics match the Java
-  * registry exactly (lookup key is the lowercased function name, with a hot
-  * cache of the originally-cased name).
+/** This class stores supported escaped function. Note: this is a pgjdbc-internal class, so it is not
+  * supposed to be used outside of the driver.
   */
 object EscapedFunctions2 {
 
-  /** Handler signature for a translated escaped function. */
-  type FunctionHandler =
-    (StringBuilder, JList[? <: CharSequence]) => Unit
+  // Scala Native: pgjdbc stores java.lang.reflect.Method objects and Parser calls Method.invoke.
+  // Scala Native has no method reflection, so a function value with the same signature as the
+  // public static sqlXXX(StringBuilder, List<? extends CharSequence>) methods stands in for Method.
+  // The buffer is java.lang.StringBuilder, as in pgjdbc's public signatures.
+  type FunctionHandler = (StringBuilder, JList[? <: CharSequence]) => Unit
 
   // constants for timestampadd and timestampdiff
   private final val SQL_TSI_ROOT = "SQL_TSI_"
   private final val SQL_TSI_DAY = "SQL_TSI_DAY"
-  // SQL_TSI_FRAC_SECOND — intentionally unused
+  @annotation.unused
+  private final val SQL_TSI_FRAC_SECOND = "SQL_TSI_FRAC_SECOND"
   private final val SQL_TSI_HOUR = "SQL_TSI_HOUR"
   private final val SQL_TSI_MINUTE = "SQL_TSI_MINUTE"
   private final val SQL_TSI_MONTH = "SQL_TSI_MONTH"
@@ -42,76 +40,87 @@ object EscapedFunctions2 {
   private final val SQL_TSI_WEEK = "SQL_TSI_WEEK"
   private final val SQL_TSI_YEAR = "SQL_TSI_YEAR"
 
-  /** Storage for function implementations. Keys are lowercase function names
-    * (without the `sql` prefix that the Java reflection-based version strips
-    * from its method names). Values are handler closures.
-    */
-  private val FUNCTION_MAP: ConcurrentMap[String, FunctionHandler] =
-    createFunctionMap()
+  // Scala Native: stands in for EscapedFunctions2.class.getMethods(). Lists every public static
+  // method of the class whose name starts with "sql", by its Java name, in declaration order.
+  private val METHODS: Array[(String, FunctionHandler)] = Array(
+    ("sqlceiling", sqlceiling),
+    ("sqllog", sqllog),
+    ("sqllog10", sqllog10),
+    ("sqlpower", sqlpower),
+    ("sqltruncate", sqltruncate),
+    ("sqlchar", sqlchar),
+    ("sqlconcat", sqlconcat),
+    ("sqlinsert", sqlinsert),
+    ("sqllcase", sqllcase),
+    ("sqlleft", sqlleft),
+    ("sqllength", sqllength),
+    ("sqllocate", sqllocate),
+    ("sqlltrim", sqlltrim),
+    ("sqlright", sqlright),
+    ("sqlrtrim", sqlrtrim),
+    ("sqlspace", sqlspace),
+    ("sqlsubstring", sqlsubstring),
+    ("sqlucase", sqlucase),
+    ("sqlcurdate", sqlcurdate),
+    ("sqlcurtime", sqlcurtime),
+    ("sqldayname", sqldayname),
+    ("sqldayofmonth", sqldayofmonth),
+    ("sqldayofweek", sqldayofweek),
+    ("sqldayofyear", sqldayofyear),
+    ("sqlhour", sqlhour),
+    ("sqlminute", sqlminute),
+    ("sqlmonth", sqlmonth),
+    ("sqlmonthname", sqlmonthname),
+    ("sqlquarter", sqlquarter),
+    ("sqlsecond", sqlsecond),
+    ("sqlweek", sqlweek),
+    ("sqlyear", sqlyear),
+    ("sqltimestampadd", sqltimestampadd),
+    ("sqltimestampdiff", sqltimestampdiff),
+    ("sqldatabase", sqldatabase),
+    ("sqlifnull", sqlifnull),
+    ("sqluser", sqluser)
+  )
 
-  private def createFunctionMap(): ConcurrentMap[String, FunctionHandler] = {
-    val m = new ConcurrentHashMap[String, FunctionHandler]()
-    m.put("ceiling", sqlceiling _)
-    m.put("log", sqllog _)
-    m.put("log10", sqllog10 _)
-    m.put("power", sqlpower _)
-    m.put("truncate", sqltruncate _)
-    m.put("char", sqlchar _)
-    m.put("concat", sqlconcat _)
-    m.put("insert", sqlinsert _)
-    m.put("lcase", sqllcase _)
-    m.put("left", sqlleft _)
-    m.put("length", sqllength _)
-    m.put("locate", sqllocate _)
-    m.put("ltrim", sqlltrim _)
-    m.put("right", sqlright _)
-    m.put("rtrim", sqlrtrim _)
-    m.put("space", sqlspace _)
-    m.put("substring", sqlsubstring _)
-    m.put("ucase", sqlucase _)
-    m.put("curdate", sqlcurdate _)
-    m.put("curtime", sqlcurtime _)
-    m.put("dayname", sqldayname _)
-    m.put("dayofmonth", sqldayofmonth _)
-    m.put("dayofweek", sqldayofweek _)
-    m.put("dayofyear", sqldayofyear _)
-    m.put("hour", sqlhour _)
-    m.put("minute", sqlminute _)
-    m.put("month", sqlmonth _)
-    m.put("monthname", sqlmonthname _)
-    m.put("quarter", sqlquarter _)
-    m.put("second", sqlsecond _)
-    m.put("week", sqlweek _)
-    m.put("year", sqlyear _)
-    m.put("timestampadd", sqltimestampadd _)
-    m.put("timestampdiff", sqltimestampdiff _)
-    m.put("database", sqldatabase _)
-    m.put("ifnull", sqlifnull _)
-    m.put("user", sqluser _)
-    m
+  /** storage for functions implementations
+    */
+  private val FUNCTION_MAP: ConcurrentMap[String, FunctionHandler] = createFunctionMap("sql")
+
+  private def createFunctionMap(prefix: String): ConcurrentMap[String, FunctionHandler] = {
+    val methods = METHODS
+    val functionMap: ConcurrentMap[String, FunctionHandler] =
+      new ConcurrentHashMap[String, FunctionHandler](methods.length * 2)
+    for ((methodName, method) <- methods) {
+      if (methodName.startsWith(prefix)) {
+        functionMap.put(methodName.substring(prefix.length()).toLowerCase(Locale.US), method)
+      }
+    }
+    functionMap
   }
 
-  /** Get the handler implementing the given function.
+  /** get Method object implementing the given function
     *
     * @param functionName
     *   name of the searched function
     * @return
-    *   a handler, or null if not found
+    *   a Method object or null if not found
     */
   def getFunction(functionName: String): FunctionHandler | Null = {
-    val direct = FUNCTION_MAP.get(functionName)
-    if (direct != null) return direct
+    var method: FunctionHandler | Null = FUNCTION_MAP.get(functionName)
+    if (method != null) {
+      return method
+    }
     // FIXME: this probably should not use the US locale
     val nameLower = functionName.toLowerCase(Locale.US)
     if (nameLower.equals(functionName)) {
       // Input name was in lower case, the function is not there
       return null
     }
-    val method = FUNCTION_MAP.get(nameLower)
+    method = FUNCTION_MAP.get(nameLower)
     if (method != null && FUNCTION_MAP.size() < 1000) {
       // Avoid OutOfMemoryError in case input function names are randomized
-      // The number of methods is finite, however the number of upper-lower
-      // case combinations is quite a few.
+      // The number of methods is finite, however the number of upper-lower case combinations
+      // is quite a few (e.g. substr, Substr, sUbstr, SUbstr, etc).
       FUNCTION_MAP.putIfAbsent(functionName, method)
     }
     method
@@ -119,62 +128,114 @@ object EscapedFunctions2 {
 
   // ** numeric functions translations **
 
-  /** ceiling to ceil translation. */
+  /** ceiling to ceil translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlceiling(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "ceil(", "ceiling", parsedArgs)
+  def sqlceiling(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "ceil(", "ceiling", parsedArgs)
+  }
 
-  /** log to ln translation. */
+  /** log to ln translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqllog(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "ln(", "log", parsedArgs)
+  def sqllog(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "ln(", "log", parsedArgs)
+  }
 
-  /** log10 to log translation. */
+  /** log10 to log translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqllog10(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "log(", "log10", parsedArgs)
+  def sqllog10(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "log(", "log10", parsedArgs)
+  }
 
-  /** power to pow translation. */
+  /** power to pow translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlpower(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = twoArgumentsFunctionCall(buf, "pow(", "power", parsedArgs)
+  def sqlpower(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    twoArgumentsFunctionCall(buf, "pow(", "power", parsedArgs)
+  }
 
-  /** truncate to trunc translation. */
+  /** truncate to trunc translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqltruncate(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = twoArgumentsFunctionCall(buf, "trunc(", "truncate", parsedArgs)
+  def sqltruncate(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    twoArgumentsFunctionCall(buf, "trunc(", "truncate", parsedArgs)
+  }
 
   // ** string functions translations **
 
-  /** char to chr translation. */
+  /** char to chr translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlchar(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "chr(", "char", parsedArgs)
+  def sqlchar(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "chr(", "char", parsedArgs)
+  }
 
-  /** concat translation. */
-  def sqlconcat(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = appendCall(buf, "(", "||", ")", parsedArgs)
+  /** concat translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    */
+  def sqlconcat(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    appendCall(buf, "(", "||", ")", parsedArgs)
+  }
 
-  /** insert to overlay translation. */
+  /** insert to overlay translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlinsert(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqlinsert(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 4) {
       throw new PSQLException(
         GT.tr("{0} function takes four and only four argument.", "insert"),
@@ -183,27 +244,35 @@ object EscapedFunctions2 {
     }
     buf.append("overlay(")
     buf.append(parsedArgs.get(0)).append(" placing ").append(parsedArgs.get(3))
-    buf
-      .append(" from ")
-      .append(parsedArgs.get(1))
-      .append(" for ")
-      .append(parsedArgs.get(2))
+    buf.append(" from ").append(parsedArgs.get(1)).append(" for ").append(parsedArgs.get(2))
     buf.append(')')
   }
 
-  /** lcase to lower translation. */
+  /** lcase to lower translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqllcase(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "lower(", "lcase", parsedArgs)
+  def sqllcase(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "lower(", "lcase", parsedArgs)
+  }
 
-  /** left to substring translation. */
+  /** left to substring translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlleft(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqlleft(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 2) {
       throw new PSQLException(
         GT.tr("{0} function takes two and only two arguments.", "left"),
@@ -213,12 +282,17 @@ object EscapedFunctions2 {
     appendCall(buf, "substring(", " for ", ")", parsedArgs)
   }
 
-  /** length translation. */
+  /** length translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqllength(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqllength(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 1) {
       throw new PSQLException(
         GT.tr("{0} function takes one and only one argument.", "length"),
@@ -228,17 +302,22 @@ object EscapedFunctions2 {
     appendCall(buf, "length(trim(trailing from ", "", "))", parsedArgs)
   }
 
-  /** locate translation. */
+  /** locate translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqllocate(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqllocate(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() == 2) {
       appendCall(buf, "position(", " in ", ")", parsedArgs)
     } else if (parsedArgs.size() == 3) {
-      val tmp = "position(" + parsedArgs.get(0) + " in substring(" +
-        parsedArgs.get(1) + " from " + parsedArgs.get(2) + "))"
+      val tmp = "position(" + parsedArgs.get(0) + " in substring(" + parsedArgs.get(1) + " from " +
+        parsedArgs.get(2) + "))"
       buf
         .append("(")
         .append(parsedArgs.get(2))
@@ -255,20 +334,31 @@ object EscapedFunctions2 {
     }
   }
 
-  /** ltrim translation. */
+  /** ltrim translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlltrim(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlltrim(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "trim(leading from ", "ltrim", parsedArgs)
+  }
 
-  /** right to substring translation. */
+  /** right to substring translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlright(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqlright(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 2) {
       throw new PSQLException(
         GT.tr("{0} function takes two and only two arguments.", "right"),
@@ -285,27 +375,45 @@ object EscapedFunctions2 {
     buf.append("))")
   }
 
-  /** rtrim translation. */
+  /** rtrim translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlrtrim(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlrtrim(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "trim(trailing from ", "rtrim", parsedArgs)
+  }
 
-  /** space translation. */
+  /** space translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlspace(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "repeat(' ',", "space", parsedArgs)
+  def sqlspace(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "repeat(' ',", "space", parsedArgs)
+  }
 
-  /** substring to substr translation. */
+  /** substring to substr translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlsubstring(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqlsubstring(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     val argSize = parsedArgs.size()
     if (argSize != 2 && argSize != 3) {
       throw new PSQLException(
@@ -316,33 +424,59 @@ object EscapedFunctions2 {
     appendCall(buf, "substr(", ",", ")", parsedArgs)
   }
 
-  /** ucase to upper translation. */
+  /** ucase to upper translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlucase(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = singleArgumentFunctionCall(buf, "upper(", "ucase", parsedArgs)
+  def sqlucase(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "upper(", "ucase", parsedArgs)
+  }
 
-  /** curdate to current_date translation. */
+  /** curdate to current_date translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlcurdate(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = zeroArgumentFunctionCall(buf, "current_date", "curdate", parsedArgs)
+  def sqlcurdate(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    zeroArgumentFunctionCall(buf, "current_date", "curdate", parsedArgs)
+  }
 
-  /** curtime to current_time translation. */
+  /** curtime to current_time translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlcurtime(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = zeroArgumentFunctionCall(buf, "current_time", "curtime", parsedArgs)
+  def sqlcurtime(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    zeroArgumentFunctionCall(buf, "current_time", "curtime", parsedArgs)
+  }
 
-  /** dayname translation. */
+  /** dayname translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqldayname(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqldayname(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 1) {
       throw new PSQLException(
         GT.tr("{0} function takes one and only one argument.", "dayname"),
@@ -352,27 +486,31 @@ object EscapedFunctions2 {
     appendCall(buf, "to_char(", ",", ",'Day')", parsedArgs)
   }
 
-  /** dayofmonth translation. */
-  @throws[SQLException]
-  def sqldayofmonth(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
-    singleArgumentFunctionCall(
-      buf,
-      "extract(day from ",
-      "dayofmonth",
-      parsedArgs
-    )
-
-  /** dayofweek translation adding 1 to postgresql function since we expect
-    * values from 1 to 7.
+  /** dayofmonth translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
     */
   @throws[SQLException]
-  def sqldayofweek(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqldayofmonth(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "extract(day from ", "dayofmonth", parsedArgs)
+  }
+
+  /** dayofweek translation adding 1 to postgresql function since we expect values from 1 to 7
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
+  @throws[SQLException]
+  def sqldayofweek(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 1) {
       throw new PSQLException(
         GT.tr("{0} function takes one and only one argument.", "dayofweek"),
@@ -382,54 +520,73 @@ object EscapedFunctions2 {
     appendCall(buf, "extract(dow from ", ",", ")+1", parsedArgs)
   }
 
-  /** dayofyear translation. */
+  /** dayofyear translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqldayofyear(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
-    singleArgumentFunctionCall(
-      buf,
-      "extract(doy from ",
-      "dayofyear",
-      parsedArgs
-    )
+  def sqldayofyear(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "extract(doy from ", "dayofyear", parsedArgs)
+  }
 
-  /** hour translation. */
+  /** hour translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlhour(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlhour(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "extract(hour from ", "hour", parsedArgs)
+  }
 
-  /** minute translation. */
+  /** minute translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlminute(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
-    singleArgumentFunctionCall(
-      buf,
-      "extract(minute from ",
-      "minute",
-      parsedArgs
-    )
+  def sqlminute(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "extract(minute from ", "minute", parsedArgs)
+  }
 
-  /** month translation. */
+  /** month translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlmonth(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlmonth(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "extract(month from ", "month", parsedArgs)
+  }
 
-  /** monthname translation. */
+  /** monthname translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlmonthname(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqlmonthname(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 1) {
       throw new PSQLException(
         GT.tr("{0} function takes one and only one argument.", "monthname"),
@@ -439,83 +596,88 @@ object EscapedFunctions2 {
     appendCall(buf, "to_char(", ",", ",'Month')", parsedArgs)
   }
 
-  /** quarter translation. */
+  /** quarter translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlquarter(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
-    singleArgumentFunctionCall(
-      buf,
-      "extract(quarter from ",
-      "quarter",
-      parsedArgs
-    )
+  def sqlquarter(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "extract(quarter from ", "quarter", parsedArgs)
+  }
 
-  /** second translation. */
+  /** second translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlsecond(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
-    singleArgumentFunctionCall(
-      buf,
-      "extract(second from ",
-      "second",
-      parsedArgs
-    )
+  def sqlsecond(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    singleArgumentFunctionCall(buf, "extract(second from ", "second", parsedArgs)
+  }
 
-  /** week translation. */
+  /** week translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlweek(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlweek(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "extract(week from ", "week", parsedArgs)
+  }
 
-  /** year translation. */
+  /** year translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlyear(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqlyear(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     singleArgumentFunctionCall(buf, "extract(year from ", "year", parsedArgs)
+  }
 
-  /** time stamp add. */
+  /** time stamp add
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqltimestampadd(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqltimestampadd(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 3) {
       throw new PSQLException(
-        GT.tr(
-          "{0} function takes three and only three arguments.",
-          "timestampadd"
-        ),
+        GT.tr("{0} function takes three and only three arguments.", "timestampadd"),
         PSQLState.SYNTAX_ERROR
       )
     }
     buf.append('(')
-    appendInterval(
-      buf,
-      parsedArgs.get(0).toString(),
-      parsedArgs.get(1).toString()
-    )
+    appendInterval(buf, parsedArgs.get(0).toString(), parsedArgs.get(1).toString())
     buf.append('+').append(parsedArgs.get(2)).append(')')
   }
 
   @throws[SQLException]
-  private def appendInterval(
-      buf: StringBuilder,
-      `type`: String,
-      value: String
-  ): Unit = {
+  private def appendInterval(buf: StringBuilder, `type`: String, value: String): Unit = {
     if (!isTsi(`type`)) {
-      throw new PSQLException(
-        GT.tr("Interval {0} not yet implemented", `type`),
-        PSQLState.SYNTAX_ERROR
-      )
+      throw new PSQLException(GT.tr("Interval {0} not yet implemented", `type`), PSQLState.SYNTAX_ERROR)
     }
     if (
       appendSingleIntervalCast(buf, SQL_TSI_DAY, `type`, value, "day")
@@ -529,16 +691,10 @@ object EscapedFunctions2 {
       return
     }
     if (areSameTsi(SQL_TSI_QUARTER, `type`)) {
-      buf
-        .append("CAST((")
-        .append(value)
-        .append("::int * 3) || ' month' as interval)")
+      buf.append("CAST((").append(value).append("::int * 3) || ' month' as interval)")
       return
     }
-    throw new PSQLException(
-      GT.tr("Interval {0} not yet implemented", `type`),
-      PSQLState.NOT_IMPLEMENTED
-    )
+    throw new PSQLException(GT.tr("Interval {0} not yet implemented", `type`), PSQLState.NOT_IMPLEMENTED)
   }
 
   private def appendSingleIntervalCast(
@@ -548,52 +704,51 @@ object EscapedFunctions2 {
       value: String,
       pgType: String
   ): Boolean = {
-    if (!areSameTsi(`type`, cmp)) return false
-    buf.ensureCapacity(
-      buf.length() + 5 + 4 + 14 + value.length() + pgType.length()
-    )
-    buf
-      .append("CAST(")
-      .append(value)
-      .append("||' ")
-      .append(pgType)
-      .append("' as interval)")
+    if (!areSameTsi(`type`, cmp)) {
+      return false
+    }
+    buf.ensureCapacity(buf.length() + 5 + 4 + 14 + value.length() + pgType.length())
+    buf.append("CAST(").append(value).append("||' ").append(pgType).append("' as interval)")
     true
   }
 
-  /** Compares two TSI intervals.
-    *
+  /** Compares two TSI intervals. It is
+    * @param a
+    *   first interval to compare
+    * @param b
+    *   second interval to compare
     * @return
     *   true when both intervals are equal (case insensitive)
     */
-  private def areSameTsi(a: String, b: String): Boolean =
+  private def areSameTsi(a: String, b: String): Boolean = {
     a.length() == b.length() && b.length() > SQL_TSI_ROOT.length() &&
-      a.regionMatches(
-        true,
-        SQL_TSI_ROOT.length(),
-        b,
-        SQL_TSI_ROOT.length(),
-        b.length() - SQL_TSI_ROOT.length()
-      )
+    a.regionMatches(true, SQL_TSI_ROOT.length(), b, SQL_TSI_ROOT.length(), b.length() - SQL_TSI_ROOT.length())
+  }
 
-  /** Checks if the given input starts (case-insensitively) with
-    * [[SQL_TSI_ROOT]].
+  /** Checks if given input starts with {@link #SQL_TSI_ROOT}
+    * @param interval
+    *   input string
+    * @return
+    *   true if interval.startsWithIgnoreCase(SQL_TSI_ROOT)
     */
-  private def isTsi(interval: String): Boolean =
+  private def isTsi(interval: String): Boolean = {
     interval.regionMatches(true, 0, SQL_TSI_ROOT, 0, SQL_TSI_ROOT.length())
+  }
 
-  /** time stamp diff. */
+  /** time stamp diff
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqltimestampdiff(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = {
+  def sqltimestampdiff(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     if (parsedArgs.size() != 3) {
       throw new PSQLException(
-        GT.tr(
-          "{0} function takes three and only three arguments.",
-          "timestampdiff"
-        ),
+        GT.tr("{0} function takes three and only three arguments.", "timestampdiff"),
         PSQLState.SYNTAX_ERROR
       )
     }
@@ -610,44 +765,69 @@ object EscapedFunctions2 {
   @throws[SQLException]
   private def constantToDatePart(`type`: String): String = {
     if (!isTsi(`type`)) {
-      throw new PSQLException(
-        GT.tr("Interval {0} not yet implemented", `type`),
-        PSQLState.SYNTAX_ERROR
-      )
+      throw new PSQLException(GT.tr("Interval {0} not yet implemented", `type`), PSQLState.SYNTAX_ERROR)
     }
-    if (areSameTsi(SQL_TSI_DAY, `type`)) "day"
-    else if (areSameTsi(SQL_TSI_SECOND, `type`)) "second"
-    else if (areSameTsi(SQL_TSI_HOUR, `type`)) "hour"
-    else if (areSameTsi(SQL_TSI_MINUTE, `type`)) "minute"
-    else
-      throw new PSQLException(
-        GT.tr("Interval {0} not yet implemented", `type`),
-        PSQLState.SYNTAX_ERROR
-      )
+    if (areSameTsi(SQL_TSI_DAY, `type`)) {
+      "day"
+    } else if (areSameTsi(SQL_TSI_SECOND, `type`)) {
+      "second"
+    } else if (areSameTsi(SQL_TSI_HOUR, `type`)) {
+      "hour"
+    } else if (areSameTsi(SQL_TSI_MINUTE, `type`)) {
+      "minute"
+    } else {
+      throw new PSQLException(GT.tr("Interval {0} not yet implemented", `type`), PSQLState.SYNTAX_ERROR)
+    }
     // See http://archives.postgresql.org/pgsql-jdbc/2006-03/msg00096.php
+    /*
+     * else if (SQL_TSI_MONTH.equalsIgnoreCase(shortType)) return "month"; else if
+     * (SQL_TSI_QUARTER.equalsIgnoreCase(shortType)) return "quarter"; else if
+     * (SQL_TSI_WEEK.equalsIgnoreCase(shortType)) return "week"; else if
+     * (SQL_TSI_YEAR.equalsIgnoreCase(shortType)) return "year";
+     */
   }
 
-  /** database translation. */
+  /** database translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqldatabase(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit =
+  def sqldatabase(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
     zeroArgumentFunctionCall(buf, "current_database()", "database", parsedArgs)
+  }
 
-  /** ifnull translation. */
+  /** ifnull translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqlifnull(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = twoArgumentsFunctionCall(buf, "coalesce(", "ifnull", parsedArgs)
+  def sqlifnull(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    twoArgumentsFunctionCall(buf, "coalesce(", "ifnull", parsedArgs)
+  }
 
-  /** user translation. */
+  /** user translation
+    *
+    * @param buf
+    *   The buffer to append into
+    * @param parsedArgs
+    *   arguments
+    * @throws SQLException
+    *   if something wrong happens
+    */
   @throws[SQLException]
-  def sqluser(
-      buf: StringBuilder,
-      parsedArgs: JList[? <: CharSequence]
-  ): Unit = zeroArgumentFunctionCall(buf, "user", "user", parsedArgs)
+  def sqluser(buf: StringBuilder, parsedArgs: JList[? <: CharSequence]): Unit = {
+    zeroArgumentFunctionCall(buf, "user", "user", parsedArgs)
+  }
 
   @throws[PSQLException]
   private def zeroArgumentFunctionCall(
@@ -678,7 +858,7 @@ object EscapedFunctions2 {
         PSQLState.SYNTAX_ERROR
       )
     }
-    val arg0 = parsedArgs.get(0)
+    val arg0: CharSequence = parsedArgs.get(0)
     buf.ensureCapacity(buf.length() + call.length() + arg0.length() + 1)
     buf.append(call).append(arg0).append(')')
   }
@@ -699,8 +879,18 @@ object EscapedFunctions2 {
     appendCall(buf, call, ",", ")", parsedArgs)
   }
 
-  /** Appends `begin arg0 separator arg1 ... separator end` to the input
-    * StringBuilder.
+  /** Appends {@code begin arg0 separator arg1 separator end} sequence to the input {@link
+    * StringBuilder}
+    * @param sb
+    *   destination StringBuilder
+    * @param begin
+    *   begin string
+    * @param separator
+    *   separator string
+    * @param end
+    *   end string
+    * @param args
+    *   arguments
     */
   def appendCall(
       sb: StringBuilder,
@@ -710,6 +900,11 @@ object EscapedFunctions2 {
       args: JList[? <: CharSequence]
   ): Unit = {
     var size = begin.length()
+    // Typically just-in-time compiler would eliminate Iterator in case foreach is used,
+    // however the code below uses indexed iteration to keep the code independent from
+    // various JIT implementations (== avoid Iterator allocations even for not-so-smart JITs)
+    // see https://bugs.openjdk.java.net/browse/JDK-8166840
+    // see http://2016.jpoint.ru/talks/cheremin/ (video and slides)
     val numberOfArguments = args.size()
     var i = 0
     while (i < numberOfArguments) {
@@ -721,7 +916,9 @@ object EscapedFunctions2 {
     sb.append(begin)
     i = 0
     while (i < numberOfArguments) {
-      if (i > 0) sb.append(separator)
+      if (i > 0) {
+        sb.append(separator)
+      }
       sb.append(args.get(i))
       i += 1
     }

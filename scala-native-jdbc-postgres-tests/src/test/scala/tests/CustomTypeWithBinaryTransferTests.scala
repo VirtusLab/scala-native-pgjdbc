@@ -61,7 +61,7 @@ class CustomTypeWithBinaryTransferTests extends munit.FunSuite:
     if pg != null then pg.getPreferQueryMode() else PreferQueryMode.EXTENDED
 
   for params <- allParams do
-    fixture(params).test(s"testCustomBinaryTypes ($params)".ignore) { con =>
+    fixture(params).test(s"testCustomBinaryTypes ($params)") { con =>
       val pgconn = con.unwrap(classOf[PGConnection])
       val preferQueryMode = getPreferQueryMode(con)
 

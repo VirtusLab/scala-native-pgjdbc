@@ -33,7 +33,7 @@ class OptionsPropertyTests extends munit.FunSuite:
       stmt.close()
       TestUtil.closeDB(con)
 
-  test("optionsInProperties".ignore) {
+  test("optionsInProperties") {
     val props = new Properties()
     props.setProperty(PGProperty.OPTIONS.getName(), optionsValue)
 

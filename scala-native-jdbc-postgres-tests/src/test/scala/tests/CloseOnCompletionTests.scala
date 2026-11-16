@@ -21,14 +21,14 @@ class CloseOnCompletionTests extends BaseTest:
     }
   )
 
-  connFixture.test("withoutCloseOnCompletion".ignore) { conn =>
+  connFixture.test("withoutCloseOnCompletion") { conn =>
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "*"))
     rs.close()
     assert(!stmt.isClosed())
   }
 
-  connFixture.test("singleResultSet".ignore) { conn =>
+  connFixture.test("singleResultSet") { conn =>
     val stmt = conn.createStatement()
     stmt.closeOnCompletion()
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "*"))
@@ -36,7 +36,7 @@ class CloseOnCompletionTests extends BaseTest:
     assert(stmt.isClosed())
   }
 
-  connFixture.test("multipleResultSet".ignore) { conn =>
+  connFixture.test("multipleResultSet") { conn =>
     val stmt = conn.createStatement()
     stmt.closeOnCompletion()
     stmt.execute(
@@ -52,20 +52,20 @@ class CloseOnCompletionTests extends BaseTest:
     assert(stmt.isClosed())
   }
 
-  connFixture.test("noResultSet".ignore) { conn =>
+  connFixture.test("noResultSet") { conn =>
     val stmt = conn.createStatement()
     stmt.closeOnCompletion()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "1"))
     assert(!stmt.isClosed())
   }
 
-  connFixture.test("executeTwice".ignore) { conn =>
+  connFixture.test("executeTwice") { conn =>
     val s = conn.prepareStatement("SELECT 1")
     s.executeQuery()
     s.executeQuery()
   }
 
-  connFixture.test("closeOnCompletionExecuteTwice".ignore) { conn =>
+  connFixture.test("closeOnCompletionExecuteTwice") { conn =>
     val s = conn.prepareStatement("SELECT 1")
     s.closeOnCompletion()
     s.executeQuery()

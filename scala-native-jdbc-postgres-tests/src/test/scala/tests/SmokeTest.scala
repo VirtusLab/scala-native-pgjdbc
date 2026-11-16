@@ -3,7 +3,7 @@ package tests
 import java.sql.*
 
 class SmokeTest extends BaseTest:
-  conn.test("can connect and execute a simple query".ignore) { c =>
+  conn.test("can connect and execute a simple query") { c =>
     val stmt = c.createStatement()
     val rs = stmt.executeQuery("SELECT 1 AS one")
     assert(rs.next())
@@ -11,7 +11,7 @@ class SmokeTest extends BaseTest:
     stmt.close()
   }
 
-  conn.test("createTable and dropTable helpers work".ignore) { c =>
+  conn.test("createTable and dropTable helpers work") { c =>
     TestUtil.createTable(c, "smoke_test", "id SERIAL PRIMARY KEY, name TEXT")
     val stmt = c.createStatement()
     stmt.executeUpdate("INSERT INTO smoke_test (name) VALUES ('hello')")

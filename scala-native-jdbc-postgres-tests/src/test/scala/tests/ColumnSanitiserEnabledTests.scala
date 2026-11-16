@@ -45,39 +45,39 @@ class ColumnSanitiserEnabledTests extends munit.FunSuite:
               fail(s"Expected to find the column with the label [$label].")
     finally query.close()
 
-  conn.test("tableColumnLowerNowFindFindLowerCaseColumn".ignore) { c =>
+  conn.test("tableColumnLowerNowFindFindLowerCaseColumn") { c =>
     findColumn(c, "id", true)
   }
 
-  conn.test("tableColumnLowerNowFindFindUpperCaseColumn".ignore) { c =>
+  conn.test("tableColumnLowerNowFindFindUpperCaseColumn") { c =>
     findColumn(c, "ID", true)
   }
 
-  conn.test("tableColumnLowerNowFindFindMixedCaseColumn".ignore) { c =>
+  conn.test("tableColumnLowerNowFindFindMixedCaseColumn") { c =>
     findColumn(c, "Id", true)
   }
 
-  conn.test("tableColumnUpperNowFindFindLowerCaseColumn".ignore) { c =>
+  conn.test("tableColumnUpperNowFindFindLowerCaseColumn") { c =>
     findColumn(c, "description", true)
   }
 
-  conn.test("tableColumnUpperNowFindFindUpperCaseColumn".ignore) { c =>
+  conn.test("tableColumnUpperNowFindFindUpperCaseColumn") { c =>
     findColumn(c, "DESCRIPTION", true)
   }
 
-  conn.test("tableColumnUpperNowFindFindMixedCaseColumn".ignore) { c =>
+  conn.test("tableColumnUpperNowFindFindMixedCaseColumn") { c =>
     findColumn(c, "Description", true)
   }
 
-  conn.test("tableColumnMixedNowFindLowerCaseColumn".ignore) { c =>
+  conn.test("tableColumnMixedNowFindLowerCaseColumn") { c =>
     findColumn(c, "foo", true)
   }
 
-  conn.test("tableColumnMixedNowFindFindUpperCaseColumn".ignore) { c =>
+  conn.test("tableColumnMixedNowFindFindUpperCaseColumn") { c =>
     findColumn(c, "FOO", true)
   }
 
-  conn.test("tableColumnMixedNowFindFindMixedCaseColumn".ignore) { c =>
+  conn.test("tableColumnMixedNowFindFindMixedCaseColumn") { c =>
     findColumn(c, "fOo", true)
   }
 

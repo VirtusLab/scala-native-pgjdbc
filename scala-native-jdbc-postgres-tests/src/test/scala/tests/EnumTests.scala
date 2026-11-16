@@ -23,7 +23,7 @@ class EnumTests extends munit.FunSuite:
 
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
 
-    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)".ignore) { conn =>
+    enumFixture(binaryMode).test(s"testEnumArray ($binaryMode)") { conn =>
       val pstmt = conn.prepareStatement("SELECT '{duplicate,new}'::flag[]")
       val rs = pstmt.executeQuery()
       assert(rs.next())
@@ -44,7 +44,7 @@ class EnumTests extends munit.FunSuite:
       pstmt.close()
     }
 
-    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)".ignore) { conn =>
+    enumFixture(binaryMode).test(s"testEnumArrayArray ($binaryMode)") { conn =>
       val value = "{{duplicate,new},{spike,spike}}"
       val pstmt = conn.prepareStatement(s"SELECT '$value'::flag[][]")
       val rs = pstmt.executeQuery()
@@ -57,11 +57,22 @@ class EnumTests extends munit.FunSuite:
         "[[duplicate, new], [spike, spike]]",
         s"$value should come up as Java array with two entries"
       )
-      assertEquals(
-        objectArray(0).getClass.getName + ", " + objectArray(1).getClass.getName,
-        "[Ljava.lang.String;, [Ljava.lang.String;",
-        "Enum array entries should come up as strings"
-      )
+      if (!TestUtil.isScalaNative) {
+        assertEquals(
+          objectArray(0).getClass.getName + ", " + objectArray(1).getClass.getName,
+          "[Ljava.lang.String;, [Ljava.lang.String;",
+          "Enum array entries should come up as strings"
+        )
+      } else {
+        // Scala Native: reference arrays carry no element type, see TestUtil.NoTypedReferenceArrays.
+        // The sub-arrays cannot report "[Ljava.lang.String;", so check what the class name stands
+        // for: each entry is an array whose elements are Strings.
+        for (entry <- objectArray) {
+          assert(entry.getClass.isArray, s"${TestUtil.NoTypedReferenceArrays}: $entry is not an array")
+          for (e <- entry.asInstanceOf[Array[Object]])
+            assertEquals(e.getClass.getName, "java.lang.String", "Enum array entries should come up as strings")
+        }
+      }
       rs.close()
       pstmt.close()
     }

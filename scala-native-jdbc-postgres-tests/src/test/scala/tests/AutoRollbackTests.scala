@@ -269,7 +269,7 @@ class AutoRollbackTests extends munit.FunSuite:
       TestUtil.closeDB(con)
 
   for params <- allParams do
-    test(s"autoRollback ($params)".ignore) {
+    test(s"autoRollback ($params)") {
       runTest(params)
     }
 

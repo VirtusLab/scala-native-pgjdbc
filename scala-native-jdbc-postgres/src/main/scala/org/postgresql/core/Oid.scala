@@ -7,8 +7,11 @@ package org.postgresql.core
 
 import org.postgresql.util.{GT, PSQLException, PSQLState}
 
-import java.util.{HashMap, Locale}
+import java.util.{HashMap, Locale, Map}
 
+/**
+ * Provides constants for well-known backend OIDs for the types we commonly use.
+ */
 object Oid {
   final val UNSPECIFIED = 0
   final val INT2 = 21
@@ -54,7 +57,7 @@ object Oid {
   final val VOID = 2278
   final val INTERVAL = 1186
   final val INTERVAL_ARRAY = 1187
-  final val CHAR = 18
+  final val CHAR = 18 // This is not char(N), this is "char" a single byte type.
   final val CHAR_ARRAY = 1002
   final val VARBIT = 1562
   final val VARBIT_ARRAY = 1563
@@ -84,7 +87,8 @@ object Oid {
   final val TSVECTOR = 3614
   final val TSQUERY = 3615
 
-  // Replaces reflection-based initialization from Java version
+  // Scala Native: no reflection (Oid.class.getFields()/Field.getInt), so the public constants are
+  // listed explicitly, in declaration order, with Field.getName() as the name.
   private val ALL_OIDS: Array[(String, Int)] = Array(
     "UNSPECIFIED" -> UNSPECIFIED,
     "INT2" -> INT2,
@@ -161,40 +165,51 @@ object Oid {
     "TSQUERY" -> TSQUERY
   )
 
-  private val OID_TO_NAME = new HashMap[Integer, String](100)
-  private val NAME_TO_OID = new HashMap[String, Integer](100)
+  private val OID_TO_NAME: Map[Integer, String] = new HashMap[Integer, String](100)
+  private val NAME_TO_OID: Map[String, Integer] = new HashMap[String, Integer](100)
 
-  for ((name, oid) <- ALL_OIDS) {
+  for ((fieldName, oid) <- ALL_OIDS) {
+    val name = fieldName.toUpperCase(Locale.ROOT)
     OID_TO_NAME.put(oid, name)
     NAME_TO_OID.put(name, oid)
   }
 
+  /**
+   * Returns the name of the oid as string.
+   *
+   * @param oid The oid to convert to name.
+   * @return The name of the oid or {@code "<unknown>"} if oid no constant for oid value has been
+   *         defined.
+   */
   def toString(oid: Int): String = {
-    val name = OID_TO_NAME.get(oid)
-    if (name == null) s"<unknown:$oid>"
-    else name
+    var name: String | Null = OID_TO_NAME.get(oid)
+    if (name == null) {
+      name = "<unknown:" + oid + ">"
+    }
+    name.asInstanceOf[String]
   }
 
   @throws[PSQLException]
   def valueOf(oid: String): Int = {
     if (oid.length() > 0 && !Character.isDigit(oid.charAt(0))) {
-      var id = NAME_TO_OID.get(oid)
+      var id: Integer | Null = NAME_TO_OID.get(oid)
       if (id == null) {
         id = NAME_TO_OID.get(oid.toUpperCase(Locale.ROOT))
       }
-      if (id != null) return id.intValue()
+      if (id != null) {
+        return id.asInstanceOf[Integer].intValue()
+      }
     } else {
       try {
+        // OID are unsigned 32bit integers, so Integer.parseInt is not enough
         return java.lang.Long.parseLong(oid).toInt
       } catch {
-        case _: NumberFormatException => // fall through
+        case _: NumberFormatException =>
+        // Throw exception below if parsing fails
       }
     }
     throw new PSQLException(
-      GT.tr(
-        "oid type {0} not known and not a number",
-        oid.asInstanceOf[AnyRef]
-      ),
+      GT.tr("oid type {0} not known and not a number", oid),
       PSQLState.INVALID_PARAMETER_VALUE
     )
   }

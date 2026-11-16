@@ -36,7 +36,7 @@ class ServerCursorTests extends BaseTest:
     con.commit()
 
   // Test regular cursor fetching
-  cursorFixture.test("basicFetch - regular cursor fetching".ignore) { con =>
+  cursorFixture.test("basicFetch - regular cursor fetching") { con =>
     createRows(con, 1)
 
     var stmt = con.prepareStatement("declare test_cursor cursor for select * from test_fetch")
@@ -55,7 +55,7 @@ class ServerCursorTests extends BaseTest:
   }
 
   // Test binary cursor fetching
-  cursorFixture.test("binaryFetch - binary cursor fetching".ignore) { con =>
+  cursorFixture.test("binaryFetch - binary cursor fetching") { con =>
     createRows(con, 1)
 
     var stmt = con.prepareStatement("declare test_cursor binary cursor for select * from test_fetch")

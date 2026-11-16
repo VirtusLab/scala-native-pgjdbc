@@ -35,7 +35,7 @@ class GetXXXTests extends BaseTest:
     }
   )
 
-  tableFixture.test("getObject returns non-null interval".ignore) { case (c, _) =>
+  tableFixture.test("getObject returns non-null interval") { case (c, _) =>
     val stmt = c.createStatement()
     val rs = stmt.executeQuery(s"SELECT (final_-initial) AS diff FROM $tableName")
     while rs.next() do
@@ -48,7 +48,7 @@ class GetXXXTests extends BaseTest:
     stmt.close()
   }
 
-  tableFixture.test("getUDT".ignore) { case (c, _) =>
+  tableFixture.test("getUDT") { case (c, _) =>
     val stmt = c.createStatement()
     val rs = stmt.executeQuery(s"SELECT (final_-initial) AS diff FROM $tableName")
     while rs.next() do

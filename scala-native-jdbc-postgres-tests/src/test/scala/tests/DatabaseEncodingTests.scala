@@ -37,7 +37,7 @@ class DatabaseEncodingTests extends munit.FunSuite:
       sb.append(Integer.toHexString(c & 15))
     sb.toString()
 
-  conn.test("encoding".ignore) { con =>
+  conn.test("encoding") { con =>
     val databaseEncoding = TestUtil.queryForString(con, "SELECT getdatabaseencoding()")
     assume(databaseEncoding == "UTF8", "Database encoding must be UTF8")
 
@@ -128,7 +128,7 @@ class DatabaseEncodingTests extends munit.FunSuite:
         i += STEP
   }
 
-  test("uTF8Decode".ignore) {
+  test("uTF8Decode") {
     val utf8Encoding = Encoding.getJVMEncoding("UTF-8")
 
     var ch = 0
@@ -152,7 +152,7 @@ class DatabaseEncodingTests extends munit.FunSuite:
       ch += 1
   }
 
-  test("truncatedUTF8Decode".ignore) {
+  test("truncatedUTF8Decode") {
     val utf8Encoding = Encoding.getJVMEncoding("UTF-8")
 
     val shortSequences = Array(

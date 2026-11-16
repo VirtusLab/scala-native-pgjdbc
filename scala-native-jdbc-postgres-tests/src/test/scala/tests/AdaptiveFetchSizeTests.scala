@@ -58,7 +58,7 @@ class AdaptiveFetchSizeTests extends munit.FunSuite:
 
     val fix = adaptiveFetchFixture(properties)
 
-    fix.test("adaptiveFetching".ignore) { con =>
+    fix.test("adaptiveFetching") { con =>
       val startFetchSize = 4
       val expectedFirstSize = 8
       val expectedSecondSize = 7
@@ -104,7 +104,7 @@ class AdaptiveFetchSizeTests extends munit.FunSuite:
 
     val fix = adaptiveFetchFixture(properties)
 
-    fix.test("adaptiveFetchingWithMinimumSize".ignore) { con =>
+    fix.test("adaptiveFetchingWithMinimumSize") { con =>
       val startFetchSize = 4
       val expectedSize = 10
       val expectedCounter = 50
@@ -144,7 +144,7 @@ class AdaptiveFetchSizeTests extends munit.FunSuite:
 
     val fix = adaptiveFetchFixture(properties)
 
-    fix.test("adaptiveFetchingWithMaximumSize".ignore) { con =>
+    fix.test("adaptiveFetchingWithMaximumSize") { con =>
       val startFetchSize = 4
       val expectedSize = 10
       val expectedCounter = 50
@@ -183,7 +183,7 @@ class AdaptiveFetchSizeTests extends munit.FunSuite:
 
     val fix = adaptiveFetchFixture(properties)
 
-    fix.test("adaptiveFetchingWithMoreData".ignore) { con =>
+    fix.test("adaptiveFetchingWithMoreData") { con =>
       val startFetchSize = 4
       val expectedCounter = 1000
       var resultCounter = 0

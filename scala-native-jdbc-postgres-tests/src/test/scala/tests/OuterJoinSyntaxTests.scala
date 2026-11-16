@@ -22,7 +22,7 @@ class OuterJoinSyntaxTests extends BaseTest:
       finally TestUtil.closeQuietly(rs)
     finally TestUtil.closeQuietly(st)
 
-  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithoutOj".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithoutOj") { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -33,7 +33,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithoutOj".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithoutOj") { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -46,7 +46,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithOj".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithSingleJoinAndWithOj") { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -57,7 +57,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj") { con =>
     testOuterJoinSyntax(
       con,
       "select t1.id as t1_id, t1.text as t1_text,"
@@ -70,7 +70,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj2".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj2") { con =>
     // multiple joins with oj and missing space character after oj
     testOuterJoinSyntax(
       con,
@@ -84,7 +84,7 @@ class OuterJoinSyntaxTests extends BaseTest:
     )
   }
 
-  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj3".ignore) { con =>
+  conn.test("testOuterJoinSyntaxWithMultipleJoinsAndWithOj3") { con =>
     // multiple joins with oj and missing space character after oj and some more parenthesis
     testOuterJoinSyntax(
       con,

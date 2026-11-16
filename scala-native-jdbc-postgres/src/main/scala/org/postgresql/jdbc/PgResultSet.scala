@@ -3270,7 +3270,7 @@ class PgResultSet private[jdbc] (
   /*
    * for jdbc3 to call internally
    */
-  protected def isResultSetClosed(): Boolean = rows == null
+  protected[jdbc] def isResultSetClosed(): Boolean = rows == null
 
   @throws[SQLException]
   protected def checkColumnIndex(column: Int): Unit = {

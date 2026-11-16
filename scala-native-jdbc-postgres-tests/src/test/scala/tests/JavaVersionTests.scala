@@ -7,7 +7,7 @@ import org.postgresql.core.JavaVersion
  */
 class JavaVersionTests extends munit.FunSuite:
 
-  test("getRuntimeVersion".ignore) {
+  test("getRuntimeVersion") {
     val currentVersion = System.getProperty("java.version")
     val msg = s"java.version = $currentVersion, JavaVersion.getRuntimeVersion() = ${JavaVersion.getRuntimeVersion()}"
     println(msg)

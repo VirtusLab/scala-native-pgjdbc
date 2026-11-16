@@ -38,7 +38,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
     // testExecuteLargeUpdateBIG is @Disabled in pgjdbc ("This is the big and SLOW test")
     // Skipped here as well — it inserts Integer.MAX_VALUE + 110 rows.
 
-    fixture.test(s"testExecuteLargeUpdateStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeUpdateStatementSMALL $suffix") { con =>
       val stmt = con.createStatement()
       try
         val count = stmt.executeLargeUpdate(
@@ -49,7 +49,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargeUpdatePreparedStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeUpdatePreparedStatementSMALL $suffix") { con =>
       val stmt = con.prepareStatement(
         "insert into largetable select true from generate_series(?, ?)"
       )
@@ -62,7 +62,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testGetLargeUpdateCountStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testGetLargeUpdateCountStatementSMALL $suffix") { con =>
       val stmt = con.createStatement()
       try
         val isResult = stmt.execute(
@@ -75,7 +75,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testGetLargeUpdateCountPreparedStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testGetLargeUpdateCountPreparedStatementSMALL $suffix") { con =>
       val stmt = con.prepareStatement(
         "insert into largetable select true from generate_series(?, ?)"
       )
@@ -90,7 +90,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargeUpdateStatementSELECT $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeUpdateStatementSELECT $suffix") { con =>
       val stmt = con.createStatement()
       try
         val count = stmt.executeLargeUpdate("select true from generate_series(1, 5)")
@@ -101,7 +101,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargeUpdatePreparedStatementSELECT $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeUpdatePreparedStatementSELECT $suffix") { con =>
       val stmt = con.prepareStatement("select true from generate_series(?, ?)")
       try
         stmt.setLong(1, 1)
@@ -114,7 +114,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testGetLargeUpdateCountStatementSELECT $suffix".ignore) { con =>
+    fixture.test(s"testGetLargeUpdateCountStatementSELECT $suffix") { con =>
       val stmt = con.createStatement()
       try
         val isResult = stmt.execute("select true from generate_series(1, 5)")
@@ -125,7 +125,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testGetLargeUpdateCountPreparedStatementSELECT $suffix".ignore) { con =>
+    fixture.test(s"testGetLargeUpdateCountPreparedStatementSELECT $suffix") { con =>
       val stmt = con.prepareStatement("select true from generate_series(?, ?)")
       try
         stmt.setLong(1, 1)
@@ -143,7 +143,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
     // testExecuteLargeBatchStatementBIG is @Disabled in pgjdbc ("This is the big and SLOW test")
     // Skipped here as well — it inserts 3 billion rows in a batch.
 
-    fixture.test(s"testExecuteLargeBatchStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeBatchStatementSMALL $suffix") { con =>
       val stmt = con.createStatement()
       try
         stmt.addBatch("insert into largetable(a) select true")   // statement one
@@ -155,7 +155,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargePreparedStatementStatementSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargePreparedStatementStatementSMALL $suffix") { con =>
       val stmt = con.prepareStatement(
         "insert into largetable select true from generate_series(?, ?)"
       )
@@ -175,7 +175,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargePreparedStatementStatementLoopSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargePreparedStatementStatementLoopSMALL $suffix") { con =>
       val loop = scala.Array(200L, 100L, 50L, 300L, 20L, 60L, 2L, 4L, 8L, 16L, 32L, 64L, 128L, 256L, 512L, 1024L, 2048L, 4096L)
       val stmt = con.prepareStatement(
         "insert into largetable select true from generate_series(?, ?)"
@@ -190,7 +190,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testExecuteLargeBatchValuesInsertSMALL $suffix".ignore) { con =>
+    fixture.test(s"testExecuteLargeBatchValuesInsertSMALL $suffix") { con =>
       val loop = scala.Array(true, false, true, false, false, false, true, true, true, true, false, true)
       val stmt = con.prepareStatement("insert into largetable values(?)")
       try
@@ -207,7 +207,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testNullExecuteLargeBatchStatement $suffix".ignore) { con =>
+    fixture.test(s"testNullExecuteLargeBatchStatement $suffix") { con =>
       val stmt = con.createStatement()
       try
         val actual = stmt.executeLargeBatch()
@@ -215,7 +215,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testEmptyExecuteLargeBatchStatement $suffix".ignore) { con =>
+    fixture.test(s"testEmptyExecuteLargeBatchStatement $suffix") { con =>
       val stmt = con.createStatement()
       try
         stmt.addBatch("")
@@ -225,7 +225,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testNullExecuteLargeBatchPreparedStatement $suffix".ignore) { con =>
+    fixture.test(s"testNullExecuteLargeBatchPreparedStatement $suffix") { con =>
       val stmt = con.prepareStatement("")
       try
         val actual = stmt.executeLargeBatch()
@@ -233,7 +233,7 @@ class LargeCountJdbc42Tests extends munit.FunSuite:
       finally stmt.close()
     }
 
-    fixture.test(s"testEmptyExecuteLargeBatchPreparedStatement $suffix".ignore) { con =>
+    fixture.test(s"testEmptyExecuteLargeBatchPreparedStatement $suffix") { con =>
       val stmt = con.prepareStatement("")
       try
         stmt.addBatch()

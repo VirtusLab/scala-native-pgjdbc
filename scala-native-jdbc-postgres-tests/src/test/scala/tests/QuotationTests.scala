@@ -87,7 +87,7 @@ class QuotationTests extends munit.FunSuite:
     )
 
     // --- quotedString ---
-    conn.test(s"quotedString - all quotation styles parse correctly (${binaryMode})".ignore) { con =>
+    conn.test(s"quotedString - all quotation styles parse correctly (${binaryMode})") { con =>
       var passed = 0
       var errors = 0
       for tc <- testData do
@@ -109,7 +109,7 @@ class QuotationTests extends munit.FunSuite:
     }
 
     // --- bindInTheMiddle ---
-    conn.test(s"bindInTheMiddle - bind parameters work with quoted strings (${binaryMode})".ignore) { con =>
+    conn.test(s"bindInTheMiddle - bind parameters work with quoted strings (${binaryMode})") { con =>
       var passed = 0
       var errors = 0
       for tc <- testData do

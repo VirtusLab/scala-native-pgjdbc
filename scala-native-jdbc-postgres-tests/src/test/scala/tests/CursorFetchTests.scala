@@ -38,7 +38,7 @@ class CursorFetchTests extends munit.FunSuite:
     val fix = fetchFixture(binaryMode)
 
     // --- testBasicFetch ---
-    fix.test((prefix + "basicFetch - various fetch sizes").ignore) { con =>
+    fix.test((prefix + "basicFetch - various fetch sizes")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value")
@@ -61,7 +61,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testScrollableFetch ---
-    fix.test((prefix + "scrollableFetch - scrollable result set with various fetch sizes").ignore) { con =>
+    fix.test((prefix + "scrollableFetch - scrollable result set with various fetch sizes")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value",
@@ -96,7 +96,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testScrollableAbsoluteFetch ---
-    fix.test((prefix + "scrollableAbsoluteFetch - absolute positioning with various fetch sizes").ignore) { con =>
+    fix.test((prefix + "scrollableAbsoluteFetch - absolute positioning with various fetch sizes")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value",
@@ -129,7 +129,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testResultSetFetchSizeOne ---
-    fix.test((prefix + "resultSetFetchSizeOne - fetchsize 0 then change to 50 after query").ignore) { con =>
+    fix.test((prefix + "resultSetFetchSizeOne - fetchsize 0 then change to 50 after query")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value")
@@ -146,7 +146,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testResultSetFetchSizeTwo ---
-    fix.test((prefix + "resultSetFetchSizeTwo - fetchsize 25 then change to 0 after query").ignore) { con =>
+    fix.test((prefix + "resultSetFetchSizeTwo - fetchsize 25 then change to 0 after query")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value")
@@ -163,7 +163,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testResultSetFetchSizeThree ---
-    fix.test((prefix + "resultSetFetchSizeThree - fetchsize 25 then change to 50 after query").ignore) { con =>
+    fix.test((prefix + "resultSetFetchSizeThree - fetchsize 25 then change to 50 after query")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value")
@@ -180,7 +180,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testResultSetFetchSizeFour ---
-    fix.test((prefix + "resultSetFetchSizeFour - fetchsize 50 then change to 25 after query").ignore) { con =>
+    fix.test((prefix + "resultSetFetchSizeFour - fetchsize 50 then change to 25 after query")) { con =>
       createRows(con, 100)
 
       val stmt = con.prepareStatement("select * from test_fetch order by value")
@@ -197,7 +197,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testSingleRowResultPositioning ---
-    fix.test((prefix + "singleRowResultPositioning - positioning with single row result").ignore) { con =>
+    fix.test((prefix + "singleRowResultPositioning - positioning with single row result")) { con =>
       createRows(con, 1)
 
       val sizes = Array(0, 1, 10)
@@ -235,7 +235,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testMultiRowResultPositioning ---
-    fix.test((prefix + "multiRowResultPositioning - positioning with 100 row result").ignore) { con =>
+    fix.test((prefix + "multiRowResultPositioning - positioning with 100 row result")) { con =>
       createRows(con, 100)
 
       val sizes = Array(0, 1, 10, 100)
@@ -280,14 +280,14 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testInsert ---
-    fix.test((prefix + "insert - INSERT should not be transformed into cursor fetch").ignore) { con =>
+    fix.test((prefix + "insert - INSERT should not be transformed into cursor fetch")) { con =>
       val stmt = con.prepareStatement("insert into test_fetch(value) values(1)")
       stmt.setFetchSize(100) // Should be meaningless.
       stmt.executeUpdate()
     }
 
     // --- testMultistatement ---
-    fix.test((prefix + "multistatement - multi-statement queries should not be transformed").ignore) { con =>
+    fix.test((prefix + "multistatement - multi-statement queries should not be transformed")) { con =>
       createRows(con, 100)
       val stmt = con.prepareStatement(
         "insert into test_fetch(value) values(100); select * from test_fetch order by value")
@@ -305,7 +305,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testNoCursorWithAutoCommit ---
-    fix.test((prefix + "noCursorWithAutoCommit - cursor not used with autocommit on").ignore) { con =>
+    fix.test((prefix + "noCursorWithAutoCommit - cursor not used with autocommit on")) { con =>
       createRows(con, 10)
       con.setAutoCommit(true)
       val stmt = con.createStatement()
@@ -320,7 +320,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testGetRow ---
-    fix.test((prefix + "getRow - getRow returns correct row number with fetch size").ignore) { con =>
+    fix.test((prefix + "getRow - getRow returns correct row number with fetch size")) { con =>
       val stmt = con.createStatement()
       stmt.setFetchSize(1)
       val rs = stmt.executeQuery("SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3")
@@ -333,7 +333,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testRowResultPositioningWithoutIsLast ---
-    fix.test((prefix + "rowResultPositioningWithoutIsLast - positioning without isLast").ignore) { con =>
+    fix.test((prefix + "rowResultPositioningWithoutIsLast - positioning without isLast")) { con =>
       val rowCount = 4
       createRows(con, rowCount)
 
@@ -373,7 +373,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testNoRowResultPositioning ---
-    fix.test((prefix + "noRowResultPositioning - empty result set positioning").ignore) { con =>
+    fix.test((prefix + "noRowResultPositioning - empty result set positioning")) { con =>
       val sizes = Array(0, 1, 50, 100)
       for size <- sizes do
         val stmt = con.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE)
@@ -397,7 +397,7 @@ class CursorFetchTests extends munit.FunSuite:
     }
 
     // --- testScrollableNoRowResultPositioning ---
-    fix.test((prefix + "scrollableNoRowResultPositioning - empty scrollable result set positioning").ignore) { con =>
+    fix.test((prefix + "scrollableNoRowResultPositioning - empty scrollable result set positioning")) { con =>
       val sizes = Array(0, 1, 50, 100)
       for size <- sizes do
         val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)

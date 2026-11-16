@@ -255,7 +255,7 @@ class SetObject310Tests extends munit.FunSuite:
   for binaryMode <- List(BinaryMode.Regular, BinaryMode.Force) do
     val fixture = tableFixture(binaryMode)
 
-    fixture.test(s"testSetLocalDateTime (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalDateTime (binary=$binaryMode)") { con =>
       val zoneIdsToTest = getZoneIdsToTest
       val datesToTest = getDatesToTest
 
@@ -267,7 +267,7 @@ class SetObject310Tests extends munit.FunSuite:
           localTimestamps(con, zone, localDateTime, expected)
     }
 
-    fixture.test(s"testSetOffsetDateTime (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetOffsetDateTime (binary=$binaryMode)") { con =>
       val zoneIdsToTest = getZoneIdsToTest
       val storeZones = zoneIdsToTest.map(id => TimeZone.getTimeZone(id))
       val datesToTest = getDatesToTest
@@ -280,12 +280,12 @@ class SetObject310Tests extends munit.FunSuite:
           offsetTimestamps(con, zoneId, localDateTime, expected, storeZones)
     }
 
-    fixture.test(s"testLocalDateTimeRounding (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testLocalDateTimeRounding (binary=$binaryMode)") { con =>
       val dateTime = LocalDateTime.parse("2018-12-31T23:59:59.999999500")
       localTimestamps(con, ZoneOffset.UTC, dateTime, "2019-01-01 00:00:00")
     }
 
-    fixture.test(s"testTimeStampRounding (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testTimeStampRounding (binary=$binaryMode)") { con =>
       // TODO: fix for binary
       assume(binaryMode == BinaryMode.Regular, "TODO: fix for binary")
       val time = LocalTime.parse("23:59:59.999999500")
@@ -293,7 +293,7 @@ class SetObject310Tests extends munit.FunSuite:
       assertEquals(actual, Time.valueOf("24:00:00"))
     }
 
-    fixture.test(s"testTimeStampRoundingWithType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testTimeStampRoundingWithType (binary=$binaryMode)") { con =>
       // TODO: fix for binary
       assume(binaryMode == BinaryMode.Regular, "TODO: fix for binary")
       val time = LocalTime.parse("23:59:59.999999500")
@@ -301,7 +301,7 @@ class SetObject310Tests extends munit.FunSuite:
       assertEquals(actual, Time.valueOf("24:00:00"))
     }
 
-    fixture.test(s"testSetLocalDateTimeBc (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalDateTimeBc (binary=$binaryMode)") { con =>
       assume(TestUtil.haveIntegerDateTimes(con), "requires integer date/times")
 
       // use BC for funsies
@@ -319,21 +319,21 @@ class SetObject310Tests extends munit.FunSuite:
         localTimestamps(con, ZoneOffset.UTC, bcDate, expected)
     }
 
-    fixture.test(s"testSetLocalDateWithType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalDateWithType (binary=$binaryMode)") { con =>
       val data = LocalDate.parse("1971-12-15")
       val actual = insertThenReadWithType(con, data, Types.DATE, "date_column", classOf[java.sql.Date])
       val expected = java.sql.Date.valueOf("1971-12-15")
       assertEquals(actual, expected)
     }
 
-    fixture.test(s"testSetLocalDateWithoutType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalDateWithoutType (binary=$binaryMode)") { con =>
       val data = LocalDate.parse("1971-12-15")
       val actual = insertThenReadWithoutType(con, data, "date_column", classOf[java.sql.Date])
       val expected = java.sql.Date.valueOf("1971-12-15")
       assertEquals(actual, expected)
     }
 
-    fixture.test(s"testSetLocalTimeAndReadBack (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalTimeAndReadBack (binary=$binaryMode)") { con =>
       // TODO: fix for binary mode.
       //  Avoid micros truncation in org.postgresql.jdbc.PgResultSet#internalGetObject
       assume(binaryMode == BinaryMode.Regular, "TODO: fix for binary mode")
@@ -345,26 +345,26 @@ class SetObject310Tests extends munit.FunSuite:
       assertEquals(readBack, "16:21:51.123456")
     }
 
-    fixture.test(s"testSetLocalTimeWithType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalTimeWithType (binary=$binaryMode)") { con =>
       val data = LocalTime.parse("16:21:51")
       val actual = insertThenReadWithType(con, data, Types.TIME, "time_without_time_zone_column", classOf[Time])
       val expected = Time.valueOf("16:21:51")
       assertEquals(actual, expected)
     }
 
-    fixture.test(s"testSetLocalTimeWithoutType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetLocalTimeWithoutType (binary=$binaryMode)") { con =>
       val data = LocalTime.parse("16:21:51")
       val actual = insertThenReadWithoutType(con, data, "time_without_time_zone_column", classOf[Time])
       val expected = Time.valueOf("16:21:51")
       assertEquals(actual, expected)
     }
 
-    fixture.test(s"testSetOffsetTimeWithType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetOffsetTimeWithType (binary=$binaryMode)") { con =>
       val data = OffsetTime.parse("16:21:51+12:34")
       insertThenReadWithType(con, data, Types.TIME, "time_with_time_zone_column", classOf[Time])
     }
 
-    fixture.test(s"testSetOffsetTimeWithoutType (binary=$binaryMode)".ignore) { con =>
+    fixture.test(s"testSetOffsetTimeWithoutType (binary=$binaryMode)") { con =>
       val data = OffsetTime.parse("16:21:51+12:34")
       insertThenReadWithoutType(con, data, "time_with_time_zone_column", classOf[Time])
     }

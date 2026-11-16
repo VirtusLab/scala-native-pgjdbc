@@ -8,115 +8,96 @@ package org.postgresql.util
 
 import org.postgresql.util.internal.Nullness.castNonNull
 
-import java.io.{
-  ByteArrayInputStream,
-  ByteArrayOutputStream,
-  Closeable,
-  IOException,
-  InputStream,
-  OutputStream
-}
-import java.nio.file.Files
+import java.io.{ByteArrayInputStream, ByteArrayOutputStream, Closeable, IOException, InputStream, OutputStream}
+import java.nio.file.{Files, Path}
+
+import scala.util.Using
 
 /** Wrapper around a length-limited InputStream.
+  *
+  * @author Oliver Jowett (oliver@opencloud.com)
   */
+// Scala: a secondary constructor must first call the primary one, so the Java `final` fields are
+// private vars set by the primary constructor and, for StreamWrapper(InputStream), by its body.
 final class StreamWrapper private (
-    private val stream: InputStream | Null,
-    private val rawData: Array[Byte] | Null,
-    val offset: Int,
-    val length: Int,
-    private var tempFileHolder: TempFileHolder | Null,
-    private var cleaner: LazyCleaner.Cleanable[IOException] | Null
+    stream0: InputStream | Null,
+    rawData0: Array[Byte] | Null,
+    offset0: Int,
+    length0: Int
 ) extends Closeable {
+  import StreamWrapper.{MAX_MEMORY_BUFFER_BYTES, TEMP_FILE_PREFIX, copyStream}
 
-  private val leakHandle: AnyRef = new Object()
+  private var stream: InputStream | Null = stream0
+  private var tempFileHolder: TempFileHolder | Null = null
+  // Scala Native: not `private`. LazyCleaner treats this object as collectable once nothing
+  // references it, and a private field that is written but never read is eliminated (by scalac or
+  // by the Scala Native optimizer), which let the GC collect the handle while the owner was alive
+  // and run the leak action on a live object (closing a connection in use). A non-private field
+  // is kept, so the handle lives exactly as long as its owner, as in pgjdbc.
+  // TODO: fix upstream when proven correct
+  private[util] val leakHandle: AnyRef = new Object()
+  private var cleaner: LazyCleaner.Cleanable[IOException] | Null = null
+  private var rawData: Array[Byte] | Null = rawData0
+  private var offset: Int = offset0
+  private var length: Int = length0
 
-  def this(data: Array[Byte], offset: Int, length: Int) =
-    this(null, data, offset, length, null, null)
-
-  def this(stream: InputStream, length: Int) =
-    this(stream, null, 0, length, null, null)
-
-  def this(stream: InputStream) = {
-    this(null, null, 0, 0, null, null)
-    // This constructor delegates the heavy work to the companion factory
-    throw new UnsupportedOperationException("Use StreamWrapper.fromStream()")
+  def this(data: Array[Byte], offset: Int, length: Int) = {
+    this(null, data, offset, length)
   }
 
-  def getStream(): InputStream = {
-    if (stream != null) return stream
-    val tfh = tempFileHolder
-    if (tfh != null) return tfh.getStream()
-    new ByteArrayInputStream(castNonNull(rawData), offset, length)
+  def this(stream: InputStream, length: Int) = {
+    this(stream, null, 0, length)
   }
-
-  @throws[IOException]
-  override def close(): Unit = {
-    val c = cleaner
-    if (c != null) {
-      c.clean()
-    }
-  }
-
-  def getLength(): Int = length
-
-  def getOffset(): Int = offset
-
-  def getBytes(): Array[Byte] | Null = rawData
-
-  override def toString(): String = s"<stream of $length bytes>"
-}
-
-object StreamWrapper {
-  private val MAX_MEMORY_BUFFER_BYTES = 51200
-  private val TEMP_FILE_PREFIX = "postgres-pgjdbc-stream"
 
   @throws[PSQLException]
-  def fromStream(stream: InputStream): StreamWrapper = {
+  def this(stream: InputStream) = {
+    this(null, null, 0, 0)
     try {
       val memoryOutputStream = new ByteArrayOutputStream()
-      val memoryLength =
-        copyStream(stream, memoryOutputStream, MAX_MEMORY_BUFFER_BYTES)
-      val rawData = memoryOutputStream.toByteArray
+      val memoryLength = copyStream(stream, memoryOutputStream, MAX_MEMORY_BUFFER_BYTES)
+      val rawData = memoryOutputStream.toByteArray()
 
       if (memoryLength == -1) {
-        val tempFile = Files.createTempFile(TEMP_FILE_PREFIX, ".tmp")
+        var diskLength: Int = 0
+        val tempFile: Path = Files.createTempFile(TEMP_FILE_PREFIX, ".tmp")
         try {
-          val diskOutputStream = Files.newOutputStream(tempFile)
-          try {
+          // Java try-with-resources
+          Using.resource(Files.newOutputStream(tempFile)) { diskOutputStream =>
             diskOutputStream.write(rawData)
-            val diskLength = copyStream(
-              stream,
-              diskOutputStream,
-              Int.MaxValue - rawData.length
-            )
+            diskLength = copyStream(stream, diskOutputStream, Integer.MAX_VALUE - rawData.length)
             if (diskLength == -1) {
               throw new PSQLException(
                 GT.tr("Object is too large to send over the protocol."),
                 PSQLState.NUMERIC_CONSTANT_OUT_OF_RANGE
               )
             }
-            val totalLength = rawData.length + diskLength
-            val tfh = new TempFileHolder(tempFile)
-            val leakHandle = new Object()
-            val cleanable =
-              LazyCleanerImpl.getInstance().register(leakHandle, tfh)
-            new StreamWrapper(null, null, 0, totalLength, tfh, cleanable)
-          } finally {
-            diskOutputStream.close()
           }
         } catch {
           case e @ (_: RuntimeException | _: Error | _: PSQLException) =>
-            try { tempFile.toFile.delete() }
-            catch { case _: Throwable => }
+            try {
+              tempFile.toFile().delete()
+            } catch {
+              case ignore: Throwable =>
+              // If the temporary file can't be deleted, we can't do much about it
+            }
             throw e
         }
+        // The finalize action is not created if the above code throws
+        this.offset = 0
+        this.length = rawData.length + diskLength
+        this.rawData = null
+        this.stream = null // The stream is opened on demand
+        val tempFileHolder = new TempFileHolder(tempFile)
+        this.tempFileHolder = tempFileHolder
+        cleaner = LazyCleanerImpl.getInstance().register(leakHandle, tempFileHolder)
       } else {
-        new StreamWrapper(rawData, 0, rawData.length)
+        this.rawData = rawData
+        this.stream = null
+        this.offset = 0
+        this.length = rawData.length
       }
     } catch {
-      case e: PSQLException => throw e
-      case e: IOException   =>
+      case e: IOException =>
         throw new PSQLException(
           GT.tr("An I/O error occurred while sending to the backend."),
           PSQLState.IO_ERROR,
@@ -125,11 +106,51 @@ object StreamWrapper {
     }
   }
 
-  private def copyStream(
-      inputStream: InputStream,
-      outputStream: OutputStream,
-      limit: Int
-  ): Int = {
+  @throws[IOException]
+  def getStream(): InputStream = {
+    if (stream != null) {
+      return stream.asInstanceOf[InputStream]
+    }
+    val finalizeAction = this.tempFileHolder
+    if (finalizeAction != null) {
+      return finalizeAction.getStream()
+    }
+
+    new ByteArrayInputStream(castNonNull(rawData).asInstanceOf[Array[Byte]], offset, length)
+  }
+
+  @throws[IOException]
+  override def close(): Unit = {
+    if (cleaner != null) {
+      cleaner.asInstanceOf[LazyCleaner.Cleanable[IOException]].clean()
+    }
+  }
+
+  def getLength(): Int = {
+    length
+  }
+
+  def getOffset(): Int = {
+    offset
+  }
+
+  def getBytes(): Array[Byte] | Null = {
+    rawData
+  }
+
+  override def toString(): String = {
+    "<stream of " + length + " bytes>"
+  }
+}
+
+object StreamWrapper {
+
+  private val MAX_MEMORY_BUFFER_BYTES = 51200
+
+  private val TEMP_FILE_PREFIX = "postgres-pgjdbc-stream"
+
+  @throws[IOException]
+  private def copyStream(inputStream: InputStream, outputStream: OutputStream, limit: Int): Int = {
     var totalLength = 0
     val buffer = new Array[Byte](2048)
     var readLength = inputStream.read(buffer)

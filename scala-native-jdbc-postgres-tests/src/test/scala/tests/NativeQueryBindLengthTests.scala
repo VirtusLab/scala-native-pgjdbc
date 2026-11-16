@@ -22,7 +22,7 @@ class NativeQueryBindLengthTests extends munit.FunSuite:
   )
 
   for (name, expected, bindCount) <- testData do
-    test(s"testBindLengthCalculation: $name == $expected".ignore) {
+    test(s"testBindLengthCalculation: $name == $expected") {
       assertEquals(NativeQuery.calculateBindLength(bindCount), expected)
     }
 

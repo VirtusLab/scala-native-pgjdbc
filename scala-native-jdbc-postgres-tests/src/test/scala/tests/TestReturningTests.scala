@@ -57,7 +57,7 @@ class TestReturningTests extends munit.FunSuite:
   for qr <- quoteReturningOptions do
     val fix = mkFixture(qr)
 
-    fix.test(s"testMixedCase - quoteReturning=$qr".ignore) { con =>
+    fix.test(s"testMixedCase - quoteReturning=$qr") { con =>
       val insertSql = "INSERT INTO genkeys (b,c) VALUES ('hello', 1)"
 
       testGeneratedKeys(con, insertSql, Array("Id"), "false".equals(qr))

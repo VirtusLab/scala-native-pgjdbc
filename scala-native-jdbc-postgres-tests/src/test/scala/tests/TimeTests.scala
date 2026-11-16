@@ -97,7 +97,7 @@ class TimeTests extends BaseTest:
 
     rs.close()
 
-  tableFixture.test("getTimeZone".ignore) { con =>
+  tableFixture.test("getTimeZone") { con =>
     val midnight = new Time(0, 0, 0)
     val stmt = con.createStatement()
     val cal = Calendar.getInstance()
@@ -163,7 +163,7 @@ class TimeTests extends BaseTest:
     stmt.close()
   }
 
-  tableFixture.test("getTime".ignore) { con =>
+  tableFixture.test("getTime") { con =>
     val stmt = con.createStatement()
 
     assertEquals(1, stmt.executeUpdate(TestUtil.insertSQL("testtime", "'01:02:03'")))
@@ -181,7 +181,7 @@ class TimeTests extends BaseTest:
     stmt.close()
   }
 
-  tableFixture.test("setTime".ignore) { con =>
+  tableFixture.test("setTime") { con =>
     val ps = con.prepareStatement(TestUtil.insertSQL("testtime", "?"))
     val stmt = con.createStatement()
 

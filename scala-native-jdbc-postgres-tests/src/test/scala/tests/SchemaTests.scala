@@ -82,7 +82,7 @@ class SchemaTests extends munit.FunSuite:
     assertColType(ps, "should be VARCHAR", Types.VARCHAR)
     ps.close()
 
-  fixture.test("getSetSchema".ignore) { sf =>
+  fixture.test("getSetSchema") { sf =>
     val conn = sf.conn
     conn.setSchema("schema1"); assertEquals(conn.getSchema(), "schema1")
     conn.setSchema("schema2"); assertEquals(conn.getSchema(), "schema2")
@@ -92,7 +92,7 @@ class SchemaTests extends munit.FunSuite:
     conn.setSchema("UpperCase"); assertEquals(conn.getSchema(), "UpperCase")
   }
 
-  fixture.test("usingSchema".ignore) { sf =>
+  fixture.test("usingSchema") { sf =>
     val conn = sf.conn
     val stmt = conn.createStatement()
     try
@@ -123,7 +123,7 @@ class SchemaTests extends munit.FunSuite:
       try stmt.close() catch case _: SQLException => ()
   }
 
-  fixture.test("multipleSearchPath".ignore) { sf =>
+  fixture.test("multipleSearchPath") { sf =>
     val conn = sf.conn
     execute(conn, "SET search_path TO schema1,schema2")
     assertEquals(conn.getSchema(), "schema1")
@@ -131,7 +131,7 @@ class SchemaTests extends munit.FunSuite:
     assertEquals(conn.getSchema(), "schema ,6")
   }
 
-  fixture.test("schemaInProperties".ignore) { sf =>
+  fixture.test("schemaInProperties") { sf =>
     val properties = new Properties()
     properties.setProperty("currentSchema", "schema1")
     val conn2 = TestUtil.openDB(properties)
@@ -148,27 +148,27 @@ class SchemaTests extends munit.FunSuite:
       TestUtil.closeDB(conn2)
   }
 
-  fixture.test("schemaPathDollarUser".ignore) { sf =>
+  fixture.test("schemaPathDollarUser") { sf =>
     val conn = sf.conn
     execute(conn, "SET search_path TO \"$user\",public,schema2")
     assertEquals(conn.getSchema(), TestUtil.getUser())
   }
 
-  fixture.test("searchPathPreparedStatementAutoCommitFalse".ignore) { sf =>
+  fixture.test("searchPathPreparedStatementAutoCommitFalse") { sf =>
     val conn = sf.conn
     conn.setAutoCommit(false)
     searchPathPreparedStatement(conn)
   }
 
-  fixture.test("searchPathPreparedStatementAutoCommitTrue".ignore) { sf =>
+  fixture.test("searchPathPreparedStatementAutoCommitTrue") { sf =>
     searchPathPreparedStatement(sf.conn)
   }
 
-  fixture.test("searchPathPreparedStatement".ignore) { sf =>
+  fixture.test("searchPathPreparedStatement") { sf =>
     searchPathPreparedStatement(sf.conn)
   }
 
-  fixture.test("currentSchemaPropertyVisibilityTableDuringFunctionCreation".ignore) { sf =>
+  fixture.test("currentSchemaPropertyVisibilityTableDuringFunctionCreation") { sf =>
     val properties = new Properties()
     properties.setProperty(PGProperty.CURRENT_SCHEMA.getName(), "public,schema1,schema2")
     val connection = TestUtil.openDB(properties)
@@ -183,7 +183,7 @@ class SchemaTests extends munit.FunSuite:
       connection.close()
   }
 
-  fixture.test("currentSchemaPropertyNotVisibilityTableDuringFunctionCreation".ignore) { sf =>
+  fixture.test("currentSchemaPropertyNotVisibilityTableDuringFunctionCreation") { sf =>
     val properties = new Properties()
     properties.setProperty(PGProperty.CURRENT_SCHEMA.getName(), "public,schema2")
     var caught = false
@@ -208,7 +208,7 @@ class SchemaTests extends munit.FunSuite:
     val _ = caught
   }
 
-  fixture.test("currentSchemaPropertyVisibilityFunction".ignore) { sf =>
+  fixture.test("currentSchemaPropertyVisibilityFunction") { sf =>
     // First create the function (reuse setup logic inline)
     val setupProps = new Properties()
     setupProps.setProperty(PGProperty.CURRENT_SCHEMA.getName(), "public,schema1,schema2")
@@ -232,7 +232,7 @@ class SchemaTests extends munit.FunSuite:
       connection.close()
   }
 
-  fixture.test("currentSchemaPropertyNotVisibilityTableInsideFunction".ignore) { sf =>
+  fixture.test("currentSchemaPropertyNotVisibilityTableInsideFunction") { sf =>
     // First create the function with schema1 visible
     val setupProps = new Properties()
     setupProps.setProperty(PGProperty.CURRENT_SCHEMA.getName(), "public,schema1,schema2")

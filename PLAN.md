@@ -368,7 +368,7 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | Batching | batch paths in `PgStatement`/`QueryExecutorImpl`, `BatchedQuery` | `BatchExecuteTests`, `BatchFailureTests`, `BatchedInsertReWriteEnabledTests` |
 | Cursors and fetch size | portal/fetch paths, `AdaptiveFetchCache` | `CursorFetchTests`, `AdaptiveFetchSizeTests`, `RefCursorFetchTests` |
 | COPY | `CopyManager`, `CopyIn/Out` impls | `CopyTests`, `CopyLargeFileTests` |
-| Arrays and types | `PgArray`, `ArrayEncoding/Decoding` | `ArrayTests`, `GeometricTests`, `IntervalTests` |
+| Arrays and types | `PgArray`, `ArrayEncoding/Decoding`; **read `docs/ARRAYS.md` first** (Scala Native erases reference-array element types; measured design for `setObject`/`createArrayOf`, ISS-259) | `ArrayTests`, `GeometricTests`, `IntervalTests` |
 | Callable statements | `PgCallableStatement` | `CallableStmtTests`, `Jdbc3CallableStatementTests` |
 | Metadata | `PgDatabaseMetaData` | `DatabaseMetaDataTests` and variants |
 | SSL | `ssl.*`, TLS shim over OpenSSL libssl | `SslTests`, `LibPQFactoryHostNameTests` |

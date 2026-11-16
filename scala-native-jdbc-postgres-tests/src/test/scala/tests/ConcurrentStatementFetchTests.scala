@@ -35,7 +35,7 @@ class ConcurrentStatementFetchTests extends munit.FunSuite:
   )
 
   for params <- allParams do
-    fixture(params).test(s"testFetchTwoStatements ($params)".ignore) { con =>
+    fixture(params).test(s"testFetchTwoStatements ($params)") { con =>
       // This test fails at 8.2 in autocommit=false, works with 8.4+
       if params.autoCommit == AutoCommit.NO then
         assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),

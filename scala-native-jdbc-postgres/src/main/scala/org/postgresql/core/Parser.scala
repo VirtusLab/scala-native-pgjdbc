@@ -1476,7 +1476,7 @@ object Parser {
       // of if we enter a string or not.
       val len: Int = sql.length()
       val chars: Array[Char] = sql.toCharArray()
-      val newsql = new StringBuilder(len)
+      val newsql = new java.lang.StringBuilder(len)
       var i = 0
       while (i < len) {
         i = parseSql(chars, i, newsql, false, standardConformingStrings)
@@ -1520,7 +1520,7 @@ object Parser {
   private def parseSql(
       sql: Array[Char],
       iArg: Int,
-      newsql: StringBuilder,
+      newsql: java.lang.StringBuilder,
       stopOnComma: Boolean,
       stdStrings: Boolean
   ): Int = {
@@ -1548,7 +1548,7 @@ object Parser {
                 sql,
                 "Unterminated dollar quote started at position {0} in SQL {1}. Expected terminating $$"
               )
-              newsql.appendAll(sql, i0, i - i0 + 1)
+              newsql.append(sql, i0, i - i0 + 1)
               break()(using stateSwitch)
             } else if (c == '\'') {
               // start of a string?
@@ -1561,7 +1561,7 @@ object Parser {
                 sql,
                 "Unterminated string literal started at position {0} in SQL {1}. Expected ' char"
               )
-              newsql.appendAll(sql, i0, i - i0 + 1)
+              newsql.append(sql, i0, i - i0 + 1)
               break()(using stateSwitch)
             } else if (c == '"') {
               // start of a identifier?
@@ -1574,7 +1574,7 @@ object Parser {
                 sql,
                 "Unterminated identifier started at position {0} in SQL {1}. Expected \" char"
               )
-              newsql.appendAll(sql, i0, i - i0 + 1)
+              newsql.append(sql, i0, i - i0 + 1)
               break()(using stateSwitch)
             } else if (c == '/') {
               val i0 = i
@@ -1586,12 +1586,12 @@ object Parser {
                 sql,
                 "Unterminated block comment started at position {0} in SQL {1}. Expected */ sequence"
               )
-              newsql.appendAll(sql, i0, i - i0 + 1)
+              newsql.append(sql, i0, i - i0 + 1)
               break()(using stateSwitch)
             } else if (c == '-') {
               val i0 = i
               i = parseLineComment(sql, i)
-              newsql.appendAll(sql, i0, i - i0 + 1)
+              newsql.append(sql, i0, i - i0 + 1)
               break()(using stateSwitch)
             } else if (c == '(') { // begin nested sql
               nestedParenthesis += 1
@@ -1673,7 +1673,7 @@ object Parser {
   private def escapeFunction(
       sql: Array[Char],
       iArg: Int,
-      newsql: StringBuilder,
+      newsql: java.lang.StringBuilder,
       stdStrings: Boolean
   ): Int = {
     var i = iArg
@@ -1714,7 +1714,7 @@ object Parser {
     */
   @throws[SQLException]
   private def escapeFunctionArguments(
-      newsql: StringBuilder,
+      newsql: java.lang.StringBuilder,
       functionName: String,
       sql: Array[Char],
       iArg: Int,
@@ -1725,7 +1725,7 @@ object Parser {
     val parsedArgs: List[CharSequence] = new ArrayList[CharSequence](3)
     boundary[Unit] { loop ?=>
       while (true) {
-        val arg = new StringBuilder()
+        val arg = new java.lang.StringBuilder()
         val lastPos = i
         i = parseSql(sql, i, arg, true, stdStrings)
         if (i != lastPos) {

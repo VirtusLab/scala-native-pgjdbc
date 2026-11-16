@@ -42,7 +42,7 @@ class ConnectionTests extends BaseTest:
   )
 
   // --- createStatement ---
-  connFixture.test("createStatement - tests the two forms of createStatement".ignore) { con =>
+  connFixture.test("createStatement - tests the two forms of createStatement") { con =>
     // A standard Statement
     val stat = con.createStatement()
     assert(stat != null)
@@ -55,7 +55,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- prepareStatement ---
-  connFixture.test("prepareStatement - tests the two forms of prepareStatement".ignore) { con =>
+  connFixture.test("prepareStatement - tests the two forms of prepareStatement") { con =>
     val sql = "select source,cost,imageid from test_c"
 
     // A standard PreparedStatement
@@ -70,15 +70,15 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- prepareCall ---
-  connFixture.test("prepareCall - placeholder".ignore) { _ => () }
+  connFixture.test("prepareCall - placeholder") { _ => () }
 
   // --- nativeSQL ---
-  connFixture.test("nativeSQL - test SQL escape sequence processing".ignore) { con =>
+  connFixture.test("nativeSQL - test SQL escape sequence processing") { con =>
     assertEquals(con.nativeSQL("{d '2005-01-24'}"), "DATE '2005-01-24'")
   }
 
   // --- transactions ---
-  connFixture.test("transactions - test autoCommit, commit, and rollback".ignore) { con =>
+  connFixture.test("transactions - test autoCommit, commit, and rollback") { con =>
     // Turn it off
     con.setAutoCommit(false)
     assert(!con.getAutoCommit())
@@ -111,7 +111,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- readOnly_always ---
-  connFixture.test("readOnly_always - session and transaction read only with 'always' mode".ignore) { _ =>
+  connFixture.test("readOnly_always - session and transaction read only with 'always' mode") { _ =>
     val props = new Properties()
     PGProperty.READ_ONLY_MODE.set(props, "always")
     val con = TestUtil.openDB(props)
@@ -208,7 +208,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- readOnly_ignore ---
-  connFixture.test("readOnly_ignore - session and transaction read only with 'ignore' mode".ignore) { _ =>
+  connFixture.test("readOnly_ignore - session and transaction read only with 'ignore' mode") { _ =>
     val props = new Properties()
     PGProperty.READ_ONLY_MODE.set(props, "ignore")
     val con = TestUtil.openDB(props)
@@ -245,7 +245,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- readOnly_transaction ---
-  connFixture.test("readOnly_transaction - session and transaction read only with 'transaction' mode".ignore) { _ =>
+  connFixture.test("readOnly_transaction - session and transaction read only with 'transaction' mode") { _ =>
     val props = new Properties()
     PGProperty.READ_ONLY_MODE.set(props, "transaction")
     val con = TestUtil.openDB(props)
@@ -315,7 +315,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- isClosed ---
-  connFixture.test("isClosed - simple test to see if isClosed works".ignore) { con =>
+  connFixture.test("isClosed - simple test to see if isClosed works") { con =>
     // Should not say closed
     assert(!con.isClosed())
 
@@ -326,7 +326,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- warnings ---
-  connFixture.test("warnings - test the warnings system".ignore) { _ =>
+  connFixture.test("warnings - test the warnings system") { _ =>
     val con = TestUtil.openDB()
     try {
       val testStr = "This Is OuR TeSt message"
@@ -354,7 +354,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- transactionIsolation ---
-  connFixture.test("transactionIsolation - transaction isolation levels".ignore) { con =>
+  connFixture.test("transactionIsolation - transaction isolation levels") { con =>
     val defaultLevel = con.getTransactionIsolation()
 
     // Begin a transaction
@@ -412,7 +412,7 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- typeMaps ---
-  connFixture.test("typeMaps - JDBC2 Type mappings".ignore) { con =>
+  connFixture.test("typeMaps - JDBC2 Type mappings") { con =>
     // preserve the current map
     val oldmap = con.getTypeMap()
 
@@ -427,14 +427,14 @@ class ConnectionTests extends BaseTest:
   }
 
   // --- doubleClose ---
-  connFixture.test("doubleClose - closing a Connection more than once is not an error".ignore) { _ =>
+  connFixture.test("doubleClose - closing a Connection more than once is not an error") { _ =>
     val con = TestUtil.openDB()
     con.close()
     con.close()
   }
 
   // --- getTypeMapEmpty ---
-  connFixture.test("getTypeMapEmpty - type map is empty and not null".ignore) { _ =>
+  connFixture.test("getTypeMapEmpty - type map is empty and not null") { _ =>
     val con = TestUtil.openDB()
     try {
       val typeMap = con.getTypeMap()

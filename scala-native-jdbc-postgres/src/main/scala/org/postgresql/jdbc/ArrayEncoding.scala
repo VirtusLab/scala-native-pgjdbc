@@ -16,76 +16,127 @@ import org.postgresql.util.PSQLState
 
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.lang.reflect.Array as JArray
+import java.lang.StringBuilder
+import java.lang.reflect.{Array => JArray}
 import java.sql.SQLException
 import java.sql.SQLFeatureNotSupportedException
 import java.util.HashMap
-import java.util.{Map as JMap}
+import java.util.{Map => JMap}
 
 /** Utility for using arrays in requests.
   *
-  * <p>Binary format:
-  *   - 4 bytes with number of dimensions
-  *   - 4 bytes, boolean indicating nulls present or not
-  *   - 4 bytes type oid
-  *   - 8 bytes describing the length of each dimension (repeated for each
-  *     dimension)
-  *     - 4 bytes for length
-  *     - 4 bytes for lower bound on length to check for overflow (this value
-  *       can always be 0)
-  *   - data in depth-first element order corresponding number and length of
-  *     dimensions
-  *     - 4 bytes describing length of element, 0xFFFFFFFF (-1) means null
-  *     - binary representation of element (iff not null).
-  * </p>
+  * <p> Binary format: <ul> <li>4 bytes with number of dimensions</li> <li>4 bytes, boolean indicating
+  * nulls present or not</li> <li>4 bytes type oid</li> <li>8 bytes describing the length of each
+  * dimension (repeated for each dimension)</li> <ul> <li>4 bytes for length</li> <li>4 bytes for
+  * lower bound on length to check for overflow (it appears this value can always be 0)</li> </ul>
+  * <li>data in depth first element order corresponding number and length of dimensions</li> <ul>
+  * <li>4 bytes describing length of element, {@code 0xFFFFFFFF} ({@code -1}) means {@code null}</li>
+  * <li>binary representation of element (iff not {@code null}). </ul> </ul> </p>
+  *
+  * @author
+  *   Brett Okken
   */
-object ArrayEncoding {
+private[jdbc] object ArrayEncoding {
 
   trait ArrayEncoder[A <: AnyRef] {
 
-    /** The default array type oid supported by this instance. */
+    /** The default array type oid supported by this instance.
+      *
+      * @return
+      *   The default array type oid supported by this instance.
+      */
     def getDefaultArrayTypeOid(): Int
 
-    /** Creates String representation of the array. */
+    /** Creates {@code String} representation of the <i>array</i>.
+      *
+      * @param delim
+      *   The character to use to delimit between elements.
+      * @param array
+      *   The array to represent as a {@code String}.
+      * @return
+      *   {@code String} representation of the <i>array</i>.
+      */
     def toArrayString(delim: Char, array: A): String
 
-    /** Indicates if an array can be encoded in binary form to array oid. */
+    /** Indicates if an array can be encoded in binary form to array <i>oid</i>.
+      *
+      * @param oid
+      *   The array oid to see check for binary support.
+      * @return
+      *   Indication of whether {@link #toBinaryRepresentation(BaseConnection, Object, int)} is
+      *   supported for <i>oid</i>.
+      */
     def supportBinaryRepresentation(oid: Int): Boolean
 
-    /** Creates binary representation of the array. */
+    /** Creates binary representation of the <i>array</i>.
+      *
+      * @param connection
+      *   The connection the binary representation will be used on. Attributes from the connection
+      *   might impact how values are translated to binary.
+      * @param array
+      *   The array to binary encode. Must not be {@code null}, but may contain {@code null}
+      *   elements.
+      * @param oid
+      *   The array type oid to use. Calls to {@link #supportBinaryRepresentation(int)} must have
+      *   returned {@code true}.
+      * @return
+      *   The binary representation of <i>array</i>.
+      * @throws SQLFeatureNotSupportedException
+      *   If {@link #supportBinaryRepresentation(int)} is false for <i>oid</i>.
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    def toBinaryRepresentation(
-        connection: BaseConnection,
-        array: A,
-        oid: Int
-    ): Array[Byte]
+    def toBinaryRepresentation(connection: BaseConnection, array: A, oid: Int): Array[Byte]
 
-    /** Append String representation of array to sb. */
+    /** Append {@code String} representation of <i>array</i> to <i>sb</i>.
+      *
+      * @param sb
+      *   The {@link StringBuilder} to append to.
+      * @param delim
+      *   The delimiter between elements.
+      * @param array
+      *   The array to represent. Will not be {@code null}, but may contain {@code null} elements.
+      */
     def appendArray(sb: StringBuilder, delim: Char, array: A): Unit
   }
 
-  /** Base class to implement [[ArrayEncoder]] and provide multi-dimensional
+  /** Base class to implement {@link ArrayEncoding.ArrayEncoder} and provide multi-dimensional
     * support.
+    *
+    * @tparam A
+    *   Base array type supported.
     */
   private abstract class AbstractArrayEncoder[A <: AnyRef](
-      oid: Int,
-      val arrayOid: Int
+      /** The default/primary base oid type. */
+      private val oid: Int,
+      /** The default/primary array oid type. */
+      private[jdbc] val arrayOid: Int
   ) extends ArrayEncoder[A] {
 
     /** @param arrayOid
       *   The array oid to get base oid type for.
       * @return
-      *   The base oid type for the given array oid type given to
-      *   [[toBinaryRepresentation]].
+      *   The base oid type for the given array oid type given to {@link
+      *   #toBinaryRepresentation(BaseConnection, Object, int)}.
       */
-    def getTypeOID(arrayOid: Int): Int = oid
+    private[jdbc] def getTypeOID(@annotation.unused arrayOid: Int): Int = {
+      oid
+    }
 
-    /** By default returns the arrayOid this instance was instantiated with. */
-    override def getDefaultArrayTypeOid(): Int = arrayOid
+    /** By default returns the <i>arrayOid</i> this instance was instantiated with.
+      */
+    override def getDefaultArrayTypeOid(): Int = {
+      arrayOid
+    }
 
-    /** Counts the number of null elements in array. */
-    def countNulls(array: A): Int = {
+    /** Counts the number of {@code null} elements in <i>array</i>.
+      *
+      * @param array
+      *   The array to count {@code null} elements in.
+      * @return
+      *   The number of {@code null} elements in <i>array</i>.
+      */
+    private[jdbc] def countNulls(array: A): Int = {
       var nulls = 0
       val arrayLength = JArray.getLength(array)
       var i = 0
@@ -98,55 +149,75 @@ object ArrayEncoding {
       nulls
     }
 
-    /** Creates byte[] of just the raw data (no metadata). */
+    /** Creates {@code byte[]} of just the raw data (no metadata).
+      *
+      * @param connection
+      *   The connection the binary representation will be used on.
+      * @param array
+      *   The array to create binary representation of. Will not be {@code null}, but may contain
+      *   {@code null} elements.
+      * @return
+      *   {@code byte[]} of just the raw data (no metadata).
+      * @throws SQLFeatureNotSupportedException
+      *   If {@link #supportBinaryRepresentation(int)} is false for <i>oid</i>.
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    def toSingleDimensionBinaryRepresentation(
-        connection: BaseConnection,
-        array: A
-    ): Array[Byte]
+    private[jdbc] def toSingleDimensionBinaryRepresentation(connection: BaseConnection, array: A): Array[Byte]
 
+    /** {@inheritDoc}
+      */
     override def toArrayString(delim: Char, array: A): String = {
       val sb = new StringBuilder(1024)
       appendArray(sb, delim, array)
       sb.toString()
     }
 
-    /** By default returns true if oid matches the arrayOid this instance was
+    /** By default returns {@code true} if <i>oid</i> matches the <i>arrayOid</i> this instance was
       * instantiated with.
       */
-    override def supportBinaryRepresentation(oid: Int): Boolean =
+    override def supportBinaryRepresentation(oid: Int): Boolean = {
       oid == arrayOid
+    }
   }
 
-  /** Base class to provide support for Number-based arrays. */
+  /** Base class to provide support for {@code Number} based arrays.
+    *
+    * @tparam N
+    *   The base type of array.
+    */
   private abstract class NumberArrayEncoder[N <: Number](
-      fieldSize: Int,
+      /** The fixed size to represent each value in binary. */
+      private val fieldSize: Int,
+      /** The base type oid. */
       oid: Int,
+      /** The array type oid. */
       arrayOid: Int
   ) extends AbstractArrayEncoder[Array[N]](oid, arrayOid) {
 
-    final override def countNulls(array: Array[N]): Int = {
+    /** {@inheritDoc}
+      */
+    final override private[jdbc] def countNulls(array: Array[N]): Int = {
       var count = 0
       var i = 0
       while (i < array.length) {
-        if (array(i) == null) count += 1
+        if (array(i) == null) {
+          count += 1
+        }
         i += 1
       }
       count
     }
 
+    /** {@inheritDoc}
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    final override def toBinaryRepresentation(
-        connection: BaseConnection,
-        array: Array[N],
-        oid: Int
-    ): Array[Byte] = {
-      // Java assert (disabled by default, no -ea), not executed:
-      // assert(oid == this.arrayOid)
+    final override def toBinaryRepresentation(connection: BaseConnection, array: Array[N], oid: Int): Array[Byte] = {
+      // Java assert (disabled by default, no -ea), not executed: oid == this.arrayOid
 
       val nullCount = countNulls(array)
+
       val bytes = writeBytes(array, nullCount, 20)
 
       // 1 dimension
@@ -163,23 +234,22 @@ object ArrayEncoding {
       bytes
     }
 
+    /** {@inheritDoc}
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    final override def toSingleDimensionBinaryRepresentation(
+    final override private[jdbc] def toSingleDimensionBinaryRepresentation(
         connection: BaseConnection,
         array: Array[N]
     ): Array[Byte] = {
+
       val nullCount = countNulls(array)
+
       writeBytes(array, nullCount, 0)
     }
 
-    private def writeBytes(
-        array: Array[N],
-        nullCount: Int,
-        offset: Int
-    ): Array[Byte] = {
-      val length =
-        offset + (4 * array.length) + (fieldSize * (array.length - nullCount))
+    private def writeBytes(array: Array[N], nullCount: Int, offset: Int): Array[Byte] = {
+      val length = offset + (4 * array.length) + (fieldSize * (array.length - nullCount))
       val bytes = new Array[Byte](length)
 
       var idx = offset
@@ -191,7 +261,7 @@ object ArrayEncoding {
         } else {
           ByteConverter.int4(bytes, idx, fieldSize)
           idx += 4
-          write(array(i).nn, bytes, idx)
+          write(array(i), bytes, idx)
           idx += fieldSize
         }
         i += 1
@@ -200,23 +270,31 @@ object ArrayEncoding {
       bytes
     }
 
-    /** Write single value (number) to bytes beginning at offset. */
-    protected def write(number: N, bytes: Array[Byte], offset: Int): Unit
+    /** Write single value (<i>number</i>) to <i>bytes</i> beginning at <i>offset</i>.
+      *
+      * @param number
+      *   The value to write to <i>bytes</i>. This will never be {@code null}.
+      * @param bytes
+      *   The {@code byte[]} to write to.
+      * @param offset
+      *   The offset into <i>bytes</i> to write the <i>number</i> value.
+      */
+    protected[jdbc] def write(number: N, bytes: Array[Byte], offset: Int): Unit
 
-    final override def appendArray(
-        sb: StringBuilder,
-        delim: Char,
-        array: Array[N]
-    ): Unit = {
+    /** {@inheritDoc}
+      */
+    final override def appendArray(sb: StringBuilder, delim: Char, array: Array[N]): Unit = {
       sb.append('{')
       var i = 0
       while (i < array.length) {
-        if (i != 0) sb.append(delim)
+        if (i != 0) {
+          sb.append(delim)
+        }
         if (array(i) == null) {
           sb.append('N').append('U').append('L').append('L')
         } else {
           sb.append('"')
-          sb.append(array(i).nn.toString())
+          sb.append(array(i).toString())
           sb.append('"')
         }
         i += 1
@@ -225,24 +303,31 @@ object ArrayEncoding {
     }
   }
 
-  /** Base support for primitive arrays. */
+  /** Base support for primitive arrays.
+    *
+    * @tparam A
+    *   The primitive array to support.
+    */
   private abstract class FixedSizePrimitiveArrayEncoder[A <: AnyRef](
-      fieldSize: Int,
+      private val fieldSize: Int,
       oid: Int,
       arrayOid: Int
   ) extends AbstractArrayEncoder[A](oid, arrayOid) {
 
-    final override def countNulls(array: A): Int = 0
+    /** {@inheritDoc}
+      *
+      * <p> Always returns {@code 0}. </p>
+      */
+    final override private[jdbc] def countNulls(array: A): Int = {
+      0
+    }
 
+    /** {@inheritDoc}
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    final override def toBinaryRepresentation(
-        connection: BaseConnection,
-        array: A,
-        oid: Int
-    ): Array[Byte] = {
-      // Java assert (disabled by default, no -ea), not executed:
-      // assert(oid == arrayOid)
+    final override def toBinaryRepresentation(connection: BaseConnection, array: A, oid: Int): Array[Byte] = {
+      // Java assert (disabled by default, no -ea), not executed: oid == arrayOid
 
       val arrayLength = JArray.getLength(array)
       val length = 20 + ((fieldSize + 4) * arrayLength)
@@ -264,9 +349,11 @@ object ArrayEncoding {
       bytes
     }
 
+    /** {@inheritDoc}
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    final override def toSingleDimensionBinaryRepresentation(
+    final override private[jdbc] def toSingleDimensionBinaryRepresentation(
         connection: BaseConnection,
         array: A
     ): Array[Byte] = {
@@ -277,39 +364,40 @@ object ArrayEncoding {
       bytes
     }
 
-    /** Write the entire contents of array to bytes starting at offset without
+    /** Write the entire contents of <i>array</i> to <i>bytes</i> starting at <i>offset</i> without
       * metadata describing type or length.
+      *
+      * @param array
+      *   The array to write.
+      * @param bytes
+      *   The {@code byte[]} to write to.
+      * @param offset
+      *   The offset into <i>bytes</i> to start writing.
       */
-    protected def write(array: A, bytes: Array[Byte], offset: Int): Unit
+    protected[jdbc] def write(array: A, bytes: Array[Byte], offset: Int): Unit
   }
 
   private val LONG_ARRAY: AbstractArrayEncoder[Array[Long]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Long]](
-      8,
-      Oid.INT8,
-      Oid.INT8_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Long]](8, Oid.INT8, Oid.INT8_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Long]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Long]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           sb.append(array(i))
           i += 1
         }
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Long],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Long], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -323,41 +411,33 @@ object ArrayEncoding {
 
   private val LONG_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Long]] =
     new NumberArrayEncoder[java.lang.Long](8, Oid.INT8, Oid.INT8_ARRAY) {
-      override protected def write(
-          number: java.lang.Long,
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit =
+
+      override protected[jdbc] def write(number: java.lang.Long, bytes: Array[Byte], offset: Int): Unit = {
         ByteConverter.int8(bytes, offset, number.longValue())
+      }
     }
 
   private val INT_ARRAY: AbstractArrayEncoder[Array[Int]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Int]](
-      4,
-      Oid.INT4,
-      Oid.INT4_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Int]](4, Oid.INT4, Oid.INT4_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Int]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Int]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           sb.append(array(i))
           i += 1
         }
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Int],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Int], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -371,41 +451,34 @@ object ArrayEncoding {
 
   private val INT_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Integer]] =
     new NumberArrayEncoder[java.lang.Integer](4, Oid.INT4, Oid.INT4_ARRAY) {
-      override protected def write(
-          number: java.lang.Integer,
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit =
+
+      override protected[jdbc] def write(number: java.lang.Integer, bytes: Array[Byte], offset: Int): Unit = {
         ByteConverter.int4(bytes, offset, number.intValue())
+      }
     }
 
   private val SHORT_ARRAY: AbstractArrayEncoder[Array[Short]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Short]](
-      2,
-      Oid.INT2,
-      Oid.INT2_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Short]](2, Oid.INT2, Oid.INT2_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Short]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Short]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
-          sb.append(array(i))
+          if (i > 0) {
+            sb.append(delim)
+          }
+          // Java's StringBuilder.append(short) widens to append(int)
+          sb.append(array(i).toInt)
           i += 1
         }
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Short],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Short], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -419,30 +492,26 @@ object ArrayEncoding {
 
   private val SHORT_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Short]] =
     new NumberArrayEncoder[java.lang.Short](2, Oid.INT2, Oid.INT2_ARRAY) {
-      override protected def write(
-          number: java.lang.Short,
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit =
+
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(number: java.lang.Short, bytes: Array[Byte], offset: Int): Unit = {
         ByteConverter.int2(bytes, offset, number.shortValue().toInt)
+      }
     }
 
   private val DOUBLE_ARRAY: AbstractArrayEncoder[Array[Double]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Double]](
-      8,
-      Oid.FLOAT8,
-      Oid.FLOAT8_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Double]](8, Oid.FLOAT8, Oid.FLOAT8_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Double]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Double]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           // use quotes to account for any issues with scientific notation
           sb.append('"')
           sb.append(array(i))
@@ -452,11 +521,9 @@ object ArrayEncoding {
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Double],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Double], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -470,30 +537,26 @@ object ArrayEncoding {
 
   private val DOUBLE_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Double]] =
     new NumberArrayEncoder[java.lang.Double](8, Oid.FLOAT8, Oid.FLOAT8_ARRAY) {
-      override protected def write(
-          number: java.lang.Double,
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit =
+
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(number: java.lang.Double, bytes: Array[Byte], offset: Int): Unit = {
         ByteConverter.float8(bytes, offset, number.doubleValue())
+      }
     }
 
   private val FLOAT_ARRAY: AbstractArrayEncoder[Array[Float]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Float]](
-      4,
-      Oid.FLOAT4,
-      Oid.FLOAT4_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Float]](4, Oid.FLOAT4, Oid.FLOAT4_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Float]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Float]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           // use quotes to account for any issues with scientific notation
           sb.append('"')
           sb.append(array(i))
@@ -503,11 +566,9 @@ object ArrayEncoding {
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Float],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Float], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -521,41 +582,35 @@ object ArrayEncoding {
 
   private val FLOAT_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Float]] =
     new NumberArrayEncoder[java.lang.Float](4, Oid.FLOAT4, Oid.FLOAT4_ARRAY) {
-      override protected def write(
-          number: java.lang.Float,
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit =
+
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(number: java.lang.Float, bytes: Array[Byte], offset: Int): Unit = {
         ByteConverter.float4(bytes, offset, number.floatValue())
+      }
     }
 
   private val BOOLEAN_ARRAY: AbstractArrayEncoder[Array[Boolean]] =
-    new FixedSizePrimitiveArrayEncoder[Array[Boolean]](
-      1,
-      Oid.BOOL,
-      Oid.BOOL_ARRAY
-    ) {
+    new FixedSizePrimitiveArrayEncoder[Array[Boolean]](1, Oid.BOOL, Oid.BOOL_ARRAY) {
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Boolean]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Boolean]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           sb.append(if (array(i)) '1' else '0')
           i += 1
         }
         sb.append('}')
       }
 
-      override protected def write(
-          array: Array[Boolean],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override protected[jdbc] def write(array: Array[Boolean], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -567,13 +622,11 @@ object ArrayEncoding {
       }
     }
 
-  private val BOOLEAN_OBJ_ARRAY
-      : AbstractArrayEncoder[Array[java.lang.Boolean]] =
-    new AbstractArrayEncoder[Array[java.lang.Boolean]](
-      Oid.BOOL,
-      Oid.BOOL_ARRAY
-    ) {
+  private val BOOLEAN_OBJ_ARRAY: AbstractArrayEncoder[Array[java.lang.Boolean]] =
+    new AbstractArrayEncoder[Array[java.lang.Boolean]](Oid.BOOL, Oid.BOOL_ARRAY) {
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
       override def toBinaryRepresentation(
@@ -581,10 +634,10 @@ object ArrayEncoding {
           array: Array[java.lang.Boolean],
           oid: Int
       ): Array[Byte] = {
-        // Java assert (disabled by default, no -ea), not executed:
-        // assert(oid == arrayOid)
+        // Java assert (disabled by default, no -ea), not executed: oid == arrayOid
 
         val nullCount = countNulls(array)
+
         val bytes = writeBytes(array, nullCount, 20)
 
         // 1 dimension
@@ -601,11 +654,7 @@ object ArrayEncoding {
         bytes
       }
 
-      private def writeBytes(
-          array: Array[java.lang.Boolean],
-          nullCount: Int,
-          offset: Int
-      ): Array[Byte] = {
+      private def writeBytes(array: Array[java.lang.Boolean], nullCount: Int, offset: Int): Array[Byte] = {
         val length = offset + (4 * array.length) + (array.length - nullCount)
         val bytes = new Array[Byte](length)
 
@@ -618,7 +667,7 @@ object ArrayEncoding {
           } else {
             ByteConverter.int4(bytes, idx, 1)
             idx += 4
-            write(array(i).nn, bytes, idx)
+            write(array(i), bytes, idx)
             idx += 1
           }
           i += 1
@@ -627,16 +676,15 @@ object ArrayEncoding {
         bytes
       }
 
-      private def write(
-          bool: java.lang.Boolean,
-          bytes: Array[Byte],
-          idx: Int
-      ): Unit =
+      private def write(bool: java.lang.Boolean, bytes: Array[Byte], idx: Int): Unit = {
         ByteConverter.bool(bytes, idx, bool.booleanValue())
+      }
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
-      override def toSingleDimensionBinaryRepresentation(
+      override private[jdbc] def toSingleDimensionBinaryRepresentation(
           connection: BaseConnection,
           array: Array[java.lang.Boolean]
       ): Array[Byte] = {
@@ -644,19 +692,19 @@ object ArrayEncoding {
         writeBytes(array, nullCount, 0)
       }
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[java.lang.Boolean]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[java.lang.Boolean]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i != 0) sb.append(delim)
+          if (i != 0) {
+            sb.append(delim)
+          }
           if (array(i) == null) {
             sb.append('N').append('U').append('L').append('L')
           } else {
-            sb.append(if (array(i).nn.booleanValue()) '1' else '0')
+            sb.append(if (array(i).booleanValue()) '1' else '0')
           }
           i += 1
         }
@@ -667,36 +715,51 @@ object ArrayEncoding {
   private val STRING_ARRAY: AbstractArrayEncoder[Array[String]] =
     new AbstractArrayEncoder[Array[String]](Oid.VARCHAR, Oid.VARCHAR_ARRAY) {
 
-      override def countNulls(array: Array[String]): Int = {
+      /** {@inheritDoc}
+        */
+      override private[jdbc] def countNulls(array: Array[String]): Int = {
         var count = 0
         var i = 0
         while (i < array.length) {
-          if (array(i) == null) count += 1
+          if (array(i) == null) {
+            count += 1
+          }
           i += 1
         }
         count
       }
 
-      override def supportBinaryRepresentation(oid: Int): Boolean =
+      /** {@inheritDoc}
+        */
+      override def supportBinaryRepresentation(oid: Int): Boolean = {
         oid == Oid.VARCHAR_ARRAY || oid == Oid.TEXT_ARRAY
+      }
 
-      override def getTypeOID(arrayOid: Int): Int = {
-        if (arrayOid == Oid.VARCHAR_ARRAY) return Oid.VARCHAR
-        if (arrayOid == Oid.TEXT_ARRAY) return Oid.TEXT
-        // this should not be possible based on supportBinaryRepresentation
-        // returning false for all other types
+      /** {@inheritDoc}
+        */
+      override private[jdbc] def getTypeOID(arrayOid: Int): Int = {
+        if (arrayOid == Oid.VARCHAR_ARRAY) {
+          return Oid.VARCHAR
+        }
+
+        if (arrayOid == Oid.TEXT_ARRAY) {
+          return Oid.TEXT
+        }
+
+        // this should not be possible based on supportBinaryRepresentation returning
+        // false for all other types
         throw new IllegalStateException("Invalid array oid: " + arrayOid)
       }
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[String]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[String]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
           if (array(i) == null) {
             sb.append('N').append('U').append('L').append('L')
           } else {
@@ -707,18 +770,13 @@ object ArrayEncoding {
         sb.append('}')
       }
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
-      override def toBinaryRepresentation(
-          connection: BaseConnection,
-          array: Array[String],
-          oid: Int
-      ): Array[Byte] = {
-        val baos = new ByteArrayOutputStream(
-          Math.min(1024, (array.length * 32) + 20)
-        )
+      override def toBinaryRepresentation(connection: BaseConnection, array: Array[String], oid: Int): Array[Byte] = {
+        val baos = new ByteArrayOutputStream(Math.min(1024, (array.length * 32) + 20))
 
-        // Java assert (disabled by default, no -ea), not executed:
-        // assert(supportBinaryRepresentation(oid))
+        // Java assert (disabled by default, no -ea), not executed: supportBinaryRepresentation(oid)
 
         val buffer = new Array[Byte](4)
 
@@ -740,19 +798,18 @@ object ArrayEncoding {
           ByteConverter.int4(buffer, 0, 1)
           baos.write(buffer)
 
-          val encoding = connection.getEncoding()
+          val encoding: Encoding = connection.getEncoding()
           var i = 0
           while (i < array.length) {
             val string = array(i)
             if (string != null) {
               val encoded: Array[Byte] =
-                try encoding.encode(string)
-                catch {
+                try {
+                  encoding.encode(string)
+                } catch {
                   case e: IOException =>
                     throw new PSQLException(
-                      GT.tr(
-                        "Unable to translate data into the desired encoding."
-                      ),
+                      GT.tr("Unable to translate data into the desired encoding."),
                       PSQLState.DATA_ERROR,
                       e
                     )
@@ -767,38 +824,38 @@ object ArrayEncoding {
             i += 1
           }
 
-          baos.toByteArray().nn
+          baos.toByteArray()
         } catch {
           case e: IOException =>
-            // this IO exception is from writing to baos, which will never throw
+            // this IO exception is from writing to baos, which will never throw an
+            // IOException
             throw new java.lang.AssertionError(e)
         }
       }
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
-      override def toSingleDimensionBinaryRepresentation(
+      override private[jdbc] def toSingleDimensionBinaryRepresentation(
           connection: BaseConnection,
           array: Array[String]
       ): Array[Byte] = {
         try {
-          val baos = new ByteArrayOutputStream(
-            Math.min(1024, (array.length * 32) + 20)
-          )
+          val baos = new ByteArrayOutputStream(Math.min(1024, (array.length * 32) + 20))
           val buffer = new Array[Byte](4)
-          val encoding = connection.getEncoding()
+          val encoding: Encoding = connection.getEncoding()
           var i = 0
           while (i < array.length) {
             val string = array(i)
             if (string != null) {
               val encoded: Array[Byte] =
-                try encoding.encode(string)
-                catch {
+                try {
+                  encoding.encode(string)
+                } catch {
                   case e: IOException =>
                     throw new PSQLException(
-                      GT.tr(
-                        "Unable to translate data into the desired encoding."
-                      ),
+                      GT.tr("Unable to translate data into the desired encoding."),
                       PSQLState.DATA_ERROR,
                       e
                     )
@@ -813,9 +870,11 @@ object ArrayEncoding {
             i += 1
           }
 
-          baos.toByteArray().nn
+          baos.toByteArray()
         } catch {
           case e: IOException =>
+            // this IO exception is from writing to baos, which will never throw an
+            // IOException
             throw new java.lang.AssertionError(e)
         }
       }
@@ -824,6 +883,8 @@ object ArrayEncoding {
   private val BYTEA_ARRAY: AbstractArrayEncoder[Array[Array[Byte]]] =
     new AbstractArrayEncoder[Array[Array[Byte]]](Oid.BYTEA, Oid.BYTEA_ARRAY) {
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
       override def toBinaryRepresentation(
@@ -831,8 +892,8 @@ object ArrayEncoding {
           array: Array[Array[Byte]],
           oid: Int
       ): Array[Byte] = {
-        // Java assert (disabled by default, no -ea), not executed:
-        // assert(oid == arrayOid)
+
+        // Java assert (disabled by default, no -ea), not executed: oid == arrayOid
 
         var length = 20
         var i = 0
@@ -861,9 +922,11 @@ object ArrayEncoding {
         bytes
       }
 
+      /** {@inheritDoc}
+        */
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
-      override def toSingleDimensionBinaryRepresentation(
+      override private[jdbc] def toSingleDimensionBinaryRepresentation(
           connection: BaseConnection,
           array: Array[Array[Byte]]
       ): Array[Byte] = {
@@ -877,25 +940,26 @@ object ArrayEncoding {
           i += 1
         }
         val bytes = new Array[Byte](length)
+
         write(array, bytes, 0)
         bytes
       }
 
-      override def countNulls(array: Array[Array[Byte]]): Int = {
+      /** {@inheritDoc}
+        */
+      override private[jdbc] def countNulls(array: Array[Array[Byte]]): Int = {
         var nulls = 0
         var i = 0
         while (i < array.length) {
-          if (array(i) == null) nulls += 1
+          if (array(i) == null) {
+            nulls += 1
+          }
           i += 1
         }
         nulls
       }
 
-      private def write(
-          array: Array[Array[Byte]],
-          bytes: Array[Byte],
-          offset: Int
-      ): Unit = {
+      private def write(array: Array[Array[Byte]], bytes: Array[Byte], offset: Int): Unit = {
         var idx = offset
         var i = 0
         while (i < array.length) {
@@ -912,19 +976,21 @@ object ArrayEncoding {
         }
       }
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[Array[Byte]]
-      ): Unit = {
+      /** {@inheritDoc}
+        */
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[Array[Byte]]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
+          if (i > 0) {
+            sb.append(delim)
+          }
 
           if (array(i) != null) {
             sb.append("\"\\\\x")
-            PGbytea.appendHexString(sb, array(i), 0, array(i).length)
+            // PGbytea.appendHexString takes a Scala StringBuilder: wrap the java.lang.StringBuilder
+            // (the wrapper appends to the same underlying buffer)
+            PGbytea.appendHexString(new scala.collection.mutable.StringBuilder(sb), array(i), 0, array(i).length)
             sb.append('"')
           } else {
             sb.append("NULL")
@@ -938,56 +1004,53 @@ object ArrayEncoding {
   private val OBJECT_ARRAY: AbstractArrayEncoder[Array[AnyRef]] =
     new AbstractArrayEncoder[Array[AnyRef]](0, 0) {
 
-      override def getDefaultArrayTypeOid(): Int = 0
+      override def getDefaultArrayTypeOid(): Int = {
+        0
+      }
 
-      override def supportBinaryRepresentation(oid: Int): Boolean = false
-
-      @throws[SQLException]
-      @throws[SQLFeatureNotSupportedException]
-      override def toBinaryRepresentation(
-          connection: BaseConnection,
-          array: Array[AnyRef],
-          oid: Int
-      ): Array[Byte] =
-        throw new SQLFeatureNotSupportedException()
+      /** {@inheritDoc}
+        */
+      override def supportBinaryRepresentation(oid: Int): Boolean = {
+        false
+      }
 
       @throws[SQLException]
       @throws[SQLFeatureNotSupportedException]
-      override def toSingleDimensionBinaryRepresentation(
+      override def toBinaryRepresentation(connection: BaseConnection, array: Array[AnyRef], oid: Int): Array[Byte] = {
+        throw new SQLFeatureNotSupportedException()
+      }
+
+      @throws[SQLException]
+      @throws[SQLFeatureNotSupportedException]
+      override private[jdbc] def toSingleDimensionBinaryRepresentation(
           connection: BaseConnection,
           array: Array[AnyRef]
-      ): Array[Byte] =
+      ): Array[Byte] = {
         throw new SQLFeatureNotSupportedException()
+      }
 
-      override def appendArray(
-          sb: StringBuilder,
-          delim: Char,
-          array: Array[AnyRef]
-      ): Unit = {
+      override def appendArray(sb: StringBuilder, delim: Char, array: Array[AnyRef]): Unit = {
         sb.append('{')
         var i = 0
         while (i < array.length) {
-          if (i > 0) sb.append(delim)
-          val elem = array(i)
-          if (elem == null) {
+          if (i > 0) {
+            sb.append(delim)
+          }
+          if (array(i) == null) {
             sb.append('N').append('U').append('L').append('L')
-          } else if (elem.getClass().nn.isArray()) {
-            if (elem.isInstanceOf[Array[Byte]]) {
-              throw new UnsupportedOperationException(
-                "byte[] nested inside Object[]"
-              )
+          } else if (array(i).getClass().isArray()) {
+            if (array(i).isInstanceOf[Array[Byte]]) {
+              throw new UnsupportedOperationException("byte[] nested inside Object[]")
             }
             try {
-              getArrayEncoder[AnyRef](elem)
-                .asInstanceOf[ArrayEncoder[AnyRef]]
-                .appendArray(sb, delim, elem)
+              getArrayEncoder(array(i)).appendArray(sb, delim, array(i))
             } catch {
               case e: PSQLException =>
                 // this should never happen
                 throw new IllegalStateException(e)
             }
           } else {
-            PgArray.escapeArrayElement(sb, elem.toString().nn)
+            PgArray.escapeArrayElement(sb, array(i).toString())
           }
           i += 1
         }
@@ -995,11 +1058,8 @@ object ArrayEncoding {
       }
     }
 
-  private val ARRAY_CLASS_TO_ENCODER
-      : JMap[Class[?], AbstractArrayEncoder[? <: AnyRef]] =
-    new HashMap[Class[?], AbstractArrayEncoder[? <: AnyRef]](
-      (14 / 0.75).toInt + 1
-    )
+  private val ARRAY_CLASS_TO_ENCODER: JMap[Class[?], AbstractArrayEncoder[? <: AnyRef]] =
+    new HashMap[Class[?], AbstractArrayEncoder[? <: AnyRef]]((14 / .75).toInt + 1)
 
   locally {
     ARRAY_CLASS_TO_ENCODER.put(java.lang.Long.TYPE, LONG_ARRAY)
@@ -1018,126 +1078,115 @@ object ArrayEncoding {
     ARRAY_CLASS_TO_ENCODER.put(classOf[String], STRING_ARRAY)
   }
 
-  /** Returns support for encoding array.
+  /** Returns support for encoding <i>array</i>.
     *
     * @param array
-    *   The array to encode. Must not be null.
+    *   The array to encode. Must not be {@code null}.
     * @return
-    *   An instance capable of encoding array as a String at minimum. Some types
-    *   may support binary encoding.
+    *   An instance capable of encoding <i>array</i> as a {@code String} at minimum. Some types may
+    *   support binary encoding.
     * @throws PSQLException
-    *   if array is not a supported type.
+    *   if <i>array</i> is not a supported type.
+    * @see
+    *   ArrayEncoding.ArrayEncoder#supportBinaryRepresentation(int)
     */
   @throws[PSQLException]
   def getArrayEncoder[A <: AnyRef](array: A): ArrayEncoder[A] = {
-    val arrayClazz = array.getClass().nn
+    val arrayClazz: Class[?] = array.getClass()
     var subClazz: Class[?] | Null = arrayClazz.getComponentType()
     if (subClazz == null) {
-      throw new PSQLException(
-        GT.tr("Invalid elements {0}", array),
-        PSQLState.INVALID_PARAMETER_TYPE
-      )
+      throw new PSQLException(GT.tr("Invalid elements {0}", array), PSQLState.INVALID_PARAMETER_TYPE)
     }
-    var support: AbstractArrayEncoder[? <: AnyRef] | Null =
-      ARRAY_CLASS_TO_ENCODER.get(subClazz.nn)
+    var support: AbstractArrayEncoder[? <: AnyRef] | Null = ARRAY_CLASS_TO_ENCODER.get(subClazz)
     if (support != null) {
       return support.asInstanceOf[ArrayEncoder[A]]
     }
-    var subSubClazz: Class[?] | Null = subClazz.nn.getComponentType()
+    var subSubClazz: Class[?] | Null = subClazz.getComponentType()
     if (subSubClazz == null) {
-      if (classOf[AnyRef].isAssignableFrom(subClazz.nn)) {
+      if (classOf[Object].isAssignableFrom(subClazz)) {
         return OBJECT_ARRAY.asInstanceOf[ArrayEncoder[A]]
       }
-      throw new PSQLException(
-        GT.tr("Invalid elements {0}", array),
-        PSQLState.INVALID_PARAMETER_TYPE
-      )
+      throw new PSQLException(GT.tr("Invalid elements {0}", array), PSQLState.INVALID_PARAMETER_TYPE)
     }
 
     subClazz = subSubClazz
     var dimensions = 2
     while (subClazz != null) {
-      support = ARRAY_CLASS_TO_ENCODER.get(subClazz.nn)
+      support = ARRAY_CLASS_TO_ENCODER.get(subClazz)
       if (support != null) {
         if (dimensions == 2) {
-          return new TwoDimensionPrimitiveArrayEncoder(support.nn)
+          return new TwoDimensionPrimitiveArrayEncoder(support.asInstanceOf[AbstractArrayEncoder[AnyRef]])
             .asInstanceOf[ArrayEncoder[A]]
         }
-        return new RecursiveArrayEncoder(
-          support.nn.asInstanceOf[AbstractArrayEncoder[AnyRef]],
-          dimensions
-        ).asInstanceOf[ArrayEncoder[A]]
+        return new RecursiveArrayEncoder(support.asInstanceOf[AbstractArrayEncoder[AnyRef]], dimensions)
+          .asInstanceOf[ArrayEncoder[A]]
       }
-      subSubClazz = subClazz.nn.getComponentType()
+      subSubClazz = subClazz.getComponentType()
       if (subSubClazz == null) {
-        if (classOf[AnyRef].isAssignableFrom(subClazz.nn)) {
+        if (classOf[Object].isAssignableFrom(subClazz)) {
           if (dimensions == 2) {
-            return new TwoDimensionPrimitiveArrayEncoder(OBJECT_ARRAY)
-              .asInstanceOf[ArrayEncoder[A]]
+            return new TwoDimensionPrimitiveArrayEncoder(OBJECT_ARRAY).asInstanceOf[ArrayEncoder[A]]
           }
-          return new RecursiveArrayEncoder(
-            OBJECT_ARRAY.asInstanceOf[AbstractArrayEncoder[AnyRef]],
-            dimensions
-          ).asInstanceOf[ArrayEncoder[A]]
+          return new RecursiveArrayEncoder(OBJECT_ARRAY.asInstanceOf[AbstractArrayEncoder[AnyRef]], dimensions)
+            .asInstanceOf[ArrayEncoder[A]]
         }
       }
       dimensions += 1
       subClazz = subSubClazz
     }
 
-    throw new PSQLException(
-      GT.tr("Invalid elements {0}", array),
-      PSQLState.INVALID_PARAMETER_TYPE
-    )
+    throw new PSQLException(GT.tr("Invalid elements {0}", array), PSQLState.INVALID_PARAMETER_TYPE)
   }
 
-  /** Wraps an [[AbstractArrayEncoder]] implementation and provides optimized
-    * support for 2 dimensions.
+  /** Wraps an {@link AbstractArrayEncoder} implementation and provides optimized support for 2
+    * dimensions.
     */
   private final class TwoDimensionPrimitiveArrayEncoder[A <: AnyRef](
-      support: AbstractArrayEncoder[A]
+      /** The instance providing support for the base array type. */
+      private val support: AbstractArrayEncoder[A]
   ) extends ArrayEncoder[Array[A]] {
 
-    override def getDefaultArrayTypeOid(): Int =
+    /** {@inheritDoc}
+      */
+    override def getDefaultArrayTypeOid(): Int = {
       support.getDefaultArrayTypeOid()
+    }
 
+    /** {@inheritDoc}
+      */
     override def toArrayString(delim: Char, array: Array[A]): String = {
       val sb = new StringBuilder(1024)
       appendArray(sb, delim, array)
       sb.toString()
     }
 
-    override def appendArray(
-        sb: StringBuilder,
-        delim: Char,
-        array: Array[A]
-    ): Unit = {
+    /** {@inheritDoc}
+      */
+    override def appendArray(sb: StringBuilder, delim: Char, array: Array[A]): Unit = {
       sb.append('{')
       var i = 0
       while (i < array.length) {
-        if (i > 0) sb.append(delim)
+        if (i > 0) {
+          sb.append(delim)
+        }
         support.appendArray(sb, delim, array(i))
         i += 1
       }
       sb.append('}')
     }
 
-    override def supportBinaryRepresentation(oid: Int): Boolean =
+    /** {@inheritDoc}
+      */
+    override def supportBinaryRepresentation(oid: Int): Boolean = {
       support.supportBinaryRepresentation(oid)
+    }
 
-    /** {@inheritDoc} 4 bytes - dimension 4 bytes - oid 4 bytes - ? 8*d bytes -
-      * dimension length
+    /** {@inheritDoc} 4 bytes - dimension 4 bytes - oid 4 bytes - ? 8*d bytes - dimension length
       */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    override def toBinaryRepresentation(
-        connection: BaseConnection,
-        array: Array[A],
-        oid: Int
-    ): Array[Byte] = {
-      val baos = new ByteArrayOutputStream(
-        Math.min(1024, (array.length * 32) + 20)
-      )
+    override def toBinaryRepresentation(connection: BaseConnection, array: Array[A], oid: Int): Array[Byte] = {
+      val baos = new ByteArrayOutputStream(Math.min(1024, (array.length * 32) + 20))
       val buffer = new Array[Byte](4)
 
       var hasNulls = false
@@ -1167,74 +1216,71 @@ object ArrayEncoding {
         ByteConverter.int4(buffer, 0, 1)
         baos.write(buffer)
 
-        ByteConverter.int4(
-          buffer,
-          0,
-          if (array.length > 0) JArray.getLength(array(0)) else 0
-        )
+        ByteConverter.int4(buffer, 0, if (array.length > 0) JArray.getLength(array(0)) else 0)
         baos.write(buffer)
-
         // postgresql uses 1 base by default
         ByteConverter.int4(buffer, 0, 1)
         baos.write(buffer)
 
         var j = 0
         while (j < array.length) {
-          baos.write(
-            support.toSingleDimensionBinaryRepresentation(connection, array(j))
-          )
+          baos.write(support.toSingleDimensionBinaryRepresentation(connection, array(j)))
           j += 1
         }
 
-        baos.toByteArray().nn
+        baos.toByteArray()
+
       } catch {
         case e: IOException =>
-          // this IO exception is from writing to baos, which will never throw
+          // this IO exception is from writing to baos, which will never throw an
+          // IOException
           throw new java.lang.AssertionError(e)
       }
     }
   }
 
-  /** Wraps an [[AbstractArrayEncoder]] implementation and provides support for
-    * 2 or more dimensions using recursion.
+  /** Wraps an {@link AbstractArrayEncoder} implementation and provides support for 2 or more
+    * dimensions using recursion.
     */
   private final class RecursiveArrayEncoder(
-      support: AbstractArrayEncoder[AnyRef],
-      dimensions: Int
+      /** The instance providing support for the base array type. */
+      private val support: AbstractArrayEncoder[AnyRef],
+      private val dimensions: Int
   ) extends ArrayEncoder[AnyRef] {
 
-    // Java assert (disabled by default, no -ea), not executed:
-    // assert(dimensions >= 2)
+    // Java assert (disabled by default, no -ea), not executed: dimensions >= 2
 
-    override def getDefaultArrayTypeOid(): Int =
+    /** {@inheritDoc}
+      */
+    override def getDefaultArrayTypeOid(): Int = {
       support.getDefaultArrayTypeOid()
+    }
 
+    /** {@inheritDoc}
+      */
     override def toArrayString(delim: Char, array: AnyRef): String = {
       val sb = new StringBuilder(2048)
       arrayString(sb, array, delim, dimensions)
       sb.toString()
     }
 
-    override def appendArray(
-        sb: StringBuilder,
-        delim: Char,
-        array: AnyRef
-    ): Unit =
+    /** {@inheritDoc}
+      */
+    override def appendArray(sb: StringBuilder, delim: Char, array: AnyRef): Unit = {
       arrayString(sb, array, delim, dimensions)
+    }
 
-    private def arrayString(
-        sb: StringBuilder,
-        array: AnyRef,
-        delim: Char,
-        depth: Int
-    ): Unit = {
+    private def arrayString(sb: StringBuilder, array: AnyRef, delim: Char, depth: Int): Unit = {
+
       if (depth > 1) {
         sb.append('{')
         var i = 0
         val j = JArray.getLength(array)
         while (i < j) {
-          if (i > 0) sb.append(delim)
-          arrayString(sb, JArray.get(array, i).nn, delim, depth - 1)
+          if (i > 0) {
+            sb.append(delim)
+          }
+          arrayString(sb, JArray.get(array, i), delim, depth - 1)
           i += 1
         }
         sb.append('}')
@@ -1243,32 +1289,35 @@ object ArrayEncoding {
       }
     }
 
-    override def supportBinaryRepresentation(oid: Int): Boolean =
+    /** {@inheritDoc}
+      */
+    override def supportBinaryRepresentation(oid: Int): Boolean = {
       support.supportBinaryRepresentation(oid)
+    }
 
     private def hasNulls(array: AnyRef, depth: Int): Boolean = {
       if (depth > 1) {
         var i = 0
         val j = JArray.getLength(array)
         while (i < j) {
-          if (hasNulls(JArray.get(array, i).nn, depth - 1)) {
+          if (hasNulls(JArray.get(array, i), depth - 1)) {
             return true
           }
           i += 1
         }
         return false
       }
+
       support.countNulls(array) > 0
     }
 
+    /** {@inheritDoc}
+      */
     @throws[SQLException]
     @throws[SQLFeatureNotSupportedException]
-    override def toBinaryRepresentation(
-        connection: BaseConnection,
-        array: AnyRef,
-        oid: Int
-    ): Array[Byte] = {
-      val hasNullsFlag = hasNulls(array, dimensions)
+    override def toBinaryRepresentation(connection: BaseConnection, array: AnyRef, oid: Int): Array[Byte] = {
+
+      val hasNulls = this.hasNulls(array, dimensions)
 
       val baos = new ByteArrayOutputStream(1024 * dimensions)
       val buffer = new Array[Byte](4)
@@ -1278,7 +1327,7 @@ object ArrayEncoding {
         ByteConverter.int4(buffer, 0, dimensions)
         baos.write(buffer)
         // nulls
-        ByteConverter.int4(buffer, 0, if (hasNullsFlag) 1 else 0)
+        ByteConverter.int4(buffer, 0, if (hasNulls) 1 else 0)
         baos.write(buffer)
         // oid
         ByteConverter.int4(buffer, 0, support.getTypeOID(oid))
@@ -1291,11 +1340,14 @@ object ArrayEncoding {
         ByteConverter.int4(buffer, 0, 1)
         baos.write(buffer)
 
-        writeArray(connection, buffer, baos, array, dimensions, first = true)
+        writeArray(connection, buffer, baos, array, dimensions, true)
 
-        baos.toByteArray().nn
+        baos.toByteArray()
+
       } catch {
         case e: IOException =>
+          // this IO exception is from writing to baos, which will never throw an
+          // IOException
           throw new java.lang.AssertionError(e)
       }
     }
@@ -1313,11 +1365,7 @@ object ArrayEncoding {
       val length = JArray.getLength(array)
 
       if (first) {
-        ByteConverter.int4(
-          buffer,
-          0,
-          if (length > 0) JArray.getLength(JArray.get(array, 0).nn) else 0
-        )
+        ByteConverter.int4(buffer, 0, if (length > 0) JArray.getLength(JArray.get(array, 0)) else 0)
         baos.write(buffer)
         // postgresql uses 1 base by default
         ByteConverter.int4(buffer, 0, 1)
@@ -1326,16 +1374,15 @@ object ArrayEncoding {
 
       var i = 0
       while (i < length) {
-        val subArray = JArray.get(array, i).nn
+        val subArray = JArray.get(array, i)
         if (depth > 2) {
           writeArray(connection, buffer, baos, subArray, depth - 1, i == 0)
         } else {
-          baos.write(
-            support.toSingleDimensionBinaryRepresentation(connection, subArray)
-          )
+          baos.write(support.toSingleDimensionBinaryRepresentation(connection, subArray))
         }
         i += 1
       }
     }
+
   }
 }

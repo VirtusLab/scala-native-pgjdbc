@@ -39,6 +39,27 @@ object TestUtil:
   val NoJavaSerialization: String =
     "Java object serialization (ObjectOutputStream) does not exist on Scala Native; " +
       "see TestUtil.NoJavaSerialization"
+
+  /** Why tests that check the runtime class of a reference array differ on Scala Native.
+    *
+    * On the JVM every reference array knows its element type: a `String[]` reports
+    * `getClass().getName() == "[Ljava.lang.String;"` and `getComponentType() == String.class`.
+    * Scala Native (checked up to 0.5.12) has one class for all of them,
+    * `scala.scalanative.runtime.ObjectArray`, whose `getComponentType()` is hard-coded to
+    * `Object` (nativelib `runtime/Class.scala`). `ObjectArray` is `final` and `getClass` is final,
+    * so neither the driver nor a wrapper can make a decoded `String[]` or `String[][]` report its
+    * element type. Primitive arrays (`int[]`, `byte[]`, ...) are not affected.
+    *
+    * What still holds, and what tests check instead: the values decoded by `java.sql.Array.getArray()`
+    * are the same objects as on the JVM (Strings, Integers, nested arrays), and casting the result
+    * to the expected array type (`(String[]) arr.getArray()`) succeeds. Only reflection on the array
+    * object itself (`getClass`, `getComponentType`) differs. The driver-side consequences (choosing
+    * an encoder for `setObject` with a Java array) are handled in the driver; see the arrays design
+    * notes in `docs/ARRAYS.md`.
+    */
+  val NoTypedReferenceArrays: String =
+    "Scala Native reference arrays carry no element type (all are ObjectArray); " +
+      "see TestUtil.NoTypedReferenceArrays"
   def getURL(): String =
     sys.env.getOrElse("PG_TEST_URL", "jdbc:postgresql://localhost:5432/test")
 

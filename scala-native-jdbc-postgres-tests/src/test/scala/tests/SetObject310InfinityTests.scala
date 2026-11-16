@@ -93,6 +93,6 @@ class SetObject310InfinityTests extends munit.FunSuite:
       }
     )
 
-    fixture.test(tc.name.ignore) { con =>
+    fixture.test(tc.name) { con =>
       runTestForType(con, tc.max, tc.min, tc.columnName)
     }

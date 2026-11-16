@@ -305,7 +305,13 @@ class PgConnection @throws[SQLException] (
 
   private var openStackTrace: Throwable | Null = null
 
-  private val leakHandle: AnyRef = new Object()
+  // Scala Native: not `private`. LazyCleaner treats this object as collectable once nothing
+  // references it, and a private field that is written but never read is eliminated (by scalac or
+  // by the Scala Native optimizer), which let the GC collect the handle while the owner was alive
+  // and run the leak action on a live object (closing a connection in use). A non-private field
+  // is kept, so the handle lives exactly as long as its owner, as in pgjdbc.
+  // TODO: fix upstream when proven correct
+  private[jdbc] val leakHandle: AnyRef = new Object()
 
   private var disableColumnSanitiser: Boolean = false
 
@@ -1430,10 +1436,7 @@ class PgConnection @throws[SQLException] (
       resultSetHoldability: Int
   ): PreparedStatement = {
     checkClosed()
-    // pgjdbc: return new PgPreparedStatement(this, sql, resultSetType, resultSetConcurrency, resultSetHoldability);
-    // TODO(slice: PgPreparedStatement): PgPreparedStatement is still an abstract skeleton and cannot be
-    // instantiated; restore the line above once it is ported.
-    throw Driver.notImplemented(this.getClass(), "prepareStatement(String, int, int, int)")
+    new PgPreparedStatement(this, sql, resultSetType, resultSetConcurrency, resultSetHoldability)
   }
 
   @throws[SQLException]
@@ -1937,21 +1940,22 @@ class PgConnection @throws[SQLException] (
     }
 
     val cachedQuery = borrowReturningQuery(sql, columnNames)
-    // pgjdbc:
-    //   PgPreparedStatement ps = new PgPreparedStatement(this, cachedQuery,
-    //       ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY, getHoldability());
-    //   Query query = cachedQuery.query;
-    //   SqlCommand sqlCommand = query.getSqlCommand();
-    //   if (sqlCommand != null) {
-    //     ps.wantsGeneratedKeysAlways = sqlCommand.isReturningKeywordPresent();
-    //   } else {
-    //     // If composite query is given, just ignore "generated keys" arguments
-    //   }
-    //   return ps;
-    // TODO(slice: PgPreparedStatement): PgPreparedStatement is still an abstract skeleton and cannot be
-    // instantiated; restore the code above once it is ported.
-    releaseQuery(cachedQuery)
-    throw Driver.notImplemented(this.getClass(), "prepareStatement(String, String[])")
+    val ps =
+      new PgPreparedStatement(
+        this,
+        cachedQuery,
+        ResultSet.TYPE_FORWARD_ONLY,
+        ResultSet.CONCUR_READ_ONLY,
+        getHoldability()
+      )
+    val query = cachedQuery.query
+    val sqlCommand = query.getSqlCommand()
+    if (sqlCommand != null) {
+      ps.wantsGeneratedKeysAlways = sqlCommand.isReturningKeywordPresent()
+    } else {
+      // If composite query is given, just ignore "generated keys" arguments
+    }
+    ps
   }
 
   override final def getParameterStatuses(): JMap[String, String] =

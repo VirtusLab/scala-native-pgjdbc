@@ -7,66 +7,110 @@ package org.postgresql.jdbc
 
 import org.postgresql.PGResultSetMetaData
 import org.postgresql.core.{BaseConnection, Field, ServerVersion}
-import org.postgresql.util.{
-  Gettable,
-  GettableHashMap,
-  GT,
-  JdbcBlackHole,
-  PSQLException,
-  PSQLState
-}
+import org.postgresql.util.{Gettable, GettableHashMap, GT, JdbcBlackHole, PSQLException, PSQLState}
+import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.sql.{ResultSet, ResultSetMetaData, SQLException, Statement, Types}
-import java.util.HashSet
+import java.util.{HashSet, Set}
 
-/** PostgreSQL JDBC ResultSetMetaData implementation.
+/** Initialise for a result with a tuple set and a field descriptor set
   *
-  * Wave 5.7f Phase C port of
-  * `vendor/pgjdbc/pgjdbc/src/main/java/org/postgresql/jdbc/PgResultSetMetaData.java`.
+  * @param connection the connection to retrieve metadata
+  * @param fields the array of field descriptors
   */
 class PgResultSetMetaData(
-    val connection: BaseConnection,
-    val fields: Array[Field]
+    protected[jdbc] val connection: BaseConnection,
+    protected[jdbc] val fields: Array[Field]
 ) extends ResultSetMetaData
     with PGResultSetMetaData {
 
   private var fieldInfoFetched: Boolean = false
 
   @throws[SQLException]
-  override def getColumnCount(): Int = fields.length
+  override def getColumnCount(): Int = {
+    fields.length
+  }
 
+  /** {@inheritDoc}
+    *
+    * <p>It is believed that PostgreSQL does not support this feature.
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return true if so
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
   override def isAutoIncrement(column: Int): Boolean = {
     fetchFieldMetaData()
     val field = getField(column)
-    val metadata = field.getMetadata()
-    metadata != null && metadata.nn.autoIncrement
+    val metadata: FieldMetadata | Null = field.getMetadata()
+    metadata != null && metadata.autoIncrement
   }
 
+  /** {@inheritDoc}
+    *
+    * <p>Does a column's case matter? ASSUMPTION: Any field that is not obviously case insensitive is
+    * assumed to be case sensitive
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return true if so
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
   override def isCaseSensitive(column: Int): Boolean = {
     val field = getField(column)
     connection.getTypeInfo().isCaseSensitive(field.getOID())
   }
 
+  /** {@inheritDoc}
+    *
+    * <p>Can the column be used in a WHERE clause? Basically for this, I split the functions into two
+    * types: recognised types (which are always useable), and OTHER types (which may or may not be
+    * useable). The OTHER types, for now, I will assume they are useable. We should really query the
+    * catalog to see if they are useable.
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return true if they can be used in a WHERE clause
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
-  override def isSearchable(column: Int): Boolean = true
+  override def isSearchable(column: Int): Boolean = {
+    true
+  }
 
+  /** {@inheritDoc}
+    *
+    * <p>Is the column a cash value? 6.1 introduced the cash/money type, which haven't been incorporated
+    * as of 970414, so I just check the type name for both 'cash' and 'money'
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return true if its a cash column
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
   override def isCurrency(column: Int): Boolean = {
     val typeName = getPGType(column)
-    "cash" == typeName || "money" == typeName
+
+    "cash".equals(typeName) || "money".equals(typeName)
   }
 
   @throws[SQLException]
   override def isNullable(column: Int): Int = {
     fetchFieldMetaData()
     val field = getField(column)
-    val metadata = field.getMetadata()
-    if (metadata == null) ResultSetMetaData.columnNullable
-    else metadata.nn.nullable
+    val metadata: FieldMetadata | Null = field.getMetadata()
+    if (metadata == null) ResultSetMetaData.columnNullable else metadata.nullable
   }
 
+  /** {@inheritDoc}
+    *
+    * <p>Is the column a signed number? In PostgreSQL, all numbers are signed, so this is trivial.
+    * However, strings are not signed (duh!)
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return true if so
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
   override def isSigned(column: Int): Boolean = {
     val field = getField(column)
@@ -86,7 +130,9 @@ class PgResultSetMetaData(
   }
 
   @throws[SQLException]
-  override def getColumnName(column: Int): String = getColumnLabel(column)
+  override def getColumnName(column: Int): String = {
+    getColumnLabel(column)
+  }
 
   @throws[SQLException]
   override def getBaseColumnName(column: Int): String = {
@@ -95,31 +141,30 @@ class PgResultSetMetaData(
       return ""
     }
     fetchFieldMetaData()
-    val metadata = field.getMetadata()
-    if (metadata == null) "" else metadata.nn.columnName
+    val metadata: FieldMetadata | Null = field.getMetadata()
+    if (metadata == null) "" else metadata.columnName
   }
 
   @throws[SQLException]
-  override def getSchemaName(column: Int): String = ""
+  override def getSchemaName(column: Int): String = {
+    ""
+  }
 
-  private def populateFieldsWithMetadata(
-      metadata: Gettable[FieldMetadata.Key, FieldMetadata]
-  ): Boolean = {
+  private def populateFieldsWithMetadata(metadata: Gettable[FieldMetadata.Key, FieldMetadata]): Boolean = {
     var allOk = true
-    var i = 0
-    while (i < fields.length) {
-      val field = fields(i)
-      if (field.getMetadata() == null) {
-        val fieldMetadata = metadata.get(
-          new FieldMetadata.Key(field.getTableOid(), field.getPositionInTable())
-        )
+    for (field <- fields) {
+      // Java: `continue` when the field already has metadata
+      if (field.getMetadata() != null) {
+        // No need to update metadata
+      } else {
+        val fieldMetadata: FieldMetadata | Null =
+          metadata.get(new FieldMetadata.Key(field.getTableOid(), field.getPositionInTable()))
         if (fieldMetadata == null) {
           allOk = false
         } else {
-          field.setMetadata(fieldMetadata.nn)
+          field.setMetadata(fieldMetadata)
         }
       }
-      i += 1
     }
     fieldInfoFetched |= allOk
     allOk
@@ -135,19 +180,15 @@ class PgResultSetMetaData(
       return
     }
 
-    val sql = new StringBuilder(
+    val sql = new java.lang.StringBuilder(
       "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, "
         + "a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), "
     )
 
     if (connection.haveMinimumServerVersion(ServerVersion.v10)) {
-      sql.append(
-        "a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' "
-      )
+      sql.append("a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' ")
     } else {
-      sql.append(
-        "pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' "
-      )
+      sql.append("pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' ")
     }
     sql.append(
       "FROM pg_catalog.pg_class c "
@@ -158,11 +199,13 @@ class PgResultSetMetaData(
         + "JOIN ("
     )
 
+    // 7.4 servers don't support row IN operations (a,b) IN ((c,d),(e,f))
+    // so we've got to fake that with a JOIN here.
+    //
     var hasSourceInfo = false
-    val oidSet = new HashSet[String]()
-    var i = 0
-    while (i < fields.length) {
-      val field = fields(i)
+    val oidSet: Set[String] = new HashSet[String]()
+    for (field <- fields) {
+      // Java: `continue` when the field already has metadata
       if (field.getMetadata() == null) {
         if (hasSourceInfo) {
           sql.append(" UNION ALL ")
@@ -184,20 +227,11 @@ class PgResultSetMetaData(
         }
         oidSet.add(String.valueOf(field.getTableOid()))
       }
-      i += 1
     }
     sql.append(") vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) ")
 
     if (!oidSet.isEmpty()) {
-      sql.append("where c.oid in (")
-      val it = oidSet.iterator()
-      var first = true
-      while (it.hasNext()) {
-        if (!first) sql.append(",")
-        sql.append(it.next())
-        first = false
-      }
-      sql.append(")")
+      sql.append("where c.oid in (").append(String.join(",", oidSet)).append(")")
     }
 
     if (!hasSourceInfo) {
@@ -210,25 +244,18 @@ class PgResultSetMetaData(
     val md = new GettableHashMap[FieldMetadata.Key, FieldMetadata]()
     try {
       rs = stmt.executeQuery(sql.toString())
-      val rrs = rs.nn
-      while (rrs.next()) {
-        val table = rrs.getLong(1).toInt
-        val column = rrs.getLong(2).toInt
-        val columnName = rrs.getString(3)
-        val tableName = rrs.getString(4)
-        val schemaName = rrs.getString(5)
+      val rs0 = rs.asInstanceOf[ResultSet]
+      while (rs0.next()) {
+        val table = rs0.getLong(1).toInt
+        val column = rs0.getLong(2).toInt
+        val columnName: String = castNonNull(rs0.getString(3))
+        val tableName: String = castNonNull(rs0.getString(4))
+        val schemaName: String = castNonNull(rs0.getString(5))
         val nullable =
-          if (rrs.getBoolean(6)) ResultSetMetaData.columnNoNulls
-          else ResultSetMetaData.columnNullable
-        val autoIncrement = rrs.getBoolean(7)
+          if (rs0.getBoolean(6)) ResultSetMetaData.columnNoNulls else ResultSetMetaData.columnNullable
+        val autoIncrement = rs0.getBoolean(7)
         val fieldMetadata =
-          new FieldMetadata(
-            columnName.nn,
-            tableName.nn,
-            schemaName.nn,
-            nullable,
-            autoIncrement
-          )
+          new FieldMetadata(columnName, tableName, schemaName, nullable, autoIncrement)
         val key = new FieldMetadata.Key(table, column)
         md.put(key, fieldMetadata)
       }
@@ -244,8 +271,8 @@ class PgResultSetMetaData(
   override def getBaseSchemaName(column: Int): String = {
     fetchFieldMetaData()
     val field = getField(column)
-    val metadata = field.getMetadata()
-    if (metadata == null) "" else metadata.nn.schemaName
+    val metadata: FieldMetadata | Null = field.getMetadata()
+    if (metadata == null) "" else metadata.schemaName
   }
 
   @throws[SQLException]
@@ -261,53 +288,116 @@ class PgResultSetMetaData(
   }
 
   @throws[SQLException]
-  override def getTableName(column: Int): String = getBaseTableName(column)
+  override def getTableName(column: Int): String = {
+    getBaseTableName(column)
+  }
 
   @throws[SQLException]
   override def getBaseTableName(column: Int): String = {
     fetchFieldMetaData()
     val field = getField(column)
-    val metadata = field.getMetadata()
-    if (metadata == null) "" else metadata.nn.tableName
+    val metadata: FieldMetadata | Null = field.getMetadata()
+    if (metadata == null) "" else metadata.tableName
+  }
+
+  /** {@inheritDoc}
+    *
+    * <p>As with getSchemaName(), we can say that if
+    * getTableName() returns n/a, then we can too - otherwise, we need to work on it.
+    *
+    * @param column the first column is 1, the second is 2...
+    * @return catalog name, or "" if not applicable
+    * @exception SQLException if a database access error occurs
+    */
+  @throws[SQLException]
+  override def getCatalogName(column: Int): String = {
+    ""
   }
 
   @throws[SQLException]
-  override def getCatalogName(column: Int): String = ""
+  override def getColumnType(column: Int): Int = {
+    getSQLType(column)
+  }
 
   @throws[SQLException]
-  override def getColumnType(column: Int): Int = getSQLType(column)
-
-  @throws[SQLException]
-  override def getFormat(column: Int): Int = getField(column).getFormat()
+  override def getFormat(column: Int): Int = {
+    getField(column).getFormat()
+  }
 
   @throws[SQLException]
   override def getColumnTypeName(column: Int): String = {
-    val tpe = getPGType(column)
+    val `type` = getPGType(column)
     if (isAutoIncrement(column)) {
-      if ("int4" == tpe) return "serial"
-      else if ("int8" == tpe) return "bigserial"
-      else if (
-        "int2" == tpe && connection.haveMinimumServerVersion(ServerVersion.v9_2)
-      ) return "smallserial"
+      if ("int4".equals(`type`)) {
+        return "serial"
+      } else if ("int8".equals(`type`)) {
+        return "bigserial"
+      } else if ("int2".equals(`type`) && connection.haveMinimumServerVersion(ServerVersion.v9_2)) {
+        return "smallserial"
+      }
     }
-    if (tpe == null) "" else tpe.nn
+
+    castNonNull(`type`).asInstanceOf[String]
   }
 
+  /** {@inheritDoc}
+    *
+    * <p>In reality, we would have to check the GRANT/REVOKE
+    * stuff for this to be effective, and I haven't really looked into that yet, so this will get
+    * re-visited.
+    *
+    * @param column the first column is 1, the second is 2, etc.*
+    * @return true if so*
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
-  override def isReadOnly(column: Int): Boolean = false
+  override def isReadOnly(column: Int): Boolean = {
+    false
+  }
 
+  /** {@inheritDoc}
+    *
+    * <p>In reality have to check
+    * the GRANT/REVOKE stuff, which I haven't worked with as yet. However, if it isn't ReadOnly, then
+    * it is obviously writable.
+    *
+    * @param column the first column is 1, the second is 2, etc.
+    * @return true if so
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
-  override def isWritable(column: Int): Boolean = !isReadOnly(column)
+  override def isWritable(column: Int): Boolean = {
+    !isReadOnly(column)
+  }
 
+  /** {@inheritDoc}
+    *
+    * <p>Hmmm...this is a bad one, since the two
+    * preceding functions have not been really defined. I cannot tell is the short answer. I thus
+    * return isWritable() just to give us an idea.
+    *
+    * @param column the first column is 1, the second is 2, etc..
+    * @return true if so
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
-  override def isDefinitelyWritable(column: Int): Boolean = false
+  override def isDefinitelyWritable(column: Int): Boolean = {
+    false
+  }
 
   // ********************************************************
   // END OF PUBLIC INTERFACE
   // ********************************************************
 
+  /** For several routines in this package, we need to convert a columnIndex into a Field[]
+    * descriptor. Rather than do the same code several times, here it is.
+    *
+    * @param columnIndex the first column is 1, the second is 2...
+    * @return the Field description
+    * @exception SQLException if a database access error occurs
+    */
   @throws[SQLException]
-  protected def getField(columnIndex: Int): Field = {
+  protected[jdbc] def getField(columnIndex: Int): Field = {
     if (columnIndex < 1 || columnIndex > fields.length) {
       throw new PSQLException(
         GT.tr(
@@ -322,19 +412,23 @@ class PgResultSetMetaData(
   }
 
   @throws[SQLException]
-  protected def getPGType(columnIndex: Int): String | Null =
+  protected[jdbc] def getPGType(columnIndex: Int): String | Null = {
     connection.getTypeInfo().getPGType(getField(columnIndex).getOID())
+  }
 
   @throws[SQLException]
-  protected def getSQLType(columnIndex: Int): Int =
+  protected[jdbc] def getSQLType(columnIndex: Int): Int = {
     connection.getTypeInfo().getSQLType(getField(columnIndex).getOID())
+  }
 
   // ** JDBC 2 Extensions **
+
+  // This can hook into our PG_Object mechanism
 
   @throws[SQLException]
   override def getColumnClassName(column: Int): String = {
     val field = getField(column)
-    val result = connection.getTypeInfo().getJavaClass(field.getOID())
+    val result: String | Null = connection.getTypeInfo().getJavaClass(field.getOID())
 
     if (result != null) {
       return result
@@ -344,20 +438,23 @@ class PgResultSetMetaData(
     if (sqlType == Types.ARRAY) {
       "java.sql.Array"
     } else {
-      val tpe = getPGType(column)
-      if ("unknown" == tpe) "java.lang.String"
-      else "java.lang.Object"
+      val `type` = getPGType(column)
+      if ("unknown".equals(`type`)) {
+        return "java.lang.String"
+      }
+      "java.lang.Object"
     }
   }
 
   @throws[SQLException]
-  override def isWrapperFor(iface: Class[?]): Boolean =
+  override def isWrapperFor(iface: Class[?]): Boolean = {
     iface.isAssignableFrom(getClass())
+  }
 
   @throws[SQLException]
   override def unwrap[T](iface: Class[T]): T = {
     if (iface.isAssignableFrom(getClass())) {
-      return iface.cast(this).asInstanceOf[T]
+      return iface.cast(this)
     }
     throw new SQLException("Cannot unwrap to " + iface.getName())
   }

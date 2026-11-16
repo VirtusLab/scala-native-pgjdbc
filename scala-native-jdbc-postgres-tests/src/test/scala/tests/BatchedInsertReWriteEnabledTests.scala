@@ -125,7 +125,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
     val fix = fixture(params)
     val suffix = s" ($params)"
 
-    fix.test(s"testBatchWithReWrittenRepeatedInsertStatementOptimizationEnabled$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenRepeatedInsertStatementOptimizationEnabled$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("INSERT INTO testbatch VALUES (?,?)")
@@ -175,7 +175,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testBatchWithReWrittenBatchStatementWithFixedParameter$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenBatchStatementWithFixedParameter$suffix") { con =>
       val odd = Array(
         "INSERT INTO testbatch VALUES (?, '1, (, $1234, a''n?d )' /*xxxx)*/, ?) -- xxx",
       )
@@ -198,7 +198,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
           TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testBatchWithReWrittenBatchStatementWithFixedParametersOnly$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenBatchStatementWithFixedParametersOnly$suffix") { con =>
       val odd = Array(
         "INSERT INTO testbatch VALUES (9, '1, (, $1234, a''n?d )' /*xxxx)*/, 7) -- xxx",
       )
@@ -215,23 +215,23 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
           TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testBatchWithReWrittenBatchStatementWithSemiColon$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenBatchStatementWithSemiColon$suffix") { con =>
       simpleRewriteBatch(con, "values", ";")
     }
 
-    fix.test(s"testBatchWithReWrittenSpaceAfterValues$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenSpaceAfterValues$suffix") { con =>
       simpleRewriteBatch(con, "values ", "")
       simpleRewriteBatch(con, "values  ", "")
       simpleRewriteBatch(con, "values\t", "")
     }
 
-    fix.test(s"testBatchWithReWrittenMixedCaseValues$suffix".ignore) { con =>
+    fix.test(s"testBatchWithReWrittenMixedCaseValues$suffix") { con =>
       simpleRewriteBatch(con, "vAlues", "")
       simpleRewriteBatch(con, "vaLUES", "")
       simpleRewriteBatch(con, "VALUES", "")
     }
 
-    fix.test(s"testBindsInNestedParens$suffix".ignore) { con =>
+    fix.test(s"testBindsInNestedParens$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("INSERT INTO testbatch VALUES ((?),((?)),?);")
@@ -252,7 +252,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testMultiValues1bind$suffix".ignore) { con =>
+    fix.test(s"testMultiValues1bind$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("INSERT INTO testbatch (pk) VALUES (?), (?)")
@@ -267,7 +267,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testConsistentOutcome$suffix".ignore) { con =>
+    fix.test(s"testConsistentOutcome$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("INSERT INTO testbatch VALUES (?,?,?);")
@@ -296,7 +296,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testINSERTwithNamedColumnsNotBroken$suffix".ignore) { con =>
+    fix.test(s"testINSERTwithNamedColumnsNotBroken$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("INSERT INTO testbatch (pk, col1, col2) VALUES (?,?,?);")
@@ -309,7 +309,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testMixedCaseInSeRtStatement$suffix".ignore) { con =>
+    fix.test(s"testMixedCaseInSeRtStatement$suffix") { con =>
       var pstmt: PreparedStatement = null
       try
         pstmt = con.prepareStatement("InSeRt INTO testbatch VALUES (?,?,?);")
@@ -326,7 +326,7 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         TestUtil.closeQuietly(pstmt)
     }
 
-    fix.test(s"testReWriteDisabledForPlainBatch$suffix".ignore) { con =>
+    fix.test(s"testReWriteDisabledForPlainBatch$suffix") { con =>
       var stmt: Statement = null
       try
         val plainCon = TestUtil.openDB(new Properties())
@@ -346,15 +346,15 @@ class BatchedInsertReWriteEnabledTests extends munit.FunSuite:
         case e: Exception => throw e
     }
 
-    fix.test(s"test32767Binds$suffix".ignore) { con =>
+    fix.test(s"test32767Binds$suffix") { con =>
       testNBinds(con, 32767)
     }
 
-    fix.test(s"test32768Binds$suffix".ignore) { con =>
+    fix.test(s"test32768Binds$suffix") { con =>
       testNBinds(con, 32768)
     }
 
-    fix.test(s"test65535Binds$suffix".ignore) { con =>
+    fix.test(s"test65535Binds$suffix") { con =>
       testNBinds(con, 65535)
     }
 

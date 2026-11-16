@@ -33,7 +33,7 @@ class StringTypeParameterTests extends munit.FunSuite:
     val label = st.getOrElse("default")
     val fix = mkFixture(st)
 
-    fix.test(s"testVarcharAsEnum - stringType=$label".ignore) { con =>
+    fix.test(s"testVarcharAsEnum - stringType=$label") { con =>
       val update = con.prepareStatement("insert into stringtypetest (m) values (?)")
       for i <- 0 until 2 do
         update.clearParameters()
@@ -54,7 +54,7 @@ class StringTypeParameterTests extends munit.FunSuite:
     val label = st.getOrElse("default")
     val fix = mkFixture(st)
 
-    fix.test(s"testOtherAsEnum - stringType=$label".ignore) { con =>
+    fix.test(s"testOtherAsEnum - stringType=$label") { con =>
       val update = con.prepareStatement("insert into stringtypetest (m) values (?)")
       update.setObject(1, "happy", Types.OTHER)
       update.executeUpdate()
@@ -66,7 +66,7 @@ class StringTypeParameterTests extends munit.FunSuite:
     val label = st.getOrElse("default")
     val fix = mkFixture(st)
 
-    fix.test(s"testMultipleEnumBinds - stringType=$label".ignore) { con =>
+    fix.test(s"testMultipleEnumBinds - stringType=$label") { con =>
       val query = con.prepareStatement("select * from stringtypetest where m = ? or m = ?")
       query.setString(1, "sad")
       query.setObject(2, "sad", Types.VARCHAR)
@@ -84,7 +84,7 @@ class StringTypeParameterTests extends munit.FunSuite:
   locally {
     val fix = mkFixture(Some("unspecified"))
 
-    fix.test("testParameterUnspecified - stringType=unspecified".ignore) { con =>
+    fix.test("testParameterUnspecified - stringType=unspecified") { con =>
       val update = con.prepareStatement("insert into stringtypetest (m) values (?)")
       update.setString(1, "happy")
       update.executeUpdate()

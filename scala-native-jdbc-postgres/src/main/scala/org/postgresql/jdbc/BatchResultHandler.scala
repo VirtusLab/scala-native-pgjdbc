@@ -15,30 +15,25 @@ import org.postgresql.core.{
 }
 import org.postgresql.core.v3.BatchedQuery
 import org.postgresql.util.{GT, PSQLException, PSQLState}
+import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.sql.{BatchUpdateException, ResultSet, SQLException, SQLWarning, Statement}
 import java.util.{ArrayList, Arrays, List as JList}
 
-/** Internal class, not part of the public API. Handles batched query execution:
-  * collects update counts across each query in the batch, captures generated
-  * keys when requested, and aggregates errors into a single
-  * [[BatchUpdateException]].
-  *
-  * Wave 5.7f Phase C port of
-  * `vendor/pgjdbc/pgjdbc/src/main/java/org/postgresql/jdbc/BatchResultHandler.java`.
+/** Internal class, it is not a part of public API.
   */
-class BatchResultHandler(
-    pgStatement: PgStatement,
-    queries: Array[Query],
-    parameterLists: Array[ParameterList | Null] | Null,
-    expectGeneratedKeys: Boolean
+class BatchResultHandler private[jdbc] (
+    private val pgStatement: PgStatement,
+    private val queries: Array[Query],
+    private val parameterLists: Array[ParameterList | Null] | Null,
+    private val expectGeneratedKeys: Boolean
 ) extends ResultHandlerBase {
 
   private var resultIndex: Int = 0
   private val longUpdateCounts: scala.Array[Long] =
     new scala.Array[Long](queries.length)
   private var generatedKeys: PgResultSet | Null = null
-  private var committedRows: Int = 0
+  private var committedRows: Int = 0 // 0 means no rows committed. 1 means row 0 was committed, and so on
   private val allGeneratedRows: JList[JList[Tuple]] | Null =
     if (!expectGeneratedKeys) null else new ArrayList[JList[Tuple]]()
   private var latestGeneratedRows: JList[Tuple] | Null = null
@@ -75,19 +70,21 @@ class BatchResultHandler(
       updateCount: Long,
       insertOID: Long
   ): Unit = {
-    val lgr = latestGeneratedRows
-    if (lgr != null) {
+    val latestGeneratedRows = this.latestGeneratedRows
+    if (latestGeneratedRows != null) {
       // We have DML. Decrease resultIndex that was just increased in handleResultRows
       resultIndex -= 1
       // If exception thrown, no need to collect generated keys
+      // Note: some generated keys might be secured in generatedKeys
       if (updateCount > 0 && (getException() == null || isAutoCommit())) {
-        val agr = allGeneratedRows.nn
-        agr.add(lgr)
+        val allGeneratedRows =
+          castNonNull(this.allGeneratedRows, "allGeneratedRows").asInstanceOf[JList[JList[Tuple]]]
+        allGeneratedRows.add(latestGeneratedRows)
         if (generatedKeys == null) {
           generatedKeys = latestGeneratedKeysRs
         }
       }
-      latestGeneratedRows = null
+      this.latestGeneratedRows = null
     }
 
     if (resultIndex >= queries.length) {
@@ -109,7 +106,10 @@ class BatchResultHandler(
     try {
       pgStatement.getConnection().getAutoCommit()
     } catch {
-      case _: SQLException => false
+      case e: SQLException =>
+        // Java assert (disabled by default, no -ea), not executed:
+        // assert false : "pgStatement.getConnection().getAutoCommit() should not throw";
+        false
     }
   }
 
@@ -121,17 +121,17 @@ class BatchResultHandler(
   }
 
   private def updateGeneratedKeys(): Unit = {
-    val agr = allGeneratedRows
-    if (agr == null || agr.isEmpty()) {
+    val allGeneratedRows = this.allGeneratedRows
+    if (allGeneratedRows == null || allGeneratedRows.isEmpty()) {
       return
     }
-    val gk = generatedKeys.nn
-    val it = agr.iterator()
+    val generatedKeys = castNonNull(this.generatedKeys, "generatedKeys").asInstanceOf[PgResultSet]
+    val it = allGeneratedRows.iterator()
     while (it.hasNext()) {
-      val rows = it.next().nn
-      gk.addRows(rows)
+      val rows = it.next()
+      generatedKeys.addRows(rows)
     }
-    agr.clear()
+    allGeneratedRows.clear()
   }
 
   override def handleWarning(warning: SQLWarning): Unit = {
@@ -147,7 +147,7 @@ class BatchResultHandler(
         Statement.EXECUTE_FAILED.toLong
       )
       if (allGeneratedRows != null) {
-        allGeneratedRows.nn.clear()
+        allGeneratedRows.asInstanceOf[JList[JList[Tuple]]].clear()
       }
 
       var queryString: String = "<unknown>"
@@ -155,12 +155,13 @@ class BatchResultHandler(
         if (resultIndex < queries.length) {
           queryString = queries(resultIndex).toString(
             if (parameterLists == null) null
-            else parameterLists.nn(resultIndex)
+            else parameterLists.asInstanceOf[Array[ParameterList | Null]](resultIndex)
           )
         }
       }
 
-      val batchException = new BatchUpdateException(
+      var batchException: BatchUpdateException = null
+      batchException = new BatchUpdateException(
         GT.tr(
           "Batch entry {0} {1} was aborted: {2}  Call getNextException to see other errors in the batch.",
           Integer.valueOf(resultIndex),
@@ -183,25 +184,26 @@ class BatchResultHandler(
   @throws[SQLException]
   override def handleCompletion(): Unit = {
     updateGeneratedKeys()
-    var batchException = getException()
+    var batchException: SQLException | Null = getException()
     if (batchException != null) {
       if (isAutoCommit()) {
         // Re-create batch exception since rows after exception might indeed succeed.
-        val newException = new BatchUpdateException(
-          batchException.nn.getMessage(),
-          batchException.nn.getSQLState(),
+        var newException: BatchUpdateException = null
+        newException = new BatchUpdateException(
+          batchException.getMessage(),
+          batchException.getSQLState(),
           0,
           uncompressLongUpdateCount(),
-          batchException.nn.getCause()
+          batchException.getCause()
         )
 
-        val next = batchException.nn.getNextException()
+        val next = batchException.getNextException()
         if (next != null) {
           newException.setNextException(next)
         }
         batchException = newException
       }
-      throw batchException.nn
+      throw batchException.asInstanceOf[SQLException]
     }
   }
 
@@ -228,12 +230,10 @@ class BatchResultHandler(
     }
     var totalRows: Int = 0
     var hasRewrites: Boolean = false
-    var idx = 0
-    while (idx < queries.length) {
-      val batchSize = queries(idx).getBatchSize()
+    for (query <- queries) {
+      val batchSize = query.getBatchSize()
       totalRows += batchSize
       hasRewrites |= batchSize > 1
-      idx += 1
     }
     if (!hasRewrites) {
       return longUpdateCounts

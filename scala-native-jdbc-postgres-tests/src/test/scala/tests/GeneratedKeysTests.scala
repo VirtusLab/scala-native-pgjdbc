@@ -137,7 +137,7 @@ class GeneratedKeysTests extends munit.FunSuite:
     val returningClause = riq.getClause
     val suffix = s" [$params]"
 
-    genkeysFixture(params).test(s"testGeneratedKeys$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testGeneratedKeys$suffix") { con =>
       val stmt = con.createStatement()
       val count = stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2)$returningClause",
@@ -147,7 +147,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert1a2(rs, riq)
     }
 
-    genkeysFixture(params).test(s"testStatementUpdateCount$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testStatementUpdateCount$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2)$returningClause",
@@ -157,7 +157,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!stmt.getMoreResults)
     }
 
-    genkeysFixture(params).test(s"testCloseStatementClosesRS$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testCloseStatementClosesRS$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2)$returningClause",
@@ -172,7 +172,7 @@ class GeneratedKeysTests extends munit.FunSuite:
         case _: SQLException => // expected
     }
 
-    genkeysFixture(params).test(s"testReturningWithTrailingSemicolon$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testReturningWithTrailingSemicolon$suffix") { con =>
       val stmt = con.createStatement()
       val count = stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2)$returningClause; ",
@@ -182,7 +182,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert1a2(rs, riq)
     }
 
-    genkeysFixture(params).test(s"testEmptyRSWithoutReturning$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testEmptyRSWithoutReturning$suffix") { con =>
       val stmt = con.createStatement()
       var expectedException = false
       try
@@ -203,7 +203,7 @@ class GeneratedKeysTests extends munit.FunSuite:
         assert(!rs.next(), "Statement.NO_GENERATED_KEYS => stmt.getGeneratedKeys() should be empty")
     }
 
-    genkeysFixture(params).test(s"testMultipleRows$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testMultipleRows$suffix") { con =>
       val stmt = con.createStatement()
       val count = stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2), (2, 'b', 4)$returningClause; ",
@@ -217,7 +217,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testSerialWorks$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testSerialWorks$suffix") { con =>
       val stmt = con.createStatement()
       val count = stmt.executeUpdate(
         s"INSERT/*fool parser*/ INTO genkeys (b,c) VALUES ('a', 2), ('b', 4)$returningClause; ",
@@ -231,7 +231,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testUpdate$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testUpdate$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate("INSERT INTO genkeys VALUES (1, 'a', 3)")
       stmt.executeUpdate("INSERT INTO genkeys VALUES (2, 'b', 4)")
@@ -244,7 +244,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testWithInsertInsert$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testWithInsertInsert$suffix") { con =>
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_1))
       val stmt = con.createStatement()
       val count = stmt.executeUpdate(
@@ -257,7 +257,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testWithInsertSelect$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testWithInsertSelect$suffix") { con =>
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_1))
       assume(riq != ReturningInQuery.NO)
       val stmt = con.createStatement()
@@ -272,7 +272,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testDelete$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testDelete$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate("INSERT INTO genkeys VALUES (1, 'a', 2)")
       stmt.executeUpdate("INSERT INTO genkeys VALUES (2, 'b', 4)")
@@ -285,7 +285,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testPSUpdate$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testPSUpdate$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate("INSERT INTO genkeys VALUES (1, 'a', -3)")
       stmt.executeUpdate("INSERT INTO genkeys VALUES (2, 'b', 4)")
@@ -303,7 +303,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testPSDelete$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testPSDelete$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate("INSERT INTO genkeys VALUES (1, 'a', 2)")
       stmt.executeUpdate("INSERT INTO genkeys VALUES (2, 'b', 4)")
@@ -328,7 +328,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"testGeneratedKeysCleared$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testGeneratedKeysCleared$suffix") { con =>
       val stmt = con.createStatement()
       stmt.executeUpdate(
         s"INSERT INTO genkeys VALUES (1, 'a', 2)$returningClause; ",
@@ -351,7 +351,7 @@ class GeneratedKeysTests extends munit.FunSuite:
         assert(!rs2.next())
     }
 
-    genkeysFixture(params).test(s"testBatchGeneratedKeys$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"testBatchGeneratedKeys$suffix") { con =>
       val ps = con.prepareStatement(
         s"INSERT INTO genkeys(c) VALUES (?)$returningClause",
         Statement.RETURN_GENERATED_KEYS)
@@ -368,14 +368,14 @@ class GeneratedKeysTests extends munit.FunSuite:
       assert(!rs.next())
     }
 
-    genkeysFixture(params).test(s"selectWithGeneratedKeysViaPreparedExecuteQuery$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"selectWithGeneratedKeysViaPreparedExecuteQuery$suffix") { con =>
       val ps = prepareSelect(con, riq)
       val rs = ps.executeQuery()
       assert(!rs.next(), "genkeys table is empty, thus rs.next() should return false")
       ps.close()
     }
 
-    genkeysFixture(params).test(s"selectWithGeneratedKeysViaPreparedExecute$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"selectWithGeneratedKeysViaPreparedExecute$suffix") { con =>
       val ps = prepareSelect(con, riq)
       ps.execute()
       val rs = ps.getResultSet
@@ -383,7 +383,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       ps.close()
     }
 
-    genkeysFixture(params).test(s"selectWithGeneratedKeysViaNonPrepared$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"selectWithGeneratedKeysViaNonPrepared$suffix") { con =>
       val s = con.createStatement()
       val sql = "select c from genkeys"
       val rs = riq match
@@ -401,7 +401,7 @@ class GeneratedKeysTests extends munit.FunSuite:
       s.close()
     }
 
-    genkeysFixture(params).test(s"breakDescribeOnFirstServerPreparedExecution$suffix".ignore) { con =>
+    genkeysFixture(params).test(s"breakDescribeOnFirstServerPreparedExecution$suffix") { con =>
       // Test code is adapted from https://github.com/pgjdbc/pgjdbc/issues/811#issuecomment-352468388
       val ps = con.prepareStatement(
         s"insert into genkeys(b) values(?)$returningClause",

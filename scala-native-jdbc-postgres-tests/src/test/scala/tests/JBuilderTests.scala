@@ -20,7 +20,7 @@ class JBuilderTests extends BaseTest:
   )
 
   // This tests that Money types work. JDBCExplorer barfs if this fails.
-  fixture.test("money".ignore) { con =>
+  fixture.test("money") { con =>
     val st = con.createStatement()
     val rs = st.executeQuery("select cost from test_c")
     assertNotEquals(rs, null)
