@@ -29,23 +29,34 @@ import java.sql.SQLException
   * @see
   *   org.postgresql.largeobject.LargeObjectManager
   */
-class LargeObject private[largeobject] (
-    private val fp: Fastpath,
-    private val oid: Long,
-    private val mode: Int,
-    private var conn: BaseConnection | Null,
-    private val commitOnClose: Boolean
+// Java: the constructors are protected (visible to the package and to subclasses).
+class LargeObject protected[largeobject] (
+    private val fp: Fastpath, // Fastpath API to use
+    private val oid: Long, // OID of this object
+    private val mode: Int, // read/write mode of this object
+    conn0: BaseConnection | Null,
+    commitOnClose0: Boolean
 ) extends AutoCloseable {
 
-  private val fd: Int = {
+  private var conn: BaseConnection | Null = null // Only initialized when open a LOB with CommitOnClose
+  private val commitOnClose: Boolean = // Only initialized when open a LOB with CommitOnClose
+    if (commitOnClose0) {
+      this.conn = conn0
+      true
+    } else {
+      false
+    }
+
+  private val fd: Int = { // the descriptor of the open large object
     val args = new Array[FastpathArg](2)
     args(0) = Fastpath.createOIDArg(oid)
     args(1) = new FastpathArg(mode)
     fp.getInteger("lo_open", args)
   }
 
-  private var os: BlobOutputStream | Null = null
-  private var closed: Boolean = false
+  private var os: BlobOutputStream | Null = null // The current output stream
+
+  private var closed: Boolean = false // true when we are closed
 
   /** This opens a large object.
     *
@@ -58,7 +69,7 @@ class LargeObject private[largeobject] (
     * @throws SQLException
     *   if a database-access error occurs.
     */
-  protected def this(fp: Fastpath, oid: Long, mode: Int) =
+  protected[largeobject] def this(fp: Fastpath, oid: Long, mode: Int) =
     this(fp, oid, mode, null, false)
 
   @throws[SQLException]
@@ -106,7 +117,7 @@ class LargeObject private[largeobject] (
       // finally close
       val args = new Array[FastpathArg](1)
       args(0) = new FastpathArg(fd)
-      fp.fastpath("lo_close", args)
+      fp.fastpath("lo_close", args) // true here as we dont care!!
       closed = true
       val c = this.conn
       if (this.commitOnClose && c != null) {

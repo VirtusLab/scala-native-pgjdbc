@@ -20,10 +20,17 @@ Slice 3 (commit ed7e4da) was only partly reviewed by re-scale auditors.
   - The edits to `PGPropertyTests` (`dataSourceProperties`, `isPresentWithParseURLResult`) and
     `BaseDataSourceTests.testJndi`: do they still test the same thing as pgjdbc on the JVM?
 
-## Found during Slice 4 (2026-11-17)
+## Found during Slice 5 (2026-11-17)
 
-- [ ] `core/v3/CompositeQuery.scala` lines 86 and 93: non-local `return` inside closures (compiler warning). It is
-      implemented with a control exception, which a broad catch would swallow (same family as the boundary/break
-      hazard). Check against pgjdbc and rewrite as a plain loop.
-- [ ] `largeobject/BlobInputStream.scala` lines 125 and 244: `try` with neither `catch` nor `finally` (compiler
-      warning). Check against pgjdbc for a dropped handler; the blob slice would hit it.
+- [ ] **Flaky `ConnectionTests.pGStreamSettings` on macOS 27.2: kernel race, not a port bug.** About 1 in 50 runs,
+      the copied `PGStream`'s `getReceiveBufferSize()` returns 263360 instead of 2048. Root cause (2026-11-17), reproduced with
+      plain Python sockets, independent of Scala Native and of the driver: on macOS 27.2 a TCP socket's `SO_RCVBUF` set right
+      after `connect()` is overwritten asynchronously by receive-buffer auto-tuning (`net.inet.tcp.doautorcvbuf=1`) within
+      about 20 ms, to 263360. That happened to 70-80% of loopback connections, with blocking and non-blocking connects, against
+      PostgreSQL behind Colima and against a plain local listener alike. A value set again after that sticks, and a socket that
+      has already carried traffic keeps it (the old stream reads 2048 every time). The test reads the value back microseconds
+      after pgjdbc's `PGStream(PGStream, int)` sets it, so it only loses the race occasionally (35/2000 in the same sequence in
+      Python). Our port matches pgjdbc line by line, and pgjdbc on the JVM issues the same syscalls, so it is exposed the same
+      way. Open: decide whether to leave it (pgjdbc behaviour), report it to Apple, or confirm with
+      `sudo sysctl net.inet.tcp.doautorcvbuf=0` that disabling auto-tuning removes it. Probes:
+      `rcvloop.py`/`rcvloop2.py`/`rcvloop3.py` in the session scratchpad (not kept).

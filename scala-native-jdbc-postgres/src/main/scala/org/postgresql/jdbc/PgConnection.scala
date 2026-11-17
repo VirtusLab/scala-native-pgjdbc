@@ -1447,10 +1447,7 @@ class PgConnection @throws[SQLException] (
       resultSetHoldability: Int
   ): CallableStatement = {
     checkClosed()
-    // pgjdbc: return new PgCallableStatement(this, sql, resultSetType, resultSetConcurrency, resultSetHoldability);
-    // TODO(slice: PgCallableStatement): PgCallableStatement is still an abstract skeleton and cannot be
-    // instantiated; restore the line above once it is ported.
-    throw Driver.notImplemented(this.getClass(), "prepareCall(String, int, int, int)")
+    new PgCallableStatement(this, sql, resultSetType, resultSetConcurrency, resultSetHoldability)
   }
 
   @throws[SQLException]

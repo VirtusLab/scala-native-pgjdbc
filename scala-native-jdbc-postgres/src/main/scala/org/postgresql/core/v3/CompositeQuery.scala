@@ -82,21 +82,31 @@ class CompositeQuery(
     subqueries.asInstanceOf[Array[Query]]
 
   override def isStatementDescribed(): Boolean = {
-    for (subquery <- subqueries) {
-      if (!subquery.isStatementDescribed()) return false
+    var i = 0
+    while (i < subqueries.length) {
+      val subquery = subqueries(i)
+      if (!subquery.isStatementDescribed()) {
+        return false
+      }
+      i += 1
     }
     true
   }
 
   override def isEmpty(): Boolean = {
-    for (subquery <- subqueries) {
-      if (!subquery.isEmpty()) return false
+    var i = 0
+    while (i < subqueries.length) {
+      val subquery = subqueries(i)
+      if (!subquery.isEmpty()) {
+        return false
+      }
+      i += 1
     }
     true
   }
 
-  override def getBatchSize(): Int = 0
+  override def getBatchSize(): Int = 0 // no-op, unsupported
 
   override def getResultSetColumnNameIndexMap(): JMap[String, Integer] | Null =
-    null
+    null // unsupported
 }

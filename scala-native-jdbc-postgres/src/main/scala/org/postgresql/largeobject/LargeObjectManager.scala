@@ -26,15 +26,20 @@ import java.util.logging.Level
   */
 class LargeObjectManager @throws[SQLException] (conn: BaseConnection) {
 
+  // the fastpath api for this connection
+  // We need Fastpath to do anything
   private val fp: Fastpath = conn.getFastpathAPI()
 
   // Now get the function oid's for the api
+  //
+  // This is an example of Fastpath.addFunctions();
+  //
   locally {
     val sql: String = {
       val base =
         if (conn.getMetaData().supportsSchemasInTableDefinitions()) {
-          "SELECT p.proname,p.oid" +
-            " FROM pg_catalog.pg_proc p, pg_catalog.pg_namespace n" +
+          "SELECT p.proname,p.oid " +
+            " FROM pg_catalog.pg_proc p, pg_catalog.pg_namespace n " +
             " WHERE p.pronamespace=n.oid AND n.nspname='pg_catalog' AND ("
         } else {
           "SELECT proname,oid FROM pg_proc WHERE "

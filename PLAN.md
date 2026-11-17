@@ -374,6 +374,18 @@ interface; a partial `java.lang.StrictMath` shim (javalib has none). Audits pass
 `SimpleJdbc42Tests`, `TypeCacheDLLStressTests`, `UpdateableResultTests`. Native: 3256 tests, 0 failed, 30 skipped by
 assumptions, 7 ignored (pgjdbc's own `xtestLocking`, the six `prepareCall` runs).
 
+**Slice 5 — callable statements, blobs and clobs** (2026-11-17): `jdbc.PgCallableStatement` ported 1:1 (was a 30-line abstract
+skeleton) and wired into `PgConnection.prepareCall`; `PgBlob`, `PgClob`, `AbstractBlobClob` and `largeobject.*` checked 1:1
+(fixes: `LargeObject` field/visibility, `LargeObjectManager` SQL text, empty `try` in `BlobInputStream`, non-local returns in
+`CompositeQuery`). Core module: `javax.sql.rowset.serial.{SerialBlob,SerialClob,SerialException}` written from the Java SE API
+spec (javalib has no `javax.sql.rowset`). Build: the Native test binary embeds test resources (`withEmbedResources`, for
+`BlobTests`' `/test-file.xml`). Audits pass. Enabled `BlobTests`, `BlobTransactionTests`, `CallableStmtTests`,
+`CustomizeDefaultFetchSizeTests`, `EscapeSyntaxCallModeTests`, `Jdbc3BlobTests`, `Jdbc3CallableStatementTests`,
+`Jdbc42CallableStatementTests`, `ProcedureTransactionTests`, `RefCursorFetchTests` (1536 parameterized cases), `RefCursorTests`,
+`TypesTests` and the three `prepareCall` tests in `ResultSetTests`. Native: 4916 tests, 0 failed in isolation, 29 skipped by
+assumptions, 1 ignored (pgjdbc's own `xtestLocking`); `ConnectionTests.pGStreamSettings` failed once in a full run on macOS 27.2
+(see TODO.md).
+
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
 Because Slice 1 ports the engine files whole, most later slices are only a handful of files each

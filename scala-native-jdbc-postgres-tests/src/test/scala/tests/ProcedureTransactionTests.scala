@@ -39,7 +39,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
       con.close()
   )
 
-  fixture.test("testProcWithNoTxnControl".ignore) { con =>
+  fixture.test("testProcWithNoTxnControl") { con =>
     val cs = con.prepareCall("call mynotxnproc(?)")
     val v = 1
     cs.setInt(1, v)
@@ -55,7 +55,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
     TestUtil.closeQuietly(cs2)
   }
 
-  fixture.test("testProcWithCommitInside".ignore) { con =>
+  fixture.test("testProcWithCommitInside") { con =>
     val cs = con.prepareCall("call mycommitproc(?)")
     val v = 2
     cs.setInt(1, v)
@@ -71,7 +71,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
     TestUtil.closeQuietly(cs2)
   }
 
-  fixture.test("testProcWithRollbackInside".ignore) { con =>
+  fixture.test("testProcWithRollbackInside") { con =>
     val cs = con.prepareCall("call myrollbackproc(?)")
     val v = 3
     cs.setInt(1, v)
@@ -86,7 +86,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
     TestUtil.closeQuietly(cs2)
   }
 
-  fixture.test("testProcAutoCommitTrue".ignore) { con =>
+  fixture.test("testProcAutoCommitTrue") { con =>
     con.setAutoCommit(true)
     val cs = con.prepareCall("call mycommitproc(?)")
     val v = 4
@@ -103,7 +103,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
     TestUtil.closeQuietly(cs2)
   }
 
-  fixture.test("testProcAutoCommitFalse".ignore) { con =>
+  fixture.test("testProcAutoCommitFalse") { con =>
     con.setAutoCommit(false)
     try
       val cs = con.prepareCall("call mycommitproc(?)")

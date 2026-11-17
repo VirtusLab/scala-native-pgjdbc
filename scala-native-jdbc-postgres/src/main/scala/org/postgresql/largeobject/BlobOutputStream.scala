@@ -26,8 +26,9 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
     */
   private var buf: Array[Byte] | Null = null
 
-  /** Size of the buffer.
+  /** Size of the buffer (default 1K).
     */
+  // Avoid "0" buffer size, and ensure the bufferSize will always be a power of two
   private val maxBufferSize: Int =
     Integer.highestOneBit(Math.max(bufferSize, 1))
 
@@ -40,23 +41,31 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
     * @param lo
     *   LargeObject
     */
+  // Java: the primary constructor is BlobOutputStream(LargeObject lo, int bufferSize), where
+  // bufferSize is the size of the buffer for single-byte writes.
   def this(lo: LargeObject) = this(lo, BlobOutputStream.DEFAULT_MAX_BUFFER_SIZE)
 
   /** Grows an internal buffer to ensure the extra bytes fit in the buffer.
+    * @param extraBytes the number of extra bytes that should fit in the buffer
+    * @return new buffer
     */
   private def growBuffer(extraBytes: Int): Array[Byte] = {
     val currentBuf = this.buf
     if (
       currentBuf != null && (currentBuf.length == maxBufferSize || currentBuf.length - bufferPosition >= extraBytes)
     ) {
+      // Buffer is already large enough
       return currentBuf
     }
+    // We use power-of-two buffers, so they align nicely with PostgreSQL's LargeObject slicing
+    // By default PostgreSQL slices the data in 2KiB chunks
     val newSize = Math.min(
       maxBufferSize,
       Integer.highestOneBit(bufferPosition + extraBytes) * 2
     )
     val newBuffer = new Array[Byte](newSize)
     if (currentBuf != null && bufferPosition != 0) {
+      // There was some data in the old buffer, copy it over
       System.arraycopy(currentBuf, 0, newBuffer, 0, bufferPosition)
     }
     this.buf = newBuffer
@@ -104,16 +113,47 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
         var currentOff = off
         var remaining = len
         val totalData = bufferPosition + remaining
+        // We have two parts of the data (it goes sequentially):
+        // 1) Data in buf at positions [0, bufferPosition)
+        // 2) Data in b at positions [off, off + len)
+        // If the new data fits into the buffer, we just copy it there.
+        // Otherwise, it might sound nice idea to just write them to the database, unfortunately,
+        // it is not optimal, as PostgreSQL chunks LargeObjects into 2KiB rows.
+        // That is why we would like to avoid writing a part of 2KiB chunk, and then issue overwrite
+        // causing DB to load and update the row.
+        //
+        // In fact, LOBLKSIZE is BLCKSZ/4, so users might have different values, so we use
+        // 8KiB write alignment for larger buffer sizes just in case.
+        //
+        //  | buf[0] ... buf[bufferPosition] | b[off] ... b[off + len] |
+        //  |<----------------- totalData ---------------------------->|
+        // If the total data does not align with 2048, we might have some remainder that we will
+        // copy to the beginning of the buffer and write later.
+        // The remainder can fall into either b (e.g. if the requested len is big enough):
+        //
+        //  | buf[0] ... buf[bufferPosition] | b[off] ........ b[off + len] |
+        //  |<----------------- totalData --------------------------------->|
+        //  |<-------writeFromBuf----------->|<-writeFromB->|<--tailLength->|
+        //
+        // or
+        // buf (e.g. if the requested write len is small yet it does not fit into the max buffer size):
+        //  | buf[0] .................... buf[bufferPosition] | b[off] .. b[off + len] |
+        //  |<----------------- totalData -------------------------------------------->|
+        //  |<-------writeFromBuf---------------->|<--------tailLength---------------->|
+        // "writeFromB" will be zero in that case
 
+        // We want aligned writes, so the write requests chunk nicely into large object rows
         val tailLength =
           if (maxBufferSize >= 8192) totalData % 8192
           else if (maxBufferSize >= 2048) totalData % 2048
           else 0
 
         if (totalData >= maxBufferSize) {
+          // The resulting data won't fit into the buffer, so we flush the data to the database
           val writeFromBuffer = Math.min(bufferPosition, totalData - tailLength)
           val writeFromB = Math.max(0, totalData - writeFromBuffer - tailLength)
           if (currentBuf == null || bufferPosition <= 0) {
+            // The buffer is empty, so we can write the data directly
             lo.write(b, currentOff, writeFromB)
           } else {
             if (writeFromB == 0) {
@@ -126,9 +166,12 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
                 )
               )
             }
+            // There might be some data left in the buffer since we keep the tail
             if (writeFromBuffer >= bufferPosition) {
+              // The buffer was fully written to the database
               bufferPosition = 0
             } else {
+              // Copy the rest to the beginning
               System.arraycopy(
                 currentBuf,
                 writeFromBuffer,
@@ -163,8 +206,12 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
     }
   }
 
-  /** Flushes this output stream and forces any buffered output bytes to be
-    * written out.
+  /** Flushes this output stream and forces any buffered output bytes to be written out. The general
+    * contract of <code>flush</code> is that calling it is an indication that, if any bytes
+    * previously written have been buffered by the implementation of the output stream, such bytes
+    * should immediately be written to their intended destination.
+    *
+    * @throws IOException if an I/O error occurs.
     */
   override def flush(): Unit = {
     var loId = 0L
@@ -223,5 +270,5 @@ class BlobOutputStream(lo0: LargeObject, bufferSize: Int) extends OutputStream {
 }
 
 object BlobOutputStream {
-  val DEFAULT_MAX_BUFFER_SIZE: Int = 512 * 1024
+  private[largeobject] val DEFAULT_MAX_BUFFER_SIZE: Int = 512 * 1024
 }

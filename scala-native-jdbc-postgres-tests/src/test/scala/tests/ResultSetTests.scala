@@ -652,24 +652,21 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testPrepareCallWithInvalidResultSetParams ---
-    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
-    fix.test(s"prepareCallWithInvalidResultSetParams $suffix".ignore) { con =>
+    fix.test(s"prepareCallWithInvalidResultSetParams $suffix") { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", -1, -1, -1)
       }
     }
 
     // --- testPrepareCallWithInvalidResultSetConcurrency ---
-    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
-    fix.test(s"prepareCallWithInvalidResultSetConcurrency $suffix".ignore) { con =>
+    fix.test(s"prepareCallWithInvalidResultSetConcurrency $suffix") { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, -1)
       }
     }
 
     // --- testPrepareCallWithInvalidResultSetHoldability ---
-    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
-    fix.test(s"prepareCallWithInvalidResultSetHoldability $suffix".ignore) { con =>
+    fix.test(s"prepareCallWithInvalidResultSetHoldability $suffix") { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE, -1)
       }

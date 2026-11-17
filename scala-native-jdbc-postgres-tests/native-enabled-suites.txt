@@ -110,3 +110,17 @@ ResultSetTests
 SimpleJdbc42Tests
 TypeCacheDLLStressTests
 UpdateableResultTests
+
+# Slice 5: callable statements, blobs and clobs
+BlobTests
+BlobTransactionTests
+CallableStmtTests
+CustomizeDefaultFetchSizeTests
+EscapeSyntaxCallModeTests
+Jdbc3BlobTests
+Jdbc3CallableStatementTests
+Jdbc42CallableStatementTests
+ProcedureTransactionTests
+RefCursorFetchTests
+RefCursorTests
+TypesTests

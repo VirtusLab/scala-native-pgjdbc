@@ -65,7 +65,7 @@ class RefCursorTests extends munit.FunSuite:
     )
 
     // --- testResult ---
-    fixture.test(s"testResult - ref cursor returns correct rows ($typeName)".ignore) { con =>
+    fixture.test(s"testResult - ref cursor returns correct rows ($typeName)") { con =>
       val call = con.prepareCall("{ ? = call testspg__getRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -96,7 +96,7 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testEmptyResult ---
-    fixture.test(s"testEmptyResult - ref cursor with no rows ($typeName)".ignore) { con =>
+    fixture.test(s"testEmptyResult - ref cursor with no rows ($typeName)") { con =>
       val call = con.prepareCall("{ ? = call testspg__getEmptyRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -109,7 +109,7 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testMetaData ---
-    fixture.test(s"testMetaData - ref cursor result set metadata ($typeName)".ignore) { con =>
+    fixture.test(s"testMetaData - ref cursor result set metadata ($typeName)") { con =>
       val call = con.prepareCall("{ ? = call testspg__getRefcursor () }")
       call.registerOutParameter(1, cursorType)
       call.execute()
@@ -126,7 +126,7 @@ class RefCursorTests extends munit.FunSuite:
     }
 
     // --- testResultType ---
-    fixture.test(s"testResultType - ref cursor with scroll insensitive ($typeName)".ignore) { con =>
+    fixture.test(s"testResultType - ref cursor with scroll insensitive ($typeName)") { con =>
       val call = con.prepareCall(
         "{ ? = call testspg__getRefcursor () }",
         ResultSet.TYPE_SCROLL_INSENSITIVE,

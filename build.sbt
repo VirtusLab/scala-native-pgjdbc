@@ -250,6 +250,9 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
           )
         )
       ).withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
+        // Scala Native: Class.getResourceAsStream only sees resources embedded at link time
+        // (BlobTests reads /test-file.xml from src/test/resources, as pgjdbc's BlobTest does).
+        .withEmbedResources(true)
     }
   )
   .nativeConfigure(

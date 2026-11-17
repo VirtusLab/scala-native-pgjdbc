@@ -90,7 +90,7 @@ class RefCursorFetchTests extends munit.FunSuite:
 
   // --- fetchAllRows ---
   for params <- allParams do
-    fixture(params).test(s"fetchAllRows ($params)".ignore) { con =>
+    fixture(params).test(s"fetchAllRows ($params)") { con =>
       var cnt = 0
       val call = con.prepareCall("{? = call test_blob(?)}")
       try
