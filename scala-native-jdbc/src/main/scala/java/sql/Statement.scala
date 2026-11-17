@@ -62,6 +62,55 @@ trait Statement extends AutoCloseable {
   /** Retrieves whether this Statement object has been closed.
     */
   def isClosed(): Boolean
+
+  // JDK default methods (java.sql.Statement, JDK 9+), with the JDK's bodies. PgStatement does not
+  // override them, so on the JVM pgjdbc runs exactly these.
+
+  /** Returns a String enclosed in single quotes. Any occurrence of a single quote within the
+    * string will be replaced by two single quotes.
+    */
+  @throws[SQLException]
+  def enquoteLiteral(`val`: String): String =
+    "'" + `val`.replace("'", "''") + "'"
+
+  /** Returns a SQL identifier. If `identifier` is a simple SQL identifier, it is returned (quoted
+    * if `alwaysQuote` is true); otherwise it is enclosed in double quotes, or an SQLException
+    * ("Invalid name") is thrown if it is not a valid SQL identifier.
+    */
+  @throws[SQLException]
+  def enquoteIdentifier(identifier: String, alwaysQuote: Boolean): String = {
+    var id = identifier
+    val len = id.length()
+    if (len < 1 || len > 128) {
+      throw new SQLException("Invalid name")
+    }
+    if (java.util.regex.Pattern.compile("[\\p{Alpha}][\\p{Alnum}_]*").matcher(id).matches()) {
+      return if (alwaysQuote) "\"" + id + "\"" else id
+    }
+    if (id.matches("^\".+\"$")) {
+      id = id.substring(1, len - 1)
+    }
+    if (java.util.regex.Pattern.compile("[^\u0000\"]+").matcher(id).matches()) {
+      "\"" + id + "\""
+    } else {
+      throw new SQLException("Invalid name")
+    }
+  }
+
+  /** Retrieves whether `identifier` is a simple SQL identifier. */
+  @throws[SQLException]
+  def isSimpleIdentifier(identifier: String): Boolean = {
+    val len = identifier.length()
+    len >= 1 && len <= 128 &&
+    java.util.regex.Pattern.compile("[\\p{Alpha}][\\p{Alnum}_]*").matcher(identifier).matches()
+  }
+
+  /** Returns a String representing a National Character Set Literal enclosed in single quotes
+    * and prefixed with an upper case letter N.
+    */
+  @throws[SQLException]
+  def enquoteNCharLiteral(`val`: String): String =
+    "N'" + `val`.replace("'", "''") + "'"
 }
 
 object Statement {

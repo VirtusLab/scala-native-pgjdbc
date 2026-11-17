@@ -61,6 +61,57 @@ trait Connection extends AutoCloseable {
   /** Attempts to change the transaction isolation level.
     */
   def setTransactionIsolation(level: Int): Unit
+
+  // JDK default methods (java.sql.Connection, JDK 9+). Drivers that do not override them inherit
+  // these bodies on the JVM, so the shim carries the same bodies.
+
+  /** Hints to the driver that a request, an independent unit of work, is beginning on this
+    * connection. The default implementation takes no action.
+    */
+  @throws[SQLException]
+  def beginRequest(): Unit = {
+    // Default method takes no action
+  }
+
+  /** Hints to the driver that a request, an independent unit of work, has completed. The default
+    * implementation takes no action.
+    */
+  @throws[SQLException]
+  def endRequest(): Unit = {
+    // Default method takes no action
+  }
+
+  /** Sets and validates the sharding keys for this connection. The default implementation throws
+    * `SQLFeatureNotSupportedException`.
+    */
+  @throws[SQLException]
+  def setShardingKeyIfValid(
+      shardingKey: ShardingKey,
+      superShardingKey: ShardingKey,
+      timeout: Int
+  ): Boolean =
+    throw new SQLFeatureNotSupportedException("setShardingKeyIfValid not implemented")
+
+  /** Sets and validates the sharding key for this connection. The default implementation throws
+    * `SQLFeatureNotSupportedException`.
+    */
+  @throws[SQLException]
+  def setShardingKeyIfValid(shardingKey: ShardingKey, timeout: Int): Boolean =
+    throw new SQLFeatureNotSupportedException("setShardingKeyIfValid not implemented")
+
+  /** Specifies a shardingKey and superShardingKey to use with this Connection. The default
+    * implementation throws `SQLFeatureNotSupportedException`.
+    */
+  @throws[SQLException]
+  def setShardingKey(shardingKey: ShardingKey, superShardingKey: ShardingKey): Unit =
+    throw new SQLFeatureNotSupportedException("setShardingKey not implemented")
+
+  /** Specifies a shardingKey to use with this Connection. The default implementation throws
+    * `SQLFeatureNotSupportedException`.
+    */
+  @throws[SQLException]
+  def setShardingKey(shardingKey: ShardingKey): Unit =
+    throw new SQLFeatureNotSupportedException("setShardingKey not implemented")
 }
 
 object Connection {

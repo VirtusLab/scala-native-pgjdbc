@@ -44,7 +44,7 @@ class PoolingDataSourceTests extends BaseDataSourceTests:
   // Override: pooling DS *should* pool, so skip the base class non-pooled assertion
   protected override def testNotPooledEnabled: Boolean = false
 
-  dsFixture.test("testPooledConnection".ignore) { _ =>
+  dsFixture.test("testPooledConnection") { _ =>
     con = getDataSourceConnection()
     val name = con.toString
     con.close()
@@ -58,7 +58,7 @@ class PoolingDataSourceTests extends BaseDataSourceTests:
   override protected def compareJndiDataSource(oldbds: BaseDataSource, newbds: BaseDataSource): Unit =
     assert(oldbds eq newbds, "DataSource was serialized or recreated, should have been dereferenced")
 
-  dsFixture.test("testCantReuseName".ignore) { _ =>
+  dsFixture.test("testCantReuseName") { _ =>
     initializeDataSource()
     val pds = new PoolingDataSource()
     intercept[IllegalArgumentException] {
@@ -66,13 +66,13 @@ class PoolingDataSourceTests extends BaseDataSourceTests:
     }
   }
 
-  dsFixture.test("testDoubleConnectionClose".ignore) { _ =>
+  dsFixture.test("testDoubleConnectionClose") { _ =>
     con = getDataSourceConnection()
     con.close()
     con.close()
   }
 
-  dsFixture.test("testDoubleStatementClose".ignore) { _ =>
+  dsFixture.test("testDoubleStatementClose") { _ =>
     con = getDataSourceConnection()
     val stmt = con.createStatement()
     stmt.close()
@@ -80,7 +80,7 @@ class PoolingDataSourceTests extends BaseDataSourceTests:
     con.close()
   }
 
-  dsFixture.test("testConnectionObjectMethods".ignore) { _ =>
+  dsFixture.test("testConnectionObjectMethods") { _ =>
     con = getDataSourceConnection()
     val conRef = con
     assertEquals(con, conRef)
@@ -91,7 +91,7 @@ class PoolingDataSourceTests extends BaseDataSourceTests:
     assertEquals(hc1, hc2)
   }
 
-  dsFixture.test("testStatementObjectMethods".ignore) { _ =>
+  dsFixture.test("testStatementObjectMethods") { _ =>
     con = getDataSourceConnection()
     val stmt = con.createStatement()
     val rs = stmt.executeQuery("SELECT 1")

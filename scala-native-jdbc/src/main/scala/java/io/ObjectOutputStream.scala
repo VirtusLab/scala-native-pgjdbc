@@ -1,7 +1,18 @@
 package java.io
 
+/** Scala Native: javalib (0.5.12) has no Java object serialization. This stub links, delegates
+  * the plain `OutputStream` methods, and throws on the serialization methods (decided in PLAN.md
+  * 2.3: serialization is not emulated).
+  */
 class ObjectOutputStream(out: OutputStream) extends OutputStream {
-  def writeObject(obj: AnyRef): Unit =
+  @throws[IOException]
+  final def writeObject(obj: AnyRef): Unit =
+    throw new UnsupportedOperationException(
+      "Object serialization not supported on Scala Native"
+    )
+
+  @throws[IOException]
+  def writeBoolean(v: Boolean): Unit =
     throw new UnsupportedOperationException(
       "Object serialization not supported on Scala Native"
     )

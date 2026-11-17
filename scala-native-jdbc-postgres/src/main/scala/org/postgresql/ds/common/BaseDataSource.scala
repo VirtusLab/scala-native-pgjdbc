@@ -1677,10 +1677,9 @@ abstract class BaseDataSource extends CommonDataSource with Referenceable {
     properties = in.readObject().asInstanceOf[Properties]
   }
 
-  // Scala Native: Java object serialization does not exist (javalib has no ObjectInputStream and
-  // the core module's ObjectOutputStream throws on writeObject), so the round trip through
-  // writeBaseObject/readBaseObject cannot run, and referencing ObjectInputStream here would fail
-  // at nativeLink. This copies exactly the fields writeBaseObject writes, giving the same result
+  // Scala Native: Java object serialization does not exist (javalib has no object streams; the
+  // core module's ObjectOutputStream/ObjectInputStream stubs throw on writeObject/readObject), so
+  // the round trip through writeBaseObject/readBaseObject cannot run. This copies exactly the fields writeBaseObject writes, giving the same result
   // as deserializing them: fresh copies of both arrays and of the Properties (same entries), the
   // immutable Strings shared. pgjdbc's body:
   //   ByteArrayOutputStream baos = new ByteArrayOutputStream();

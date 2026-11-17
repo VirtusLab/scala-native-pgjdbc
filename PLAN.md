@@ -406,6 +406,19 @@ Enabled `ArrayTests` (jdbc2 + jdbc4, 96 tests; `testSetObjectFromJavaArray` was 
 and `ArrayEncoderInferenceTests`. Their JVM expectations come from the probe output and have not been run on the JVM.
 Native: 5385 tests, 0 failed, 26 skipped by assumptions, 1 ignored (pgjdbc's own `xtestLocking`).
 
+**Slice 7 — small pickups: pooling and `SourceStreamIOException`** (2026-11-18): enables `PreparedStatementTests`,
+`ConnectionPoolTests` and `PoolingDataSourceTests` (every test in them was `.ignore`d since the skeleton port).
+`PGPooledConnection` replaces pgjdbc's `java.lang.reflect.Proxy` handlers (no `Proxy` on Scala Native) with hand-written
+proxy classes that reproduce the `InvocationHandler` logic for every method of the JDK 23 interfaces, default methods
+included: `ConnectionProxy` (`Connection` + `PGConnection`) and `StatementProxy`/`PreparedStatementProxy`/
+`CallableStatementProxy` (+ `PGStatement`, `getConnection()` returns the pooled proxy), with the JVM proxy's exception
+translation (`UndeclaredThrowableException` for checked exceptions a method does not declare). `PGPoolingDataSource` and
+`SourceStreamIOException` brought to 1:1. Shims: `java.lang.reflect.UndeclaredThrowableException` (javalib's has no
+constructors that take a cause), `java.io.ObjectInputStream` (throws, like the `ObjectOutputStream` stub; serialization
+stays unemulated, so `ConnectionPoolTests.testSerializable` skips on Native with `TestUtil.NoJavaSerialization`),
+`java.sql.ShardingKey`, and the JDK default-method bodies in the `java.sql.Connection`/`Statement` shims (ISS-275..277).
+Audits pass for all three files. Full Native run: 5521 tests, 0 failed, 32 skipped.
+
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
 Because Slice 1 ports the engine files whole, most later slices are only a handful of files each

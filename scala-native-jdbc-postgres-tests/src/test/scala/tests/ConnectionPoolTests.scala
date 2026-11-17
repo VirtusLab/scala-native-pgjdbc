@@ -63,7 +63,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     connections.add(c)
     c
 
-  dsFixture.test("testPoolReuse".ignore) { _ =>
+  dsFixture.test("testPoolReuse") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val name = con.toString
@@ -75,7 +75,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assertEquals(name, name2, "Physical connection doesn't appear to be reused across PooledConnection wrappers")
   }
 
-  dsFixture.test("testPoolCloseOldWrapper".ignore) { _ =>
+  dsFixture.test("testPoolCloseOldWrapper") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val con2 = pc.getConnection()
@@ -86,7 +86,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     pc.close()
   }
 
-  dsFixture.test("testPoolNewWrapper".ignore) { _ =>
+  dsFixture.test("testPoolNewWrapper") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val con2 = pc.getConnection()
@@ -95,7 +95,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assert(con ne con2, "Two calls to PooledConnection.getConnection should not return the same connection wrapper")
   }
 
-  dsFixture.test("testCloseEvent".ignore) { _ =>
+  dsFixture.test("testCloseEvent") { _ =>
     val pc = getPooledConnection()
     val cc = new CountClose()
     pc.addConnectionEventListener(cc)
@@ -118,7 +118,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     pc.close()
   }
 
-  dsFixture.test("testNoCloseEvent".ignore) { _ =>
+  dsFixture.test("testNoCloseEvent") { _ =>
     val pc = getPooledConnection()
     val cc = new CountClose()
     pc.addConnectionEventListener(cc)
@@ -137,7 +137,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assertEquals(cc.getErrorCount(), 0)
   }
 
-  dsFixture.test("testInlineCloseEvent".ignore) { _ =>
+  dsFixture.test("testInlineCloseEvent") { _ =>
     val pc = getPooledConnection()
     val rc1 = new RemoveClose()
     val rc2 = new RemoveClose()
@@ -151,7 +151,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     con.close()
   }
 
-  dsFixture.test("testAutomaticCloseEvent".ignore) { _ =>
+  dsFixture.test("testAutomaticCloseEvent") { _ =>
     val pc = getPooledConnection()
     val cc = new CountClose()
     pc.addConnectionEventListener(cc)
@@ -175,7 +175,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     pc.close()
   }
 
-  dsFixture.test("testIsClosed".ignore) { _ =>
+  dsFixture.test("testIsClosed") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     assert(!con.isClosed())
@@ -190,7 +190,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     pc.close()
   }
 
-  dsFixture.test("testBackendIsClosed".ignore) { _ =>
+  dsFixture.test("testBackendIsClosed") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     assert(!con.isClosed())
@@ -204,7 +204,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assert(con.isClosed())
   }
 
-  dsFixture.test("testStatementConnection".ignore) { _ =>
+  dsFixture.test("testStatementConnection") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val s = con.createStatement()
@@ -213,7 +213,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assertEquals(con, conRetrieved)
   }
 
-  dsFixture.test("testStatementProxy".ignore) { _ =>
+  dsFixture.test("testStatementProxy") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val s = con.createStatement()
@@ -222,7 +222,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     }
   }
 
-  dsFixture.test("testPreparedStatementConnection".ignore) { _ =>
+  dsFixture.test("testPreparedStatementConnection") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val s = con.prepareStatement("select 'x'")
@@ -231,7 +231,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assertEquals(con, conRetrieved)
   }
 
-  dsFixture.test("testCallableStatementConnection".ignore) { _ =>
+  dsFixture.test("testCallableStatementConnection") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
     val s = con.prepareCall("select 'x'")
@@ -240,7 +240,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     assertEquals(con, conRetrieved)
   }
 
-  dsFixture.test("testStatementsProxyPGStatement".ignore) { _ =>
+  dsFixture.test("testStatementsProxyPGStatement") { _ =>
     val pc = getPooledConnection()
     con = pc.getConnection()
 
@@ -254,7 +254,7 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     cs.asInstanceOf[org.postgresql.PGStatement].isUseServerPrepare()
   }
 
-  dsFixture.test("testSerializable".ignore) { _ =>
+  dsFixture.test("testSerializable") { _ =>
     val pool = new ConnectionPool()
     pool.setDefaultAutoCommit(false)
     pool.setServerName("db.myhost.com")
@@ -263,6 +263,8 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     pool.setPassword("pass")
     pool.setPortNumber(1111)
 
+    // Scala Native: no Java object serialization, see TestUtil.NoJavaSerialization.
+    assume(!TestUtil.isScalaNative, TestUtil.NoJavaSerialization)
     val baos = new ByteArrayOutputStream()
     val oos = new ObjectOutputStream(baos)
     oos.writeObject(pool)

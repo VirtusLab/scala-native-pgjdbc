@@ -151,3 +151,8 @@ CompositeTests
 StringTypeUnspecifiedArrayTests
 PGObjectGetTests
 PGObjectSetTests
+
+# Slice 7: small pickups (pooling, SourceStreamIOException)
+PreparedStatementTests
+ConnectionPoolTests
+PoolingDataSourceTests
