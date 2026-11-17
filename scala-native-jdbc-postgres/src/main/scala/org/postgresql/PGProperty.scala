@@ -159,14 +159,14 @@ enum PGProperty(
       extends PGProperty(
         "databaseMetadataCacheFields",
         "65536",
-        "Specifies the maximum number of fields to be cached per connection. A value of 0 disables the cache."
+        "Specifies the maximum number of fields to be cached per connection. A value of {@code 0} disables the cache."
       )
 
   case DATABASE_METADATA_CACHE_FIELDS_MIB
       extends PGProperty(
         "databaseMetadataCacheFieldsMiB",
         "5",
-        "Specifies the maximum size (in megabytes) of fields to be cached per connection. A value of 0 disables the cache."
+        "Specifies the maximum size (in megabytes) of fields to be cached per connection. A value of {@code 0} disables the cache."
       )
 
   case DEFAULT_ROW_FETCH_SIZE
@@ -402,21 +402,21 @@ enum PGProperty(
       extends PGProperty(
         "preparedStatementCacheQueries",
         "256",
-        "Specifies the maximum number of entries in per-connection cache of prepared statements. A value of 0 disables the cache."
+        "Specifies the maximum number of entries in per-connection cache of prepared statements. A value of {@code 0} disables the cache."
       )
 
   case PREPARED_STATEMENT_CACHE_SIZE_MIB
       extends PGProperty(
         "preparedStatementCacheSizeMiB",
         "5",
-        "Specifies the maximum size (in megabytes) of a per-connection prepared statement cache. A value of 0 disables the cache."
+        "Specifies the maximum size (in megabytes) of a per-connection prepared statement cache. A value of {@code 0} disables the cache."
       )
 
   case PREPARE_THRESHOLD
       extends PGProperty(
         "prepareThreshold",
         "5",
-        "Statement prepare threshold. A value of -1 stands for forceBinary"
+        "Statement prepare threshold. A value of {@code -1} stands for forceBinary"
       )
 
   case PROTOCOL_VERSION
@@ -667,14 +667,14 @@ enum PGProperty(
       extends PGProperty(
         "tcpKeepAlive",
         "false",
-        "Enable or disable TCP keep-alive. The default is false."
+        "Enable or disable TCP keep-alive. The default is {@code false}."
       )
 
   case TCP_NO_DELAY
       extends PGProperty(
         "tcpNoDelay",
         "true",
-        "Enable or disable TCP no delay. The default is true."
+        "Enable or disable TCP no delay. The default is (@code true}."
       )
 
   case UNKNOWN_LENGTH
@@ -764,7 +764,7 @@ enum PGProperty(
     */
   def getIntNoCheck(properties: Properties): Int = {
     val value = getOrDefault(properties)
-    Integer.parseInt(value.nn)
+    Integer.parseInt(value.asInstanceOf[String])
   }
 
   /** Return the int value for this connection parameter in the given
@@ -773,7 +773,7 @@ enum PGProperty(
   @throws[PSQLException]
   def getInt(properties: Properties): Int = {
     val value = getOrDefault(properties)
-    try Integer.parseInt(value.nn)
+    try Integer.parseInt(value.asInstanceOf[String])
     catch {
       case nfe: NumberFormatException =>
         throw new PSQLException(
@@ -852,7 +852,7 @@ enum PGProperty(
 
 object PGProperty {
 
-  private lazy val PROPS_BY_NAME: java.util.Map[String, PGProperty] = {
+  private val PROPS_BY_NAME: java.util.Map[String, PGProperty] = {
     val map = new java.util.HashMap[String, PGProperty]()
     for (prop <- PGProperty.values) {
       if map.put(prop.getName(), prop) != null then

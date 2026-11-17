@@ -1,6 +1,6 @@
 # Java arrays on Scala Native: findings and the design for the arrays slice
 
-Status: **research complete, design agreed, not implemented** (2026-11-16, end of Slice 2).
+Status: **implemented in Slice 6** (2026-11-17); research and design from 2026-11-16, end of Slice 2.
 Audience: whoever implements the arrays slice (`PgArray`, `ArrayEncoding`, `ArrayDecoding`, the array
 paths of `PgPreparedStatement` and `PgConnection`). Read this before touching those files. A lot of user
 code reaches this path (every `setObject` with a Java array, every `createArrayOf`), so the goal is the
@@ -303,7 +303,8 @@ componentTypeOf(array): Class | NoInfo | null
   if c is primitive                      -> c      (int[], byte[], ...: kept on Native)
   // c == Object on Native: a reference array of unknown type; derive it from the elements
   kinds = for each non-null element e:
-            if e is a reference array (ObjectArray)  -> ArrayOf(componentTypeOf(e))   (recursive)
+            if e is a reference array already being scanned (a cycle) -> Object
+            else if e is a reference array (ObjectArray)  -> ArrayOf(componentTypeOf(e))   (recursive)
             else if e is a primitive array           -> e.getClass()  (int[], byte[], ...: an exact class)
             else                                     -> e.getClass()
   if kinds is empty                      -> NoInfo  (empty or all-null at this level)
@@ -333,6 +334,11 @@ Rules that matter:
 - **Mixed levels.** If one level holds both arrays and non-array values (for example
   `Object[]{"a", new String[]{"b"}}`), the combination is `Object`, giving `OBJECT_ARRAY`, as in pgjdbc for
   a mixed `Object[]`.
+- **Cycles.** The scan keeps the reference arrays on the current path in an identity set
+  (`java.util.IdentityHashMap`-backed). A reference array that is already on the path (for example an
+  `Object[]` that contains itself) contributes `Object` instead of being scanned again. A
+  self-referencing `Object[]` therefore infers `Object`, gets `OBJECT_ARRAY` and `setObject` throws
+  07006, as pgjdbc does for that `Object[]` on the JVM, instead of a `StackOverflowError`.
 
 ### 6.3 Combining element classes: least common superclass
 
@@ -377,12 +383,15 @@ When the inferred leaf is `NoInfo` (the array, at every depth, has no non-null l
   parameter with `Oid.UNSPECIFIED`, through the same internal call `setObject(i, string, Types.OTHER)`
   uses. That is measured as the best single strategy (12 of 16 contexts, same as pgjdbc's simple mode).
 - **`createArrayOf(typeName, arr)`:** unchanged path (`OBJECT_ARRAY` text form plus the type from the
-  name). Measured exact for all 14 types.
+  name), apart from the zero-element normalisation below. Measured exact for all 14 types.
 - **Zero elements in total** (`{}`, `{{}}`, `{{},{}}`, ...): PostgreSQL rejects `'{{}}'`, while pgjdbc's
-  binary encoders turn such arrays into an empty array. In the `NoInfo` path, emit `{}` when the total
-  number of leaves (including nulls) is 0.
+  binary encoders turn such arrays into an empty array. Emit `{}` when the total number of leaves
+  (including nulls) is 0, in two places:
+  - `setObjectArray`'s `NoInfo` path, where it builds the untyped parameter;
+  - `PgConnection.createArrayOf`'s text path (no binary representation), guarded by
+    `referenceArrayTypesErased` so the JVM path is pgjdbc's unchanged.
   - Keep `OBJECT_ARRAY.toArrayString` itself 1:1, because pgjdbc's encoder tests compare text forms.
-    Apply the normalisation only where the `NoInfo` path builds the parameter.
+    Apply the normalisation only where those two paths build the value.
   - With it, `T[1][0]` works for every type in `createArrayOf` (pgjdbc: only 3 of 42 combinations) and in
     12 `setObject` contexts.
 - **Delimiter:** with no type known, use `,`.
@@ -480,8 +489,9 @@ No change. `ArrayDecoding` keeps calling `Array.newInstance(baseClazz, dims)`.
    `ArrayEncoding`, marked `// Scala Native:`.
 2. Route `getArrayEncoder`'s dimension walk and `PgPreparedStatement.getArrayType` through them.
 3. In `setObjectArray`, take the `NoInfo` path: an untyped literal, with `'{}'` for zero elements.
-4. Keep the encoders, `OBJECT_ARRAY.toArrayString` and `createArrayOf` 1:1. Only apply the zero-element
-   normalisation in the `NoInfo` parameter path.
+4. Keep the encoders and `OBJECT_ARRAY.toArrayString` 1:1. Apply the zero-element normalisation only in
+   the `NoInfo` parameter path of `setObjectArray` and in `createArrayOf`'s text path (guarded by
+   `referenceArrayTypesErased`), as described in 6.5.
 5. Write a design note in the scaladoc of `componentTypeOf` that links here.
 6. Resolve ISS-259 with a summary. Re-audit `ArrayEncoding`/`PgPreparedStatement` (the auditor must get
    this document).
@@ -505,9 +515,10 @@ it would take:
   the metadata only for reflection is the compatible option.
 
 If it lands, `referenceArrayTypesErased` becomes `false` and the driver takes pgjdbc's exact path on
-Native, with no driver change. The `isScalaNative` checks in `EnumTests` and
-`testSetObjectFromJavaArray` would then need revisiting: switch them to a capability check such as
-`classOf[Array[String]].getComponentType eq classOf[String]`.
+Native, with no driver change. The tests need no change either: their array-erasure gates (`EnumTests`,
+`testSetObjectFromJavaArray`, `ByteaArraysTests.objectArrayWrapper`, `ArrayInferenceTests`,
+`ArrayEncoderInferenceTests`) check the capability `TestUtil.referenceArrayTypesErased`
+(`classOf[Array[String]].getComponentType ne classOf[String]`), not `isScalaNative`.
 
 ---
 

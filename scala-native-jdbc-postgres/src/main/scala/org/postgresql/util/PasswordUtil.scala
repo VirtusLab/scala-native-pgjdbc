@@ -151,7 +151,7 @@ object PasswordUtil {
   ): String = {
     try {
       val encodedPassword = encodePassword(user, password, encryptionType)
-      val sb = new StringBuilder()
+      val sb = new java.lang.StringBuilder()
       sb.append("ALTER USER ")
       Utils.escapeIdentifier(sb, user)
       sb.append(" PASSWORD '")

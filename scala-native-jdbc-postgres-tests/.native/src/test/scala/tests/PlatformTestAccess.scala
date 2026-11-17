@@ -69,9 +69,34 @@ object PlatformTestAccess:
         "System.setProperties with a different Properties object is not available on Scala Native"
       )
 
-  /** Never called: BaseDataSourceTests.testJndi is skipped on Scala Native (TestUtil.NoJndi). It
-    * exists so the shared test links; javax.naming.InitialContext, java.rmi.MarshalledObject and
-    * `Class.getDeclaredConstructor` used by the JVM version do not exist here.
+  /** pgjdbc BaseDataSourceTest.testJndi's round trip (`ic.rebind(name, ds)`, then `ic.lookup(name)`)
+    * with the behaviour of pgjdbc's MiniJndiContext, which the JVM version uses through a real
+    * `InitialContext`.
+    *
+    * Scala Native has no `javax.naming.InitialContext` (the core module only shims `Reference`,
+    * `Referenceable`, `ObjectFactory`, ...), no `Class.getDeclaredConstructor` and no
+    * `java.rmi.MarshalledObject`, so the one-entry "context" is this method:
+    *   - rebind: a `Referenceable` is stored as its `getReference()`. MiniJndiContext's fallback for
+    *     other `Serializable` objects (a `MarshalledObject`) needs Java serialization, so anything that
+    *     is not `Referenceable` throws `NamingException` (the data sources under test are all
+    *     `Referenceable`, so the fallback is never taken by the test on either platform);
+    *   - lookup: instead of `Class.forName(ref.getFactoryClassName()).getDeclaredConstructor()
+    *     .newInstance()`, the factory class name is matched explicitly against the driver's object
+    *     factories (an unknown name throws `NamingException`, as a failing reflective construction
+    *     does in MiniJndiContext), then `fac.getObjectInstance(ref, null, null, null)` dereferences it.
     */
+  @throws[javax.naming.NamingException]
   def jndiRebindAndLookup(name: String, obj: Object): Object =
-    throw new UnsupportedOperationException(TestUtil.NoJndi)
+    val ref: javax.naming.Reference = obj match
+      case r: javax.naming.Referenceable => r.getReference()
+      case _ =>
+        throw new javax.naming.NamingException("Object to store in JNDI is neither Referenceable nor Serializable")
+    val fac: javax.naming.spi.ObjectFactory = ref.getFactoryClassName() match
+      case "org.postgresql.ds.common.PGObjectFactory" => new org.postgresql.ds.common.PGObjectFactory()
+      case "org.postgresql.xa.PGXADataSourceFactory" => new org.postgresql.xa.PGXADataSourceFactory()
+      case other =>
+        throw new javax.naming.NamingException(s"Unable to dereference to object: unknown factory $other")
+    try fac.getObjectInstance(ref, null, null, null).asInstanceOf[Object]
+    catch
+      case e: Exception =>
+        throw new javax.naming.NamingException(s"Unable to dereference to object: $e")

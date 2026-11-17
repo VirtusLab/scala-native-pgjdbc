@@ -745,18 +745,37 @@ class PgPreparedStatement private[jdbc] (
     ) {
       bindBytes(parameterIndex, arraySupport.toBinaryRepresentation(connection, in, oid), oid)
     } else {
-      if (oid == Oid.UNSPECIFIED) {
-        val arrayType = getArrayType(in.getClass())
-        oid = typeInfo.getJavaArrayType(arrayType.getName())
+      // Scala Native: `getArrayType` walks the element type inferred by
+      // `ArrayEncoding.componentTypeOf`; it can only be NoInfo when reference array types are erased
+      // (never on the JVM). See docs/ARRAYS.md 6.4 and 6.5.
+      val arrayType: ArrayEncoding.ComponentType | Null =
+        if (oid == Oid.UNSPECIFIED) getArrayType(in) else null
+      if (arrayType != null && arrayType.isNoInfo) {
+        // Scala Native: the array has no non-null leaf at any depth, so no element class is known
+        // and `getJavaArrayType` could only give UNSPECIFIED. Bind its text form as an untyped
+        // literal (Oid.UNSPECIFIED), through the same call `setObject(i, string, Types.OTHER)` uses:
+        // the server types it from the context, as pgjdbc does for every array in simple mode.
+        // An array with zero leaves in total is sent as `{}` because PostgreSQL rejects `{{}}`; the
+        // encoder's own text form stays 1:1 with pgjdbc. The delimiter is `,` since no type is
+        // known: the only built-in type with another array delimiter is `box` (`;`), so an all-null
+        // array bound into a `box[]` context would be parsed as one element. That edge case is
+        // theoretical and deliberately not special-cased. See docs/ARRAYS.md 6.5.
+        val literal: String =
+          if (ArrayEncoding.countArrayLeaves(in) == 0) "{}" else arraySupport.toArrayString(',', in)
+        bindString(parameterIndex, literal, Oid.UNSPECIFIED)
+      } else {
         if (oid == Oid.UNSPECIFIED) {
-          throw new SQLFeatureNotSupportedException()
+          oid = typeInfo.getJavaArrayType(arrayType.asInstanceOf[ArrayEncoding.ComponentType].leaf.nn.getName())
+          if (oid == Oid.UNSPECIFIED) {
+            throw new SQLFeatureNotSupportedException()
+          }
         }
-      }
-      val baseOid = typeInfo.getPGArrayElement(oid)
-      val baseType: String = castNonNull(typeInfo.getPGType(baseOid)).asInstanceOf[String]
+        val baseOid = typeInfo.getPGArrayElement(oid)
+        val baseType: String = castNonNull(typeInfo.getPGType(baseOid)).asInstanceOf[String]
 
-      val array: SqlArray = getPGConnection().createArrayOf(baseType, in)
-      this.setArray(parameterIndex, array)
+        val array: SqlArray = getPGConnection().createArrayOf(baseType, in)
+        this.setArray(parameterIndex, array)
+      }
     }
   }
 
@@ -1643,12 +1662,17 @@ class PgPreparedStatement private[jdbc] (
 
 object PgPreparedStatement {
 
-  private def getArrayType(type0: Class[?]): Class[?] = {
-    var `type` = type0
-    var subType: Class[?] | Null = `type`.getComponentType()
+  // Scala Native: pgjdbc's `getArrayType(in.getClass())` walks `getComponentType()` to the innermost
+  // class. Here it takes the array itself and walks the element type inferred by
+  // `ArrayEncoding.componentTypeOf` instead, as `ArrayEncoding.getArrayEncoder` does. The result
+  // always has `dimensions == 0`: its `leaf` is the innermost class (exactly pgjdbc's on the JVM), or
+  // `null` (NoInfo) when the array has no non-null leaf on Scala Native. See docs/ARRAYS.md 6.4.
+  private def getArrayType(in: AnyRef): ArrayEncoding.ComponentType = {
+    var `type`: ArrayEncoding.ComponentType = ArrayEncoding.ComponentType(in.getClass(), 0)
+    var subType: ArrayEncoding.ComponentType | Null = ArrayEncoding.componentTypeOf(in)
     while (subType != null) {
       `type` = subType.nn
-      subType = `type`.getComponentType()
+      subType = `type`.componentType()
     }
     `type`
   }

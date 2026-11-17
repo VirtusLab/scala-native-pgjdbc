@@ -57,7 +57,7 @@ class EnumTests extends munit.FunSuite:
         "[[duplicate, new], [spike, spike]]",
         s"$value should come up as Java array with two entries"
       )
-      if (!TestUtil.isScalaNative) {
+      if (!TestUtil.referenceArrayTypesErased) {
         assertEquals(
           objectArray(0).getClass.getName + ", " + objectArray(1).getClass.getName,
           "[Ljava.lang.String;, [Ljava.lang.String;",

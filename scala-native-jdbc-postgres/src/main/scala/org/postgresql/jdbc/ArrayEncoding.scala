@@ -988,9 +988,7 @@ private[jdbc] object ArrayEncoding {
 
           if (array(i) != null) {
             sb.append("\"\\\\x")
-            // PGbytea.appendHexString takes a Scala StringBuilder: wrap the java.lang.StringBuilder
-            // (the wrapper appends to the same underlying buffer)
-            PGbytea.appendHexString(new scala.collection.mutable.StringBuilder(sb), array(i), 0, array(i).length)
+            PGbytea.appendHexString(sb, array(i), 0, array(i).length)
             sb.append('"')
           } else {
             sb.append("NULL")
@@ -1078,6 +1076,232 @@ private[jdbc] object ArrayEncoding {
     ARRAY_CLASS_TO_ENCODER.put(classOf[String], STRING_ARRAY)
   }
 
+  // Scala Native: reference arrays carry no element type (all are ObjectArray, component Object).
+  // `false` on the JVM, so pgjdbc's exact selection runs there; if Scala Native ever gains typed
+  // reference arrays it becomes `false` there too and the inference switches itself off.
+  // See docs/ARRAYS.md, sections 2 and 6.1.
+  private[jdbc] val referenceArrayTypesErased: Boolean =
+    classOf[Array[String]].getComponentType() ne classOf[String]
+
+  /** Scala Native: the element type of a Java array as the encoder selection sees it (docs/ARRAYS.md,
+    * section 6.2). It stands for the class `leaf` wrapped in `dimensions` reference-array levels:
+    *
+    *   - `ComponentType(c, 0)`: exactly the class `c`, what pgjdbc gets from `getComponentType()`. On
+    *     the JVM every value has this form.
+    *   - `ComponentType(c, n)` with `n > 0`: an array (of an array ...) of `c`, `n` levels deep, which
+    *     Scala Native cannot express as a `Class` because every reference array is `ObjectArray`.
+    *   - `leaf == null`: `NoInfo`, no non-null leaf below this level (empty or all-null), so the class
+    *     is unknown. `ComponentType(null, 0)` is `NoInfo` itself, `ComponentType(null, n)` an array of
+    *     `NoInfo` `n` levels deep.
+    */
+  private[jdbc] final case class ComponentType(leaf: Class[?] | Null, dimensions: Int) {
+
+    /** Scala Native: `true` when the element type is unknown at this level (docs/ARRAYS.md 6.5). */
+    def isNoInfo: Boolean = leaf == null && dimensions == 0
+
+    /** Scala Native: one step of pgjdbc's `getComponentType()` walk over this inferred type: the
+      * component type of this type, or `null` when this type is not an array.
+      */
+    def componentType(): ComponentType | Null = {
+      if (dimensions > 0) {
+        ComponentType(leaf, dimensions - 1)
+      } else if (leaf == null) {
+        null
+      } else {
+        // a real class: on the JVM any class, on Scala Native a non-array class or a primitive
+        // array class (int[], byte[], ...), whose component type is exact
+        val sub: Class[?] | Null = leaf.getComponentType()
+        if (sub == null) null else ComponentType(sub, 0)
+      }
+    }
+
+    /** Scala Native: pgjdbc's `Object.class.isAssignableFrom(subClazz)` for this type. `NoInfo`
+      * stands for unknown reference elements, so it counts as a reference type.
+      */
+    def isReference(): Boolean = {
+      if (dimensions > 0 || leaf == null) {
+        true
+      } else {
+        classOf[Object].isAssignableFrom(leaf)
+      }
+    }
+  }
+
+  // Scala Native: see ComponentType.
+  private val NO_INFO: ComponentType = ComponentType(null, 0)
+
+  // Scala Native: see ComponentType.
+  private val OBJECT_COMPONENT: ComponentType = ComponentType(classOf[Object], 0)
+
+  /** Scala Native: the element type of the Java array `array`, used everywhere pgjdbc calls
+    * `getComponentType()` on a Java array that came from the user or from `ArrayDecoding`.
+    *
+    * Design note (normative description in docs/ARRAYS.md, sections 2, 6.2 and 6.3): on Scala Native
+    * every reference array is a `scala.scalanative.runtime.ObjectArray` whose `getComponentType()` is
+    * `Object`, so pgjdbc's selection by element class would treat every `String[]`, `Integer[]` or
+    * `int[][]` like a generic `Object[]`. When [[referenceArrayTypesErased]] is `true`, the element
+    * type of a reference array is therefore inferred from the elements themselves:
+    *   - every non-null element is scanned (a typed encoder casts each element, so the inferred class
+    *     must hold for all of them);
+    *   - a nested reference array contributes "array of" its own inferred type (recursively), a
+    *     primitive array (`int[]`, `byte[]`, ...) or any other value contributes its exact runtime
+    *     class, so `byte[]` is an element (bytea) and `int[]` is one dimension above `int`;
+    *   - null elements, including null rows, contribute nothing;
+    *   - the contributions are combined by least common superclass: all "array of" combine their
+    *     inner types (an array of `NoInfo` does not hide the type of the other rows), all plain
+    *     classes walk the superclass chain (interfaces ignored), anything else (arrays mixed with
+    *     non-arrays, primitive arrays of different kinds) gives `Object`;
+    *   - with no contribution at all the result is `NoInfo`.
+    *
+    * The result then feeds pgjdbc's unchanged selection logic (`ARRAY_CLASS_TO_ENCODER`, the dimension
+    * walk of [[getArrayEncoder]] and `TypeInfoCache.getJavaArrayType`).
+    *
+    * @param array
+    *   any object; not {@code null}
+    * @return
+    *   `null` when `array` is not an array (as pgjdbc's `getComponentType()`); otherwise the element
+    *   type as a [[ComponentType]]. When reference array types are not erased (the JVM), or for
+    *   one-dimensional primitive arrays, it is always `ComponentType(array.getClass().getComponentType(), 0)`.
+    */
+  private[jdbc] def componentTypeOf(array: AnyRef): ComponentType | Null =
+    componentTypeOf(array, null)
+
+  /** Scala Native: [[componentTypeOf]] with the reference arrays being scanned on the current path
+    * (identity set, created lazily on the first reference array). A reference array that is already
+    * on the path (a cycle, e.g. an `Object[]` containing itself) contributes `Object` instead of
+    * being scanned again, so it ends as OBJECT_ARRAY like the JVM's `Object[]` rather than in a
+    * StackOverflowError (docs/ARRAYS.md 6.2).
+    */
+  private def componentTypeOf(array: AnyRef, onPath: java.util.Set[AnyRef] | Null): ComponentType | Null = {
+    val c: Class[?] | Null = array.getClass().getComponentType()
+    if (c == null) {
+      // not an array: same as pgjdbc
+      null
+    } else if (!referenceArrayTypesErased) {
+      // JVM: pgjdbc unchanged
+      ComponentType(c, 0)
+    } else if (c.isPrimitive()) {
+      // int[], byte[], ...: kept on Scala Native
+      ComponentType(c, 0)
+    } else {
+      // c == Object on Scala Native: a reference array of unknown type; derive it from the elements
+      val elements = array.asInstanceOf[Array[AnyRef]]
+      val path: java.util.Set[AnyRef] =
+        if (onPath != null) onPath
+        else java.util.Collections.newSetFromMap(new java.util.IdentityHashMap[AnyRef, java.lang.Boolean]())
+      path.add(array)
+      var combined: ComponentType | Null = null
+      var i = 0
+      while (i < elements.length) {
+        val e = elements(i)
+        if (e != null) {
+          val kind = elementKindOf(e, path)
+          combined = if (combined == null) kind else combineComponentTypes(combined, kind)
+        }
+        i += 1
+      }
+      path.remove(array)
+      // no kind: empty or all-null at this level
+      if (combined == null) NO_INFO else combined
+    }
+  }
+
+  /** Scala Native: the contribution of one non-null element to [[componentTypeOf]] (docs/ARRAYS.md
+    * 6.2).
+    */
+  private def elementKindOf(e: AnyRef, onPath: java.util.Set[AnyRef]): ComponentType = {
+    val elementClass: Class[?] = e.getClass()
+    val elementComponent: Class[?] | Null = elementClass.getComponentType()
+    if (elementComponent != null && !elementComponent.isPrimitive() && onPath.contains(e)) {
+      // a reference array already being scanned on this path (a cycle): contributes Object, as
+      // an Object[] element does on the JVM
+      OBJECT_COMPONENT
+    } else if (elementComponent != null && !elementComponent.isPrimitive()) {
+      // a reference array (ObjectArray): ArrayOf(componentTypeOf(e)), recursive
+      val inner: ComponentType = componentTypeOf(e, onPath).asInstanceOf[ComponentType]
+      ComponentType(inner.leaf, inner.dimensions + 1)
+    } else {
+      // a primitive array (int[], byte[], ...: an exact class) or any other value
+      ComponentType(elementClass, 0)
+    }
+  }
+
+  /** Scala Native: combines two element kinds of one level by least common superclass
+    * (docs/ARRAYS.md 6.3).
+    */
+  private def combineComponentTypes(a: ComponentType, b: ComponentType): ComponentType = {
+    if (a.isNoInfo) {
+      // only reachable below an "array of": ArrayOf(NoInfo) combines with ArrayOf(x) as ArrayOf(x)
+      b
+    } else if (b.isNoInfo) {
+      a
+    } else if (a.dimensions > 0 && b.dimensions > 0) {
+      // all ArrayOf(x): combine the inner values recursively
+      val inner = combineComponentTypes(
+        ComponentType(a.leaf, a.dimensions - 1),
+        ComponentType(b.leaf, b.dimensions - 1)
+      )
+      ComponentType(inner.leaf, inner.dimensions + 1)
+    } else if (a.dimensions == 0 && b.dimensions == 0) {
+      val ac: Class[?] = a.leaf.asInstanceOf[Class[?]]
+      val bc: Class[?] = b.leaf.asInstanceOf[Class[?]]
+      if (ac.isArray() || bc.isArray()) {
+        // primitive arrays: the same kind combines, different kinds (or a primitive array mixed
+        // with a non-array value) give Object
+        if (ac eq bc) a else OBJECT_COMPONENT
+      } else {
+        ComponentType(leastCommonSuperclass(ac, bc), 0)
+      }
+    } else {
+      // mixed levels: arrays mixed with non-arrays
+      OBJECT_COMPONENT
+    }
+  }
+
+  /** Scala Native: the least common superclass of `c` and `d`, walking the superclass chain of `c`
+    * only (interfaces ignored: pgjdbc's maps are keyed by concrete classes). docs/ARRAYS.md 6.3.
+    */
+  private def leastCommonSuperclass(c: Class[?], d: Class[?]): Class[?] = {
+    var result: Class[?] | Null = c
+    while (result != null && !result.isAssignableFrom(d)) {
+      result = result.getSuperclass()
+    }
+    if (result == null) classOf[Object] else result
+  }
+
+  /** Scala Native: the total number of leaves of a reference array, nulls included, descending into
+    * nested reference arrays. Anything else, a primitive array included, counts as one leaf. Used
+    * in the `NoInfo` parameter path of `PgPreparedStatement.setObjectArray` and in the text path of
+    * `PgConnection.createArrayOf`, where a zero total is sent as `{}` because PostgreSQL rejects
+    * `{{}}` (docs/ARRAYS.md 6.5).
+    */
+  private[jdbc] def countArrayLeaves(array: AnyRef): Int = {
+    val component: Class[?] | Null = array.getClass().getComponentType()
+    if (component == null || component.isPrimitive()) {
+      1
+    } else {
+      val elements = array.asInstanceOf[Array[AnyRef]]
+      var count = 0
+      var i = 0
+      while (i < elements.length) {
+        val e = elements(i)
+        count += (if (e == null) 1 else countArrayLeaves(e))
+        i += 1
+      }
+      count
+    }
+  }
+
+  // Scala Native: pgjdbc's `ARRAY_CLASS_TO_ENCODER.get(subClazz)` for an inferred type; only a plain
+  // class (dimensions 0, not NoInfo) can be a key, which on the JVM is every value.
+  private def lookupEncoder(subClazz: ComponentType): AbstractArrayEncoder[? <: AnyRef] | Null = {
+    if (subClazz.dimensions == 0 && subClazz.leaf != null) {
+      ARRAY_CLASS_TO_ENCODER.get(subClazz.leaf)
+    } else {
+      null
+    }
+  }
+
   /** Returns support for encoding <i>array</i>.
     *
     * @param array
@@ -1092,18 +1316,24 @@ private[jdbc] object ArrayEncoding {
     */
   @throws[PSQLException]
   def getArrayEncoder[A <: AnyRef](array: A): ArrayEncoder[A] = {
-    val arrayClazz: Class[?] = array.getClass()
-    var subClazz: Class[?] | Null = arrayClazz.getComponentType()
+    // Scala Native: pgjdbc's `array.getClass().getComponentType()` and every later
+    // `getComponentType()` step go through `componentTypeOf` / `ComponentType.componentType()`, the
+    // `ARRAY_CLASS_TO_ENCODER` lookups through `lookupEncoder` and the
+    // `Object.class.isAssignableFrom(subClazz)` checks through `isReference()`. On the JVM these are
+    // exactly pgjdbc's calls; on Scala Native they see the element type inferred from the elements, a
+    // `NoInfo` leaf giving OBJECT_ARRAY (wrapped like for an `Object[][]` when nested). See
+    // docs/ARRAYS.md 6.4.
+    var subClazz: ComponentType | Null = componentTypeOf(array)
     if (subClazz == null) {
       throw new PSQLException(GT.tr("Invalid elements {0}", array), PSQLState.INVALID_PARAMETER_TYPE)
     }
-    var support: AbstractArrayEncoder[? <: AnyRef] | Null = ARRAY_CLASS_TO_ENCODER.get(subClazz)
+    var support: AbstractArrayEncoder[? <: AnyRef] | Null = lookupEncoder(subClazz)
     if (support != null) {
       return support.asInstanceOf[ArrayEncoder[A]]
     }
-    var subSubClazz: Class[?] | Null = subClazz.getComponentType()
+    var subSubClazz: ComponentType | Null = subClazz.componentType()
     if (subSubClazz == null) {
-      if (classOf[Object].isAssignableFrom(subClazz)) {
+      if (subClazz.isReference()) {
         return OBJECT_ARRAY.asInstanceOf[ArrayEncoder[A]]
       }
       throw new PSQLException(GT.tr("Invalid elements {0}", array), PSQLState.INVALID_PARAMETER_TYPE)
@@ -1112,7 +1342,7 @@ private[jdbc] object ArrayEncoding {
     subClazz = subSubClazz
     var dimensions = 2
     while (subClazz != null) {
-      support = ARRAY_CLASS_TO_ENCODER.get(subClazz)
+      support = lookupEncoder(subClazz)
       if (support != null) {
         if (dimensions == 2) {
           return new TwoDimensionPrimitiveArrayEncoder(support.asInstanceOf[AbstractArrayEncoder[AnyRef]])
@@ -1121,9 +1351,9 @@ private[jdbc] object ArrayEncoding {
         return new RecursiveArrayEncoder(support.asInstanceOf[AbstractArrayEncoder[AnyRef]], dimensions)
           .asInstanceOf[ArrayEncoder[A]]
       }
-      subSubClazz = subClazz.getComponentType()
+      subSubClazz = subClazz.componentType()
       if (subSubClazz == null) {
-        if (classOf[Object].isAssignableFrom(subClazz)) {
+        if (subClazz.isReference()) {
           if (dimensions == 2) {
             return new TwoDimensionPrimitiveArrayEncoder(OBJECT_ARRAY).asInstanceOf[ArrayEncoder[A]]
           }

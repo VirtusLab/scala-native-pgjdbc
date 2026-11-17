@@ -32,16 +32,21 @@ class PGpoint extends PGobject with PGBinaryObject with Cloneable {
   /** The Y coordinate of the point. */
   var y: Double = 0.0
 
-  /** If the point represents `null::point`.
+  /** True if the point represents `null::point`.
     *
     * Note: in the Java original this is a public field named `isNull`, but in
     * Scala it would clash with [[PGobject.isNull]] which is a zero-arg method.
-    * We keep the storage in a private field and override `isNull()` to expose
-    * its value.
+    * We keep the storage in a private field, override `isNull()` to read it and
+    * expose `isNull_=` so that `point.isNull = true` writes it as in Java.
     */
   private var _isNull: Boolean = false
 
   override def isNull(): Boolean = _isNull
+
+  // Scala: write side of the Java public field `isNull` (see above).
+  def isNull_=(isNull: Boolean): Unit = {
+    _isNull = isNull
+  }
 
   def this(x: Double, y: Double) = {
     this()
@@ -137,11 +142,15 @@ class PGpoint extends PGobject with PGBinaryObject with Cloneable {
   /** Moves the point to the supplied coordinates. */
   def setLocation(x: Int, y: Int): Unit = move(x.toDouble, y.toDouble)
 
-  /** Moves the point to the supplied coordinates. */
-  def setLocation(x: Double, y: Double): Unit = move(x, y)
-
-  // Note: the Java original also exposes `setLocation(java.awt.Point p)`, which
-  // is intentionally omitted here — Scala Native has no java.awt module.
+  /** Moves the point to the supplied java.awt.Point refer to java.awt.Point for
+    * description of this.
+    *
+    * @deprecated Will be removed for avoiding a dependency to the `java.desktop`
+    *   module.
+    */
+  // Scala Native: java.awt.Point is the core module's shim (no java.desktop in javalib).
+  @deprecated("Will be removed for avoiding a dependency to the java.desktop module")
+  def setLocation(p: java.awt.Point): Unit = setLocation(p.x, p.y)
 
   @throws[CloneNotSupportedException]
   override def clone(): AnyRef =

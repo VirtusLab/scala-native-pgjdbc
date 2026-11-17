@@ -9,6 +9,7 @@ package org.postgresql.core
 import org.postgresql.util.{GT, PGbytea, PSQLException, PSQLState}
 
 import java.io.IOException
+import java.lang.StringBuilder
 import java.sql.SQLException
 
 /** Collection of utilities used by the protocol-level code.

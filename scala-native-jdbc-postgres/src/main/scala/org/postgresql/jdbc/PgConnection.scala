@@ -1540,7 +1540,14 @@ class PgConnection @throws[SQLException] (
       return new PgArray(this, oid, arraySupport.toBinaryRepresentation(this, elements, oid))
     }
 
-    val arrayString = arraySupport.toArrayString(delim, elements)
+    // Scala Native: a reference array with zero elements in total (`T[1][0]`, `{{}}`) has no element
+    // information, so it gets the text-only OBJECT_ARRAY encoder, and PostgreSQL rejects its text form
+    // `{{}}`. On the JVM, pgjdbc's typed binary encoders turn such an array into an empty array. Send
+    // `{}`, the value they produce. This applies only when reference-array types are erased, so the JVM
+    // path is unchanged. See docs/ARRAYS.md 6.5.
+    val arrayString =
+      if (ArrayEncoding.referenceArrayTypesErased && ArrayEncoding.countArrayLeaves(elements) == 0) "{}"
+      else arraySupport.toArrayString(delim, elements)
     makeArray(oid, arrayString)
   }
 
@@ -1621,7 +1628,7 @@ class PgConnection @throws[SQLException] (
       }
 
       try {
-        val sql = new StringBuilder("SET application_name = '")
+        val sql = new java.lang.StringBuilder("SET application_name = '")
         Utils.escapeLiteral(sql, v, getStandardConformingStrings())
         sql.append("'")
         execSQLUpdate(sql.toString())
@@ -1740,7 +1747,7 @@ class PgConnection @throws[SQLException] (
       if (schema == null) {
         stmt.executeUpdate("SET SESSION search_path TO DEFAULT")
       } else {
-        val sb = new StringBuilder()
+        val sb = new java.lang.StringBuilder()
         sb.append("SET SESSION search_path TO '")
         Utils.escapeLiteral(sb, schema, getStandardConformingStrings())
         sb.append("'")

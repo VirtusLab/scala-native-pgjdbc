@@ -179,14 +179,16 @@ programs and are not in the repo.
 | `java.util.logging.*` | logging in about 35 files | **Missing**; the repo has a 46-line shim (`Logger`, `Level`, `LogRecord`) | complete the shim to the API pgjdbc uses (`Handler`, `Formatter`, `SimpleFormatter`, `ErrorManager`, `LogWriterHandler`'s needs). **Slice 1** for what its files use |
 | `Calendar`, `GregorianCalendar`, `Timer`/`TimerTask`, `MessageFormat` | `TimestampUtils`, `SharedTimer` (query timeouts), `GT` | **Missing**; the repo has thin shims (157/200/37/86 lines) | audit and complete the shims as the slices that need them come up |
 | `java.lang.reflect.*`, `java.lang.invoke.*` | `ObjectFactory.instantiate` (`socketFactory`, `sslfactory`, auth plugins), `Proxy` wrappers | **Missing**; `Class.forName` works | Scala Native reflective instantiation (`@EnableReflectiveInstantiation`) for the classes the driver ships; decide per feature |
-| `javax.naming.*` | `ds.*` JNDI `Referenceable` | **Missing**; the repo has minimal shims (`Reference`, `StringRefAddr`, `Referenceable`, `ObjectFactory`, a `Context` with `lookup` only) | **Decided (Slice 3, user-approved 2026-11-16):** the driver keeps `getReference`/`setFromReference`/`PGObjectFactory` 1:1 (tested on Native by `BaseDataSourceFailoverUrlsTests`). `BaseDataSourceTests.testJndi` (`InitialContext`, reflective factory construction, `MarshalledObject`) is skipped on Native with `assume(!TestUtil.isScalaNative, TestUtil.NoJndi)`; its JNDI round trip lives in the JVM `PlatformTestAccess` |
+| `javax.naming.*` | `ds.*` JNDI `Referenceable` | **Missing**; the repo has minimal shims (`Reference`, `StringRefAddr`, `Referenceable`, `ObjectFactory`, a `Context` with `lookup` only) | **Decided (Slice 3, user-approved 2026-11-16):** the driver keeps `getReference`/`setFromReference`/`PGObjectFactory` 1:1 (tested on Native by `BaseDataSourceFailoverUrlsTests`). `BaseDataSourceTests.testJndi` runs on both platforms: its JNDI round trip lives in `PlatformTestAccess.jndiRebindAndLookup`, through pgjdbc's MiniJndiContext and `InitialContext` on the JVM, and on Native (no `InitialContext`, reflective factory construction or `MarshalledObject`) as the same `Referenceable` -> `getReference()` -> object-factory steps with the factory class name matched explicitly to `PGObjectFactory` (Slice 6 follow-up, 2026-11-17) |
 | `java.beans.Introspector`, `Method.invoke` | `PGPropertyTests.dataSourceProperties` (every `PGProperty` has a bean getter and setter on `PGSimpleDataSource`) | **Missing** | **Decided (Slice 3, user-approved 2026-11-16):** `PlatformTestAccess.beanProperties[T]`: `Introspector` on the JVM, a compile-time macro (`.native/src/test/scala/tests/BeanIntrospection.scala`) on Native with the same naming and pairing rules |
 | Primitive array class names | `ResultSetMetaDataTests.testClassesMatch` (`getColumnClassName` vs `getObject(i).getClass().getName()`) | Native keeps `byte[]` as its own class but names it `scala.scalanative.runtime.ByteArray`, not `[B`; the driver still reports `[B` as JDBC requires | `PlatformTestAccess.jvmClassName` maps the eight primitive array classes to JVM names by class identity (user-approved 2026-11-17) |
 | `java.lang.StrictMath` | pgjdbc `ResultSetTest` (`nextUp`/`nextDown`) | **Missing** in javalib 0.5.12 | partial core shim with the exact IEEE operations (`nextUp`/`nextDown`/`nextAfter`) delegating to `Math`; no transcendental functions (fdlibm bit-exactness) |
 | `System.setProperties` | `PGPropertyTests.isPresentWithParseURLResult` | **Missing** in javalib 0.5.12; `getProperties()` returns the live object | `PlatformTestAccess.setSystemProperties`: the JVM calls it, Native checks the argument is the live object and does nothing (user-approved 2026-11-16) |
 | `javax.security.auth.*` (JAAS), `org.ietf.jgss`, SSPI | `gss.*`, `sspi.*` | **Missing** | defer; scope decision |
 | `javax.xml.*`, `org.xml.sax` | `PgSQLXML`, `xml.*` | **Missing**; the repo has stubs | defer; scope decision |
-| `java.awt.Point`, `java.net.IDN`, `java.net.URL`, `ObjectInputStream`/`ObjectOutputStream`, `Console` | `PGpoint`, `PGjdbcHostnameVerifier`, `PGProperty`/`Driver` (config URLs), serialization, `PGJDBCMain` | **Missing** | shim or decide per file when its slice comes up |
+| `java.awt.Point` | `PGpoint.setLocation(Point)` (deprecated) | **Missing** | **Done (Slice 6, 2026-11-17):** shimmed in the core module (`scala-native-jdbc/src/main/scala/java/awt/Point.scala`, written from the Java SE API spec; `Point` members only, no `Point2D`) |
+| `java.util.EventObject`, `java.util.EventListener` | `javax.sql.ConnectionEvent`/`ConnectionEventListener` (core shims), `PGPooledConnection`, `PGPoolingDataSource` (reached from `PGObjectFactory`) | **Missing** in javalib 0.5.12 | **Done (Slice 6 follow-up, 2026-11-17):** shimmed in the core module from the Java SE API spec; found when `testJndi` started linking `PGObjectFactory` on Native |
+| `java.net.IDN`, `java.net.URL`, `ObjectInputStream`/`ObjectOutputStream`, `Console` | `PGjdbcHostnameVerifier`, `PGProperty`/`Driver` (config URLs), serialization, `PGJDBCMain` | **Missing** | shim or decide per file when its slice comes up |
 | `java.util.concurrent`, locks, atomics, regex, `Base64`, `java.time` (scala-java-time) | locking, parsing, dates | **Work** (`Condition.await` with timeout, daemon threads, pgjdbc's regexes) | use as is |
 
 ### 2.4 Historical deliverable
@@ -385,6 +387,24 @@ spec (javalib has no `javax.sql.rowset`). Build: the Native test binary embeds t
 `TypesTests` and the three `prepareCall` tests in `ResultSetTests`. Native: 4916 tests, 0 failed in isolation, 29 skipped by
 assumptions, 1 ignored (pgjdbc's own `xtestLocking`); `ConnectionTests.pGStreamSettings` failed once in a full run on macOS 27.2
 (see TODO.md).
+
+**Slice 6 — arrays and geometric types** (2026-11-17): the `docs/ARRAYS.md` design is implemented. On Scala Native, where reference
+arrays carry no element type, `ArrayEncoding` infers the element class from the elements (least common superclass, with a
+cycle guard). `PgPreparedStatement.setObjectArray` binds arrays with no element information as an untyped literal, and the
+`setObject` path and `createArrayOf` send zero-element arrays as `{}`. The JVM path is unchanged (ISS-259 resolved).
+`PGbox`/`PGline` were fixed and checked 1:1; `PGpoint`, `PGtokenizer`, `PgArray`, `PGobject`, `PGbytea` and `core.Utils`
+(`java.lang.StringBuilder` in public signatures) were fixed after full audits. Core module: `java.awt.Point` (for
+`PGpoint.setLocation`) and `java.util.EventObject`/`EventListener` (so that `PGObjectFactory` reaches the pooling classes
+and links), written from the Java SE API spec. The Slice 3 review gaps are closed:
+- full audits of `PGProperty` (fixes: NumberFormatException on a null int, 7 description strings, eager name map), `ExpressionProperties` and `URLCoder`;
+- the test-side review: `testJndi` now runs on Native through `PGObjectFactory`.
+
+Enabled `ArrayTests` (jdbc2 + jdbc4, 96 tests; `testSetObjectFromJavaArray` was missing and is now ported), `GeometricTests`,
+`CompositeTests`, `StringTypeUnspecifiedArrayTests`, `PGObjectGetTests`, `PGObjectSetTests`, and pgjdbc's encoder unit tests
+(`ArraysTest`, `AbstractArraysTest` plus 14 typed subclasses, `ByteaArraysTest`), ported to `org.postgresql.jdbc`, plus
+`UUIDArrayTest`. New and not pgjdbc ports: `ArrayInferenceTests` (Native regression matrix from `docs/ARRAYS.md` section 5)
+and `ArrayEncoderInferenceTests`. Their JVM expectations come from the probe output and have not been run on the JVM.
+Native: 5385 tests, 0 failed, 26 skipped by assumptions, 1 ignored (pgjdbc's own `xtestLocking`).
 
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.

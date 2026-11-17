@@ -1333,7 +1333,7 @@ object ConnectionFactoryImpl {
     )
     // The actual version we connected to
     val dbVersion = queryExecutor.getServerVersionNum()
-    val sb = new StringBuilder()
+    val sb = new java.lang.StringBuilder()
 
     if (dbVersion < ServerVersion.v12.getVersionNum()) {
       if (dbVersion < ServerVersion.v9_0.getVersionNum()) {

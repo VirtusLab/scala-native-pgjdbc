@@ -22,8 +22,8 @@ class PGobject() extends Serializable with Cloneable {
   // public PGobject():
   // This is called by org.postgresql.Connection.getObject() to create the object.
 
-  protected var `type`: String | Null = null
-  protected var value: String | Null = null
+  protected[util] var `type`: String | Null = null
+  protected[util] var value: String | Null = null
 
   /**
    * This method sets the type of this object.

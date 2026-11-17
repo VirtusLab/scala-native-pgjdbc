@@ -269,7 +269,7 @@ class PgResultSet private[jdbc] (
           // Fetch all results.
           val cursorName = Nullness.castNonNull(getString(columnIndex))
 
-          val sb = new StringBuilder("FETCH ALL IN ")
+          val sb = new java.lang.StringBuilder("FETCH ALL IN ")
           Utils.escapeIdentifier(sb, cursorName)
 
           // nb: no BEGIN triggered here. This is fine. If someone
@@ -1076,7 +1076,7 @@ class PgResultSet private[jdbc] (
       var deleteStmt = this.deleteStatement
       if (deleteStmt == null) {
         val deleteSQL =
-          new StringBuilder("DELETE FROM ")
+          new java.lang.StringBuilder("DELETE FROM ")
             .append(onlyTable)
             .append(tableName)
             .append(" where ")
@@ -1135,8 +1135,8 @@ class PgResultSet private[jdbc] (
       // columns each time
 
       val insertSQL =
-        new StringBuilder("INSERT INTO ").append(tableName).append(" (")
-      val paramSQL = new StringBuilder(") values (")
+        new java.lang.StringBuilder("INSERT INTO ").append(tableName).append(" (")
+      val paramSQL = new java.lang.StringBuilder(") values (")
 
       val columnNames = updValuesNN.keySet().iterator()
       val numColumns = updValuesNN.size()
@@ -1499,7 +1499,7 @@ class PgResultSet private[jdbc] (
     }
     if (isBeforeFirst() || isAfterLast() || Nullness.castNonNull(rows, "rows").isEmpty()) return
 
-    val selectSQL = new StringBuilder("select ")
+    val selectSQL = new java.lang.StringBuilder("select ")
 
     val rsmd = getMetaData()
     val pgmd = rsmd.asInstanceOf[org.postgresql.PGResultSetMetaData]
@@ -1587,7 +1587,7 @@ class PgResultSet private[jdbc] (
       }
 
       val updateSQL =
-        new StringBuilder("UPDATE " + onlyTable + tableName + " SET  ")
+        new java.lang.StringBuilder("UPDATE " + onlyTable + tableName + " SET  ")
 
       val updValues = Nullness.castNonNull(this.updateValues)
       val numColumns = updValues.size()
@@ -2379,7 +2379,7 @@ class PgResultSet private[jdbc] (
     if (name == null || cursor != null) return
     try {
       if (connection.getTransactionState() == TransactionState.OPEN) {
-        val sb = new StringBuilder("CLOSE ")
+        val sb = new java.lang.StringBuilder("CLOSE ")
         Utils.escapeIdentifier(sb, name.nn)
         connection.execSQLUpdate(sb.toString())
       }

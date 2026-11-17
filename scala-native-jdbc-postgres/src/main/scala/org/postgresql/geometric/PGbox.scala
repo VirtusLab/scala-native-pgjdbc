@@ -13,6 +13,7 @@ import org.postgresql.util.{
   PSQLException,
   PSQLState
 }
+import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.sql.SQLException
 
@@ -148,11 +149,8 @@ class PGbox extends PGobject with PGBinaryObject with Cloneable {
   }
 
   override def toBytes(bytes: Array[Byte], offset: Int): Unit = {
-    val pts = this.point
-    if (pts == null) {
-      return
-    }
-    pts(0).toBytes(bytes, offset)
-    pts(1).toBytes(bytes, offset + pts(0).lengthInBytes())
+    val point = castNonNull(this.point).asInstanceOf[Array[PGpoint]]
+    point(0).toBytes(bytes, offset)
+    point(1).toBytes(bytes, offset + point(0).lengthInBytes())
   }
 }

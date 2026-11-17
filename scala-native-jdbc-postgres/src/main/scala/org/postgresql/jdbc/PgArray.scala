@@ -30,7 +30,7 @@ import java.util.{ArrayList, List => JList, Map => JMap}
   */
 class PgArray private (
     /** A database connection. */
-    protected var connection: BaseConnection | Null,
+    protected[jdbc] var connection: BaseConnection | Null,
     /** The OID of this field. */
     private val oid: Int
 ) extends SQLArray {
@@ -40,14 +40,14 @@ class PgArray private (
   PgArray.ensureAssistantsRegistered()
 
   /** Field value as String. */
-  protected var fieldString: String | Null = null
+  protected[jdbc] var fieldString: String | Null = null
 
   /** Value of field as [[PgArrayList]]. Will be initialized only once within
     * [[buildArrayList]].
     */
-  protected var arrayList: PgArrayList | Null = null
+  protected[jdbc] var arrayList: PgArrayList | Null = null
 
-  protected var fieldBytes: Array[Byte] | Null = null
+  protected[jdbc] var fieldBytes: Array[Byte] | Null = null
 
   private val lock = new ResourceLock()
 
@@ -577,10 +577,4 @@ object PgArray {
     }
     b.append('"')
   }
-
-  /** Overload kept for Scala `StringBuilder` callers (used by
-    * `ArrayEncoding`).
-    */
-  def escapeArrayElement(b: StringBuilder, s: String): Unit =
-    escapeArrayElement(b.underlying, s)
 }

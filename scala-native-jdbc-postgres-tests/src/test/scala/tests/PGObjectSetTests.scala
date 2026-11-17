@@ -14,24 +14,26 @@ class PGObjectSetTests extends munit.FunSuite:
     teardown = c => TestUtil.closeDB(c)
   )
 
-  // Test data: (Class, typeName, expected)
+  // Test data: (Class, typeName, expected). `create` stands in for pgjdbc's
+  // `type.getConstructor().newInstance()`: Scala Native has no java.lang.reflect.Constructor.
   private case class PGObjectTestCase(
     tpe: Class[_ <: PGobject],
     typeName: String,
-    expected: String
+    expected: String,
+    create: () => PGobject
   )
 
   private val testCases: List[PGObjectTestCase] = List(
-    PGObjectTestCase(classOf[PGobject], "inet", "PGobject(type=inet, value=null)"),
-    PGObjectTestCase(classOf[PGbox], "box", "PGbox(type=box, value=null)"),
-    PGObjectTestCase(classOf[PGcircle], "circle", "PGcircle(type=circle, value=null)"),
-    PGObjectTestCase(classOf[PGline], "line", "PGline(type=line, value=null)"),
-    PGObjectTestCase(classOf[PGlseg], "lseg", "PGlseg(type=lseg, value=null)"),
-    PGObjectTestCase(classOf[PGpath], "path", "PGpath(type=path, value=null)"),
-    PGObjectTestCase(classOf[PGpoint], "point", "PGpoint(type=point, value=null)"),
-    PGObjectTestCase(classOf[PGpolygon], "polygon", "PGpolygon(type=polygon, value=null)"),
-    PGObjectTestCase(classOf[PGmoney], "money", "PGmoney(type=money, value=null)"),
-    PGObjectTestCase(classOf[PGInterval], "interval", "PGInterval(type=interval, value=null)")
+    PGObjectTestCase(classOf[PGobject], "inet", "PGobject(type=inet, value=null)", () => new PGobject()),
+    PGObjectTestCase(classOf[PGbox], "box", "PGbox(type=box, value=null)", () => new PGbox()),
+    PGObjectTestCase(classOf[PGcircle], "circle", "PGcircle(type=circle, value=null)", () => new PGcircle()),
+    PGObjectTestCase(classOf[PGline], "line", "PGline(type=line, value=null)", () => new PGline()),
+    PGObjectTestCase(classOf[PGlseg], "lseg", "PGlseg(type=lseg, value=null)", () => new PGlseg()),
+    PGObjectTestCase(classOf[PGpath], "path", "PGpath(type=path, value=null)", () => new PGpath()),
+    PGObjectTestCase(classOf[PGpoint], "point", "PGpoint(type=point, value=null)", () => new PGpoint()),
+    PGObjectTestCase(classOf[PGpolygon], "polygon", "PGpolygon(type=polygon, value=null)", () => new PGpolygon()),
+    PGObjectTestCase(classOf[PGmoney], "money", "PGmoney(type=money, value=null)", () => new PGmoney()),
+    PGObjectTestCase(classOf[PGInterval], "interval", "PGInterval(type=interval, value=null)", () => new PGInterval())
   )
 
   private def printObject(obj: Any): String = obj match
@@ -71,7 +73,7 @@ class PGObjectSetTests extends munit.FunSuite:
 
     for tc <- testCases do
       // --- setNullAsPGobject ---
-      fix.test(s"setNullAsPGobject ${tc.typeName} $suffix".ignore) { con =>
+      fix.test(s"setNullAsPGobject ${tc.typeName} $suffix") { con =>
         val obj = new PGobject()
         obj.setType(tc.typeName)
         obj.setValue(null)
@@ -81,8 +83,10 @@ class PGObjectSetTests extends munit.FunSuite:
 
       // --- setNullAsPGobjectSubtype ---
       if tc.tpe != classOf[PGobject] then
-        fix.test(s"setNullAsPGobjectSubtype ${tc.typeName} $suffix".ignore) { con =>
-          val obj = tc.tpe.getConstructor().newInstance()
+        fix.test(s"setNullAsPGobjectSubtype ${tc.typeName} $suffix") { con =>
+          val obj = tc.create()
+          // `create` replaces pgjdbc's reflective construction: check it built the class under test
+          assert(obj.getClass eq tc.tpe, s"create() built ${obj.getClass.getName}, expected ${tc.tpe.getName}")
           obj.setValue(null)
           testSet(con, obj, tc.expected, tc.tpe)
         }

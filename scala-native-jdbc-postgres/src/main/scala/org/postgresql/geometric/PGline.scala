@@ -49,11 +49,7 @@ class PGline extends PGobject with Cloneable {
 
   def this(p1: PGpoint | Null, p2: PGpoint | Null) = {
     this()
-    if (p1 == null || p2 == null) {
-      _isNull = true
-    } else {
-      setCoords(p1.x, p1.y, p2.x, p2.y)
-    }
+    setValue(p1, p2)
   }
 
   def this(lseg: PGlseg | Null) = {
@@ -65,8 +61,16 @@ class PGline extends PGobject with Cloneable {
       if (pts == null) {
         _isNull = true
       } else {
-        setCoords(pts(0).x, pts(0).y, pts(1).x, pts(1).y)
+        setValue(pts(0), pts(1))
       }
+    }
+  }
+
+  private def setValue(p1: PGpoint | Null, p2: PGpoint | Null): Unit = {
+    if (p1 == null || p2 == null) {
+      _isNull = true
+    } else {
+      setCoords(p1.x, p1.y, p2.x, p2.y)
     }
   }
 

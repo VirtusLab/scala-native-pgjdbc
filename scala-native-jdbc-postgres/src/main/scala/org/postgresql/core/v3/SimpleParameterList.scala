@@ -622,7 +622,7 @@ private[v3] object SimpleParameterList {
       tpe: String | Null,
       standardConformingStrings: Boolean
   ): String = {
-    val sb = new StringBuilder(
+    val sb = new java.lang.StringBuilder(
       (text.length() + 10) / 10 * 11
     ) // Add 10% for escaping.
     sb.append("('")

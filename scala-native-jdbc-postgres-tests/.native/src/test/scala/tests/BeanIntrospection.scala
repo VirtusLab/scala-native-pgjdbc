@@ -5,17 +5,31 @@ import scala.quoted.*
 /** Compile-time stand-in for `java.beans.Introspector.getBeanInfo(cls).getPropertyDescriptors()` on
   * Scala Native, which has neither java.beans nor `Method.invoke`.
   *
-  * It follows the JavaBeans naming rules Introspector applies to the public instance methods of `T`
-  * (inherited ones included):
+  * It applies the basic JavaBeans naming rules to the public instance methods of `T` (inherited ones
+  * included):
   *   - read method: `getX()` with a non-void result, or `isX()` returning `boolean` (preferred over
-  *     `getX()` like Introspector does);
-  *   - write method: `setX(v)` with one parameter and a void result. When the property has a read
-  *     method, the setter whose parameter type matches the getter's result type is used, and none
-  *     when no setter matches (Introspector pairs them the same way). Types are compared after
-  *     dropping `| Null`, which the JVM erases;
+  *     `getX()`);
+  *   - write method: `setX(v)` with one parameter and a void result;
   *   - property name: `Introspector.decapitalize(X)`.
-  * Methods declared by Any/AnyRef (`getClass`) are left out; Introspector reports them as the
-  * read-only property "class", which no caller here uses.
+  *
+  * It is an approximation of Introspector, not a reimplementation. Known differences:
+  *   - getter/setter pairing: when the property has a read method, the setter whose parameter type is
+  *     the same type (`=:=`, after dropping `| Null`, which the JVM erases) as the getter's result is
+  *     used, and none when no setter matches. Introspector's rules are type-assignability based
+  *     (`isAssignableFrom`) and differ for covariant or widened types;
+  *   - without a read method, the first `setX` overload found is used; Introspector has its own
+  *     (unspecified) preference among overloaded setters;
+  *   - no indexed properties (`getX(int)` / `setX(int, v)`), which Introspector reports as
+  *     `IndexedPropertyDescriptor`;
+  *   - generic methods (type parameters) and parameterless Scala `def`s (no `()`) are not considered,
+  *     nor are methods with more than one parameter list;
+  *   - qualified-private members (`private[pkg]`, `protected[pkg]`), which are public in bytecode and
+  *     so visible to Introspector, are excluded;
+  *   - methods declared by Any/AnyRef (`getClass`) are left out, so there is no read-only "class"
+  *     property as Introspector reports.
+  * None of these cases occurs among the properties of the driver's data-source beans
+  * (`PGSimpleDataSource` and its `BaseDataSource` hierarchy), so it is sufficient for
+  * PGPropertyTests.dataSourceProperties, its only caller.
   *
   * After changing this macro, run `scala-native-jdbc-postgres-testsNative/clean`: incremental
   * compilation did not recompile the suites that expand it (seen with sbt 1.x / Scala 3.3.4).

@@ -87,7 +87,7 @@ object Parser {
 
     val aChars: Array[Char] = query.toCharArray()
 
-    val nativeSql = new StringBuilder(query.length() + 10)
+    val nativeSql = new java.lang.StringBuilder(query.length() + 10)
     var bindPositions: IntList = null // initialized on demand
     var nativeQueries: List[NativeQuery] = null
     var isCurrentReWriteCompatible = false
@@ -147,7 +147,7 @@ object Parser {
           }
 
         case '?' =>
-          nativeSql.appendAll(aChars, fragmentStart, i - fragmentStart)
+          nativeSql.append(aChars, fragmentStart, i - fragmentStart)
           if (i + 1 < aChars.length && aChars(i + 1) == '?') /* replace ?? with ? */ {
             nativeSql.append('?')
             i += 1 // make sure the coming ? is not treated as a bind
@@ -170,7 +170,7 @@ object Parser {
           if (!isBeginAtomicPresent && inParen == 0) {
             if (!whitespaceOnly) {
               numberOfStatements += 1
-              nativeSql.appendAll(aChars, fragmentStart, i - fragmentStart)
+              nativeSql.append(aChars, fragmentStart, i - fragmentStart)
               whitespaceOnly = true
             }
             fragmentStart = i + 1
@@ -336,7 +336,7 @@ object Parser {
     }
 
     if (fragmentStart < aChars.length && !whitespaceOnly) {
-      nativeSql.appendAll(aChars, fragmentStart, aChars.length - fragmentStart)
+      nativeSql.append(aChars, fragmentStart, aChars.length - fragmentStart)
     } else {
       if (numberOfStatements > 1) {
         isReturningPresent = false
@@ -437,7 +437,7 @@ object Parser {
 
   @throws[SQLException]
   private def addReturning(
-      nativeSql: StringBuilder,
+      nativeSql: java.lang.StringBuilder,
       currentCommandType: SqlCommandType,
       returningColumnNames: Array[String] | Null,
       isReturningPresent: Boolean,

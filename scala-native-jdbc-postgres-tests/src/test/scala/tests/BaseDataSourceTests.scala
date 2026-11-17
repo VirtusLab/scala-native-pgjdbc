@@ -103,9 +103,8 @@ abstract class BaseDataSourceTests extends munit.FunSuite:
   }
 
   dsFixture.test("testJndi") { _ =>
-    // Scala Native: there is no JNDI (javax.naming.InitialContext) and no reflective construction of
-    // the object factory; see TestUtil.NoJndi.
-    assume(!TestUtil.isScalaNative, TestUtil.NoJndi)
+    // Scala Native: there is no javax.naming.InitialContext; PlatformTestAccess.jndiRebindAndLookup
+    // reproduces pgjdbc's MiniJndiContext round trip (Reference + PGObjectFactory) without it.
     initializeDataSource()
     val oldbds = bds
     val oldurl = bds.getURL()

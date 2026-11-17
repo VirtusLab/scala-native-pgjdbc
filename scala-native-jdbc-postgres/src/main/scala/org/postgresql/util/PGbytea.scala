@@ -9,6 +9,7 @@ import org.postgresql.core.FixedLengthOutputStream
 import org.postgresql.core.v3.SqlSerializationContext
 
 import java.io.{EOFException, IOException, InputStream, OutputStream}
+import java.lang.StringBuilder
 import java.sql.SQLException
 
 /** Converts to and from the postgresql bytea datatype used by the backend.
