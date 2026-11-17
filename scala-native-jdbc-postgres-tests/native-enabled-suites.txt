@@ -95,3 +95,18 @@ SimpleDataSourceTests
 SimpleDataSourceWithSetURLTests
 SimpleDataSourceWithUrlTests
 WrapperTests
+
+# Slice 4: database metadata
+BatchExecuteTests
+CleanupSavepointsWithFastpathTests
+DatabaseMetaDataCacheTests
+DatabaseMetaDataHideUnprivilegedObjectsTests
+DatabaseMetaDataPropertiesTests
+DatabaseMetaDataTests
+DatabaseMetaDataTransactionIsolationTests
+ResultSetMetaDataTests
+ResultSetRefreshTests
+ResultSetTests
+SimpleJdbc42Tests
+TypeCacheDLLStressTests
+UpdateableResultTests

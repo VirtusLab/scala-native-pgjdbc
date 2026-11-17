@@ -222,7 +222,7 @@ class ResultSetTests extends munit.FunSuite:
     val fix = rsFixture(binaryMode)
 
     // --- testBackward ---
-    fix.test(s"backward $suffix".ignore) { con =>
+    fix.test(s"backward $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)
       val rs = stmt.executeQuery("SELECT * FROM testrs")
       rs.afterLast()
@@ -232,7 +232,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testAbsolute ---
-    fix.test(s"absolute $suffix".ignore) { con =>
+    fix.test(s"absolute $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)
       val rs = stmt.executeQuery("SELECT * FROM testrs")
 
@@ -259,7 +259,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testRelative ---
-    fix.test(s"relative $suffix".ignore) { con =>
+    fix.test(s"relative $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)
       val rs = stmt.executeQuery("SELECT * FROM testrs")
 
@@ -301,7 +301,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testEmptyResult ---
-    fix.test(s"emptyResult $suffix".ignore) { con =>
+    fix.test(s"emptyResult $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)
       val rs = stmt.executeQuery("SELECT * FROM testrs where id=100")
       rs.beforeFirst()
@@ -312,7 +312,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testMaxFieldSize ---
-    fix.test(s"maxFieldSize $suffix".ignore) { con =>
+    fix.test(s"maxFieldSize $suffix") { con =>
       val stmt = con.createStatement()
       stmt.setMaxFieldSize(2)
 
@@ -333,7 +333,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanBool ---
-    fix.test(s"booleanBool $suffix".ignore) { con =>
+    fix.test(s"booleanBool $suffix") { con =>
       testBoolean(con, "testbool", 0)
       testBoolean(con, "testbool", 1)
       testBoolean(con, "testbool", 5)
@@ -341,7 +341,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanString ---
-    fix.test(s"booleanString $suffix".ignore) { con =>
+    fix.test(s"booleanString $suffix") { con =>
       testBoolean(con, "testboolstring", 0)
       testBoolean(con, "testboolstring", 1)
       testBoolean(con, "testboolstring", 5)
@@ -349,7 +349,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanFloat ---
-    fix.test(s"booleanFloat $suffix".ignore) { con =>
+    fix.test(s"booleanFloat $suffix") { con =>
       testBoolean(con, "testboolfloat", 0)
       testBoolean(con, "testboolfloat", 1)
       testBoolean(con, "testboolfloat", 5)
@@ -357,7 +357,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanInt ---
-    fix.test(s"booleanInt $suffix".ignore) { con =>
+    fix.test(s"booleanInt $suffix") { con =>
       testBoolean(con, "testboolint", 0)
       testBoolean(con, "testboolint", 1)
       testBoolean(con, "testboolint", 5)
@@ -365,7 +365,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testGetBooleanJDBCCompliance ---
-    fix.test(s"getBooleanJDBCCompliance $suffix".ignore) { con =>
+    fix.test(s"getBooleanJDBCCompliance $suffix") { con =>
       testgetBoolean(con, "int2")   // SMALLINT
       testgetBoolean(con, "int4")   // INTEGER
       testgetBoolean(con, "int8")   // BIGINT
@@ -378,7 +378,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testgetBadBoolean ---
-    fix.test(s"getBadBoolean $suffix".ignore) { con =>
+    fix.test(s"getBadBoolean $suffix") { con =>
       testBadBoolean(con, "'2017-03-13 14:25:48.130861'::timestamp", "2017-03-13 14:25:48.130861")
       testBadBoolean(con, "'2017-03-13'::date", "2017-03-13")
       testBadBoolean(con, "'2017-03-13 14:25:48.130861'::time", "14:25:48.130861")
@@ -387,13 +387,13 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testGetBadUuidBoolean ---
-    fix.test(s"getBadUuidBoolean $suffix".ignore) { con =>
+    fix.test(s"getBadUuidBoolean $suffix") { con =>
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_3))
       testBadBoolean(con, "'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid", "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11")
     }
 
     // --- testgetByte ---
-    fix.test(s"getByte $suffix".ignore) { con =>
+    fix.test(s"getByte $suffix") { con =>
       val rs = con.createStatement().executeQuery("select a from testnumeric")
 
       assert(rs.next()); assertEquals(1.toByte, rs.getByte(1))
@@ -416,7 +416,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testgetShort ---
-    fix.test(s"getShort $suffix".ignore) { con =>
+    fix.test(s"getShort $suffix") { con =>
       val rs = con.createStatement().executeQuery("select a from testnumeric")
 
       assert(rs.next()); assertEquals(1.toShort, rs.getShort(1))
@@ -438,7 +438,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testgetInt ---
-    fix.test(s"getInt $suffix".ignore) { con =>
+    fix.test(s"getInt $suffix") { con =>
       val rs = con.createStatement().executeQuery("select a from testnumeric")
 
       assert(rs.next()); assertEquals(1, rs.getInt(1))
@@ -472,7 +472,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testgetLong ---
-    fix.test(s"getLong $suffix".ignore) { con =>
+    fix.test(s"getLong $suffix") { con =>
       def queryLong(where: String): Long =
         val rs = con.createStatement().executeQuery(s"select a from testnumeric where t = '$where'")
         assert(rs.next())
@@ -552,7 +552,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testgetBigDecimal ---
-    fix.test(s"getBigDecimal $suffix".ignore) { con =>
+    fix.test(s"getBigDecimal $suffix") { con =>
       def queryBD(where: String): BigDecimal =
         val rs = con.createStatement().executeQuery(s"select a from testnumeric where t = '$where'")
         assert(rs.next())
@@ -587,7 +587,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testParameters ---
-    fix.test(s"parameters $suffix".ignore) { con =>
+    fix.test(s"parameters $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_UPDATABLE)
       stmt.setFetchSize(100)
       stmt.setFetchDirection(ResultSet.FETCH_UNKNOWN)
@@ -610,48 +610,49 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testCreateStatementWithInvalidResultSetParams ---
-    fix.test(s"createStatementWithInvalidResultSetParams $suffix".ignore) { con =>
+    fix.test(s"createStatementWithInvalidResultSetParams $suffix") { con =>
       intercept[PSQLException] {
         con.createStatement(-1, -1, -1)
       }
     }
 
     // --- testCreateStatementWithInvalidResultSetConcurrency ---
-    fix.test(s"createStatementWithInvalidResultSetConcurrency $suffix".ignore) { con =>
+    fix.test(s"createStatementWithInvalidResultSetConcurrency $suffix") { con =>
       intercept[PSQLException] {
         con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, -1)
       }
     }
 
     // --- testCreateStatementWithInvalidResultSetHoldability ---
-    fix.test(s"createStatementWithInvalidResultSetHoldability $suffix".ignore) { con =>
+    fix.test(s"createStatementWithInvalidResultSetHoldability $suffix") { con =>
       intercept[PSQLException] {
         con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE, -1)
       }
     }
 
     // --- testPrepareStatementWithInvalidResultSetParams ---
-    fix.test(s"prepareStatementWithInvalidResultSetParams $suffix".ignore) { con =>
+    fix.test(s"prepareStatementWithInvalidResultSetParams $suffix") { con =>
       intercept[PSQLException] {
         con.prepareStatement("SELECT id FROM testrs", -1, -1, -1)
       }
     }
 
     // --- testPrepareStatementWithInvalidResultSetConcurrency ---
-    fix.test(s"prepareStatementWithInvalidResultSetConcurrency $suffix".ignore) { con =>
+    fix.test(s"prepareStatementWithInvalidResultSetConcurrency $suffix") { con =>
       intercept[PSQLException] {
         con.prepareStatement("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, -1)
       }
     }
 
     // --- testPrepareStatementWithInvalidResultSetHoldability ---
-    fix.test(s"prepareStatementWithInvalidResultSetHoldability $suffix".ignore) { con =>
+    fix.test(s"prepareStatementWithInvalidResultSetHoldability $suffix") { con =>
       intercept[PSQLException] {
         con.prepareStatement("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE, -1)
       }
     }
 
     // --- testPrepareCallWithInvalidResultSetParams ---
+    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
     fix.test(s"prepareCallWithInvalidResultSetParams $suffix".ignore) { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", -1, -1, -1)
@@ -659,6 +660,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testPrepareCallWithInvalidResultSetConcurrency ---
+    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
     fix.test(s"prepareCallWithInvalidResultSetConcurrency $suffix".ignore) { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, -1)
@@ -666,6 +668,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testPrepareCallWithInvalidResultSetHoldability ---
+    // TODO(slice: Callable): Connection.prepareCall needs PgCallableStatement; enable with that slice.
     fix.test(s"prepareCallWithInvalidResultSetHoldability $suffix".ignore) { con =>
       intercept[PSQLException] {
         con.prepareCall("SELECT id FROM testrs", ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE, -1)
@@ -673,7 +676,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testZeroRowResultPositioning ---
-    fix.test(s"zeroRowResultPositioning $suffix".ignore) { con =>
+    fix.test(s"zeroRowResultPositioning $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
       val rs = stmt.executeQuery("SELECT * FROM pg_database WHERE datname='nonexistentdatabase'")
       assert(!rs.previous())
@@ -698,7 +701,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testRowResultPositioning ---
-    fix.test(s"rowResultPositioning $suffix".ignore) { con =>
+    fix.test(s"rowResultPositioning $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
       // Create a one row result set.
       val rs = stmt.executeQuery("SELECT * FROM pg_database WHERE datname='template1'")
@@ -755,7 +758,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testForwardOnlyExceptions ---
-    fix.test(s"forwardOnlyExceptions $suffix".ignore) { con =>
+    fix.test(s"forwardOnlyExceptions $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)
       val rs = stmt.executeQuery("SELECT * FROM testnumeric")
 
@@ -774,7 +777,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testCaseInsensitiveFindColumn ---
-    fix.test(s"caseInsensitiveFindColumn $suffix".ignore) { con =>
+    fix.test(s"caseInsensitiveFindColumn $suffix") { con =>
       val stmt = con.createStatement()
       val rs = stmt.executeQuery("SELECT id, id AS \"ID2\" FROM testrs")
       assertEquals(1, rs.findColumn("id"))
@@ -789,7 +792,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testGetOutOfBounds ---
-    fix.test(s"getOutOfBounds $suffix".ignore) { con =>
+    fix.test(s"getOutOfBounds $suffix") { con =>
       val stmt = con.createStatement()
       val rs = stmt.executeQuery("SELECT id FROM testrs")
       assert(rs.next())
@@ -799,7 +802,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testClosedResult ---
-    fix.test(s"closedResult $suffix".ignore) { con =>
+    fix.test(s"closedResult $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
       val rs = stmt.executeQuery("SELECT id FROM testrs")
       rs.close()
@@ -820,7 +823,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testDuplicateColumnNameOrder ---
-    fix.test(s"duplicateColumnNameOrder $suffix".ignore) { con =>
+    fix.test(s"duplicateColumnNameOrder $suffix") { con =>
       val stmt = con.createStatement()
       val rs = stmt.executeQuery("SELECT 1 AS a, 2 AS a")
       assert(rs.next())
@@ -828,7 +831,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testTurkishLocale ---
-    fix.test(s"turkishLocale $suffix".ignore) { con =>
+    fix.test(s"turkishLocale $suffix") { con =>
       val current = Locale.getDefault()
       try
         Locale.setDefault(new Locale("tr", "TR"))
@@ -844,7 +847,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testUpdateWithPGobject ---
-    fix.test(s"updateWithPGobject $suffix".ignore) { con =>
+    fix.test(s"updateWithPGobject $suffix") { con =>
       val stmt = con.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)
 
       val rs = stmt.executeQuery("select * from testpgobject where id = 1")
@@ -867,7 +870,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testStatementResultSetColumnMappingCache ---
-    fix.test(s"statementResultSetColumnMappingCache $suffix".ignore) { con =>
+    fix.test(s"statementResultSetColumnMappingCache $suffix") { con =>
       val stmt = con.createStatement()
       var rs = stmt.executeQuery("select * from testrs")
       var columnNameIndexMap = getResultSetColumnNameIndexMap(rs)
@@ -893,7 +896,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testPreparedStatementResultSetColumnMappingCache ---
-    fix.test(s"preparedStatementResultSetColumnMappingCache $suffix".ignore) { con =>
+    fix.test(s"preparedStatementResultSetColumnMappingCache $suffix") { con =>
       val pstmt = con.prepareStatement("SELECT id FROM testrs")
       var rs = pstmt.executeQuery()
       var columnNameIndexMap = getResultSetColumnNameIndexMap(rs)
@@ -917,7 +920,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testNamedPreparedStatementResultSetColumnMappingCache ---
-    fix.test(s"namedPreparedStatementResultSetColumnMappingCache $suffix".ignore) { con =>
+    fix.test(s"namedPreparedStatementResultSetColumnMappingCache $suffix") { con =>
       val preferQueryMode = getPreferQueryMode(con)
       assume(preferQueryMode != PreferQueryMode.SIMPLE, "Simple protocol only mode does not support server-prepared statements")
       val pstmt = con.prepareStatement("SELECT id FROM testrs")
@@ -942,7 +945,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testTimestamp ---
-    fix.test(s"timestamp $suffix".ignore) { con =>
+    fix.test(s"timestamp $suffix") { con =>
       val e = Executors.newFixedThreadPool(2)
       val year1 = 7777
       val future1 = e.submit(new SelectTimestampManyTimes(con, year1))
@@ -955,7 +958,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanToNumericConversionDisabled ---
-    fix.test(s"booleanToNumericConversionDisabled $suffix".ignore) { con =>
+    fix.test(s"booleanToNumericConversionDisabled $suffix") { con =>
       val stmt = con.createStatement()
       val rs = stmt.executeQuery("SELECT true::boolean AS bool_col")
       assert(rs.next())
@@ -977,7 +980,7 @@ class ResultSetTests extends munit.FunSuite:
     }
 
     // --- testBooleanToNumericConversionEnabled ---
-    fix.test(s"booleanToNumericConversionEnabled $suffix".ignore) { con =>
+    fix.test(s"booleanToNumericConversionEnabled $suffix") { con =>
       val props = new Properties()
       props.setProperty("convertBooleanToNumeric", "true")
 
@@ -1047,7 +1050,7 @@ class ResultSetTests extends munit.FunSuite:
       TestUtil.closeDB(c)
   )
 
-  jdbc3Fixture.test("holdableResultSet".ignore) { conn =>
+  jdbc3Fixture.test("holdableResultSet") { conn =>
     val stmt = conn.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY,
       ResultSet.HOLD_CURSORS_OVER_COMMIT)
 
@@ -1094,10 +1097,7 @@ class ResultSetTests extends munit.FunSuite:
       year
 
   // --- Helper: get column name index map via reflection ---
+  // pgjdbc reads the private field columnNameIndexMap through reflection; Scala Native has no
+  // Class.getDeclaredField, so PlatformTestAccess reads the same field (pgjdbc's reflection on the JVM).
   private def getResultSetColumnNameIndexMap(rs: ResultSet): java.util.Map[String, Integer] =
-    try
-      val field = rs.getClass().getDeclaredField("columnNameIndexMap")
-      field.setAccessible(true)
-      field.get(rs).asInstanceOf[java.util.Map[String, Integer]]
-    catch
-      case _: Exception => null
+    PlatformTestAccess.columnNameIndexMap(rs)

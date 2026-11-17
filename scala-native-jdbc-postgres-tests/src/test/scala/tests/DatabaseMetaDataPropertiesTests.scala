@@ -9,12 +9,12 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
 
   // Ported from pgjdbc's DatabaseMetaDataPropertiesTest.java
 
-  conn.test("getMetaData".ignore) { c =>
+  conn.test("getMetaData") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
   }
 
-  conn.test("capabilities".ignore) { c =>
+  conn.test("capabilities") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -40,7 +40,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.supportsIntegrityEnhancementFacility())
   }
 
-  conn.test("joins".ignore) { c =>
+  conn.test("joins") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -49,7 +49,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.supportsLimitedOuterJoins())
   }
 
-  conn.test("cursors".ignore) { c =>
+  conn.test("cursors") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -57,14 +57,14 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(!dbmd.supportsPositionedUpdate())
   }
 
-  conn.test("values".ignore) { c =>
+  conn.test("values") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
     val indexMaxKeys = dbmd.getMaxColumnsInIndex()
     assertEquals(indexMaxKeys, 32)
   }
 
-  conn.test("nulls".ignore) { c =>
+  conn.test("nulls") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -78,7 +78,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.supportsNonNullableColumns())
   }
 
-  conn.test("localFiles".ignore) { c =>
+  conn.test("localFiles") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -86,7 +86,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(!dbmd.usesLocalFiles())
   }
 
-  conn.test("identifiers".ignore) { c =>
+  conn.test("identifiers") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -102,7 +102,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assertEquals(dbmd.getIdentifierQuoteString(), "\"")
   }
 
-  conn.test("tables".ignore) { c =>
+  conn.test("tables") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -113,7 +113,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.supportsAlterTableWithDropColumn())
   }
 
-  conn.test("select".ignore) { c =>
+  conn.test("select") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -132,7 +132,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.supportsGroupByBeyondSelect()) // needs checking
   }
 
-  conn.test("dBParams".ignore) { c =>
+  conn.test("dBParams") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 
@@ -140,7 +140,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assertEquals(dbmd.getUserName(), TestUtil.getUser())
   }
 
-  conn.test("dbProductDetails".ignore) { c =>
+  conn.test("dbProductDetails") { c =>
     assert(c.isInstanceOf[PGConnection])
 
     val dbmd = c.getMetaData()
@@ -152,7 +152,7 @@ class DatabaseMetaDataPropertiesTests extends BaseTest:
     assert(dbmd.getDatabaseProductVersion().startsWith(String.valueOf(dbmd.getDatabaseMajorVersion())))
   }
 
-  conn.test("driverVersioning".ignore) { c =>
+  conn.test("driverVersioning") { c =>
     val dbmd = c.getMetaData()
     assert(dbmd != null)
 

@@ -1457,10 +1457,7 @@ class PgConnection @throws[SQLException] (
   override def getMetaData(): DatabaseMetaData = {
     checkClosed()
     if (metadata == null) {
-      // pgjdbc: metadata = new PgDatabaseMetaData(this);
-      // TODO(slice: PgDatabaseMetaData): PgDatabaseMetaData is still an abstract skeleton and cannot be
-      // instantiated; restore the line above once it is ported.
-      throw Driver.notImplemented(this.getClass(), "getMetaData()")
+      metadata = new PgDatabaseMetaData(this)
     }
     metadata.asInstanceOf[DatabaseMetaData]
   }

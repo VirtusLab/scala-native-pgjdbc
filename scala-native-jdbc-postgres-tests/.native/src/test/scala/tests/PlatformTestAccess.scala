@@ -23,6 +23,32 @@ object PlatformTestAccess:
   def timeZoneCache(obj: Any): TimeZone | Null =
     org.postgresql.jdbc.NativeTestAccess.defaultTimeZone(obj)
 
+  /** A ResultSet's `columnNameIndexMap`, or null when not set or not a PgResultSet (pgjdbc
+    * ResultSetTest.getResultSetColumnNameIndexMap).
+    */
+  def columnNameIndexMap(rs: java.sql.ResultSet): java.util.Map[String, Integer] | Null =
+    org.postgresql.jdbc.NativeTestAccess.columnNameIndexMap(rs)
+
+  /** The JVM binary name of a class, what `cls.getName()` returns on the JVM (pgjdbc
+    * ResultSetMetaDataTest.testClassesMatch compares it with ResultSetMetaData.getColumnClassName).
+    *
+    * Scala Native keeps primitive arrays' types (`byte[]` is its own class, `classOf[Array[Byte]]`), but
+    * names them after its runtime classes: `scala.scalanative.runtime.ByteArray` instead of `[B`. The
+    * eight primitive array classes are mapped to their JVM names by class identity; every other class
+    * keeps `getName()`. Reference arrays are one class without an element type on Native and cannot
+    * be named this way (TestUtil.NoTypedReferenceArrays).
+    */
+  def jvmClassName(cls: Class[?]): String =
+    if cls eq classOf[Array[Byte]] then "[B"
+    else if cls eq classOf[Array[Short]] then "[S"
+    else if cls eq classOf[Array[Int]] then "[I"
+    else if cls eq classOf[Array[Long]] then "[J"
+    else if cls eq classOf[Array[Float]] then "[F"
+    else if cls eq classOf[Array[Double]] then "[D"
+    else if cls eq classOf[Array[Char]] then "[C"
+    else if cls eq classOf[Array[Boolean]] then "[Z"
+    else cls.getName()
+
   /** The JavaBeans properties of `T` (pgjdbc PGPropertyTest.dataSourceProperties uses
     * `java.beans.Introspector`), computed at compile time by [[BeanIntrospection]] because Scala
     * Native has no java.beans and no `Method.invoke`.

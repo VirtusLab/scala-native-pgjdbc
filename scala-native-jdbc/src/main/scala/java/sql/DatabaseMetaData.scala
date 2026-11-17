@@ -15,7 +15,8 @@ trait DatabaseMetaData extends Wrapper {
   def getUserName(): String
   def isReadOnly(): Boolean
   def supportsTransactions(): Boolean
-  def supportsRefCursors(): Boolean
+  // JDK 1.8 default method
+  def supportsRefCursors(): Boolean = false
   def getConnection(): Connection
   def getTables(
       catalog: String,
@@ -234,6 +235,38 @@ trait DatabaseMetaData extends Wrapper {
       tableNamePattern: String,
       columnNamePattern: String
   ): ResultSet
+
+  // Remaining java.sql.DatabaseMetaData members (JDK 1.4-9) that callers compiled against the JDK
+  // can reach; without them such calls fail at nativeLink.
+  def getSchemas(catalog: String, schemaPattern: String): ResultSet
+  def nullPlusNonNullIsNull(): Boolean
+  def supportsSchemasInProcedureCalls(): Boolean
+  def supportsSchemasInIndexDefinitions(): Boolean
+  def supportsSchemasInPrivilegeDefinitions(): Boolean
+  def supportsCatalogsInDataManipulation(): Boolean
+  def supportsCatalogsInProcedureCalls(): Boolean
+  def supportsCatalogsInTableDefinitions(): Boolean
+  def supportsCatalogsInIndexDefinitions(): Boolean
+  def supportsCatalogsInPrivilegeDefinitions(): Boolean
+  def supportsSubqueriesInQuantifieds(): Boolean
+  def getMaxCursorNameLength(): Int
+  def getMaxTablesInSelect(): Int
+  def supportsDataDefinitionAndDataManipulationTransactions(): Boolean
+  def ownUpdatesAreVisible(`type`: Int): Boolean
+  def ownDeletesAreVisible(`type`: Int): Boolean
+  def ownInsertsAreVisible(`type`: Int): Boolean
+  def othersUpdatesAreVisible(`type`: Int): Boolean
+  def othersDeletesAreVisible(`type`: Int): Boolean
+  def othersInsertsAreVisible(`type`: Int): Boolean
+  def updatesAreDetected(`type`: Int): Boolean
+  def deletesAreDetected(`type`: Int): Boolean
+  def insertsAreDetected(`type`: Int): Boolean
+  def getSQLStateType(): Int
+  def locatorsUpdateCopy(): Boolean
+  // JDK 1.8 default method
+  def getMaxLogicalLobSize(): Long = 0
+  // JDK 9 default method
+  def supportsSharding(): Boolean = false
 }
 
 object DatabaseMetaData {
@@ -284,14 +317,14 @@ object DatabaseMetaData {
   final val typePredBasic = 2
   final val typeSearchable = 3
 
-  final val tableIndexStatistic = 0
-  final val tableIndexClustered = 1
-  final val tableIndexHashed = 2
-  final val tableIndexOther = 3
+  final val tableIndexStatistic: Short = 0
+  final val tableIndexClustered: Short = 1
+  final val tableIndexHashed: Short = 2
+  final val tableIndexOther: Short = 3
 
-  final val attributeNoNulls = 0
-  final val attributeNullable = 1
-  final val attributeNullableUnknown = 2
+  final val attributeNoNulls: Short = 0
+  final val attributeNullable: Short = 1
+  final val attributeNullableUnknown: Short = 2
 
   final val sqlStateXOpen = 1
   final val sqlStateSQL = 2

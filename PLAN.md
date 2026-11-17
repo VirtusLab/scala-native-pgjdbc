@@ -181,6 +181,8 @@ programs and are not in the repo.
 | `java.lang.reflect.*`, `java.lang.invoke.*` | `ObjectFactory.instantiate` (`socketFactory`, `sslfactory`, auth plugins), `Proxy` wrappers | **Missing**; `Class.forName` works | Scala Native reflective instantiation (`@EnableReflectiveInstantiation`) for the classes the driver ships; decide per feature |
 | `javax.naming.*` | `ds.*` JNDI `Referenceable` | **Missing**; the repo has minimal shims (`Reference`, `StringRefAddr`, `Referenceable`, `ObjectFactory`, a `Context` with `lookup` only) | **Decided (Slice 3, user-approved 2026-11-16):** the driver keeps `getReference`/`setFromReference`/`PGObjectFactory` 1:1 (tested on Native by `BaseDataSourceFailoverUrlsTests`). `BaseDataSourceTests.testJndi` (`InitialContext`, reflective factory construction, `MarshalledObject`) is skipped on Native with `assume(!TestUtil.isScalaNative, TestUtil.NoJndi)`; its JNDI round trip lives in the JVM `PlatformTestAccess` |
 | `java.beans.Introspector`, `Method.invoke` | `PGPropertyTests.dataSourceProperties` (every `PGProperty` has a bean getter and setter on `PGSimpleDataSource`) | **Missing** | **Decided (Slice 3, user-approved 2026-11-16):** `PlatformTestAccess.beanProperties[T]`: `Introspector` on the JVM, a compile-time macro (`.native/src/test/scala/tests/BeanIntrospection.scala`) on Native with the same naming and pairing rules |
+| Primitive array class names | `ResultSetMetaDataTests.testClassesMatch` (`getColumnClassName` vs `getObject(i).getClass().getName()`) | Native keeps `byte[]` as its own class but names it `scala.scalanative.runtime.ByteArray`, not `[B`; the driver still reports `[B` as JDBC requires | `PlatformTestAccess.jvmClassName` maps the eight primitive array classes to JVM names by class identity (user-approved 2026-11-17) |
+| `java.lang.StrictMath` | pgjdbc `ResultSetTest` (`nextUp`/`nextDown`) | **Missing** in javalib 0.5.12 | partial core shim with the exact IEEE operations (`nextUp`/`nextDown`/`nextAfter`) delegating to `Math`; no transcendental functions (fdlibm bit-exactness) |
 | `System.setProperties` | `PGPropertyTests.isPresentWithParseURLResult` | **Missing** in javalib 0.5.12; `getProperties()` returns the live object | `PlatformTestAccess.setSystemProperties`: the JVM calls it, Native checks the argument is the live object and does nothing (user-approved 2026-11-16) |
 | `javax.security.auth.*` (JAAS), `org.ietf.jgss`, SSPI | `gss.*`, `sspi.*` | **Missing** | defer; scope decision |
 | `javax.xml.*`, `org.xml.sax` | `PgSQLXML`, `xml.*` | **Missing**; the repo has stubs | defer; scope decision |
@@ -363,6 +365,14 @@ libpq-era rewrite); `PGSimpleDataSource`, `PGConnectionPoolDataSource`, `PGObjec
 `BaseDataSourceTests` (abstract), `BaseDataSourceFailoverUrlsTests`, `CaseOptimiserDataSourceTests`, `PGPropertyTests`, `PGTimeTests`,
 `PGTimestampTests`, `ParameterMetaDataTests`, the three `SimpleDataSource*Tests` and `WrapperTests`. Native: 2752 tests, 0 failed,
 30 skipped by assumptions (+3: `testJndi`, see 2.3).
+
+**Slice 4 — database metadata** (2026-11-17): `jdbc.PgDatabaseMetaData` ported 1:1 (was an 18-line skeleton) and wired into
+`PgConnection.getMetaData` and `PgResultSet.isUpdateable`; the core `java.sql.DatabaseMetaData` shim completed to the JDK 17
+interface; a partial `java.lang.StrictMath` shim (javalib has none). Audits pass. Enabled `BatchExecuteTests`,
+`CleanupSavepointsWithFastpathTests`, `DatabaseMetaData{,Cache,HideUnprivilegedObjects,Properties,TransactionIsolation}Tests`,
+`ResultSetMetaDataTests`, `ResultSetRefreshTests`, `ResultSetTests` (three `prepareCall` tests wait for the callable slice),
+`SimpleJdbc42Tests`, `TypeCacheDLLStressTests`, `UpdateableResultTests`. Native: 3256 tests, 0 failed, 30 skipped by
+assumptions, 7 ignored (pgjdbc's own `xtestLocking`, the six `prepareCall` runs).
 
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.

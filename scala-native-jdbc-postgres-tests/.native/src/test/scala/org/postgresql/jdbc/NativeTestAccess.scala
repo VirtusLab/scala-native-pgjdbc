@@ -14,3 +14,10 @@ object NativeTestAccess:
     case ps: PgPreparedStatement => ps.defaultTimeZone
     case rs: PgResultSet => rs.defaultTimeZone
     case _ => null
+
+  /** PgResultSet.columnNameIndexMap, the field pgjdbc's ResultSetTest reads with
+    * getClass().getDeclaredField("columnNameIndexMap"); like that test, any other object yields null.
+    */
+  def columnNameIndexMap(rs: Any): java.util.Map[String, Integer] | Null = rs match
+    case r: PgResultSet => r.columnNameIndexMap
+    case _ => null

@@ -35,6 +35,20 @@ object PlatformTestAccess:
     catch
       case _: Exception => null
 
+  /** A ResultSet's private `columnNameIndexMap`, or null when not set or not readable (pgjdbc
+    * ResultSetTest.getResultSetColumnNameIndexMap).
+    */
+  def columnNameIndexMap(rs: java.sql.ResultSet): java.util.Map[String, Integer] | Null =
+    try
+      val field = rs.getClass().getDeclaredField("columnNameIndexMap")
+      field.setAccessible(true)
+      field.get(rs).asInstanceOf[java.util.Map[String, Integer]]
+    catch
+      case _: Exception => null
+
+  /** The JVM binary name of a class, `cls.getName()` (pgjdbc ResultSetMetaDataTest.testClassesMatch). */
+  def jvmClassName(cls: Class[?]): String = cls.getName()
+
   /** The JavaBeans properties of `T`, as pgjdbc PGPropertyTest.dataSourceProperties reads them:
     * `Introspector.getBeanInfo(T.class).getPropertyDescriptors()`, with the read/write methods
     * invoked through reflection.

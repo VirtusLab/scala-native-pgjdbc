@@ -158,7 +158,9 @@ class PgResultSet private[jdbc] (
   protected var cursor: ResultCursor | Null = _cursor // Cursor for fetching additional data.
 
   // Speed up findColumn by caching lookups
-  private var columnNameIndexMap: JMap[String, Integer] | Null = null
+  // Scala Native: pgjdbc's field is private; private[jdbc] lets ResultSetTests read it without
+  // reflection (Scala Native has no Class.getDeclaredField). Runtime behaviour is unchanged.
+  private[jdbc] var columnNameIndexMap: JMap[String, Integer] | Null = null
 
   private var rsMetaData: ResultSetMetaData | Null = null
   private val lock: ResourceLock = new ResourceLock()
@@ -1881,7 +1883,10 @@ class PgResultSet private[jdbc] (
     val quotelessTableName: String = Nullness.castNonNull(s(0)).asInstanceOf[String]
     val quotelessSchemaName: String | Null = s(1)
     val rs: ResultSet =
-      getPrimaryUniqueKeys(connection.getMetaData(), "", quotelessSchemaName, quotelessTableName)
+      connection
+        .getMetaData()
+        .asInstanceOf[PgDatabaseMetaData]
+        .getPrimaryUniqueKeys("", quotelessSchemaName, quotelessTableName)
 
     var lastConstraintName: String | Null = null
 
@@ -1969,21 +1974,6 @@ class PgResultSet private[jdbc] (
 
     updateable
   }
-
-  /** pgjdbc calls `((PgDatabaseMetaData) connection.getMetaData()).getPrimaryUniqueKeys("",
-    * quotelessSchemaName, quotelessTableName)` directly from isUpdateable().
-    */
-  // TODO(slice: Metadata): PgDatabaseMetaData is still an abstract skeleton and has no
-  // getPrimaryUniqueKeys(catalog, schema, table) yet. Once it is ported, replace this helper with
-  // the direct call `metaData.asInstanceOf[PgDatabaseMetaData].getPrimaryUniqueKeys(...)`.
-  @throws[SQLException]
-  private def getPrimaryUniqueKeys(
-      metaData: java.sql.DatabaseMetaData,
-      catalog: String | Null,
-      schema: String | Null,
-      table: String
-  ): ResultSet =
-    throw Driver.notImplemented(classOf[PgDatabaseMetaData], "getPrimaryUniqueKeys")
 
   /** Turn on/off adaptive fetch for ResultSet.
     *
@@ -4094,7 +4084,7 @@ class PgResultSet private[jdbc] (
     * escaping them making them even harder to read than they are now.
     * @return PgResultSet
     */
-  protected def upperCaseFieldLabels(): PgResultSet = {
+  protected[jdbc] def upperCaseFieldLabels(): PgResultSet = {
     for (field <- fields) {
       field.upperCaseLabel()
     }
