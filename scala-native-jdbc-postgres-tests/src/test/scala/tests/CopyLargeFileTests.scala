@@ -132,7 +132,7 @@ class CopyLargeFileTests extends munit.FunSuite:
     try stmt.execute()
     finally stmt.close()
 
-  conn.test("feedTableSeveralTimesTest".ignore) { con =>
+  conn.test("feedTableSeveralTimesTest") { con =>
     val copyAPI = con.asInstanceOf[PGConnection].getCopyAPI()
     for i <- 1 to FEED_COUNT do
       feedTableAndCheck(con, copyAPI)

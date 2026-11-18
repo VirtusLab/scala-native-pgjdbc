@@ -6,6 +6,7 @@
 package org.postgresql.copy
 
 import org.postgresql.PGConnection
+import org.postgresql.util.internal.Nullness.castNonNull
 import org.postgresql.util.GT
 import org.postgresql.util.PSQLException
 import org.postgresql.util.PSQLState
@@ -15,28 +16,17 @@ import java.io.InputStream
 import java.sql.SQLException
 import java.util.Arrays
 
+// Scala Native: Java has no no-arg constructor; the Scala primary constructor is private so that
+// the two public auxiliary constructors below keep pgjdbc's signatures and parameter names (a
+// public primary `(op: CopyOut)` would clash with the private `op` field). The `(op)` constructor
+// is declared first because Scala auxiliary constructors may only call earlier-defined ones.
 /** InputStream for reading from a PostgreSQL COPY TO STDOUT operation.
   */
-class PGCopyInputStream extends InputStream with CopyOut {
+class PGCopyInputStream private () extends InputStream with CopyOut {
   private var op: CopyOut | Null = null
   private var buf: Array[Byte] | Null = null
   private var at: Int = 0
   private var len: Int = 0
-
-  /** Uses given connection for specified COPY TO STDOUT operation.
-    *
-    * @param connection
-    *   database connection to use for copying (protocol version 3 required)
-    * @param sql
-    *   COPY TO STDOUT statement
-    * @throws SQLException
-    *   if initializing the operation fails
-    */
-  @throws[SQLException]
-  def this(connection: PGConnection, sql: String) = {
-    this()
-    this.op = connection.getCopyAPI().copyOut(sql)
-  }
 
   /** Use given CopyOut operation for reading.
     *
@@ -48,7 +38,21 @@ class PGCopyInputStream extends InputStream with CopyOut {
     this.op = op
   }
 
-  private def getOp(): CopyOut = op.nn
+  /** Uses given connection for specified COPY TO STDOUT operation.
+    *
+    * @param connection
+    *   database connection to use for copying (protocol version 3 required)
+    * @param sql
+    *   COPY TO STDOUT statement
+    * @throws SQLException
+    *   if initializing the operation fails
+    */
+  @throws[SQLException]
+  def this(connection: PGConnection, sql: String) =
+    this(connection.getCopyAPI().copyOut(sql))
+
+  private def getOp(): CopyOut =
+    castNonNull(op)
 
   @throws[IOException]
   private def fillBuffer(): Array[Byte] | Null = {
@@ -147,20 +151,18 @@ class PGCopyInputStream extends InputStream with CopyOut {
   @throws[IOException]
   override def close(): Unit = {
     // Don't complain about a double close.
-    val currentOp = this.op
-    if (currentOp == null) {
-      return
-    }
-
-    if (currentOp.isActive()) {
-      try {
-        currentOp.cancelCopy()
-      } catch {
-        case se: SQLException =>
-          throw new IOException("Failed to close copy reader.", se)
+    val op = this.op
+    if (op != null) {
+      if (op.isActive()) {
+        try {
+          op.cancelCopy()
+        } catch {
+          case se: SQLException =>
+            throw new IOException("Failed to close copy reader.", se)
+        }
       }
+      this.op = null
     }
-    this.op = null
   }
 
   @throws[SQLException]
@@ -176,8 +178,10 @@ class PGCopyInputStream extends InputStream with CopyOut {
   override def getFieldCount(): Int =
     getOp().getFieldCount()
 
-  override def isActive(): Boolean =
-    op != null && op.nn.isActive()
+  override def isActive(): Boolean = {
+    val op = this.op
+    op != null && op.isActive()
+  }
 
   override def getHandledRowCount(): Long =
     getOp().getHandledRowCount()

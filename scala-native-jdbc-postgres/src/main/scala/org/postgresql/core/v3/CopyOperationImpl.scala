@@ -6,16 +6,19 @@
 package org.postgresql.core.v3
 
 import org.postgresql.copy.CopyOperation
-import org.postgresql.util.{GT, PSQLException, PSQLState}
 import org.postgresql.util.internal.Nullness.castNonNull
+import org.postgresql.util.GT
+import org.postgresql.util.PSQLException
+import org.postgresql.util.PSQLState
 
 import java.sql.SQLException
 
+// Scala Native: Java package-private members (no modifier) are ported as private[v3].
 abstract class CopyOperationImpl extends CopyOperation {
   private[v3] var queryExecutor: QueryExecutorImpl | Null = null
   private[v3] var rowFormat: Int = 0
   private[v3] var fieldFormats: Array[Int] | Null = null
-  var handledRowCount: Long = -1
+  private[v3] var handledRowCount: Long = -1
 
   private[v3] def init(
       q: QueryExecutorImpl,
@@ -27,7 +30,8 @@ abstract class CopyOperationImpl extends CopyOperation {
     fieldFormats = fmts
   }
 
-  protected def getQueryExecutor(): QueryExecutorImpl =
+  // Scala Native: Java `protected` also grants package access; protected[v3] is the Scala equivalent.
+  protected[v3] def getQueryExecutor(): QueryExecutorImpl =
     castNonNull(queryExecutor)
 
   @throws[SQLException]
@@ -59,7 +63,13 @@ abstract class CopyOperationImpl extends CopyOperation {
     }
   }
 
+  // Scala Native: Java `protected` also grants package access; protected[v3] is the Scala equivalent.
   /** Consume received copy data.
+    *
+    * @param data
+    *   data that was receive by copy protocol
+    * @throws PSQLException
+    *   if some internal problem occurs
     */
   @throws[PSQLException]
   protected[v3] def handleCopydata(data: Array[Byte]): Unit

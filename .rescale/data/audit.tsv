@@ -12,8 +12,8 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyIn.scala	copy	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyManager.scala	copy	pass	no	2026-10-30	ratio=1.23 common=4 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyOperation.scala	copy	pass	no	2026-10-30	ratio=1.11 common=7 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/CopyOut.scala	copy	pass	no	2026-10-30	ratio=1.40 common=2 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyInputStream.scala	copy	minor_issues	no	2026-10-30	ratio=1.04 common=14 missing=1 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyOutputStream.scala	copy	minor_issues	no	2026-10-30	ratio=1.01 common=15 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyInputStream.scala	copy	pass	yes	2026-11-17	2026-11-18 line-by-line vs pgjdbc: 4 fields, 2 public ctors (chained via this(op) as in Java), 15/15 methods ported, all branches/messages/SQLStates match, castNonNull at getOp; private no-arg primary ctor documented with // Scala Native:. Native CopyTests/CopyLargeFileTests/PGCopyInputStreamTests 25/25 green.	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/copy/PGCopyOutputStream.scala	copy	pass	yes	2026-11-17	2026-11-18 line-by-line vs pgjdbc: 4 fields, 4 public ctors with Java chaining, 17/17 methods ported incl. both writeToCopy overloads, flush/endCopy/close branches and messages identical; private buffer-only primary ctor documented with // Scala Native:. Native copy suites 25/25 green.	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/AsciiStringInterner.scala	core	pass	no	2026-11-14	audit 2026-11-14; ISS-217..219 fixed	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/BaseConnection.scala	core	pass	no	2026-10-30	ratio=1.49 common=28 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/BaseQueryKey.scala	core	pass	no	2026-11-14	2026-11-14: fields, toString, getSize (null guard), equals (identity, getClass, field order), hashCode all match.	
@@ -63,9 +63,9 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ChannelBinding.
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CompositeParameterList.scala	v3	pass	no	2026-10-30	ratio=0.97 common=26 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CompositeQuery.scala	v3	pass	no	2026-11-17	2026-11-17 line audit vs CompositeQuery.java: all 12 members match; isStatementDescribed/isEmpty early returns are method-level (while loops, no closure); getBatchSize/getResultSetColumnNameIndexMap comments restored.	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ConnectionFactoryImpl.scala	v3	pass	no	2026-11-15	Engine audit 2026-11-15: minor issues ISS-224..228 fixed; Slice 1 suites green on Native	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyDualImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.84 common=7 missing=1 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyInImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.88 common=5 missing=1 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyOperationImpl.scala	v3	minor_issues	no	2026-10-30	ratio=0.90 common=11 missing=1 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyDualImpl.scala	v3	pass	yes	2026-11-17	2026-11-18: received Queue + 8/8 methods match pgjdbc; handleCopydata protected[v3] with // Scala Native:. Native copy suites green.	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyInImpl.scala	v3	pass	yes	2026-11-17	2026-11-18: class Javadoc + 5/5 methods match pgjdbc incl. PROTOCOL_VIOLATION in handleCopydata (protected[v3] with // Scala Native:). Native copy suites green.	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyOperationImpl.scala	v3	pass	yes	2026-11-17	Slice 8 re-audit: ISS-278 fixed (getQueryExecutor protected[v3]); otherwise 1:1	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/CopyOutImpl.scala	v3	pass	no	2026-11-15	Slice1 engine audit 2026-11-15 vs 42.7.10: identical; hazard scan (Break in broad catch, nested boundary value breaks, return in lambdas): none	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/DefaultSqlSerializationContext.scala	v3	pass	no	2026-10-30	ratio=0.64 common=3 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/ExecuteRequest.scala	v3	pass	no	2026-10-30	ratio=0.55 common=1 missing=0 stubs=0	

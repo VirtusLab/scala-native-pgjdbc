@@ -419,6 +419,13 @@ stays unemulated, so `ConnectionPoolTests.testSerializable` skips on Native with
 `java.sql.ShardingKey`, and the JDK default-method bodies in the `java.sql.Connection`/`Statement` shims (ISS-275..277).
 Audits pass for all three files. Full Native run: 5521 tests, 0 failed, 32 skipped.
 
+**Slice 8 — COPY** (2026-11-18): enables `CopyTests`, `CopyLargeFileTests` and `PGCopyInputStreamTests` (all 25 tests were
+`.ignore`d since the skeleton port; they passed on Native as soon as they were enabled). `PGCopyInputStream`,
+`PGCopyOutputStream`, `CopyDualImpl`, `CopyInImpl` and `CopyOperationImpl` brought to 1:1 (constructor chaining,
+`castNonNull`, visibility, Javadoc) and audited pass; the COPY paths of `QueryExecutorImpl` were audited against pgjdbc and
+match. pgjdbc's `CopyBothResponseTest` is not ported: it needs replication (`wal_level=logical`), so it belongs to the
+replication slice. Full Native run: 5546 tests, 0 failed, 32 skipped.
+
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
 Because Slice 1 ports the engine files whole, most later slices are only a handful of files each

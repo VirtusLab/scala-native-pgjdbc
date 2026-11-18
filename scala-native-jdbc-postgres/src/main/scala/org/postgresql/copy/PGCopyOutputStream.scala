@@ -8,63 +8,25 @@ package org.postgresql.copy
 import org.postgresql.PGConnection
 import org.postgresql.util.ByteStreamWriter
 import org.postgresql.util.GT
+import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.io.IOException
 import java.io.OutputStream
 import java.sql.SQLException
 
+// Scala Native: Java has no constructor taking only the buffer; the Scala primary constructor is
+// private and only creates the final `copyBuffer`, so that the four public auxiliary constructors
+// below keep pgjdbc's signatures and parameter names (a public primary `(op: CopyIn, bufferSize:
+// Int)` would clash with the private `op` field). The `(op, bufferSize)` and `(op)` constructors
+// are declared first because Scala auxiliary constructors may only call earlier-defined ones.
 /** OutputStream for buffered input into a PostgreSQL COPY FROM STDIN operation.
   */
-class PGCopyOutputStream extends OutputStream with CopyIn {
+class PGCopyOutputStream private (private val copyBuffer: Array[Byte])
+    extends OutputStream
+    with CopyIn {
   private var op: CopyIn | Null = null
-  private var copyBuffer: Array[Byte] = null.asInstanceOf[Array[Byte]]
   private val singleByteBuffer: Array[Byte] = new Array[Byte](1)
   private var at: Int = 0
-
-  /** Uses given connection for specified COPY FROM STDIN operation.
-    *
-    * @param connection
-    *   database connection to use for copying (protocol version 3 required)
-    * @param sql
-    *   COPY FROM STDIN statement
-    * @throws SQLException
-    *   if initializing the operation fails
-    */
-  @throws[SQLException]
-  def this(connection: PGConnection, sql: String) = {
-    this()
-    this.op = connection.getCopyAPI().copyIn(sql)
-    this.copyBuffer = new Array[Byte](CopyManager.DEFAULT_BUFFER_SIZE)
-  }
-
-  /** Uses given connection for specified COPY FROM STDIN operation.
-    *
-    * @param connection
-    *   database connection to use for copying (protocol version 3 required)
-    * @param sql
-    *   COPY FROM STDIN statement
-    * @param bufferSize
-    *   try to send this many bytes at a time
-    * @throws SQLException
-    *   if initializing the operation fails
-    */
-  @throws[SQLException]
-  def this(connection: PGConnection, sql: String, bufferSize: Int) = {
-    this()
-    this.op = connection.getCopyAPI().copyIn(sql)
-    this.copyBuffer = new Array[Byte](bufferSize)
-  }
-
-  /** Use given CopyIn operation for writing.
-    *
-    * @param op
-    *   COPY FROM STDIN operation
-    */
-  def this(op: CopyIn) = {
-    this()
-    this.op = op
-    this.copyBuffer = new Array[Byte](CopyManager.DEFAULT_BUFFER_SIZE)
-  }
 
   /** Use given CopyIn operation for writing.
     *
@@ -74,12 +36,48 @@ class PGCopyOutputStream extends OutputStream with CopyIn {
     *   try to send this many bytes at a time
     */
   def this(op: CopyIn, bufferSize: Int) = {
-    this()
+    this(new Array[Byte](bufferSize))
     this.op = op
-    this.copyBuffer = new Array[Byte](bufferSize)
   }
 
-  private def getOp(): CopyIn = op.nn
+  /** Use given CopyIn operation for writing.
+    *
+    * @param op
+    *   COPY FROM STDIN operation
+    */
+  def this(op: CopyIn) =
+    this(op, CopyManager.DEFAULT_BUFFER_SIZE)
+
+  /** Uses given connection for specified COPY FROM STDIN operation.
+    *
+    * @param connection
+    *   database connection to use for copying (protocol version 3 required)
+    * @param sql
+    *   COPY FROM STDIN statement
+    * @param bufferSize
+    *   try to send this many bytes at a time
+    * @throws SQLException
+    *   if initializing the operation fails
+    */
+  @throws[SQLException]
+  def this(connection: PGConnection, sql: String, bufferSize: Int) =
+    this(connection.getCopyAPI().copyIn(sql), bufferSize)
+
+  /** Uses given connection for specified COPY FROM STDIN operation.
+    *
+    * @param connection
+    *   database connection to use for copying (protocol version 3 required)
+    * @param sql
+    *   COPY FROM STDIN statement
+    * @throws SQLException
+    *   if initializing the operation fails
+    */
+  @throws[SQLException]
+  def this(connection: PGConnection, sql: String) =
+    this(connection, sql, CopyManager.DEFAULT_BUFFER_SIZE)
+
+  private def getOp(): CopyIn =
+    castNonNull(op)
 
   @throws[IOException]
   override def write(b: Int): Unit = {
@@ -121,20 +119,18 @@ class PGCopyOutputStream extends OutputStream with CopyIn {
   @throws[IOException]
   override def close(): Unit = {
     // Don't complain about a double close.
-    val currentOp = this.op
-    if (currentOp == null) {
-      return
-    }
-
-    if (currentOp.isActive()) {
-      try {
-        endCopy()
-      } catch {
-        case se: SQLException =>
-          throw new IOException("Ending write to copy failed.", se)
+    val op = this.op
+    if (op != null) {
+      if (op.isActive()) {
+        try {
+          endCopy()
+        } catch {
+          case se: SQLException =>
+            throw new IOException("Ending write to copy failed.", se)
+        }
       }
+      this.op = null
     }
-    this.op = null
   }
 
   @throws[IOException]
@@ -152,16 +148,14 @@ class PGCopyOutputStream extends OutputStream with CopyIn {
 
   @throws[SQLException]
   override def writeToCopy(buf: Array[Byte], off: Int, siz: Int): Unit = {
-    if (at > 0 && siz > copyBuffer.length - at) {
-      // would not fit into rest of our buf, so flush buf
+    if (at > 0
+        && siz > copyBuffer.length - at) { // would not fit into rest of our buf, so flush buf
       getOp().writeToCopy(copyBuffer, 0, at)
       at = 0
     }
-    if (siz > copyBuffer.length) {
-      // would still not fit into buf, so just pass it through
+    if (siz > copyBuffer.length) { // would still not fit into buf, so just pass it through
       getOp().writeToCopy(buf, off, siz)
-    } else {
-      // fits into our buf, so save it there
+    } else { // fits into our buf, so save it there
       System.arraycopy(buf, off, copyBuffer, at, siz)
       at += siz
     }
@@ -191,7 +185,7 @@ class PGCopyOutputStream extends OutputStream with CopyIn {
     getOp().getFieldCount()
 
   override def isActive(): Boolean =
-    op != null && op.nn.isActive()
+    op != null && getOp().isActive()
 
   @throws[SQLException]
   override def flushCopy(): Unit =

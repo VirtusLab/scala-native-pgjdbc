@@ -156,3 +156,8 @@ PGObjectSetTests
 PreparedStatementTests
 ConnectionPoolTests
 PoolingDataSourceTests
+
+# Slice 8: COPY
+CopyTests
+CopyLargeFileTests
+PGCopyInputStreamTests

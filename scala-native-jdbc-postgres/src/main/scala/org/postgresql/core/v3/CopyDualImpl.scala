@@ -6,13 +6,15 @@
 package org.postgresql.core.v3
 
 import org.postgresql.copy.CopyDual
-import org.postgresql.util.{ByteStreamWriter, PSQLException}
+import org.postgresql.util.ByteStreamWriter
+import org.postgresql.util.PSQLException
 
 import java.sql.SQLException
 import java.util.ArrayDeque
+import java.util.Queue
 
 class CopyDualImpl extends CopyOperationImpl with CopyDual {
-  private val received = new ArrayDeque[Array[Byte]]()
+  private val received: Queue[Array[Byte]] = new ArrayDeque[Array[Byte]]()
 
   @throws[SQLException]
   override def writeToCopy(data: Array[Byte], off: Int, siz: Int): Unit =
@@ -43,10 +45,9 @@ class CopyDualImpl extends CopyOperationImpl with CopyDual {
   }
 
   @throws[PSQLException]
-  override def handleCommandStatus(status: String): Unit = {
-    // no-op for dual copy
-  }
+  override def handleCommandStatus(status: String): Unit = {}
 
+  // Scala Native: Java `protected` also grants package access; protected[v3] is the Scala equivalent.
   override protected[v3] def handleCopydata(data: Array[Byte]): Unit = {
     received.add(data)
   }
