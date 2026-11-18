@@ -1,7 +1,8 @@
 # SSL/TLS on Scala Native: findings and the design for the SSL slice
 
-Status: **design, not implemented** (research and spikes 2026-11-18, after Slice 8). Decisions in section 8
-were made by the user on 2026-11-18.
+Status: **implemented** (SSL slice, 2026-11-18; research and spikes the same day, after Slice 8). Decisions in
+section 8 were made by the user on 2026-11-18; section 10 records what the implementation changed or added
+relative to the design.
 Audience: whoever implements the SSL slice (`org.postgresql.ssl.*`, `MakeSSL`, the JDK-shaped
 `javax.net.ssl` / `java.security` / `javax.crypto` shims they need, and the SSL test server). Read this
 before touching those files.
@@ -359,6 +360,11 @@ trusts exactly `sslrootcert`.
 | no `Provider` / `Security` framework | out of scope | `getInstance(alg, provider)` throws `NoSuchProviderException` |
 | no `SSLEngine`, no server mode, no session resumption | pgjdbc does not use them | none for the driver |
 | signature algorithm and key-type names come from a mapping table | OpenSSL names differ (`sha256WithRSAEncryption`) | only the mapped names are JDK-exact; unknown ones fall back to the OID |
+| `KeyStore.load(stream, null)` of a PKCS#12 file skips key bags | the JDK keeps encrypted key bags and decrypts them in `getKey`; OpenSSL has no API to keep a bag encrypted | with a null store password only unencrypted certificates are loaded (as in the JDK, the integrity check is skipped) |
+| PKCS#12 certificates outside the key's chain become trusted entries | `PKCS12_parse` does not expose the JDK's "trusted key usage" attribute | the JDK loads only certificates carrying it as trusted entries |
+| no `X509ExtendedTrustManager` / `X509ExtendedKeyManager` | they need `SSLEngine` in their signatures | the engine calls the plain `X509TrustManager` / `X509KeyManager` methods; JSSE's extra checks for wrapped non-extended managers are not done |
+| no SNI server names in `SSLParameters`, no handshake listeners, no session resumption | pgjdbc does not use them | the host name is sent as SNI by JSSE's rule (a dotted name that is not an IP literal) |
+| `KeyStore.store` throws `KeyStoreException` | out of scope | key stores can be read, not written |
 
 ---
 
@@ -476,3 +482,60 @@ docker rm -f snjdbc-ssl-spike snjdbc-ssl17-spike
 
 The spikes link `/opt/homebrew/opt/openssl@3/lib` (a `//> using nativeLinking` line); change it for
 OpenSSL 4 or Linux.
+
+---
+
+## 10. Implementation notes (2026-11-18)
+
+What was built, where it deviates from sections 5 - 7, and what was learned.
+
+### 10.1 Files
+
+| Where | What |
+|---|---|
+| `org/postgresql/internal/openssl/LibSsl.scala`, `LibX509.scala` | bindings (`@link("ssl")`, `@link("crypto")`); `build.sbt`'s `libcryptoLinkingOptions` is now `opensslLinkingOptions` |
+| `org/postgresql/internal/openssl/OpenSslSocket.scala` | the TLS socket, its streams, `OpenSslSession`, the three callbacks (verify, client certificate, info), JSSE alert names |
+| `org/postgresql/internal/openssl/OpenSslContextConfig.scala` | what `SSLContext.init` holds; `OpenSslSocketFactory`; `FailingSSLSocketFactory` (the default factory when the default context fails) |
+| `org/postgresql/internal/openssl/OpenSslTrustManager.scala`, `OpenSslKeyManager.scala` | the PKIX trust manager (`X509_verify_cert`, JDK exceptions and `CertPathValidatorException` reasons) and the SunX509 key manager |
+| `org/postgresql/internal/openssl/X509Support.scala`, `OpenSslX509Certificate.scala`, `KeySupport.scala`, `PbeAlgorithms.scala`, `Der.scala` | certificate parsing (read once, no native handle kept), keys, PKCS#8/#12, PBE names, a small DER reader/writer |
+| `java/security/**`, `java/security/cert/**`, `java/security/spec/**`, `javax/crypto/**`, `javax/net/ssl/**`, `javax/security/auth/{callback,x500}/**` | the JDK-shaped shims of 5.5 |
+| `java/net/IDN.scala`, `javax/naming/InvalidNameException.scala`, `javax/naming/ldap/{LdapName,Rdn}.scala` | written from the specification and compared against JDK 23 on 351 cases (scratch builds); the only difference is an `ArrayList` message from javalib |
+| `java/nio/file/attribute/{AclEntry,AclEntryPermission,AclEntryType,AclEntryFlag}.scala` | not foreseen in 5.5: `BaseX509KeyManager`'s Windows ACL check and `PEMKeyManagerTests` reference them; javalib has only an empty `AclEntry`, which ours shadows |
+| `org/postgresql/ssl/**` | the 13 files, ported 1:1 (plus the annotation on `WrappedFactory` and `DbKeyStoreSocketFactory`, 10.3) |
+
+`X500Principal` is pure Scala (DER in and out, RFC 2253 / RFC 1779 / canonical formatting, equality on the canonical form)
+rather than `X509_NAME`-based as 5.5 suggested: names built from strings (`new X500Principal("CN=root certificate,
+O=PgJdbc test, ST=CA, C=US")` in the key manager tests) must compare equal to certificate issuers, and canonical
+comparison in Scala does that without native state.
+
+### 10.2 Test infrastructure as built
+
+- `docker-compose.yml`: `ssl=on` with pgjdbc's `certdir/server` files, copied to a `postgres`-owned directory by the
+  entrypoint; `docker/pg_hba.conf` is pgjdbc's plus our lines (local trust for init, explicit rejects for the SSL
+  databases, then the open default); `initdb/02-ssl-databases.sh` creates the five databases with `sslinfo`.
+- pgjdbc's client certificates have `CN=test` (pgjdbc's test user); our suites connect as `testuser`. `docker/pg_ident.conf`
+  maps `test` to both users for `certdb` (`cert map=certmap`); `hostsslcertdb` gets a `testuser` line with
+  `cert map=certmap` before pgjdbc's `md5 clientcert=verify-full` line, because PostgreSQL accepts no user map with `md5`.
+- `build.sbt` sets `PG_SSL_TESTS_ENABLED=true` for the Native tests (overridable from the environment).
+- `TestUtil.openDB(props)` now builds the URL from the `test.url.PGHOST`/`PGPORT`/`PGDBNAME` properties and passes
+  `sslpassword` (default `sslpwd`, `PG_SSL_PASSWORD`), as pgjdbc's `TestUtil` does through `build.properties`.
+- `SingleCertValidatingFactoryTests` resolves `goodroot.crt` / `badroot.crt` through `TestUtil.getSslTestCertPath`
+  (decision 8).
+
+### 10.3 Lessons
+
+- **Reflective registration lost on incremental compilation.** `sslfactory` classes are found through Scala Native's
+  reflective-instantiation registry, which the compiler plugin fills for subclasses of a type annotated with
+  `@EnableReflectiveInstantiation` (here `javax.net.SocketFactory`). When `WrappedFactory`'s subclasses were recompiled
+  incrementally, the plugin generated their `$scalanative$ReflectivelyInstantiate$` module but not the
+  `registerInstantiatableClass` call, and `ObjectFactory` reported `ClassNotFoundException`. A clean compile fixed it
+  each time. Experiments showed that repeating the annotation on `WrappedFactory` (and on `SSLSocketFactory`,
+  `DbKeyStoreSocketFactory`) keeps the registration through any recompilation, so those three carry it with a
+  `// Scala Native:` comment. Check with `strings X.nir | grep registerInstantiatableClass`. Linking needs no
+  reference to the classes.
+- **JDK 22+ always has a console.** pgjdbc's `PKCS12KeyTest.TestGoodClientP12` passes no `sslpassword`, so it passes on
+  JDK 23 only because `System.console()` is non-null and reads an empty password from stdin. Here it passes because
+  the test connection gets `sslpassword` like pgjdbc's other connections; without one, the "console is not available"
+  deviation (5.7) makes the key manager report that error.
+- The sbt client does not show test output; read `scala-native-jdbc-postgres-tests/.native/target/test-reports/*.xml`.
+

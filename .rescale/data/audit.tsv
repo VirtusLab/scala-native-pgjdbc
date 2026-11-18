@@ -77,7 +77,7 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/SimpleQuery.sca
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/SqlSerializationContext.scala	v3	pass	no	2026-10-30	ratio=1.27 common=4 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/TypeTransferModeRegistry.scala	v3	pass	no	2026-10-30	ratio=1.00 common=3 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/V3ParameterList.scala	v3	pass	no	2026-10-30	ratio=1.11 common=7 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/adaptivefetch/AdaptiveFetchCache.scala	adaptivefetch	pass	no	2026-10-30	ratio=0.86 common=10 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/adaptivefetch/AdaptiveFetchCache.scala	adaptivefetch	pass	yes	2026-11-18	ISS-288/289 fixed: @throws[SQLException] on constructor, full Javadoc restored; compiles	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/adaptivefetch/AdaptiveFetchCacheEntry.scala	adaptivefetch	pass	no	2026-10-30	ratio=0.50 common=9 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/replication/V3PGReplicationStream.scala	replication	pass	no	2026-10-30	ratio=1.15 common=20 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/core/v3/replication/V3ReplicationProtocol.scala	replication	pass	no	2026-11-15	Slice1 engine audit 2026-11-15 vs 42.7.10: 6/6 methods, messages match; hazard scan (Break in broad catch, nested boundary value breaks, return in lambdas): none	
@@ -102,7 +102,7 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GssAction.scala	gss
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/GssEncAction.scala	gss	major_issues	no	2026-10-30	ratio=0.17 common=3 missing=1 stubs=0 libpq-assumption=2	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/gss/MakeGSS.scala	gss	major_issues	no	2026-10-30	ratio=0.20 common=2 missing=1 stubs=0 libpq-assumption=4	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/CandidateHost.scala	hostchooser	pass	no	2026-10-30	ratio=0.56 common=1 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/GlobalHostStatusTracker.scala	hostchooser	pass	no	2026-10-30	ratio=1.09 common=5 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/GlobalHostStatusTracker.scala	hostchooser	pass	yes	2026-11-18	2026-11-18 audit: reportHostStatus, getCandidateHosts (3-way candidate condition), HostSpecStatus/toString ported 1:1; try-with-resources -> try/finally close. Accepted deviation: hostStatusMap private[hostchooser] for tests. MultiHostsConnectionTests green on Native	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostChooser.scala	hostchooser	pass	no	2026-10-30	ratio=0.80 common=2 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostChooserFactory.scala	hostchooser	pass	no	2026-10-30	ratio=1.40 common=2 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/hostchooser/HostRequirement.scala	hostchooser	pass	no	2026-11-14	2026-11-14 full re-audit vs 42.7.10: 6 constants in Java order (ordinals match); per-constant allowConnectingTo bodies as constructor lambdas (accepted deviation) with identical predicates incl. null status; master delegates to primary at call time; @deprecated on master; getTargetServerType replace('lave','econdary').replace('master','primary') + name lookup with Java Enum.valueOf IAE message. No pgjdbc caller uses HostRequirement.valueOf directly.	
@@ -117,7 +117,7 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/BatchResultHandler
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/BooleanTypeUtil.scala	jdbc	pass	no	2026-10-30	ratio=1.17 common=6 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/CallableBatchResultHandler.scala	jdbc	pass	no	2026-10-30	ratio=1.27 common=2 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapeSyntaxCallMode.scala	jdbc	pass	no	2026-11-14	2026-11-14 full re-audit vs 42.7.10: 3 constants with values select/callIfNoReturn/call; of() exact equals loop with boundary/break, SELECT fallback (null mode -> SELECT as in Java); value(). Accepted: values not values().	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapedFunctions.scala	jdbc	major_issues	no	2026-10-30	ratio=1.21 common=43 missing=2 stubs=6	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapedFunctions.scala	jdbc	pass	yes	2026-11-18	ISS-285..287 fixed: toString() null semantics, full Javadoc, java.lang.StringBuilder; compiles	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/EscapedFunctions2.scala	jdbc	pass	no	2026-11-16	2026-11-16 full audit: 37 sql* functions, caching, SQL strings, messages 1:1; ISS-258 (StringBuilder signature) fixed.	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/FieldMetadata.scala	jdbc	pass	no	2026-11-14	2026-11-14: Key equals/hashCode/toString, 1-arg/5-arg ctors (columnNullableUnknown), int-arith getSize, toString all match.	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/jdbc/GSSEncMode.scala	jdbc	pass	no	2026-11-14	2026-11-14 full re-audit vs 42.7.10: 4 constants in order (ordinal-based requireEncryption via compareTo); public val value; private VALUES; of(): null -> ALLOW, equalsIgnoreCase loop, PSQLException GT.tr('Invalid gssEncMode value: {0}') with CONNECTION_UNABLE_TO_CONNECT.	
@@ -189,19 +189,19 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/phys
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/PhysicalReplicationOptions.scala	physical	pass	no	2026-10-30	ratio=0.67 common=1 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/PhysicalStreamBuilder.scala	physical	major_issues	no	2026-10-30	ratio=0.47 common=7 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/replication/fluent/physical/StartPhysicalReplicationCallback.scala	physical	pass	no	2026-10-30	ratio=1.25 common=2 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/BaseX509KeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.33 common=8 missing=2 stubs=0 libpq-assumption=3	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DbKeyStoreSocketFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.33 common=4 missing=0 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DefaultJavaSSLFactory.scala	ssl	major_issues	no	2026-10-30	ratio=1.17 common=1 missing=0 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LazyKeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.19 common=8 missing=1 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LibPQFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.04 common=2 missing=7 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/MakeSSL.scala	ssl	major_issues	no	2026-10-30	ratio=0.18 common=2 missing=2 stubs=0 libpq-assumption=4	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/NonValidatingFactory.scala	ssl	major_issues	no	2026-10-30	ratio=1.15 common=5 missing=0 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PEMKeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.19 common=1 missing=2 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PGjdbcHostnameVerifier.scala	ssl	major_issues	no	2026-10-30	ratio=0.24 common=5 missing=0 stubs=0 libpq-assumption=3	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PKCS12KeyManager.scala	ssl	major_issues	no	2026-10-30	ratio=0.12 common=1 missing=3 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/SingleCertValidatingFactory.scala	ssl	major_issues	no	2026-10-30	ratio=0.08 common=1 missing=4 stubs=0 libpq-assumption=2	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/WrappedFactory.scala	ssl	pass	no	2026-10-30	ratio=1.06 common=4 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/jdbc4/LibPQFactory.scala	jdbc4	minor_issues	no	2026-10-30	ratio=0.84 common=3 missing=0 stubs=0	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/BaseX509KeyManager.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DbKeyStoreSocketFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/DefaultJavaSSLFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LazyKeyManager.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/LibPQFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/MakeSSL.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/NonValidatingFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PEMKeyManager.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PGjdbcHostnameVerifier.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/PKCS12KeyManager.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/SingleCertValidatingFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/WrappedFactory.scala	ssl	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/ssl/jdbc4/LibPQFactory.scala	jdbc4	pass	yes	2026-11-18	SSL slice audit 2026-11-18; ISS-280..284 fixed	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/ISSPIClient.scala	sspi	major_issues	no	2026-10-30	ratio=1.57 common=5 missing=0 stubs=0 libpq-assumption=1	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/NTDSAPI.scala	sspi	major_issues	no	2026-10-30	ratio=0.40 common=1 missing=0 stubs=0 libpq-assumption=1	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/sspi/NTDSAPIWrapper.scala	sspi	major_issues	no	2026-10-30	ratio=0.77 common=2 missing=0 stubs=0 libpq-assumption=3	
@@ -239,7 +239,7 @@ scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGobject.scala	uti
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PGtokenizer.scala	util	pass	yes	2026-11-17	2026-11-17 re-audit after Slice 6 fixes: ISS-269 fixed: protected[util] var tokens, Javadoc carried over, logic unchanged.	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PSQLException.scala	util	pass	no	2026-10-30	ratio=1.00 common=2 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PSQLState.scala	util	pass	no	2026-10-30	ratio=0.95 common=3 missing=0 stubs=0	
-scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PasswordUtil.scala	util	major_issues	no	2026-10-30	ratio=1.07 common=7 missing=0 stubs=1 libpq-assumption=2	
+scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/PasswordUtil.scala	util	pass	yes	2026-11-18	2026-11-18 audit: all 6 members ported 1:1; encodeScramSha256 uses ScramFunctions.saltedPassword/clientKey/storedKey/serverKey/salt with POSTGRESQL_PREPARATION, verified against ongres scram-common 3.2 (ScramMechanism SHA-256/HmacSHA256/PBKDF2WithHmacSHA256 keyLength 256, CryptoUtil.hi/hmac/salt, normalize fallback); output SCRAM-SHA-256$iter:salt$stored:server matches. PasswordUtilTests/ScramTests green on Native	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ReaderInputStream.scala	util	pass	no	2026-10-30	ratio=1.15 common=5 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/ServerErrorMessage.scala	util	pass	no	2026-10-30	ratio=0.96 common=21 missing=0 stubs=0	
 scala-native-jdbc-postgres/src/main/scala/org/postgresql/util/SharedTimer.scala	util	pass	no	2026-10-30	ratio=1.17 common=6 missing=0 stubs=0	

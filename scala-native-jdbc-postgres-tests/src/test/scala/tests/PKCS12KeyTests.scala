@@ -13,7 +13,7 @@ import org.postgresql.ssl.PKCS12KeyManager
 class PKCS12KeyTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
 
-  test("TestGoodClientP12".ignore) {
+  test("TestGoodClientP12") {
     TestUtil.assumeSslTestsEnabled()
 
     val props = new Properties()
@@ -29,7 +29,7 @@ class PKCS12KeyTests extends munit.FunSuite:
       TestUtil.closeDB(conn)
   }
 
-  test("TestChooseClientAlias".ignore) {
+  test("TestChooseClientAlias") {
     val pkcs12KeyManager = new PKCS12KeyManager(
       TestUtil.getSslTestCertPath("goodclient.p12"),
       new TestCallbackHandler("sslpwd")

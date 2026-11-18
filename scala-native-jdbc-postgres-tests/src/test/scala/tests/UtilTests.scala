@@ -12,123 +12,102 @@ import java.lang.management.ManagementFactory
 import java.sql.SQLException
 import java.util.Properties
 
+// This file holds six pgjdbc test classes from org/postgresql/test/util (ServerVersionTest,
+// ServerVersionParseTest, HostSpecTest, ExpressionPropertiesTest, LruCacheTest,
+// PGPropertyMaxResultBufferParserTest), one munit suite per class, named after it. They share one
+// file because they were first ported together; the file name is what native-enabled-suites.txt
+// lists, so splitting it would also mean updating that list.
+
+/** Ported from pgjdbc's org.postgresql.test.util.ServerVersionTest. */
 class ServerVersionTests extends munit.FunSuite:
 
-  test("version numbers increase monotonically") {
+  test("versionIncreases") {
     var prev: ServerVersion = null
-    for sv <- ServerVersion.values do
+    for serverVersion <- ServerVersion.values do
       if prev != null then
         assert(
-          prev.getVersionNum() < sv.getVersionNum(),
-          s"$prev should be less than $sv"
+          prev.getVersionNum() < serverVersion.getVersionNum(),
+          s"$prev should be less than $serverVersion"
         )
-      prev = sv
+      prev = serverVersion
   }
 
-  test("v12 matches parsed 12.0") {
-    assertEquals(
-      ServerVersion.v12.getVersionNum(),
-      ServerVersion.from("12.0").getVersionNum()
-    )
+  test("versions") {
+    assertEquals(ServerVersion.from("12.0").getVersionNum(), ServerVersion.v12.getVersionNum())
+    assertEquals(ServerVersion.from("12.4").getVersionNum(), 120004)
+    assertEquals(ServerVersion.from("11.0").getVersionNum(), ServerVersion.v11.getVersionNum())
+    assertEquals(ServerVersion.from("11.6").getVersionNum(), 110006)
+    assertEquals(ServerVersion.from("10.0").getVersionNum(), ServerVersion.v10.getVersionNum())
+    assert(ServerVersion.v9_6.getVersionNum() < ServerVersion.from("9.6.4").getVersionNum())
   }
 
-  test("parsed 12.4 is 120004") {
-    assertEquals(120004, ServerVersion.from("12.4").getVersionNum())
-  }
-
-  test("v11 matches parsed 11.0") {
-    assertEquals(
-      ServerVersion.v11.getVersionNum(),
-      ServerVersion.from("11.0").getVersionNum()
-    )
-  }
-
-  test("parsed 11.6 is 110006") {
-    assertEquals(110006, ServerVersion.from("11.6").getVersionNum())
-  }
-
-  test("v10 matches parsed 10.0") {
-    assertEquals(
-      ServerVersion.v10.getVersionNum(),
-      ServerVersion.from("10.0").getVersionNum()
-    )
-  }
-
-  test("v9_6 is less than parsed 9.6.4") {
-    assert(
-      ServerVersion.v9_6.getVersionNum() < ServerVersion.from("9.6.4").getVersionNum()
-    )
-  }
-
+/** Ported from pgjdbc's org.postgresql.test.util.ServerVersionParseTest (parameterized `run`). */
 class ServerVersionParseTests extends munit.FunSuite:
 
-  private val validCases: Seq[(String, Int)] = Seq(
-    // 4 part version tests
-    ("7.4.0.0", 70400),
-    ("9.0.0.0", 90000),
-    ("9.0.1.0", 90001),
-    ("9.2.1.0", 90201),
-    ("7.4.0", 70400),
-    ("9.0.0", 90000),
-    ("9.0.1", 90001),
-    ("9.2.1", 90201),
-    // Major only
-    ("7.4", 70400),
-    ("9.0", 90000),
-    ("9.2", 90200),
-    ("9.6", 90600),
-    ("10", 100000),
-    ("11", 110000),
-    ("12", 120000),
-    // Multidigit
-    ("9.4.10", 90410),
-    ("9.20.10", 92010),
-    // After 10
-    ("10.1", 100001),
-    ("10.10", 100010),
-    ("11.1", 110001),
-    ("123.20", 1230020),
-    // Preparsed
-    ("90104", 90104),
-    ("090104", 90104),
-    ("070400", 70400),
-    ("100004", 100004),
-    ("10000", 10000),
-    // --with-extra-version or beta/devel tags
-    ("9.4devel", 90400),
-    ("9.4beta1", 90400),
-    ("10devel", 100000),
-    ("10beta1", 100000),
-    ("10.1devel", 100001),
-    ("10.1beta1", 100001),
-    ("9.4.1bobs", 90401),
-    ("9.4.1bobspatched9.4", 90401),
-    ("9.4.1-bobs-patched-postgres-v2.2", 90401),
+  // (versionString, versionNum, rejectReason)
+  private val data: Seq[(String, Int, String | Null)] = Seq(
+    /* 4 part version tests */
+    ("7.4.0.0", 70400, null),
+    ("9.0.0.0", 90000, null),
+    ("9.0.1.0", 90001, null),
+    ("9.2.1.0", 90201, null),
+    ("7.4.0", 70400, null),
+    ("9.0.0", 90000, null),
+    ("9.0.1", 90001, null),
+    ("9.2.1", 90201, null),
+    /* Major only */
+    ("7.4", 70400, null),
+    ("9.0", 90000, null),
+    ("9.2", 90200, null),
+    ("9.6", 90600, null),
+    ("10", 100000, null),
+    ("11", 110000, null),
+    ("12", 120000, null),
+    /* Multidigit */
+    ("9.4.10", 90410, null),
+    ("9.20.10", 92010, null),
+    /* After 10 */
+    ("10.1", 100001, null),
+    ("10.10", 100010, null),
+    ("11.1", 110001, null),
+    ("123.20", 1230020, null),
+    /* Fail cases */
+    ("9.20.100", -1, "Should've rejected three-digit minor version"),
+    ("9.100.10", -1, "Should've rejected three-digit second part of major version"),
+    ("10.100.10", -1, "10+ version should have 2 components only"),
+    ("12345.1", -1, "Too big version number"),
+    /* Preparsed */
+    ("90104", 90104, null),
+    ("090104", 90104, null),
+    ("070400", 70400, null),
+    ("100004", 100004, null),
+    ("10000", 10000, null),
+    /* --with-extra-version or beta/devel tags */
+    ("9.4devel", 90400, null),
+    ("9.4beta1", 90400, null),
+    ("10devel", 100000, null),
+    ("10beta1", 100000, null),
+    ("10.1devel", 100001, null),
+    ("10.1beta1", 100001, null),
+    ("9.4.1bobs", 90401, null),
+    ("9.4.1bobspatched9.4", 90401, null),
+    ("9.4.1-bobs-patched-postgres-v2.2", 90401, null),
   )
 
-  private val rejectCases: Seq[(String, String)] = Seq(
-    ("9.20.100", "Should've rejected three-digit minor version"),
-    ("9.100.10", "Should've rejected three-digit second part of major version"),
-    ("10.100.10", "10+ version should have 2 components only"),
-    ("12345.1", "Too big version number"),
-  )
-
-  for (versionString, expected) <- validCases do
-    test(s"parse valid version: $versionString -> $expected") {
-      assertEquals(
-        expected,
-        ServerVersion.from(versionString).getVersionNum(),
-        s"Parsing $versionString"
-      )
+  for (versionString, versionNum, rejectReason) <- data do
+    test(s"run($versionString, $versionNum, $rejectReason)") {
+      try
+        val version = ServerVersion.from(versionString)
+        if rejectReason == null then
+          assertEquals(version.getVersionNum(), versionNum, "Parsing " + versionString)
+        else
+          fail("Should fail to parse " + versionString + ", " + rejectReason)
+      catch
+        case e: NumberFormatException =>
+          if rejectReason == null then throw e
     }
 
-  for (versionString, reason) <- rejectCases do
-    test(s"reject invalid version: $versionString ($reason)") {
-      intercept[NumberFormatException] {
-        ServerVersion.from(versionString)
-      }
-    }
-
+/** Ported from pgjdbc's org.postgresql.test.util.HostSpecTest. */
 class HostSpecTests extends munit.FunSuite:
 
   override def afterEach(context: AfterEach): Unit =
@@ -136,89 +115,92 @@ class HostSpecTests extends munit.FunSuite:
     System.clearProperty("socksProxyPort")
     System.clearProperty("socksNonProxyHosts")
 
-  test("shouldResolve with no proxy") {
+  test("shouldResolve") {
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with empty socksProxyHost") {
+  test("shouldResolveWithEmptySocksProxyHost") {
     System.setProperty("socksProxyHost", "")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with whitespace socksProxyHost") {
+  test("shouldResolveWithWhiteSpaceSocksProxyHost") {
     System.setProperty("socksProxyHost", " ")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksProxyHost set") {
+  test("shouldResolveWithSocksProxyHost") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(!hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksProxyHost and localhost") {
+  test("shouldResolveWithSocksProxyHostWithLocalhost") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     val hostSpec = new HostSpec("localhost", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHost matching") {
+  test("shouldResolveWithSocksNonProxyHost") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHosts pipe-separated matching") {
+  test("shouldResolveWithSocksNonProxyHosts") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com|localhost")
     val hostSpec = new HostSpec("example.com", 5432)
     assert(hostSpec.shouldResolve())
   }
 
-  test("shouldResolve with socksNonProxyHosts not matching") {
+  test("shouldResolveWithSocksNonProxyHostsNotMatching") {
     System.setProperty("socksProxyHost", "fake-socks-proxy")
     System.setProperty("socksNonProxyHosts", "example.com|localhost")
     val hostSpec = new HostSpec("example.org", 5432)
     assert(!hostSpec.shouldResolve())
   }
 
-  test("empty local address bind returns null") {
+  test("shouldReturnEmptyLocalAddressBind") {
     val hostSpec = new HostSpec("example.org", 5432)
     assert(hostSpec.getLocalSocketAddress() == null)
   }
 
-  test("local address bind returns configured value") {
+  test("shouldReturnLocalAddressBind") {
     val hostSpec = new HostSpec("example.org", 5432, "foo")
-    assertEquals("foo", hostSpec.getLocalSocketAddress())
+    assertEquals(hostSpec.getLocalSocketAddress(), "foo")
   }
 
+/** Ported from pgjdbc's org.postgresql.test.util.ExpressionPropertiesTest. */
 class ExpressionPropertiesTests extends munit.FunSuite:
 
-  test("simple replacement") {
+  test("simpleReplace") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "pgjdbc_${server}.txt")
-    assertEquals("pgjdbc_app1.txt", p.getProperty("file"))
+    assertEquals(p.getProperty("file"), "pgjdbc_app1.txt", "${server} should be replaced")
   }
 
-  test("missing replacement kept as-is") {
+  test("replacementMissing") {
     val p = new ExpressionProperties()
     p.put("file", "pgjdbc_${server}.txt")
-    assertEquals("pgjdbc_${server}.txt", p.getProperty("file"))
+    assertEquals(p.getProperty("file"), "pgjdbc_${server}.txt",
+      "${server} should be kept as is as there is no replacement")
   }
 
-  test("multiple replacements") {
+  test("multipleReplacements") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "${server}${server}${server}${server}${server}")
-    assertEquals("app1app1app1app1app1", p.getProperty("file"))
+    assertEquals(p.getProperty("file"), "app1app1app1app1app1",
+      "All the ${server} entries should be replaced")
   }
 
-  test("multiple parent properties") {
+  test("multipleParentProperties") {
     val p1 = new Properties()
     p1.setProperty("server", "app1_${app.type}")
     val p2 = new Properties()
@@ -226,187 +208,197 @@ class ExpressionPropertiesTests extends munit.FunSuite:
 
     val p = new ExpressionProperties(p1, p2)
     p.put("file", "pgjdbc_${server}.txt")
-    assertEquals("pgjdbc_app1_production.txt", p.getProperty("file"))
+
+    assertEquals(p.getProperty("file"), "pgjdbc_app1_production.txt",
+      "All the ${...} entries should be replaced")
   }
 
-  test("raw value returns unexpanded expression") {
+  test("rawValue") {
     val p = new ExpressionProperties()
     p.put("server", "app1")
     p.put("file", "${server}${server}${server}${server}${server}")
-    assertEquals(
-      "${server}${server}${server}${server}${server}",
-      p.getRawPropertyValue("file")
-    )
+    assertEquals(p.getRawPropertyValue("file"), "${server}${server}${server}${server}${server}",
+      "No replacements in raw value expected")
   }
 
+/** Ported from pgjdbc's org.postgresql.test.util.LruCacheTest.
+  *
+  * JUnit's per-test instance + @BeforeEach become a fixture holding the cache and the expectation
+  * state; `use` / `assertEvict` take it as a parameter.
+  */
 class LruCacheTests extends munit.FunSuite:
+  import LruCacheTests.Entry
 
-  private class Entry(val id: Int) extends CanEstimateSize:
-    override def getSize(): Long = id.toLong
-    override def toString(): String = s"Entry{id=$id}"
-    override def equals(other: Any): Boolean = other match
-      case e: Entry => e.id == id
-      case _        => false
-    override def hashCode(): Int = id
-
-  private def makeCache(
-      expectCreateKey: Array[Int],
-      expectEvict: collection.mutable.ArrayDeque[Entry]
-  ): LruCache[Integer, Entry] =
-    new LruCache[Integer, Entry](
+  private class State:
+    val expectCreate = new Array[Integer](1)
+    val expectEvict: java.util.Deque[Entry] = new java.util.ArrayDeque[Entry]()
+    val dummy = new Entry(-999)
+    val cache: LruCache[Integer, Entry] = new LruCache[Integer, Entry](
       4, 1000, false,
       new LruCache.CreateAction[Integer, Entry]:
+        @throws[SQLException]
         override def create(key: Integer): Entry =
-          assertEquals(expectCreateKey(0), key.intValue(), "Unexpected create")
+          assertEquals(key, expectCreate(0), "Unexpected create")
           new Entry(key)
       ,
       new LruCache.EvictAction[Entry]:
+        @throws[SQLException]
         override def evict(entry: Entry): Unit =
-          assert(expectEvict.nonEmpty, s"Unexpected entry was evicted: $entry")
-          val expected = expectEvict.removeHead()
-          assertEquals(expected, entry, "Unexpected evict")
+          if expectEvict.isEmpty() then
+            fail("Unexpected entry was evicted: " + entry)
+          val expected = expectEvict.removeFirst()
+          assertEquals(entry, expected, "Unexpected evict")
     )
 
-  private def use(
-      cache: LruCache[Integer, Entry],
-      expectCreateKey: Array[Int],
-      expectEvict: collection.mutable.ArrayDeque[Entry],
-      key: Int,
-      evictions: Entry*
-  ): Entry =
-    expectCreateKey(0) = if key > 0 then key else -1
-    expectEvict.clear()
-    expectEvict.appendAll(evictions)
-    val e = cache.borrow(Math.abs(key))
-    cache.put(e.id, e)
-    assert(
-      expectEvict.isEmpty,
-      "Some of the expected evictions not happened: " + expectEvict.toString
-    )
-    e
+  private val setUp = FunFixture[State](setup = _ => new State, teardown = _ => ())
 
-  test("evicts by number of entries") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("evictsByNumberOfEntries") { st =>
+    var a: Entry = null
+    var b: Entry = null
+    var c: Entry = null
+    var d: Entry = null
+    var e: Entry = null
 
-    val a = use(cache, expectCreateKey, expectEvict, 1)
-    val b = use(cache, expectCreateKey, expectEvict, 2)
-    val c = use(cache, expectCreateKey, expectEvict, 3)
-    val d = use(cache, expectCreateKey, expectEvict, 4)
-    val e = use(cache, expectCreateKey, expectEvict, 5, a)
+    a = use(st, 1)
+    b = use(st, 2)
+    c = use(st, 3)
+    d = use(st, 4)
+    e = use(st, 5, a)
   }
 
-  test("evicts by size") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("evictsBySize") { st =>
+    var a: Entry = null
+    var b: Entry = null
+    var c: Entry = null
 
-    val a = use(cache, expectCreateKey, expectEvict, 330)
-    val b = use(cache, expectCreateKey, expectEvict, 331)
-    val c = use(cache, expectCreateKey, expectEvict, 332)
-    use(cache, expectCreateKey, expectEvict, 400, a, b)
+    a = use(st, 330)
+    b = use(st, 331)
+    c = use(st, 332)
+    use(st, 400, a, b)
   }
 
-  test("evicts least recently used") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("evictsLeastRecentlyUsed") { st =>
+    var a: Entry = null
+    var b: Entry = null
+    var c: Entry = null
+    var d: Entry = null
 
-    var a = use(cache, expectCreateKey, expectEvict, 1)
-    val b = use(cache, expectCreateKey, expectEvict, 2)
-    val c = use(cache, expectCreateKey, expectEvict, 3)
-    a = use(cache, expectCreateKey, expectEvict, 1) // reuse a
-    use(cache, expectCreateKey, expectEvict, 5)
-    val d = use(cache, expectCreateKey, expectEvict, 4, b) // expect b evicted
+    a = use(st, 1)
+    b = use(st, 2)
+    c = use(st, 3)
+    a = use(st, 1) // reuse a
+    use(st, 5)
+    d = use(st, 4, b) // expect b to be evicted
   }
 
-  test("cyclic replacement") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("cyclicReplacement") { st =>
+    var a: Entry = null
+    var b: Entry = null
+    var c: Entry = null
+    var d: Entry = null
+    var e: Entry = null
 
-    var a = use(cache, expectCreateKey, expectEvict, 1)
-    var b = use(cache, expectCreateKey, expectEvict, 2)
-    var c = use(cache, expectCreateKey, expectEvict, 3)
-    var d = use(cache, expectCreateKey, expectEvict, 4)
-    var e = use(cache, expectCreateKey, expectEvict, 5, a)
+    a = use(st, 1)
+    b = use(st, 2)
+    c = use(st, 3)
+    d = use(st, 4)
+    e = use(st, 5, a)
 
-    for _ <- 0 until 1000 do
-      a = use(cache, expectCreateKey, expectEvict, 1, b)
-      b = use(cache, expectCreateKey, expectEvict, 2, c)
-      c = use(cache, expectCreateKey, expectEvict, 3, d)
-      d = use(cache, expectCreateKey, expectEvict, 4, e)
-      e = use(cache, expectCreateKey, expectEvict, 5, a)
+    for i <- 0 until 1000 do
+      a = use(st, 1, b)
+      b = use(st, 2, c)
+      c = use(st, 3, d)
+      d = use(st, 4, e)
+      e = use(st, 5, a)
   }
 
-  test("duplicate key") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("duplicateKey") { st =>
+    var a: Entry = null
 
-    val a = use(cache, expectCreateKey, expectEvict, 1)
-    expectEvict.clear()
-    expectEvict.append(a)
-    cache.put(1, new Entry(1))
-    assert(
-      expectEvict.isEmpty,
-      "Some of the expected evictions not happened: " + expectEvict.toString
-    )
+    a = use(st, 1)
+    st.expectEvict.clear()
+    st.expectEvict.add(a)
+    // This overwrites the cache, evicting previous entry with exactly the same key
+    st.cache.put(1, new Entry(1))
+    assertEvict(st)
   }
 
-  test("caching") {
-    val expectCreateKey = Array(-1)
-    val expectEvict = collection.mutable.ArrayDeque.empty[Entry]
-    val cache = makeCache(expectCreateKey, expectEvict)
+  setUp.test("caching") { st =>
+    var a: Entry = null
+    var b: Entry = null
+    var c: Entry = null
+    var d: Entry = null
+    var e: Entry = null
 
-    var a = use(cache, expectCreateKey, expectEvict, 1)
-    var b = use(cache, expectCreateKey, expectEvict, 2)
-    var c = use(cache, expectCreateKey, expectEvict, 3)
-    var d = use(cache, expectCreateKey, expectEvict, 4)
+    a = use(st, 1)
+    b = use(st, 2)
+    c = use(st, 3)
+    d = use(st, 4)
 
-    for _ <- 0 until 10000 do
-      c = use(cache, expectCreateKey, expectEvict, -3)
-      b = use(cache, expectCreateKey, expectEvict, -2)
-      a = use(cache, expectCreateKey, expectEvict, -1)
-      var e = use(cache, expectCreateKey, expectEvict, 5, d)
-      c = use(cache, expectCreateKey, expectEvict, -3)
-      b = use(cache, expectCreateKey, expectEvict, -2)
-      a = use(cache, expectCreateKey, expectEvict, -1)
-      d = use(cache, expectCreateKey, expectEvict, 4, e)
+    for i <- 0 until 10000 do
+      c = use(st, -3)
+      b = use(st, -2)
+      a = use(st, -1)
+      e = use(st, 5, d)
+      c = use(st, -3)
+      b = use(st, -2)
+      a = use(st, -1)
+      d = use(st, 4, e)
   }
 
+  @throws[SQLException]
+  private def use(st: State, expectCreate: Int, expectEvict: Entry*): Entry =
+    st.expectCreate(0) = if expectCreate <= 0 then -1 else expectCreate
+    st.expectEvict.clear()
+    st.expectEvict.addAll(java.util.Arrays.asList(expectEvict*))
+    val a = st.cache.borrow(Math.abs(expectCreate))
+    st.cache.put(a.id, a) // a
+    assertEvict(st)
+    a
+
+  private def assertEvict(st: State): Unit =
+    if !st.expectEvict.isEmpty() then
+      fail("Some of the expected evictions not happened: " + st.expectEvict.toString())
+
+object LruCacheTests:
+  // Identity equality, like the Java class (no equals/hashCode override).
+  private class Entry(val id: Int) extends CanEstimateSize:
+    override def getSize(): Long = id.toLong
+    override def toString(): String = "Entry{" + "id=" + id + '}'
+
+/** Ported from pgjdbc's org.postgresql.test.util.PGPropertyMaxResultBufferParserTest. */
 class PGPropertyMaxResultBufferParserTests extends munit.FunSuite:
 
-  private val heapMax =
+  private def heapMax: Long =
     ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax()
 
-  private val validCases: Seq[(String, Long)] = Seq(
+  private def data(): Seq[(String | Null, Long)] = Seq(
     ("100", 100L),
     ("10K", 10L * 1000),
     ("25M", 25L * 1000 * 1000),
+    // next two should be too big
     ("35G", (0.90 * heapMax).toLong),
     ("1T", (0.90 * heapMax).toLong),
+    // percent test
     ("5p", (0.05 * heapMax).toLong),
     ("10pct", (0.10 * heapMax).toLong),
     ("15percent", (0.15 * heapMax).toLong),
+    // for testing empty property
     ("", -1L),
+    (null, -1L),
   )
 
-  for (value, expected) <- validCases do
-    val label = if value.isEmpty then "<empty>" else value
-    test(s"parse max result buffer: $label -> $expected") {
-      val result = PGPropertyMaxResultBufferParser.parseProperty(value)
-      assertEquals(expected, result)
+  // The empty string is shown as <empty> in the test name only, so the name stays readable
+  // ("getMaxResultBufferValue(, -1)" otherwise); the parsed value is still "".
+  for (valueToParse, expectedResult) <- data() do
+    test(s"getMaxResultBufferValue(${if valueToParse == "" then "<empty>" else valueToParse}, $expectedResult)") {
+      // assertDoesNotThrow: an exception fails the test either way
+      val result = PGPropertyMaxResultBufferParser.parseProperty(valueToParse)
+      assertEquals(result, expectedResult)
     }
 
-  test("parse max result buffer: null -> -1") {
-    val result = PGPropertyMaxResultBufferParser.parseProperty(null)
-    assertEquals(-1L, result)
-  }
-
-  test("parse max result buffer: 'abc' throws PSQLException") {
+  test("getMaxResultBufferValueException") {
     intercept[PSQLException] {
-      PGPropertyMaxResultBufferParser.parseProperty("abc")
+      val ignore = PGPropertyMaxResultBufferParser.parseProperty("abc")
     }
   }

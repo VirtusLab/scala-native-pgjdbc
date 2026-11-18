@@ -117,8 +117,33 @@ object TestUtil:
     val props = new java.util.Properties()
     props.setProperty("user", getUser())
     props.setProperty("password", getPassword())
+    // pgjdbc's TestUtil.openDB(Properties) merges build.properties, which sets sslpassword=sslpwd
+    // (the password of the client keys in vendor/pgjdbc/certdir)
+    props.setProperty("sslpassword", getSslPassword())
     props.putAll(extraProps)
-    DriverManager.getConnection(getURL(), props)
+    DriverManager.getConnection(getURL(extraProps), props)
+
+  /** The password for the default SSL callback handler (pgjdbc: the `sslpassword` build property). */
+  def getSslPassword(): String =
+    sys.env.getOrElse("PG_SSL_PASSWORD", "sslpwd")
+
+  /** pgjdbc's TestUtil.getURL(Properties): host, port and database come from the
+    * `test.url.PGHOST` / `test.url.PGPORT` / `test.url.PGDBNAME` properties (setTestUrlProperty),
+    * defaulting to the configured server; the query string of PG_TEST_URL is kept.
+    *
+    * pgjdbc instead appends "?ApplicationName=Driver Tests" and then every other `test.url.*` property
+    * as a URL parameter. Here the URL parameters come from PG_TEST_URL (this project's stand-in for
+    * build.properties), and no ported test sets a `test.url.*` property other than host/port/database,
+    * so the extra-parameter loop is not ported.
+    */
+  def getURL(props: java.util.Properties): String =
+    def prop(p: org.postgresql.PGProperty, default: String): String =
+      props.getProperty(TEST_URL_PROPERTY_PREFIX + p.getName(), default)
+    val server = prop(org.postgresql.PGProperty.PG_HOST, getServer())
+    val port = prop(org.postgresql.PGProperty.PG_PORT, getPort())
+    val database = prop(org.postgresql.PGProperty.PG_DBNAME, getDatabase())
+    val query = getURL().dropWhile(_ != '?')
+    s"jdbc:postgresql://$server:$port/$database$query"
 
   def openDB(host: String, port: Int, extraProps: java.util.Properties): Connection =
     ensurePostgresRunning()
@@ -294,6 +319,24 @@ object TestUtil:
     rs.close()
     stmt.close()
     value
+
+  /** Same as queryForString(...) above but with a single string param. */
+  def queryForString(conn: Connection, sql: String, param: String): String =
+    val stmt = conn.prepareStatement(sql)
+    stmt.setString(1, param)
+    val rs = stmt.executeQuery()
+    assert(rs.next(), s"Query should have returned exactly one row but none was found: $sql")
+    val value = rs.getString(1)
+    assert(!rs.next(), s"Query should have returned exactly one row but more than one found: $sql")
+    rs.close()
+    stmt.close()
+    value
+
+  /** pgjdbc's TestUtil.initDriver() loads build.properties into the system properties once. This
+    * TestUtil has no build.properties: it reads its configuration from environment variables on each
+    * call (PG_TEST_URL, PG_TEST_USER, ...), so there is nothing to load.
+    */
+  def initDriver(): Unit = ()
 
   def terminateBackend(conn: Connection): Boolean =
     val pgConn = conn.unwrap(classOf[org.postgresql.PGConnection])

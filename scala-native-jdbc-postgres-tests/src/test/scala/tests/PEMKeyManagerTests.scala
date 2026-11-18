@@ -120,7 +120,7 @@ class PEMKeyManagerTests extends munit.FunSuite:
     acl.add(entry)
     aclView.setAcl(acl)
 
-  test("TestChooseClientAlias".ignore) {
+  test("TestChooseClientAlias") {
     val sslKeyFile = TestUtil.getSslTestCertPath("goodclient.key")
     val sslCertFile = TestUtil.getSslTestCertPath("goodclient.crt")
     val pemKeyManager = new PEMKeyManager(sslKeyFile, sslCertFile, "RSA")
@@ -144,7 +144,7 @@ class PEMKeyManagerTests extends munit.FunSuite:
     assertNotNull(ignoresBlank)
   }
 
-  test("TestGoodClientPEM".ignore) {
+  test("TestGoodClientPEM") {
     TestUtil.assumeHaveMinimumServerVersion(ServerVersion.v9_5)
     TestUtil.assumeSslTestsEnabled()
 

@@ -5,35 +5,112 @@
 
 package org.postgresql.ssl
 
-import org.postgresql.core.PGStream
-import org.postgresql.util.{PSQLException, PSQLState}
+import org.postgresql.PGProperty
+import org.postgresql.core.{PGStream, SocketFactoryFactory}
+import org.postgresql.jdbc.{SslMode, SslNegotiation}
+import org.postgresql.util.{GT, ObjectFactory, PSQLException, PSQLState}
+import org.postgresql.util.internal.Nullness
 
 import java.io.IOException
 import java.util.Properties
 import java.util.logging.{Level, Logger}
+import javax.net.ssl.{HostnameVerifier, SSLParameters, SSLSocket, SSLSocketFactory}
 
-/** Stub implementation. In pgjdbc this handles SSL socket conversion and
-  * hostname verification. In our reimplementation, libpq handles SSL natively
-  * -- this class should not be used. All methods throw to surface any
-  * accidental usage.
-  */
+// Scala Native: pgjdbc's MakeSSL extends ObjectFactory to call its static instantiate; ObjectFactory
+// is a Scala object here, so MakeSSL calls ObjectFactory.instantiate directly.
+class MakeSSL
+
 object MakeSSL {
 
   private val LOGGER: Logger = Logger.getLogger(classOf[MakeSSL].getName)
 
-  /** In pgjdbc this converts a regular socket connection to SSL. libpq handles
-    * SSL natively, so this is not needed.
-    */
   @throws[PSQLException]
   @throws[IOException]
-  def convert(stream: PGStream, info: Properties): Unit =
-    throw new UnsupportedOperationException(
-      "MakeSSL.convert should not be called -- libpq handles SSL natively."
-    )
-}
+  def convert(stream: PGStream, info: Properties): Unit = {
+    LOGGER.log(Level.FINE, "converting regular socket connection to ssl")
 
-/** Companion class to maintain the original type hierarchy (extends
-  * ObjectFactory in pgjdbc). Since ObjectFactory is not yet ported and libpq
-  * handles SSL natively, this is a minimal stub.
-  */
-class MakeSSL
+    val factory: SSLSocketFactory = SocketFactoryFactory.getSslSocketFactory(info)
+    var newConnection: SSLSocket = null
+    try {
+      newConnection = factory
+        .createSocket(
+          stream.getSocket(),
+          stream.getHostSpec().getHost(),
+          stream.getHostSpec().getPort(),
+          true
+        )
+        .asInstanceOf[SSLSocket]
+      val connectTimeoutSeconds = PGProperty.CONNECT_TIMEOUT.getInt(info)
+      newConnection.setSoTimeout(connectTimeoutSeconds * 1000)
+      if (
+        SslNegotiation.of(Nullness.castNonNull(PGProperty.SSL_NEGOTIATION.getOrDefault(info))) ==
+          SslNegotiation.DIRECT
+      ) {
+        val sslParameters: SSLParameters = newConnection.getSSLParameters()
+        sslParameters.setApplicationProtocols(Array[String]("postgresql"))
+        newConnection.setSSLParameters(sslParameters)
+      }
+      // We must invoke manually, otherwise the exceptions are hidden
+      newConnection.setUseClientMode(true)
+      newConnection.startHandshake()
+    } catch {
+      case ex: IOException =>
+        throw new PSQLException(
+          GT.tr("SSL error: {0}", ex.getMessage()),
+          PSQLState.CONNECTION_FAILURE,
+          ex
+        )
+    }
+    factory match {
+      case f: LibPQFactory => // throw any KeyManager exception
+        f.throwKeyManagerException()
+      case _ =>
+    }
+
+    val sslMode = SslMode.of(info)
+    if (sslMode.verifyPeerName()) {
+      verifyPeerName(stream, info, newConnection)
+    }
+    // Zero timeout (default) means infinite
+    val socketTimeout = PGProperty.SOCKET_TIMEOUT.getInt(info)
+    newConnection.setSoTimeout(socketTimeout * 1000)
+    stream.changeSocket(newConnection)
+  }
+
+  @throws[PSQLException]
+  private def verifyPeerName(stream: PGStream, info: Properties, newConnection: SSLSocket): Unit = {
+    var hvn: HostnameVerifier = null
+    var sslhostnameverifier = PGProperty.SSL_HOSTNAME_VERIFIER.getOrDefault(info)
+    if (sslhostnameverifier == null) {
+      hvn = PGjdbcHostnameVerifier.INSTANCE
+      sslhostnameverifier = "PgjdbcHostnameVerifier"
+    } else {
+      try {
+        hvn = ObjectFactory.instantiate(classOf[HostnameVerifier], sslhostnameverifier, info, false, null)
+      } catch {
+        case e: Exception =>
+          throw new PSQLException(
+            GT.tr(
+              "The HostnameVerifier class provided {0} could not be instantiated.",
+              sslhostnameverifier
+            ),
+            PSQLState.CONNECTION_FAILURE,
+            e
+          )
+      }
+    }
+
+    if (hvn.verify(stream.getHostSpec().getHost(), newConnection.getSession())) {
+      return
+    }
+
+    throw new PSQLException(
+      GT.tr(
+        "The hostname {0} could not be verified by hostnameverifier {1}.",
+        stream.getHostSpec().getHost(),
+        sslhostnameverifier
+      ),
+      PSQLState.CONNECTION_FAILURE
+    )
+  }
+}

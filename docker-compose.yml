@@ -3,9 +3,36 @@ services:
     image: postgres:16
     ports:
       - "5432:5432"
+      # hot standbys started by initdb/03-replicas.sh (pgjdbc's secondaryServer1/2)
+      - "5433:5433"
+      - "5434:5434"
     environment:
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
       POSTGRES_DB: test
     volumes:
       - ./initdb:/docker-entrypoint-initdb.d
+      # TLS as on pgjdbc's test server (vendor/pgjdbc/docker/postgres-server): its server certificate
+      # (CN=localhost, signed by goodroot) and our merged pg_hba.conf and pg_ident.conf (docker/)
+      - ./vendor/pgjdbc/certdir/server:/custom/certdir:ro
+      - ./docker/pg_hba.conf:/custom/pg_hba.conf:ro
+      - ./docker/pg_ident.conf:/custom/pg_ident.conf:ro
+    # The server refuses a key file readable by group or others, and bind mounts keep the host's
+    # owner and mode, so copy the files to a postgres-owned directory first, as pgjdbc's entrypoint does.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -e
+        mkdir -p /home/certdir
+        cp /custom/certdir/server.crt /custom/certdir/server.key /custom/certdir/root.crt /home/certdir/
+        cp /custom/pg_hba.conf /custom/pg_ident.conf /home/certdir/
+        chown -R postgres:postgres /home/certdir
+        chmod 0600 /home/certdir/*
+        exec docker-entrypoint.sh postgres \
+          -c ssl=on \
+          -c ssl_cert_file=/home/certdir/server.crt \
+          -c ssl_key_file=/home/certdir/server.key \
+          -c ssl_ca_file=/home/certdir/root.crt \
+          -c hba_file=/home/certdir/pg_hba.conf \
+          -c ident_file=/home/certdir/pg_ident.conf

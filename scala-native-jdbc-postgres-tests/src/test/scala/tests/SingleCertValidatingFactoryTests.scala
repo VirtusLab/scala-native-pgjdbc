@@ -15,8 +15,11 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
   override val munitIgnore: Boolean =
     sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "false") != "true"
 
-  private val goodServerCertPath = "../certdir/goodroot.crt"
-  private val badServerCertPath = "../certdir/badroot.crt"
+  // pgjdbc reads "../certdir/goodroot.crt" relative to its pgjdbc/ module directory; the certificates
+  // are resolved through TestUtil.getSslTestCertPath instead (same files, PG_SSL_TEST_CERT_PATH),
+  // because the relative path does not resolve from the sbt test process (approved 2026-11-18).
+  private val goodServerCertPath = TestUtil.getSslTestCertPath("goodroot.crt")
+  private val badServerCertPath = TestUtil.getSslTestCertPath("badroot.crt")
 
   private def getGoodServerCert(): String = loadFile(goodServerCertPath)
   private def getBadServerCert(): String = loadFile(badServerCertPath)
@@ -66,14 +69,14 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
             case se: SQLException     => throw se
             case _                    => throw new RuntimeException(e)
 
-  test("connectSSLWithValidationNoCert".ignore) {
+  test("connectSSLWithValidationNoCert") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.DefaultJavaSSLFactory")
     testConnect(info, true, classOf[SSLHandshakeException])
   }
 
-  test("connectSSLWithValidationWrongCert".ignore) {
+  test("connectSSLWithValidationWrongCert") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -81,7 +84,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[SSLHandshakeException])
   }
 
-  test("fileCertInvalid".ignore) {
+  test("fileCertInvalid") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -89,7 +92,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[FileNotFoundException])
   }
 
-  test("stringCertInvalid".ignore) {
+  test("stringCertInvalid") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -97,7 +100,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true, classOf[GeneralSecurityException])
   }
 
-  test("connectSSLWithValidationProperCertFile".ignore) {
+  test("connectSSLWithValidationProperCertFile") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -105,7 +108,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationProperCertString".ignore) {
+  test("connectSSLWithValidationProperCertString") {
     val info = new Properties()
     info.setProperty("ssl", "true")
     info.setProperty("sslfactory", "org.postgresql.ssl.SingleCertValidatingFactory")
@@ -113,7 +116,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationProperCertSysProp".ignore) {
+  test("connectSSLWithValidationProperCertSysProp") {
     val sysPropName = "org.postgresql.jdbc.test.sslcert"
     try
       System.setProperty(sysPropName, getGoodServerCert())
@@ -126,7 +129,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
       System.setProperty(sysPropName, "")
   }
 
-  test("connectSSLWithValidationProperCertEnvVar".ignore) {
+  test("connectSSLWithValidationProperCertEnvVar") {
     val envVarName = "DATASOURCE_SSL_CERT"
     assume(
       System.getenv(envVarName) != null,
@@ -139,7 +142,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
     testConnect(info, true)
   }
 
-  test("connectSSLWithValidationMissingSysProp".ignore) {
+  test("connectSSLWithValidationMissingSysProp") {
     val sysPropName = "org.postgresql.jdbc.test.sslcert"
     try
       System.setProperty(sysPropName, "")
@@ -152,7 +155,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
       System.setProperty(sysPropName, "")
   }
 
-  test("connectSSLWithValidationMissingEnvVar".ignore) {
+  test("connectSSLWithValidationMissingEnvVar") {
     val envVarName = "MISSING_DATASOURCE_SSL_CERT"
     assume(
       System.getenv(envVarName) == null,

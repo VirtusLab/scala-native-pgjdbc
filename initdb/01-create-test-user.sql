@@ -6,3 +6,5 @@ CREATE USER testuser WITH PASSWORD 'testpass' NOSUPERUSER CREATEDB;
 GRANT ALL PRIVILEGES ON DATABASE test TO testuser;
 -- Allow testuser to create objects in the public schema
 GRANT ALL ON SCHEMA public TO testuser;
+-- HStoreTests (pgjdbc's docker/postgres-server creates it in db test)
+CREATE EXTENSION IF NOT EXISTS hstore;

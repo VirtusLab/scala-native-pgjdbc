@@ -172,7 +172,7 @@ programs and are not in the repo.
 | `com.ongres.scram:scram-client:3.2` | SCRAM (`ScramAuthenticator`, `PasswordUtil`) | third-party library shaded into pgjdbc, not in `vendor/pgjdbc` | port it 1:1 (scram-common, scram-client, saslprep/stringprep) on top of the crypto shims. **Slice 1** |
 | `java.text.Normalizer` (NFKC) | SASLprep in the scram port (`Stringprep`) | **Broken** in scala-java-locales 1.5.4. It links a system `libutf8proc`. It passes a NUL-terminated C string, so text after U+0000 is lost. Its UTF-8 encoder throws `MalformedInputException` on an unpaired surrogate, where the JDK throws nothing and SASLprep raises `IllegalArgumentException` | **Done (Slice 1):** utf8proc 2.9.0 C sources are bundled in `scala-native-jdbc-postgres/src/main/resources/scala-native/utf8proc/` (MIT). A `java.text.Normalizer` shim in the postgres module shadows the library's class. It calls `utf8proc_map` with an explicit length and copies unpaired surrogates through unchanged. Tested in `NormalizerShimTest` |
 | Java object serialization (`ObjectOutputStream`/`ObjectInputStream`) | `MiscTests` checks that `PSQLException`/`PSQLWarning` serialize; `ds.*` data sources' `writeObject`/`readObject` (JNDI storage) | **Not available.** Needs runtime reflection, class descriptors and `serialVersionUID`; javalib has no object streams, and the core module's `ObjectOutputStream` is a stub that throws | **Decided (Slice 1, user-approved 2026-11-15):** not emulated. The two `MiscTests` checks are skipped on Native with `assume(!TestUtil.isScalaNative, TestUtil.NoJavaSerialization)` (rationale in `TestUtil`); classes keep `Serializable` and pgjdbc's fields. **Slice 3:** `BaseDataSource.initializeFrom` (pgjdbc deep-copies the base fields through a serialization round trip) copies the same six fields directly, marked `// Scala Native:`; `writeObject`/`readObject` hooks stay 1:1 and are unreachable on Native |
-| `javax.net.ssl.*`, `KeyStore`, `java.security.cert.*`, `PKCS8EncodedKeySpec`, `javax.crypto.Cipher` | `ssl.*`, `MakeSSL`, `sslmode`, client keys | **Missing** | SSLSocket-shaped shim over **OpenSSL libssl** (same library as the crypto). SSL slice |
+| `javax.net.ssl.*`, `KeyStore`, `java.security.cert.*`, `PKCS8EncodedKeySpec`, `javax.crypto.Cipher` | `ssl.*`, `MakeSSL`, `sslmode`, client keys | **Missing** | **Done (Slice 9, 2026-11-18):** SSLSocket-shaped shim over **OpenSSL libssl** (same library as the crypto), see `docs/SSL.md` |
 | Time zones (`ZoneId`, `TimeZone`) | session `TimeZone` startup parameter, `TimestampUtils` | without tzdb only UTC exists (`ZoneId.of("Europe/Warsaw")` throws). With `scala-java-time-tzdb` all 590 zones work. **The system default is not detected:** `TimeZone.getDefault`/`ZoneId.systemDefault` return UTC even with `TZ` set | depend on `scala-java-time-tzdb`; add a startup shim that reads `TZ`, else the `/etc/localtime` symlink, and calls `TimeZone.setDefault` (verify `ZoneId.systemDefault()` follows it). **Slice 1** |
 | `Charset.forName` beyond UTF-8/US-ASCII/ISO-8859-1/UTF-16 | `Encoding` (about 30 PG encodings → Java charsets), `allowEncodingChanges`, `EncodingPredictor`, `PgClob` | **Missing**; Scala Native has no `CharsetProvider`, and no library provides one. pgjdbc always sends `client_encoding=UTF8`, so only these paths need other charsets | a bundled `CharsetProvider` with tables generated from the JVM codecs at build time: single-byte (ISO-8859-x, Cp125x, Cp866, KOI8-R/U, MS874) and CJK (EUC_JP/CN/KR/TW, MS932/SJIS, Big5/MS950, GBK/MS936, MS949, Johab), round-trip tested against the JVM. Not from JDK sources (GPL). Charset slice |
 | `ReferenceQueue.remove(timeout)`, `PhantomReference` | `LazyCleanerImpl` (cleanup of leaked connections, streams, temp files) | **Broken in javalib.** `remove(timeout)` computes `wait((deadline - now()).min(0L))`, i.e. `wait(0)`, and blocks forever. `PhantomReference` drops its referent and queue and is never enqueued; only `WeakReference` is GC-integrated | shim: `LazyCleanerImpl.Node` extends `WeakReference`, and the cleaner thread uses `poll()` plus a timed wait instead of `remove(timeout)`, marked `// TODO: fix upstream when proven correct`. Then report or fix both in Scala Native |
@@ -189,6 +189,8 @@ programs and are not in the repo.
 | `java.awt.Point` | `PGpoint.setLocation(Point)` (deprecated) | **Missing** | **Done (Slice 6, 2026-11-17):** shimmed in the core module (`scala-native-jdbc/src/main/scala/java/awt/Point.scala`, written from the Java SE API spec; `Point` members only, no `Point2D`) |
 | `java.util.EventObject`, `java.util.EventListener` | `javax.sql.ConnectionEvent`/`ConnectionEventListener` (core shims), `PGPooledConnection`, `PGPoolingDataSource` (reached from `PGObjectFactory`) | **Missing** in javalib 0.5.12 | **Done (Slice 6 follow-up, 2026-11-17):** shimmed in the core module from the Java SE API spec; found when `testJndi` started linking `PGObjectFactory` on Native |
 | `java.net.IDN`, `java.net.URL`, `ObjectInputStream`/`ObjectOutputStream`, `Console` | `PGjdbcHostnameVerifier`, `PGProperty`/`Driver` (config URLs), serialization, `PGJDBCMain` | **Missing** | shim or decide per file when its slice comes up |
+| `HashSet.containsAll` / `HashSet.equals` | tests comparing sets (`MultiHostsConnectionTests`); any set equality | **Broken in javalib 0.5.12** (latest release): `containsAll` is `c.iterator().scalaOps.forall(contains)` and the eta-expanded `contains` throws `UndefinedBehaviorError` for any non-empty argument, so `equals` (via `AbstractSet.equals`) fails for every `HashSet`/`LinkedHashSet`. Reproduced standalone (Slice 10, 2026-11-18). A shadowing shim is not possible: javalib's `LinkedHashSet` overrides `inner: mutable.Set[Box[E]]` with javalib's package-private `Box`, which cannot be named outside the jar | the driver never calls them; `MultiHostsConnectionTests` compares sorted lists, marked `// Scala Native:`. TODO: report upstream |
+| GC reachability (Immix, conservative stack scanning) | `LazyCleanerTests` (leak detection after `System.gc()`) | Objects allocated or referenced in the current stack frame can stay reachable through stale stack slots, so weak references to them are never cleared; objects allocated and registered in a non-inlined helper are collected (verified standalone) | `LazyCleanerTests` allocates and registers in `@noinline` helpers, marked `// Scala Native:` (Slice 10) |
 | `java.util.concurrent`, locks, atomics, regex, `Base64`, `java.time` (scala-java-time) | locking, parsing, dates | **Work** (`Condition.await` with timeout, daemon threads, pgjdbc's regexes) | use as is |
 
 ### 2.4 Historical deliverable
@@ -426,6 +428,37 @@ Audits pass for all three files. Full Native run: 5521 tests, 0 failed, 32 skipp
 match. pgjdbc's `CopyBothResponseTest` is not ported: it needs replication (`wal_level=logical`), so it belongs to the
 replication slice. Full Native run: 5546 tests, 0 failed, 32 skipped.
 
+**Slice 9 — SSL** (2026-11-18): TLS over OpenSSL as designed in `docs/SSL.md` (implementation notes in its section 10).
+A memory-BIO `SSLSocket` (`internal/openssl/OpenSslSocket`) calls the Java trust and key managers from OpenSSL callbacks.
+JDK-shaped shims cover `javax.net.ssl`, `java.security` (`KeyStore`, `KeyFactory`, keys, `AlgorithmParameters`),
+`java.security.cert`, `javax.crypto` PBE, `javax.security.auth.{callback,x500}`, `java.net.IDN`, `javax.naming.ldap`
+and ACL entry types. The 13 `ssl.*` files are ported 1:1 and audited pass (ISS-139..177 resolved; ISS-280..284 found
+and fixed). Deviations: `System.console()` is reported unavailable (TODO.md) and JKS files are unreadable (PKCS#12
+only). The test server now runs with `ssl=on` (pgjdbc's certificates, `docker/pg_hba.conf`, `docker/pg_ident.conf`, the
+five SSL databases), so every suite connects over TLS by default. Enables `SslTests`, `SingleCertValidatingFactoryTests`,
+`PEMKeyManagerTests`, `PKCS12KeyTests`, `PKCS12KeyManagerTests`, `LibPQFactoryHostNameTests`, `CommonNameVerifierTests`
+(4924 tests, 1 skipped: it needs `DATASOURCE_SSL_CERT`). Test-side changes: `TestUtil.openDB(props)` honours
+`test.url.*` and passes `sslpassword` as pgjdbc's TestUtil does; `SingleCertValidatingFactoryTests` resolves
+certificates through `TestUtil.getSslTestCertPath`. Full Native run: 10511 tests, 0 failed, 33 skipped.
+
+**Slice 10 — the remaining pgjdbc test classes** (2026-11-18): every pgjdbc test class outside the deferred areas
+(replication, XA, XML, GSS, SSPI, OSGi; TODO.md) now has a Scala port, and all of them run on Native. New suites: core
+parsers and utilities (`ParserTests`, `ReturningParserTests`, `CommandCompleteParser*`, `Oid*`, `AsciiStringInterner`,
+`BigDecimalByteConverter*`, `IntSet`/`IntList`, `NumberParser`, `OSUtil`, `PGbytea`, `PGPropertyUtil`, `PGtokenizer`),
+streams and helpers (`LazyCleaner`, `ReaderInputStream`, `PgBufferedOutputStream`, `ResourceLock`, `ObjectFactory`,
+`ByteStreamWriter`, `ByteBufferByteStreamWriter`, `PgPassParser`, `PgServiceConfParser`), jdbc features
+(`AdaptiveFetchCache`, `DeepBatchedInsertStatement`, `LargeObjectManager`, `NoColumnMetadataIssue1613`,
+`ParameterInjection`, `ConnectionValid`, `BitField`, `UUIDArray`) and auth / connection (`Scram`, `PasswordUtil`,
+`AuthenticationPlugin`, `HStore`, `MultiHostsConnection`, `SocksProxy`); the partial ports in `UtilTests` were
+completed 1:1. Driver: `PasswordUtil.encodeScramSha256` re-ported on the ported ongres SCRAM (it still threw "delegated
+to libpq"); `EscapedFunctions` closed (ISS-088/089; `getFunction` needs reflection, documented); test access without
+reflection via `private[pkg]` fields (`AdaptiveFetchCache`, `GlobalHostStatusTracker`) and `.native` `NativeTestAccess`
+objects. Test server: `hstore` in db `test`, and two hot standbys on 5433/5434 (`initdb/03-replicas.sh`, as pgjdbc's
+`CREATE_REPLICAS=yes`; recreate with `docker compose up -d --force-recreate --renew-anon-volumes`). Platform findings
+(2.3): javalib's `HashSet.containsAll`/`equals` throws `UndefinedBehaviorError`, and conservative stack scanning keeps
+frame-local objects alive (both worked around in the tests, marked `// Scala Native:`). Full Native run: 11370 tests,
+0 failed, 33 skipped, 3 ignored.
+
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
 Because Slice 1 ports the engine files whole, most later slices are only a handful of files each
@@ -441,7 +474,7 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | Arrays and types | `PgArray`, `ArrayEncoding/Decoding`; **read `docs/ARRAYS.md` first** (Scala Native erases reference-array element types; measured design for `setObject`/`createArrayOf`, ISS-259) | `ArrayTests`, `GeometricTests`, `IntervalTests` |
 | Callable statements | `PgCallableStatement` | `CallableStmtTests`, `Jdbc3CallableStatementTests` |
 | Metadata | `PgDatabaseMetaData` | `DatabaseMetaDataTests` and variants |
-| SSL | `ssl.*`, TLS shim over OpenSSL libssl; **read `docs/SSL.md` first** (spiked design: memory-BIO `SSLSocket`, Java trust/key managers called from OpenSSL callbacks, JCA shims; decisions in its section 8) | `SslTests`, `LibPQFactoryHostNameTests`, `SingleCertValidatingFactoryTests`, `PEMKeyManagerTests`, `PKCS12Key*Tests`, `CommonNameVerifierTests` |
+| SSL (**done, Slice 9**) | `ssl.*`, TLS shim over OpenSSL libssl; **read `docs/SSL.md` first** (memory-BIO `SSLSocket`, Java trust/key managers called from OpenSSL callbacks, JCA shims; decisions in its section 8, implementation notes in section 10) | `SslTests`, `LibPQFactoryHostNameTests`, `SingleCertValidatingFactoryTests`, `PEMKeyManagerTests`, `PKCS12Key*Tests`, `CommonNameVerifierTests` |
 | Charsets | bundled `CharsetProvider` (2.3), `allowEncodingChanges` paths, `EncodingPredictor` | `ClientEncodingTests` |
 | Data sources and pooling | `ds.*` | `BaseDataSourceTests`, `PoolingDataSourceTests` |
 | XA | `xa.*` | none yet: pgjdbc's XA tests were not ported (deferred, see TODO.md) |

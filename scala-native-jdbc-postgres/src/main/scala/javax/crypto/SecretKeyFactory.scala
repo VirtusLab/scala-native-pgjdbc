@@ -23,6 +23,10 @@ import org.postgresql.internal.openssl.OpenSsl
   * PBKDF2WithHmacSHA224, PBKDF2WithHmacSHA256, PBKDF2WithHmacSHA384,
   * PBKDF2WithHmacSHA512. Keys are generated from a [[PBEKeySpec]]; as with the
   * JDK, the password is encoded as UTF-8 and the key length is given in bits.
+  *
+  * Also the PBE algorithms of encrypted PKCS#8 keys (`PBEWithMD5AndDES`,
+  * `PBEWithHmacSHA256AndAES_256`, ... see `EncryptedPrivateKeyInfo`): as in
+  * the JDK, their keys just carry the password, for the PBE `Cipher`.
   */
 class SecretKeyFactory private (
     algorithm: String,
@@ -41,6 +45,7 @@ class SecretKeyFactory private (
     */
   @throws[InvalidKeySpecException]
   final def generateSecret(keySpec: KeySpec): SecretKey = keySpec match {
+    case ks: PBEKeySpec if md == null => new SecretKeyFactory.PBEPasswordKey(algorithm, ks.getPassword())
     case ks: PBEKeySpec => SecretKeyFactory.pbkdf2Key(ks, prfAlgorithm, md)
     case _ => throw new InvalidKeySpecException("Only PBEKeySpec is accepted")
   }
@@ -58,6 +63,8 @@ object SecretKeyFactory {
     Objects.requireNonNull(algorithm, "null algorithm name")
     OpenSsl.pbkdf2Prf(algorithm) match {
       case Some((prf, md)) => new SecretKeyFactory(algorithm, prf, md)
+      case None if org.postgresql.internal.openssl.PbeAlgorithms.isPbe(algorithm) =>
+        new SecretKeyFactory(algorithm, null, null)
       case None            =>
         throw new NoSuchAlgorithmException(
           algorithm + " SecretKeyFactory not available"
@@ -156,5 +163,15 @@ object SecretKeyFactory {
         }
       case _ => false
     }
+  }
+
+  /** The key of a PBE algorithm: the password, as SunJCE's `PBEKey` (encoded as its bytes). */
+  private[crypto] final class PBEPasswordKey(algorithm: String, passwd: Array[Char]) extends SecretKey {
+    private val password = passwd.clone()
+    def getPassword(): Array[Char] = password.clone()
+    def getAlgorithm(): String = algorithm
+    def getFormat(): String = "RAW"
+    def getEncoded(): Array[Byte] = new String(password).getBytes(java.nio.charset.StandardCharsets.UTF_8)
+    override def destroy(): Unit = Arrays.fill(password, '\u0000')
   }
 }

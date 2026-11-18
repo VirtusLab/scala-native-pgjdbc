@@ -16,7 +16,9 @@ import java.util.Map
 /** Keeps track of HostSpec targets in a global map.
   */
 object GlobalHostStatusTracker {
-  private val hostStatusMap: Map[HostSpec, HostSpecStatus] =
+  // Scala Native: private[hostchooser] instead of private, so that MultiHostsConnectionTests can read it
+  // without reflection (pgjdbc's test uses getDeclaredField("hostStatusMap")).
+  private[hostchooser] val hostStatusMap: Map[HostSpec, HostSpecStatus] =
     new HashMap[HostSpec, HostSpecStatus]()
   private val lock: ResourceLock = new ResourceLock()
 

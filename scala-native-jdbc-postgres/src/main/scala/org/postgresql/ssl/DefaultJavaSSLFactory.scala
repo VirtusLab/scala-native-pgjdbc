@@ -6,13 +6,12 @@
 package org.postgresql.ssl
 
 import java.util.Properties
+import javax.net.ssl.SSLSocketFactory
 
-/** Stub implementation. libpq handles SSL natively in this reimplementation.
+/** Socket factory that uses Java's default truststore to validate server certificate. Note: it
+  * always validates server certificate, so it might result to downgrade to non-encrypted connection
+  * when default truststore lacks certificates to validate server.
   */
 class DefaultJavaSSLFactory(info: Properties) extends WrappedFactory {
-
-  private def stub(method: String): Nothing =
-    throw new UnsupportedOperationException(
-      s"DefaultJavaSSLFactory.$method should not be called — libpq handles SSL natively."
-    )
+  factory = SSLSocketFactory.getDefault().asInstanceOf[SSLSocketFactory]
 }

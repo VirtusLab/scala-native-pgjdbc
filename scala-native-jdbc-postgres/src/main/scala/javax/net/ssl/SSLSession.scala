@@ -1,19 +1,12 @@
-/*
- * Copyright (c) 2026, PostgreSQL Global Development Group
- * See the LICENSE file in the project root for more information.
- */
-
 package javax.net.ssl
 
 import java.security.Principal
 import java.security.cert.Certificate
 
-/** JDK-shaped `javax.net.ssl.SSLSession` for Scala Native (missing from
-  * javalib).
+/** JDK-shaped `javax.net.ssl.SSLSession` for Scala Native (missing from javalib).
   *
-  * Declares the members whose types exist on Scala Native. Left for the SSL
-  * slice: `getSessionContext()` (needs `SSLSessionContext`) and the deprecated
-  * `getPeerCertificateChain()` (needs `javax.security.cert`).
+  * Scala Native: `getSessionContext()` (needs `SSLSessionContext`) and the deprecated
+  * `getPeerCertificateChain()` (needs `javax.security.cert`) are not declared.
   */
 trait SSLSession {
   def getId(): Array[Byte]

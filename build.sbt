@@ -106,10 +106,10 @@ lazy val `scala-native-libpq` = project
     testFrameworks += new TestFramework("munit.Framework")
   )
 
-// Library search path for OpenSSL libcrypto (needed by every Native binary that
+// Library search path for OpenSSL libcrypto and libssl (needed by every Native binary that
 // links scala-native-jdbc-postgres). Try pkg-config, then Homebrew's openssl@3;
 // if neither is available rely on the linker's default path (Linux distros).
-lazy val libcryptoLinkingOptions: Seq[String] = {
+lazy val opensslLinkingOptions: Seq[String] = {
   import scala.sys.process._
   def run(cmd: String*): Option[String] =
     scala.util
@@ -140,9 +140,9 @@ lazy val `scala-native-jdbc-postgres` = project
       "org.scalameta" %%% "munit" % "1.0.0" % Test
     ),
     testFrameworks += new TestFramework("munit.Framework"),
-    // java.security/javax.crypto shims bind OpenSSL libcrypto (@link("crypto"))
+    // java.security/javax.crypto/javax.net.ssl shims bind OpenSSL libcrypto and libssl (@link("crypto"), @link("ssl"))
     nativeConfig ~= { c =>
-      c.withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
+      c.withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
     }
   )
   // no libpq: the driver ports pgjdbc's own wire protocol (only the benchmark baseline uses libpq)
@@ -234,6 +234,9 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     // schema named after the user, which captures every unqualified CREATE TABLE while it exists),
     // so suites must run one at a time, as they do in the single forked JVM.
     Test / parallelExecution := false,
+    // The test server runs with ssl=on (docker-compose.yml, docs/SSL.md), so the SSL suites run
+    // (pgjdbc gates them on the same variable / its enable_ssl_tests property).
+    Test / envVars ++= Map("PG_SSL_TESTS_ENABLED" -> sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "true")),
     // Slice gating: only the suites listed in native-enabled-suites.txt are compiled for Native
     // (the binary links every compiled suite, so unported slices would block linking).
     Test / unmanagedSources / excludeFilter := {
@@ -249,7 +252,7 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
             "org.postgresql.Driver"
           )
         )
-      ).withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
+      ).withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
         // Scala Native: Class.getResourceAsStream only sees resources embedded at link time
         // (BlobTests reads /test-file.xml from src/test/resources, as pgjdbc's BlobTest does).
         .withEmbedResources(true)
@@ -282,7 +285,7 @@ lazy val `scala-native-jdbc-postgres-bench` = crossProject(
   .nativeSettings(
     nativeConfig ~= { c =>
       c.withMode(scala.scalanative.build.Mode.releaseFast)
-        .withLinkingOptions(c.linkingOptions ++ libcryptoLinkingOptions)
+        .withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
     }
   )
   .nativeConfigure(

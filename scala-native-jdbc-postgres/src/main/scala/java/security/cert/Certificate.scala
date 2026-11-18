@@ -1,22 +1,14 @@
-/*
- * Copyright (c) 2026, PostgreSQL Global Development Group
- * See the LICENSE file in the project root for more information.
- */
-
 package java.security.cert
 
+import java.security.{InvalidKeyException, NoSuchAlgorithmException, NoSuchProviderException, PublicKey, SignatureException}
 import java.util.Arrays
 
-/** JDK-shaped `java.security.cert.Certificate` for Scala Native (missing from
-  * javalib).
+/** JDK-shaped `java.security.cert.Certificate` for Scala Native (missing from javalib).
   *
-  * Minimal declaration so that channel binding (`TlsServerEndpoint`) and the
-  * `ssl` package compile and link. It belongs to the SSL slice, which will
-  * provide an implementation over OpenSSL libssl and complete the API
-  * (`getPublicKey`, `verify`, which need `java.security.PublicKey`).
+  * The abstract API of the JDK class. The only implementation is the OpenSSL-backed X.509
+  * certificate created by `CertificateFactory` and the TLS socket (docs/SSL.md 5.5).
   */
-abstract class Certificate protected (`type`: String)
-    extends java.io.Serializable {
+abstract class Certificate protected (`type`: String) extends java.io.Serializable {
 
   /** The type of this certificate, e.g. `X.509`. */
   final def getType(): String = `type`
@@ -45,5 +37,24 @@ abstract class Certificate protected (`type`: String)
   @throws[CertificateEncodingException]
   def getEncoded(): Array[Byte]
 
+  /** Verifies that this certificate was signed with the private key matching `key`. */
+  @throws[CertificateException]
+  @throws[NoSuchAlgorithmException]
+  @throws[InvalidKeyException]
+  @throws[NoSuchProviderException]
+  @throws[SignatureException]
+  def verify(key: PublicKey): Unit
+
+  /** As `verify(key)`, with the signature implementation of the named provider. */
+  @throws[CertificateException]
+  @throws[NoSuchAlgorithmException]
+  @throws[InvalidKeyException]
+  @throws[NoSuchProviderException]
+  @throws[SignatureException]
+  def verify(key: PublicKey, sigProvider: String): Unit
+
   override def toString(): String
+
+  /** The public key of this certificate. */
+  def getPublicKey(): PublicKey
 }

@@ -29,7 +29,7 @@ class LibPQFactoryHostNameTests extends munit.FunSuite:
   )
 
   for (hostname, pattern, expected) <- testData do
-    test(s"checkPattern: hostname=$hostname, pattern=$pattern, expected=$expected".ignore) {
+    test(s"checkPattern: hostname=$hostname, pattern=$pattern, expected=$expected") {
       assertEquals(
         LibPQFactory.verifyHostName(hostname, pattern),
         expected,

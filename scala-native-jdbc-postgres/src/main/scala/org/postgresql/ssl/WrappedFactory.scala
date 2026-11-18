@@ -9,8 +9,17 @@ import java.io.IOException
 import java.net.{InetAddress, Socket}
 import javax.net.ssl.SSLSocketFactory
 
+/** Provide a wrapper to a real SSLSocketFactory delegating all calls to the contained instance. A
+  * subclass needs only provide a constructor for the wrapped SSLSocketFactory.
+  */
+// Scala Native: pgjdbc instantiates subclasses by name (sslfactory). The annotation is inherited from
+// javax.net.SocketFactory, but Scala Native's compiler plugin did not always see it this far down the
+// hierarchy, and subclasses lost their registration (docs/SSL.md 10.3); repeating it here keeps them.
+@scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
 abstract class WrappedFactory extends SSLSocketFactory {
 
+  // The field is indeed not initialized in this class, however it is a part of public API,
+  // so it is hard to fix.
   protected var factory: SSLSocketFactory = _
 
   @throws[IOException]

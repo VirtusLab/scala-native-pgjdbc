@@ -7,12 +7,16 @@ package org.postgresql.util
 
 import org.postgresql.core.Utils
 
+import com.ongres.scram.common.ScramFunctions
+import com.ongres.scram.common.ScramMechanism
+import com.ongres.scram.common.StringPreparation
+
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.StandardCharsets
 import java.security.{MessageDigest, NoSuchAlgorithmException, SecureRandom}
 import java.sql.SQLException
-import java.util.{Arrays, Objects}
+import java.util.{Arrays, Base64, Objects}
 
 object PasswordUtil {
   private val DEFAULT_ITERATIONS: Int = 4096
@@ -25,13 +29,17 @@ object PasswordUtil {
   private def getSecureRandom(): SecureRandom = SecureRandomHolder.INSTANCE
 
   /** Generate the encoded text representation of the given password for
-    * SCRAM-SHA-256 authentication.
+    * SCRAM-SHA-256 authentication. The return value of this method is the literal
+    * text that may be used when creating or modifying a user with the given
+    * password without the surrounding single quotes.
     *
-    * TODO: The scala-native-jdbc driver delegates SCRAM authentication to
-    * libpq. The upstream Java implementation depends on the `com.ongres.scram`
-    * library, which is not available in the Native build. This method throws
-    * [[UnsupportedOperationException]] until an equivalent implementation is
-    * provided.
+    * @param password   The plain text of the user's password. The implementation will zero out
+    *                   the array after use
+    * @param iterations The number of iterations of the hashing algorithm to
+    *                   perform
+    * @param salt       The random salt value
+    * @return The text representation of the password encrypted for SCRAM-SHA-256
+    *         authentication
     */
   def encodeScramSha256(
       password: Array[Char],
@@ -48,32 +56,57 @@ object PasswordUtil {
         "salt length must be greater than zero"
       )
     }
-    try
-      throw new UnsupportedOperationException(
-        "SCRAM-SHA-256 encoding is not yet implemented in scala-native-jdbc; " +
-          "authentication is delegated to libpq at connection time."
-      )
-    finally
+    try {
+      val scramSha256 = ScramMechanism.SCRAM_SHA_256
+      val saltedPassword = ScramFunctions.saltedPassword(scramSha256,
+        StringPreparation.POSTGRESQL_PREPARATION, password, salt, iterations)
+      val clientKey = ScramFunctions.clientKey(scramSha256, saltedPassword)
+      val storedKey = ScramFunctions.storedKey(scramSha256, clientKey)
+      val serverKey = ScramFunctions.serverKey(scramSha256, saltedPassword)
+
+      scramSha256.getName() +
+        "$" + iterations +
+        ":" + Base64.getEncoder().encodeToString(salt) +
+        "$" + Base64.getEncoder().encodeToString(storedKey) +
+        ":" + Base64.getEncoder().encodeToString(serverKey)
+    } finally {
       Arrays.fill(password, 0.toChar)
+    }
   }
 
-  /** Encode the given password for SCRAM-SHA-256 authentication using the
-    * default iteration count and a random salt.
+  /** Encode the given password for SCRAM-SHA-256 authentication using the default
+    * iteration count and a random salt.
+    *
+    * @param password The plain text of the user's password. The implementation will zero out the
+    *                 array after use
+    * @return The text representation of the password encrypted for SCRAM-SHA-256
+    *         authentication
     */
   def encodeScramSha256(password: Array[Char]): String = {
     Objects.requireNonNull(password, "password")
     try {
-      val salt = new Array[Byte](DEFAULT_SALT_LENGTH)
-      getSecureRandom().nextBytes(salt)
+      val salt = ScramFunctions.salt(DEFAULT_SALT_LENGTH, getSecureRandom())
       encodeScramSha256(password, DEFAULT_ITERATIONS, salt)
     } finally {
       Arrays.fill(password, 0.toChar)
     }
   }
 
-  /** Encode the given password for use with md5 authentication.
+  /** Encode the given password for use with md5 authentication. The PostgreSQL
+    * server uses the username as the per-user salt so that must also be provided.
+    * The return value of this method is the literal text that may be used when
+    * creating or modifying a user with the given password without the surrounding
+    * single quotes.
+    *
+    * @param user     The username of the database user
+    * @param password The plain text of the user's password. The implementation will zero out the
+    *                 array after use
+    * @return The text representation of the password encrypted for md5
+    *         authentication.
+    * @deprecated prefer `org.postgresql.PGConnection#alterUserPassword(String, char[], String)`
+    *             or `encodeScramSha256(char[])` for better security.
     */
-  @deprecated("prefer encodeScramSha256(char[]) for better security.")
+  @deprecated("prefer PGConnection.alterUserPassword(String, char[], String) or encodeScramSha256(char[]) for better security.")
   def encodeMd5(user: String, password: Array[Char]): String = {
     Objects.requireNonNull(user, "user")
     Objects.requireNonNull(password, "password")
@@ -116,6 +149,19 @@ object PasswordUtil {
   }
 
   /** Encode the given password for the specified encryption type.
+    * The word "encryption" is used here to match the verbiage in the PostgreSQL
+    * server, i.e. the "password_encryption" setting. In reality, a cryptographic
+    * digest / HMAC operation is being performed.
+    * The database user is only required for the md5 encryption type.
+    *
+    * @param user           The username of the database user
+    * @param password       The plain text of the user's password. The implementation will zero
+    *                       out the array after use
+    * @param encryptionType The encryption type for which to encode the user's
+    *                       password. This should match the database's supported
+    *                       methods and value of the password_encryption setting.
+    * @return The encoded password
+    * @throws SQLException If an error occurs encoding the password
     */
   @throws[SQLException]
   def encodePassword(
@@ -142,6 +188,15 @@ object PasswordUtil {
 
   /** Generate the SQL statement to alter a user's password using the given
     * encryption.
+    * All other encryption settings for the password will use the driver's
+    * defaults.
+    *
+    * @param user           The username of the database user
+    * @param password       The plain text of the user's password. The implementation will zero
+    *                       out the array after use
+    * @param encryptionType The encryption type of the password
+    * @return An SQL statement that may be executed to change the user's password
+    * @throws SQLException If an error occurs encoding the password
     */
   @throws[SQLException]
   def genAlterUserPasswordSQL(

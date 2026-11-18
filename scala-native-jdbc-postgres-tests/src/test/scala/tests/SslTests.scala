@@ -375,7 +375,7 @@ class SslTests extends munit.FunSuite:
     catch case _: Exception => Nil // data generation requires DB; tests will be skipped via beforeAll
 
   for params <- testParams do
-    test(s"run: $params".ignore) {
+    test(s"run: $params") {
       val props = new Properties()
       if params.clientRole != Role.CLIENT_CERT_ROLE then
         PGProperty.USER.set(props, params.clientRole.username)

@@ -42,3 +42,12 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       (decided 2026-11-18, `docs/SSL.md` 5.7 and 8.3); `sslpassword` and `sslpasswordcallback` work. To do: a
       `java.io.Console` shim reading `/dev/tty` with echo off (`termios`), with a `// Scala Native:` one-line
       change in `ConsoleCallbackHandler` to use it.
+
+## Found during the SSL slice (2026-11-18)
+
+- [ ] **`TestUtil.getURL(props)` is not a full port of pgjdbc's `TestUtil.getURL(Properties)`.** Ours takes host, port and
+      database from `test.url.PGHOST/PGPORT/PGDBNAME` (enough for `SslTests`, the only caller of `setTestUrlProperty`) and
+      keeps the query string of `PG_TEST_URL`. pgjdbc (`vendor/pgjdbc/testkit/.../TestUtil.java:114`) also (1) starts
+      the query string with `ApplicationName=Driver Tests` and (2) appends every other `test.url.<name>` property as a
+      URL-encoded `&name=value` parameter. Port both when a test needs them, or for parity (check that
+      `ApplicationName` does not break tests that assert it).

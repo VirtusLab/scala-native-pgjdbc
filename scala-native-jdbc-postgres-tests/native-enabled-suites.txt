@@ -164,3 +164,58 @@ PGCopyInputStreamTests
 
 # Slice 8 follow-up: GetObjectTests without XML (getXml stays ignored, XML unsupported for now, TODO.md)
 GetObjectTests
+
+# SSL slice (docs/SSL.md): TLS over OpenSSL; the test server runs with ssl=on (docker-compose.yml)
+SslTests
+SingleCertValidatingFactoryTests
+PEMKeyManagerTests
+PKCS12KeyTests
+PKCS12KeyManagerTests
+LibPQFactoryHostNameTests
+CommonNameVerifierTests
+
+# Slice 10: the remaining pgjdbc test classes (core parsers and utilities)
+AsciiStringInternerTests
+CommandCompleteParserTests
+CommandCompleteParserNegativeTests
+OidToStringTests
+OidValueOfTests
+OidValuesCorrectnessTests
+ParserTests
+ReturningParserTests
+BigDecimalByteConverterTests
+UnusualBigDecimalByteConverterTests
+IntSetTests
+IntListTests
+NumberParserTests
+OSUtilTests
+PGbyteaTests
+PGPropertyUtilTests
+PGtokenizerTests
+# Slice 10: arrays and bit fields
+UUIDArrayTests
+BitFieldTests
+# Slice 10: authentication, extensions, host choosing (hstore and the standbys on 5433/5434: initdb/)
+ScramTests
+HStoreTests
+MultiHostsConnectionTests
+AuthenticationPluginTests
+SocksProxyTests
+PasswordUtilTests
+# Slice 10: jdbc features (ConnectionValidTests needs port 9009 free)
+AdaptiveFetchCacheTests
+DeepBatchedInsertStatementTests
+LargeObjectManagerTests
+NoColumnMetadataIssue1613Tests
+ParameterInjectionTests
+ConnectionValidTests
+# Slice 10: streams, cleaner, resource lock, object factory, pgpass / pg_service.conf
+LazyCleanerTests
+ReaderInputStreamTests
+PgBufferedOutputStreamTests
+ResourceLockTests
+ObjectFactoryTests
+ByteStreamWriterTests
+ByteBufferByteStreamWriterTests
+PgPassParserTests
+PgServiceConfParserTests
