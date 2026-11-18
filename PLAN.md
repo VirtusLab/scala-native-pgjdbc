@@ -441,10 +441,10 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | Arrays and types | `PgArray`, `ArrayEncoding/Decoding`; **read `docs/ARRAYS.md` first** (Scala Native erases reference-array element types; measured design for `setObject`/`createArrayOf`, ISS-259) | `ArrayTests`, `GeometricTests`, `IntervalTests` |
 | Callable statements | `PgCallableStatement` | `CallableStmtTests`, `Jdbc3CallableStatementTests` |
 | Metadata | `PgDatabaseMetaData` | `DatabaseMetaDataTests` and variants |
-| SSL | `ssl.*`, TLS shim over OpenSSL libssl | `SslTests`, `LibPQFactoryHostNameTests` |
+| SSL | `ssl.*`, TLS shim over OpenSSL libssl; **read `docs/SSL.md` first** (spiked design: memory-BIO `SSLSocket`, Java trust/key managers called from OpenSSL callbacks, JCA shims; decisions in its section 8) | `SslTests`, `LibPQFactoryHostNameTests`, `SingleCertValidatingFactoryTests`, `PEMKeyManagerTests`, `PKCS12Key*Tests`, `CommonNameVerifierTests` |
 | Charsets | bundled `CharsetProvider` (2.3), `allowEncodingChanges` paths, `EncodingPredictor` | `ClientEncodingTests` |
 | Data sources and pooling | `ds.*` | `BaseDataSourceTests`, `PoolingDataSourceTests` |
-| XA | `xa.*` | none yet: pgjdbc's XA tests were not ported (TODO: port them first) |
+| XA | `xa.*` | none yet: pgjdbc's XA tests were not ported (deferred, see TODO.md) |
 | Replication | `replication.*`, `core.v3.replication.*` | none yet: pgjdbc's replication tests were not ported (TODO: port them first; they need a server with `wal_level=logical`) |
 
 **Last — explicit scope decisions.** `gss.*`, `sspi.*`, `osgi.*`, `translation.*`, `PgSQLXML`: decide what is

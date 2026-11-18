@@ -161,3 +161,6 @@ PoolingDataSourceTests
 CopyTests
 CopyLargeFileTests
 PGCopyInputStreamTests
+
+# Slice 8 follow-up: GetObjectTests without XML (getXml stays ignored, XML unsupported for now, TODO.md)
+GetObjectTests

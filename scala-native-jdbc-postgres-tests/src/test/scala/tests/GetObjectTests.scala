@@ -77,7 +77,7 @@ class GetObjectTests extends munit.FunSuite:
   // getString
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getString".ignore) { conn =>
+  table1Fixture.test("getString") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "varchar_column,char_column", "'varchar_value','char_value'"))
 
@@ -96,7 +96,7 @@ class GetObjectTests extends munit.FunSuite:
   // getClob
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getClob".ignore) { conn =>
+  table1Fixture.test("getClob") { conn =>
     val stmt = conn.createStatement()
     conn.setAutoCommit(false)
     try
@@ -130,7 +130,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBigDecimal
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBigDecimal".ignore) { conn =>
+  table1Fixture.test("getBigDecimal") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "decimal_column,numeric_column", "0.1,0.1"))
 
@@ -149,7 +149,7 @@ class GetObjectTests extends munit.FunSuite:
   // getTimestamp
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getTimestamp".ignore) { conn =>
+  table1Fixture.test("getTimestamp") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "timestamp_without_time_zone_column", "TIMESTAMP '2004-10-19 10:23:54'"))
 
@@ -175,7 +175,7 @@ class GetObjectTests extends munit.FunSuite:
   // getJavaUtilDate
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getJavaUtilDate".ignore) { conn =>
+  table1Fixture.test("getJavaUtilDate") { conn =>
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery(
       "select TIMESTAMP '2004-10-19 10:23:54'::timestamp as timestamp_without_time_zone_column" +
@@ -203,7 +203,7 @@ class GetObjectTests extends munit.FunSuite:
   // getTimestampWithTimeZone
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getTimestampWithTimeZone".ignore) { conn =>
+  table1Fixture.test("getTimestampWithTimeZone") { conn =>
     runGetTimestampWithTimeZone(conn, UTC,   "Z")
     runGetTimestampWithTimeZone(conn, GMT03, "+03:00")
     runGetTimestampWithTimeZone(conn, GMT05, "-05:00")
@@ -240,7 +240,7 @@ class GetObjectTests extends munit.FunSuite:
   // getCalendar
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getCalendar".ignore) { conn =>
+  table1Fixture.test("getCalendar") { conn =>
     val stmt = conn.createStatement()
     val rs = stmt.executeQuery(
       "select TIMESTAMP '2004-10-19 10:23:54'::timestamp as timestamp_without_time_zone_column" +
@@ -274,7 +274,7 @@ class GetObjectTests extends munit.FunSuite:
   // getDate
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getDate".ignore) { conn =>
+  table1Fixture.test("getDate") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "date_column", "DATE '1999-01-08'"))
 
@@ -297,7 +297,7 @@ class GetObjectTests extends munit.FunSuite:
   // getNullDate
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getNullDate".ignore) { conn =>
+  table1Fixture.test("getNullDate") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "date_column", "NULL"))
 
@@ -314,7 +314,7 @@ class GetObjectTests extends munit.FunSuite:
   // getNullTimestamp
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getNullTimestamp".ignore) { conn =>
+  table1Fixture.test("getNullTimestamp") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "timestamp_without_time_zone_column", "NULL"))
 
@@ -331,7 +331,7 @@ class GetObjectTests extends munit.FunSuite:
   // getTime
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getTime".ignore) { conn =>
+  table1Fixture.test("getTime") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "time_without_time_zone_column", "TIME '04:05:06'"))
 
@@ -357,7 +357,7 @@ class GetObjectTests extends munit.FunSuite:
   // getShort
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getShort".ignore) { conn =>
+  table1Fixture.test("getShort") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "smallint_column", "1"))
 
@@ -374,7 +374,7 @@ class GetObjectTests extends munit.FunSuite:
   // getShortNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getShortNull".ignore) { conn =>
+  table1Fixture.test("getShortNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "smallint_column", "NULL"))
 
@@ -391,7 +391,7 @@ class GetObjectTests extends munit.FunSuite:
   // getInteger
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getInteger".ignore) { conn =>
+  table1Fixture.test("getInteger") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "smallint_column, integer_column", "1, 2"))
 
@@ -410,7 +410,7 @@ class GetObjectTests extends munit.FunSuite:
   // getIntegerNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getIntegerNull".ignore) { conn =>
+  table1Fixture.test("getIntegerNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "smallint_column, integer_column", "NULL, NULL"))
 
@@ -429,7 +429,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBigInteger
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBigInteger".ignore) { conn =>
+  table1Fixture.test("getBigInteger") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "bigint_column", "2147483648"))
 
@@ -446,7 +446,7 @@ class GetObjectTests extends munit.FunSuite:
   // getLong
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getLong".ignore) { conn =>
+  table1Fixture.test("getLong") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "bigint_column", "2147483648"))
 
@@ -463,7 +463,7 @@ class GetObjectTests extends munit.FunSuite:
   // getLongNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getLongNull".ignore) { conn =>
+  table1Fixture.test("getLongNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "bigint_column", "NULL"))
 
@@ -480,7 +480,7 @@ class GetObjectTests extends munit.FunSuite:
   // getDouble
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getDouble".ignore) { conn =>
+  table1Fixture.test("getDouble") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "double_column", "1.0"))
     stmt.executeUpdate("insert into table1 (double_column) values ('-infinity'), ('+infinity')")
@@ -501,7 +501,7 @@ class GetObjectTests extends munit.FunSuite:
   // getDoubleNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getDoubleNull".ignore) { conn =>
+  table1Fixture.test("getDoubleNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "double_column", "NULL"))
 
@@ -518,7 +518,7 @@ class GetObjectTests extends munit.FunSuite:
   // getFloat
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getFloat".ignore) { conn =>
+  table1Fixture.test("getFloat") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "real_column", "1.0"))
 
@@ -535,7 +535,7 @@ class GetObjectTests extends munit.FunSuite:
   // getFloatNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getFloatNull".ignore) { conn =>
+  table1Fixture.test("getFloatNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "real_column", "NULL"))
 
@@ -552,7 +552,7 @@ class GetObjectTests extends munit.FunSuite:
   // getSerial
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getSerial".ignore) { conn =>
+  table1Fixture.test("getSerial") { conn =>
     assume(
       conn.asInstanceOf[BaseConnection].haveMinimumServerVersion(ServerVersion.v9_2),
       "smallserial requires PostgreSQL 9.2 or later"
@@ -576,7 +576,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBoolean
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBoolean".ignore) { conn =>
+  table1Fixture.test("getBoolean") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "boolean_column", "TRUE"))
 
@@ -593,7 +593,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBooleanNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBooleanNull".ignore) { conn =>
+  table1Fixture.test("getBooleanNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "boolean_column", "NULL"))
 
@@ -610,7 +610,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBlob
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBlob".ignore) { conn =>
+  table1Fixture.test("getBlob") { conn =>
     val stmt = conn.createStatement()
     conn.setAutoCommit(false)
     try
@@ -644,7 +644,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBytea
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBytea".ignore) { conn =>
+  table1Fixture.test("getBytea") { conn =>
     val data = Array[Byte](0xDE.toByte, 0xAD.toByte, 0xBE.toByte, 0xEF.toByte)
     val insertPS = conn.prepareStatement(TestUtil.insertSQL("table1", "bytea_column", "?"))
     try
@@ -670,7 +670,7 @@ class GetObjectTests extends munit.FunSuite:
   // getArray
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getArray".ignore) { conn =>
+  table1Fixture.test("getArray") { conn =>
     val stmt = conn.createStatement()
     val data = Array("java", "jdbc")
     stmt.executeUpdate(TestUtil.insertSQL("table1", "array_column", "'{\"java\", \"jdbc\"}'"))
@@ -699,6 +699,7 @@ class GetObjectTests extends munit.FunSuite:
   // getXml
   // -------------------------------------------------------------------------
 
+  // TODO: XML is temporarily unsupported on Scala Native (see TODO.md); re-enable with the XML slice.
   table1Fixture.test("getXml".ignore) { conn =>
     assume(
       TestUtil.haveMinimumServerVersion(conn, ServerVersion.v8_3),
@@ -728,7 +729,7 @@ class GetObjectTests extends munit.FunSuite:
   // getMoney (disabled — locale-dependent)
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getMoney".ignore) { conn =>
+  table1Fixture.test("getMoney") { conn =>
     val stmt = conn.createStatement()
     val expected = "12.34"
     stmt.executeUpdate(TestUtil.insertSQL("table1", "money_column", "'12.34'::float8::numeric::money"))
@@ -749,7 +750,7 @@ class GetObjectTests extends munit.FunSuite:
   // getPoint
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getPoint".ignore) { conn =>
+  table1Fixture.test("getPoint") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGpoint(1.0d, 2.0d)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "point_column", "point '(1, 2)'"))
@@ -767,7 +768,7 @@ class GetObjectTests extends munit.FunSuite:
   // getLine
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getLine".ignore) { conn =>
+  table1Fixture.test("getLine") { conn =>
     assume(
       conn.asInstanceOf[BaseConnection].haveMinimumServerVersion(ServerVersion.v9_4),
       "only PostgreSQL 9.4 and later ship with full line support by default"
@@ -790,7 +791,7 @@ class GetObjectTests extends munit.FunSuite:
   // getLineseg
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getLineseg".ignore) { conn =>
+  table1Fixture.test("getLineseg") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGlseg(1.0d, 2.0d, 3.0d, 4.0d)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "lseg_column", "lseg '[(1, 2), (3, 4)]'"))
@@ -808,7 +809,7 @@ class GetObjectTests extends munit.FunSuite:
   // getBox
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getBox".ignore) { conn =>
+  table1Fixture.test("getBox") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGbox(1.0d, 2.0d, 3.0d, 4.0d)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "box_column", "box '((1, 2), (3, 4))'"))
@@ -826,7 +827,7 @@ class GetObjectTests extends munit.FunSuite:
   // getPath
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getPath".ignore) { conn =>
+  table1Fixture.test("getPath") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGpath(Array(new PGpoint(1.0d, 2.0d), new PGpoint(3.0d, 4.0d)), true)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "path_column", "path '[(1, 2), (3, 4)]'"))
@@ -844,7 +845,7 @@ class GetObjectTests extends munit.FunSuite:
   // getPolygon
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getPolygon".ignore) { conn =>
+  table1Fixture.test("getPolygon") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGpolygon(Array(new PGpoint(1.0d, 2.0d), new PGpoint(3.0d, 4.0d)))
     stmt.executeUpdate(TestUtil.insertSQL("table1", "polygon_column", "polygon '((1, 2), (3, 4))'"))
@@ -862,7 +863,7 @@ class GetObjectTests extends munit.FunSuite:
   // getCircle
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getCircle".ignore) { conn =>
+  table1Fixture.test("getCircle") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGcircle(1.0d, 2.0d, 3.0d)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "circle_column", "circle '<(1, 2), 3>'"))
@@ -880,7 +881,7 @@ class GetObjectTests extends munit.FunSuite:
   // getInterval
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getInterval".ignore) { conn =>
+  table1Fixture.test("getInterval") { conn =>
     val stmt = conn.createStatement()
     val expected = new PGInterval(0, 0, 3, 4, 5, 6.0d)
     stmt.executeUpdate(TestUtil.insertSQL("table1", "interval_column", "interval '3 4:05:06'"))
@@ -898,7 +899,7 @@ class GetObjectTests extends munit.FunSuite:
   // getUuid
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getUuid".ignore) { conn =>
+  table1Fixture.test("getUuid") { conn =>
     assume(
       TestUtil.haveMinimumServerVersion(conn, ServerVersion.v8_3),
       "UUID requires PostgreSQL 8.3+"
@@ -921,7 +922,7 @@ class GetObjectTests extends munit.FunSuite:
   // getInetAddressNull
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getInetAddressNull".ignore) { conn =>
+  table1Fixture.test("getInetAddressNull") { conn =>
     val stmt = conn.createStatement()
     stmt.executeUpdate(TestUtil.insertSQL("table1", "inet_column", "NULL"))
 
@@ -966,7 +967,7 @@ class GetObjectTests extends munit.FunSuite:
   // getInet4Address
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getInet4Address".ignore) { conn =>
+  table1Fixture.test("getInet4Address") { conn =>
     val inet = "192.168.100.128"
     val addr = InetAddress.getByName(inet)
     testInet(conn, inet,          addr, inet)
@@ -978,7 +979,7 @@ class GetObjectTests extends munit.FunSuite:
   // getInet6Address
   // -------------------------------------------------------------------------
 
-  table1Fixture.test("getInet6Address".ignore) { conn =>
+  table1Fixture.test("getInet6Address") { conn =>
     val inet = "2001:4f8:3:ba:2e0:81ff:fe22:d1f1"
     val addr = InetAddress.getByName(inet)
     testInet(conn, inet,           addr, inet)

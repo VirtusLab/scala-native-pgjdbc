@@ -16,3 +16,29 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       way. Open: decide whether to leave it (pgjdbc behaviour), report it to Apple, or confirm with
       `sudo sysctl net.inet.tcp.doautorcvbuf=0` that disabling auto-tuning removes it. Probes:
       `rcvloop.py`/`rcvloop2.py`/`rcvloop3.py` in the session scratchpad (not kept).
+
+## Deferred scope (decided 2026-11-18)
+
+- [ ] **XML is temporarily unsupported on Scala Native.** `jdbc.PgSQLXML` and `xml.*` (`DefaultPGXmlFactoryFactory`,
+      `LegacyInsecurePGXmlFactoryFactory`, `EmptyStringEntityResolver`, `NullErrorHandler`) need `javax.xml.parsers`,
+      `javax.xml.transform` (+ `dom`/`sax`/`stax`/`stream`), `javax.xml.stream` and `org.xml.sax`, none of which exist in
+      Scala Native javalib 0.5.12. Disabled: `XmlTests` (whole suite) and `GetObjectTests.getXml` (kept `.ignore` with a
+      TODO; the other 41 `GetObjectTests` run on Native). Open issues: ISS-116, ISS-117, ISS-205..ISS-210. To do: decide
+      between shimming the JAXP/SAX/StAX surface pgjdbc touches (a parser and an identity transformer at least) and binding a
+      C library (libxml2), then port and enable both.
+- [ ] **XA is not ported or tested.** `xa.*` (`PGXAConnection`, `PGXADataSource`, `PGXADataSourceFactory`,
+      `PGXAException`, `RecoveredXid`; open issues ISS-200..ISS-204). pgjdbc's `test/xa/XADataSourceTest` is not ported yet:
+      port it first (it needs `max_prepared_transactions > 0` on the test server), then port and enable.
+- [ ] **Replication is not ported or tested.** `replication.*` and `core.v3.replication.*` (open issues ISS-135..ISS-138).
+      pgjdbc's tests are not ported yet: `LogSequenceNumberTest`, `CopyBothResponseTest`, `LogicalReplicationStatusTest`,
+      `LogicalReplicationTest`, `ReplicationSlotTest`, `PhysicalReplicationTest`, `ReplicationConnectionTest`. They need a
+      server with `wal_level=logical`, replication connections allowed in `pg_hba.conf`, and the `test_decoding` plugin;
+      the docker test setup must provide that first.
+
+## Found during SSL research (2026-11-18)
+
+- [ ] **Interactive SSL key password prompt on Scala Native.** `System.console()` cannot be added to javalib's
+      `java.lang.System`, so `LibPQFactory.ConsoleCallbackHandler` reports "Console is not available" on Native
+      (decided 2026-11-18, `docs/SSL.md` 5.7 and 8.3); `sslpassword` and `sslpasswordcallback` work. To do: a
+      `java.io.Console` shim reading `/dev/tty` with echo off (`termios`), with a `// Scala Native:` one-line
+      change in `ConsoleCallbackHandler` to use it.
