@@ -4,3 +4,6 @@
 [submodule "vendor/sn-bindgen-examples"]
 	path = vendor/sn-bindgen-examples
 	url = git@github.com:indoorvivants/sn-bindgen-examples.git
+[submodule "vendor/scala-benchmark"]
+	path = vendor/scala-benchmark
+	url = https://github.com/WojciechMazur/scala-benchmark.git

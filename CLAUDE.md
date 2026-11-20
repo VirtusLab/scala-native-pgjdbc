@@ -9,6 +9,9 @@ in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be r
 ## Build Rules
 
 - Scala **3.3.9**, sbt build
+- JDK: Temurin 21 (`.sdkmanrc`; `sdk env`, or automatic with `sdkman_auto_env=true`). Not GraalVM: the benchmark
+  harness's JVM forks lose compiler blackholes there (docs/BENCHMARK.md). The sbt server keeps the JDK it was
+  started with: run `sbtn shutdown` after switching.
 - Always use `sbtn` instead of `sbt` for faster iteration and lower token usage.
 - If any changes are made to `.sbt` files (build.sbt, project/*.sbt, etc.), run `sbtn reload` before the next command so sbt picks up the changes.
 - **sbt hangs on build.sbt errors**: kill with `pgjdbc-dev proc kill-sbt`, fix, retry
@@ -29,6 +32,7 @@ in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be r
 | `scala-native-jdbc-sqlite-tests/` | SQLite tests (JVM + Native cross-compiled) |
 | `scala-native-jdbc-duckdb-tests/` | DuckDB tests (JVM + Native cross-compiled) |
 | `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
+| `vendor/scala-benchmark/` | JMH-style harness for JVM and Native benchmarks (git submodule, published locally; docs/BENCHMARK.md) |
 | `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |
 | `scripts/data/` | TSV databases (migration, issues, audit) |
 
