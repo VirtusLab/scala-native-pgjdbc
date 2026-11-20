@@ -8,7 +8,7 @@ in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be r
 
 ## Build Rules
 
-- Scala **3.3.4**, sbt build
+- Scala **3.3.9**, sbt build
 - Always use `sbtn` instead of `sbt` for faster iteration and lower token usage.
 - If any changes are made to `.sbt` files (build.sbt, project/*.sbt, etc.), run `sbtn reload` before the next command so sbt picks up the changes.
 - **sbt hangs on build.sbt errors**: kill with `pgjdbc-dev proc kill-sbt`, fix, retry

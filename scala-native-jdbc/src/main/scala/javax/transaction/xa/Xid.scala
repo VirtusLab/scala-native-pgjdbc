@@ -7,6 +7,6 @@ trait Xid {
 }
 
 object Xid {
-  val MAXGTRIDSIZE: Int = 64
-  val MAXBQUALSIZE: Int = 64
+  final val MAXGTRIDSIZE = 64
+  final val MAXBQUALSIZE = 64
 }

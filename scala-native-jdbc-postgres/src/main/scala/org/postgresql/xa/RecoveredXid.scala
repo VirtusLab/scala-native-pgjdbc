@@ -57,7 +57,7 @@ private[xa] object RecoveredXid {
   def xidToString(xid: Xid): String = {
     val globalTransactionId = xid.getGlobalTransactionId()
     val branchQualifier = xid.getBranchQualifier()
-    val sb = new StringBuilder(
+    val sb = new java.lang.StringBuilder(
       (16 + globalTransactionId.length * 1.5 + branchQualifier.length * 1.5).toInt
     )
     sb.append(xid.getFormatId())

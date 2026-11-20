@@ -3,8 +3,9 @@
 # docker/postgres-server post-startup.sh does with CREATE_REPLICAS=yes (MultiHostsConnectionTests;
 # pgjdbc's build.properties: secondaryServer1/2 = localhost:5433/5434).
 # Differences from pgjdbc: the superuser "test" (POSTGRES_USER) replicates over the Unix socket instead
-# of a per-replica REPLICATION user nothing else uses, and no max_prepared_transactions (our primary
-# does not enable XA; a standby needs a value at least as high as the primary's if that changes).
+# of a per-replica REPLICATION user nothing else uses. max_prepared_transactions is set as pgjdbc does:
+# a hot standby refuses to start with a lower value than the primary's (64, docker-compose.yml), and
+# pg_basebackup does not copy the primary's command-line options.
 # The standbys live in /tmp and are started only here: `docker compose restart` loses them (the suite
 # then skips); recreate the container with `docker compose up -d --force-recreate --renew-anon-volumes` (a fresh data directory, so initdb runs again).
 set -e
@@ -19,6 +20,7 @@ SQL
   pg_basebackup -U "$POSTGRES_USER" -D "$dir" -S "$full_name" -X stream -P -Fp -R
   cat >>"$dir/postgresql.conf" <<CONF
 port = ${port}
+max_prepared_transactions = 64
 hba_file = '/home/certdir/pg_hba.conf'
 log_line_prefix = 'REPLICA<${name}>: %m [%p]'
 CONF

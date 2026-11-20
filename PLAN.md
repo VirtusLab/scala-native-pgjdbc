@@ -442,7 +442,7 @@ five SSL databases), so every suite connects over TLS by default. Enables `SslTe
 certificates through `TestUtil.getSslTestCertPath`. Full Native run: 10511 tests, 0 failed, 33 skipped.
 
 **Slice 10 — the remaining pgjdbc test classes** (2026-11-18): every pgjdbc test class outside the deferred areas
-(replication, XA, XML, GSS, SSPI, OSGi; TODO.md) now has a Scala port, and all of them run on Native. New suites: core
+(replication, XA (done in Slice 11), XML, GSS, SSPI, OSGi; TODO.md) now has a Scala port, and all of them run on Native. New suites: core
 parsers and utilities (`ParserTests`, `ReturningParserTests`, `CommandCompleteParser*`, `Oid*`, `AsciiStringInterner`,
 `BigDecimalByteConverter*`, `IntSet`/`IntList`, `NumberParser`, `OSUtil`, `PGbytea`, `PGPropertyUtil`, `PGtokenizer`),
 streams and helpers (`LazyCleaner`, `ReaderInputStream`, `PgBufferedOutputStream`, `ResourceLock`, `ObjectFactory`,
@@ -458,6 +458,15 @@ objects. Test server: `hstore` in db `test`, and two hot standbys on 5433/5434 (
 (2.3): javalib's `HashSet.containsAll`/`equals` throws `UndefinedBehaviorError`, and conservative stack scanning keeps
 frame-local objects alive (both worked around in the tests, marked `// Scala Native:`). Full Native run: 11370 tests,
 0 failed, 33 skipped, 3 ignored.
+
+**Slice 11 — XA** (2026-11-20): `PGXAConnection` ported in full (it was a 67-line stub: start/end/prepare/commit/
+rollback/recover, one-phase commit, the IDLE/ACTIVE/ENDED state machine, SQLState-to-XAException mapping);
+`PGXADataSource`, `PGXADataSourceFactory`, `PGXAException`, `RecoveredXid` verified 1:1 (ISS-200..204, ISS-290).
+`java.lang.reflect.Proxy` does not exist on Native, so `getConnection` returns a hand-written `ConnectionProxy` (same
+pattern as `PGPooledConnection`, marked `// Scala Native:`). JDK shims: `javax.transaction.xa` constants made
+compile-time `final val`s (ISS-292). `XADataSourceTests` ported (29/29). Test server: `max_prepared_transactions=64`
+on the primary and both standbys, as pgjdbc's. The audit also found that the core `java.sql`/`javax.sql` shims are
+not JDK-complete (ISS-291, ISS-293; TODO.md). Full Native run: 11399 tests, 0 failed, 33 skipped, 3 ignored.
 
 **Next slices — ranked, not fixed.** After each slice, rerun `coverage.sc` (the greedy order uses the current
 re-scale status) and recompute for every still-disabled suite the set of unported or failing files in its closure.
@@ -477,7 +486,7 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | SSL (**done, Slice 9**) | `ssl.*`, TLS shim over OpenSSL libssl; **read `docs/SSL.md` first** (memory-BIO `SSLSocket`, Java trust/key managers called from OpenSSL callbacks, JCA shims; decisions in its section 8, implementation notes in section 10) | `SslTests`, `LibPQFactoryHostNameTests`, `SingleCertValidatingFactoryTests`, `PEMKeyManagerTests`, `PKCS12Key*Tests`, `CommonNameVerifierTests` |
 | Charsets | bundled `CharsetProvider` (2.3), `allowEncodingChanges` paths, `EncodingPredictor` | `ClientEncodingTests` |
 | Data sources and pooling | `ds.*` | `BaseDataSourceTests`, `PoolingDataSourceTests` |
-| XA | `xa.*` | none yet: pgjdbc's XA tests were not ported (deferred, see TODO.md) |
+| XA (**done, Slice 11**) | `xa.*` | `XADataSourceTests` |
 | Replication | `replication.*`, `core.v3.replication.*` | none yet: pgjdbc's replication tests were not ported (TODO: port them first; they need a server with `wal_level=logical`) |
 
 **Last — explicit scope decisions.** `gss.*`, `sspi.*`, `osgi.*`, `translation.*`, `PgSQLXML`: decide what is

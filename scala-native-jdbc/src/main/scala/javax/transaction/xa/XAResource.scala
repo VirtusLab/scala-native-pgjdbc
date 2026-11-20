@@ -33,16 +33,16 @@ trait XAResource {
 }
 
 object XAResource {
-  val TMNOFLAGS: Int = 0
-  val TMJOIN: Int = 0x200000
-  val TMENDRSCAN: Int = 0x800000
-  val TMSTARTRSCAN: Int = 0x1000000
-  val TMSUSPEND: Int = 0x2000000
-  val TMRESUME: Int = 0x8000000
-  val TMSUCCESS: Int = 0x4000000
-  val TMFAIL: Int = 0x20000000
-  val TMONEPHASE: Int = 0x40000000
+  final val TMNOFLAGS = 0
+  final val TMJOIN = 0x200000
+  final val TMENDRSCAN = 0x800000
+  final val TMSTARTRSCAN = 0x1000000
+  final val TMSUSPEND = 0x2000000
+  final val TMRESUME = 0x8000000
+  final val TMSUCCESS = 0x4000000
+  final val TMFAIL = 0x20000000
+  final val TMONEPHASE = 0x40000000
 
-  val XA_RDONLY: Int = 0x3
-  val XA_OK: Int = 0
+  final val XA_RDONLY = 0x3
+  final val XA_OK = 0
 }

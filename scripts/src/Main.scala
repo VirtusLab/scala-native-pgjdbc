@@ -1,4 +1,4 @@
-//> using scala 3.3.4
+//> using scala 3.3.9
 //> using platform scala-native
 //> using options -deprecation -feature
 //> using dep io.github.cquiroz::scala-java-time::2.6.0

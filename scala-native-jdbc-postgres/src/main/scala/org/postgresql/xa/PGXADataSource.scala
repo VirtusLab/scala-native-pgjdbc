@@ -15,6 +15,9 @@ import javax.naming.Reference
 import javax.sql.{XAConnection, XADataSource}
 
 /** XA-enabled DataSource implementation.
+  *
+  * @author
+  *   Heikki Linnakangas (heikki.linnakangas@iki.fi)
   */
 class PGXADataSource extends BaseDataSource with XADataSource {
 
@@ -25,6 +28,8 @@ class PGXADataSource extends BaseDataSource with XADataSource {
     *
     * @return
     *   A valid database connection.
+    * @throws SQLException
+    *   Occurs when the database connection cannot be established.
     */
   @throws[SQLException]
   override def getXAConnection(): XAConnection =
@@ -37,9 +42,11 @@ class PGXADataSource extends BaseDataSource with XADataSource {
     *
     * @return
     *   A valid database connection.
+    * @throws SQLException
+    *   Occurs when the database connection cannot be established.
     */
   @throws[SQLException]
-  override def getXAConnection(user: String, password: String): XAConnection = {
+  override def getXAConnection(user: String | Null, password: String | Null): XAConnection = {
     val con: Connection = super.getConnection(user, password)
     new PGXAConnection(con.asInstanceOf[BaseConnection])
   }

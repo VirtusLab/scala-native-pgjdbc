@@ -219,3 +219,5 @@ ByteStreamWriterTests
 ByteBufferByteStreamWriterTests
 PgPassParserTests
 PgServiceConfParserTests
+# XA slice: two-phase commit (needs max_prepared_transactions > 0 on the server)
+XADataSourceTests

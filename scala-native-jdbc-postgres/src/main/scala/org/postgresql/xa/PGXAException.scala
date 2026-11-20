@@ -10,28 +10,27 @@ import javax.transaction.xa.XAException
 /** A convenience subclass of `XAException` which makes it easy to create an
   * instance of `XAException` with a human-readable message, a `Throwable`
   * cause, and an XA error code.
+  *
+  * @author
+  *   Michael S. Allman
   */
-class PGXAException private[xa] (message: String | Null)
+// Scala: a class has one primary constructor and a single superclass
+// constructor call, so all three pgjdbc constructors go through
+// super(message). PGXAException(Throwable, int) calls super(errorCode) in
+// pgjdbc, which leaves the message null and sets errorCode; passing a null
+// message and assigning errorCode yields the same object.
+class PGXAException private[xa] (message: String | Null, errorCode0: Int)
     extends XAException(message) {
 
-  private[xa] def this(message: String | Null, errorCode: Int) = {
-    this(message)
-    this.errorCode = errorCode
-  }
+  this.errorCode = errorCode0
 
-  private[xa] def this(
-      message: String | Null,
-      cause: Throwable,
-      errorCode: Int
-  ) = {
-    this(message)
+  private[xa] def this(message: String | Null, cause: Throwable, errorCode: Int) = {
+    this(message, errorCode)
     initCause(cause)
-    this.errorCode = errorCode
   }
 
   private[xa] def this(cause: Throwable, errorCode: Int) = {
-    this(null: String | Null)
+    this(null: String | Null, errorCode)
     initCause(cause)
-    this.errorCode = errorCode
   }
 }

@@ -1,4 +1,4 @@
-ThisBuild / scalaVersion := "3.3.4"
+ThisBuild / scalaVersion := "3.3.9"
 // ThisBuild / versionScheme := Some("early-semver")
 
 ThisBuild / organization := "com.github.lolgab"

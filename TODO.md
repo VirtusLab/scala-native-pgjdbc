@@ -26,9 +26,6 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       TODO; the other 41 `GetObjectTests` run on Native). Open issues: ISS-116, ISS-117, ISS-205..ISS-210. To do: decide
       between shimming the JAXP/SAX/StAX surface pgjdbc touches (a parser and an identity transformer at least) and binding a
       C library (libxml2), then port and enable both.
-- [ ] **XA is not ported or tested.** `xa.*` (`PGXAConnection`, `PGXADataSource`, `PGXADataSourceFactory`,
-      `PGXAException`, `RecoveredXid`; open issues ISS-200..ISS-204). pgjdbc's `test/xa/XADataSourceTest` is not ported yet:
-      port it first (it needs `max_prepared_transactions > 0` on the test server), then port and enable.
 - [ ] **Replication is not ported or tested.** `replication.*` and `core.v3.replication.*` (open issues ISS-135..ISS-138).
       pgjdbc's tests are not ported yet: `LogSequenceNumberTest`, `CopyBothResponseTest`, `LogicalReplicationStatusTest`,
       `LogicalReplicationTest`, `ReplicationSlotTest`, `PhysicalReplicationTest`, `ReplicationConnectionTest`. They need a
@@ -51,3 +48,15 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       the query string with `ApplicationName=Driver Tests` and (2) appends every other `test.url.<name>` property as a
       URL-encoded `&name=value` parameter. Port both when a test needs them, or for parity (check that
       `ApplicationName` does not break tests that assert it).
+
+## Found during the XA slice (2026-11-20)
+
+- [ ] **The core `java.sql` / `javax.sql` shims in `scala-native-jdbc/` are not JDK-complete** (ISS-291, ISS-293).
+      `java.sql.Connection` extends only `AutoCloseable` (the JDK's extends `Wrapper` too) and declares 13 of the JDK's
+      abstract members; no JDBC 4.3 builders exist (`XADataSource.createXAConnectionBuilder`,
+      `DataSource.createConnectionBuilder`, `ConnectionBuilder`, `XAConnectionBuilder`, `ShardingKeyBuilder`, ...).
+      Drivers compile against the JDK's interfaces, so calls work, but on Native a connection is not a `java.sql.Wrapper`
+      (type tests / pattern matches on the JDK supertype fail) and a JDK default method missing from the shim does not
+      exist at all. Fix: make every `java.sql`/`javax.sql` shim match the JDK member-for-member (same parents, abstract
+      members, default bodies, `final val` constants); this module is shared with the SQLite and DuckDB drivers, so
+      rebuild and test those too.
