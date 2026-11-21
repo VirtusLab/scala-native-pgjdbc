@@ -3,7 +3,7 @@
 #
 #   scripts/bench.sh [--suite all|e2e|cpu] [--groups "Spin Loopback Select1 ..."] [-- <JMH options>]
 #
-# Suites: e2e = end to end against the benchmark server (docs/BENCHMARK.md 3.C), cpu = client-CPU
+# Suites: e2e = end to end against the benchmark server (docs/BENCHMARK.md 3.C, phases 1 and 3), cpu = client-CPU
 # microbenchmarks without a server (3.A); the canaries run first in every suite. Default: all.
 # JMH options default per suite: e2e "-wi 5 -w 1s -i 5 -r 1s -f 3"; cpu "-wi 4 -w 1s -i 5 -r 1s -f 2" (pure
 # computation is steady after a few seconds of JIT, and the cpu suite has ~50 benchmark/parameter combinations).
@@ -20,6 +20,8 @@ ROOT="$(cd "$HERE/.." && pwd)"
 JAVA="${BENCH_JAVA:-$HOME/.sdkman/candidates/java/21.0.5-tem/bin/java}"
 CALIB_GROUPS="Spin Loopback"
 E2E_GROUPS="Connect Select1 PointPrepared Rows100 LargeResult LargeResultNoDecode BatchInsert BatchInsertSeq"
+# phase 3 (docs/BENCHMARK.md 3.C)
+E2E_GROUPS="$E2E_GROUPS ConnectAuth PooledCheckout IsValid ProtocolMode QueryTimeout CancelLatency PointByType Echo Scan ColumnType Getters ScanMillion FetchSize WideRow ScrollUpdate InsertSingle Batch Returning UpdateDelete Copy Txn Xa LargeObjects Callable Metadata Notify SslQuery Concurrent1 Concurrent4 Concurrent8 Concurrent16"
 CPU_GROUPS="Utf8 Decode Encode Bytea SqlParse Auth"
 # libpq-only groups (no JDBC counterpart): run on Native only
 NATIVE_ONLY=" LargeResultNoDecode BatchInsertSeq "

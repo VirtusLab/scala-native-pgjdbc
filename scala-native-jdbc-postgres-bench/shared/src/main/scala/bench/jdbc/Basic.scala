@@ -34,11 +34,17 @@ object Rows {
 abstract class OnConnection {
   var conn: Connection = null
 
+  /** Creates the tables the benchmark reads: phase 1's by default, `Db.seedE2E()` for phase 3. */
+  def seed(): Unit = Db.seed()
+
+  /** Extra connection properties (e.g. `binaryTransfer`, `autosave`). */
+  def connectionProps: Seq[(String, String)] = Nil
+
   def prepare(): Unit = ()
 
   @Setup(Level.Trial) def openConnection(): Unit = {
-    Db.seed()
-    conn = Db.connect()
+    seed()
+    conn = Db.connect(connectionProps*)
     prepare()
   }
 

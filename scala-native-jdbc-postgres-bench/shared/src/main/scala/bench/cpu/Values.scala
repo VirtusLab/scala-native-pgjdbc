@@ -144,10 +144,12 @@ class Encode {
   val ts = new TimestampUtils(false, Inputs.utc)
 
   @Setup(Level.Trial) def prepare(): Unit = {
-    Inputs.check("timestampText", timestampText() == "2024-02-20 16:59:00+00", timestampText())
+    // toString(null, ts) formats in the JVM's default time zone: check the instant, not the text
+    Inputs.check("timestampText", ts.toTimestamp(null, timestampText()).getTime == timestamp.getTime, timestampText())
     Inputs.check("localDateTimeText", localDateTimeText() == "2024-02-20 16:59:00.123456", localDateTimeText())
     Inputs.check("numericBin", ByteConverter.numeric(numericBin()) == amount, numericBin().length)
-    Inputs.check("escapeLiteral", escapeLiteral().toString == literal.replace("'", "''").replace("\\", "\\\\"),
+    // standard_conforming_strings on (the third argument): quotes are doubled, backslashes stay as they are
+    Inputs.check("escapeLiteral", escapeLiteral().toString == literal.replace("'", "''"),
       escapeLiteral())
   }
 

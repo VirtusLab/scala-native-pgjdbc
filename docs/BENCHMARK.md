@@ -10,6 +10,10 @@ Phase 2 is partly built: `bench.cpu` (UTF-8, value decoding and encoding, bytea,
 each driver path next to its plain-JDK twin and with a sanity check of its result in the trial setup. Arrays
 and the stream/buffer layer need a backend and move to phase 5 (replay). First results:
 `docs/benchmark-results/2026-11-21-cpu.md`, preliminary (taken on battery power).
+First full AC session (phases 1–3): `docs/benchmark-results/2026-11-21-e2e.md`. Phase 3 is built: 30 benchmark classes in `bench.jdbc` (91
+benchmark/parameter combinations), libpq floors for connections and the text scans. Every benchmark checks its
+first result in the trial setup. A one-iteration smoke run passes on both platforms. Section 3.C lists what it
+covers and where it departs from the plan.
 
 **Running it:** `scala-native-jdbc-postgres-bench/scripts/bench.sh` (all groups), or
 `bench.sh --suite e2e|cpu` for one suite, `bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset
@@ -193,6 +197,33 @@ The user-visible numbers. Each benchmark also runs on the libpq baseline where l
 - **Concurrency:** `@Threads(1, 4, 8, 16)`, each thread with its own connection (throughput scaling: locks,
   `SharedTimer`, GC under parallel allocation); plus one shared pooled data source.
 - **Timeouts and cancel:** the overhead of `setQueryTimeout` on fast queries (timer scheduling), and cancel latency.
+
+**As built (2026-11-21).** `Connections.scala`, `Types.scala`, `Results.scala`, `Writes.scala`, `Features.scala` in
+`bench.jdbc`; the schema is `Db.seedE2E` (version-stamped, deterministic data, so results can be checked); the
+server roles, `pg_hba.conf` and TLS certificate are `scripts/pg.sh`. Departures from the list above:
+
+- **SSL is opt-in.** The server has `ssl = on` for the SSL benchmarks, so every other benchmark (phase 1
+  included) connects with `sslmode=disable`, and the libpq floor with `sslmode=disable gssencmode=disable`.
+  The drivers' default `prefer` would otherwise switch them to TLS.
+- **Connections:** `ConnectAuth` (trust, md5, SCRAM, SCRAM over TLS), `PooledCheckout` (a logical connection from
+  `PGConnectionPoolDataSource`'s pooled connection), `IsValid`. A shared pooled data source across threads is
+  not built: pgjdbc has no real pool (`PGPoolingDataSource` is deprecated).
+- **Statements:** `ProtocolMode` covers server-prepared (default), `prepareThreshold=0` and
+  `preferQueryMode=simple`. `extendedForPrepared` behaves like the default for prepared statements, so it is
+  left out.
+- **Result sets:** `Scan` covers rows 1/100/10k × columns 1/4/20 × text/binary. 1M rows is the separate
+  `ScanMillion` (4 columns), so the 20-column grid stays affordable. `Getters`, `FetchSize` (all / cursor /
+  adaptive), `WideRow` (1 MiB bytea, text) and `ScrollUpdate` complete the list.
+- **Writes:** `InsertSingle`, `Batch` (10/100/1000 × rewrite off/on), `Returning`, `UpdateDelete`, `Copy` (in:
+  text, CSV, row by row; out: text, CSV; 10k rows), `Txn` (commit, savepoint, autosave), `Xa`, `LargeObjects`
+  (1 MiB; `write` includes the unlink, so the database does not grow).
+- **Other:** `Callable`, `Metadata`, `Notify`, `SslQuery`, and `Concurrent1/4/8/16`. The concurrency benchmarks
+  report average time per operation per thread, with one connection per thread.
+- **Timeouts:** `QueryTimeout` (0 vs 10 s on `SELECT 1`). Cancel latency is `CancelLatency`: `pg_sleep(5)` with
+  a 1 s timeout, so each operation is about 1000 ms, and the excess over that is the timer plus the cancel
+  round trip.
+- **libpq floors:** `ConnectAuth` and the text `Scan`/`ScanMillion`. Binary results would need hand-written
+  decoders in the baseline.
 
 ### D. Process level (startup, warmup, footprint)
 

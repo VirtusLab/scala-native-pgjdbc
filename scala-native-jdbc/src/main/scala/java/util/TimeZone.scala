@@ -262,7 +262,7 @@ object TimeZone {
 
 /** A zone backed by java.time `ZoneRules`, the counterpart of the JDK's `sun.util.calendar.ZoneInfo`. */
 @SerialVersionUID(2653134537216586139L)
-private[util] final class ZoneInfo(id: String, private val rules: ZoneRules) extends TimeZone {
+private[util] final class ZoneInfo(id: String, private[util] val rules: ZoneRules) extends TimeZone {
   setID(id)
 
   /** Added to every offset by `setRawOffset`, like ZoneInfo's `rawOffsetDiff`. */

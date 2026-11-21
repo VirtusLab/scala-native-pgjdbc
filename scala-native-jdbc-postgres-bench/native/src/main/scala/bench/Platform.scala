@@ -12,6 +12,9 @@ object Platform {
     suite[libpq.LargeResult],
     suite[libpq.LargeResultNoDecode],
     suite[libpq.BatchInsert],
-    suite[libpq.BatchInsertSeq]
+    suite[libpq.BatchInsertSeq],
+    suite[libpq.ConnectAuth],
+    suite[libpq.Scan],
+    suite[libpq.ScanMillion]
   )
 }

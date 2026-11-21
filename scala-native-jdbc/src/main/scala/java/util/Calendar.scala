@@ -1771,21 +1771,15 @@ object GregorianCalendar {
   /** True for tzdb-backed zones (the JDK's `sun.util.calendar.ZoneInfo`). */
   private def isZoneInfo(zone: TimeZone): Boolean = zone.isInstanceOf[ZoneInfo]
 
-  @volatile private var rulesCache: (TimeZone, String, ZoneRules | Null) | Null = null
-
-  /** The tzdb rules behind a ZoneInfo zone, or null if its ID does not map to a ZoneId. */
-  private def rulesOf(zone: TimeZone): ZoneRules | Null = {
-    val cached = rulesCache
-    val id = zone.getID()
-    if (cached != null && (cached._1 eq zone) && cached._2 == id) cached._3
-    else {
-      val rules: ZoneRules | Null =
-        try zone.toZoneId().getRules()
-        catch { case _: Exception => null }
-      rulesCache = (zone, id, rules)
-      rules
-    }
-  }
+  /** The tzdb rules behind a ZoneInfo zone: the rules its `getOffset` uses, so both always agree. Like the JDK's
+    * ZoneInfo, they stay with the zone when `setID` renames it.
+    *
+    * Not looked up by ID (`zone.toZoneId().getRules()`): `TimeZone.getDefault()` hands out a fresh clone per call,
+    * so an identity-keyed cache missed every time, and each lookup rebuilt the zone through scala-java-time's
+    * provider (maps, a regex). That made every `getDate`/`getTimestamp` with a default calendar about 24 µs
+    * (docs/benchmark-results/2026-11-21-e2e.md).
+    */
+  private def rulesOf(zone: TimeZone): ZoneRules | Null = zone.asInstanceOf[ZoneInfo].rules
 
   /** [standard offset, daylight saving] of the zone at the UTC instant `utc`. */
   private def offsetsAt(zone: TimeZone, utc: Long): Array[Int] = {
