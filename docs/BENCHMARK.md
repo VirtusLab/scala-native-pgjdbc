@@ -4,14 +4,27 @@ Goal: a comparison of pgjdbc 42.7.10 on the JVM with our Scala Native port of th
 broad enough that a user can trust it for "is the Native driver fast enough for my workload", and precise enough
 to show where the port loses time.
 
-Status (2026-11-20): harness chosen and validated (section 1). Phase 1 is built: the benchmark module runs on the
+Status (2026-11-21): harness chosen and validated (section 1). Phase 1 is built: the benchmark module runs on the
 harness, with the original workloads, the libpq floor, the canaries, a native Postgres server and a report script.
+Phase 2 is partly built: `bench.cpu` (UTF-8, value decoding and encoding, bytea, SQL parsing, authentication),
+each driver path next to its plain-JDK twin and with a sanity check of its result in the trial setup. Arrays
+and the stream/buffer layer need a backend and move to phase 5 (replay). First results:
+`docs/benchmark-results/2026-11-21-cpu.md`, preliminary (taken on battery power).
 
 **Running it:** `scala-native-jdbc-postgres-bench/scripts/bench.sh` (all groups), or
-`bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset with custom JMH options. Results and
+`bench.sh --suite e2e|cpu` for one suite, `bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset
+with custom JMH options. Run on AC power: the script records the power source and marks battery sessions as
+preliminary. Results and
 `report.md` go to `scala-native-jdbc-postgres-bench/target/bench-results/<timestamp>/`. The script publishes the
 harness from the submodule on first use, starts the benchmark server, builds both platforms, then runs the
 platforms in alternation group by group. `scripts/pg.sh start|stop|status|psql` manages the server.
+
+**Charts:** each session also gets `dashboard.html`, and `target/bench-results/dashboard.html` covers all
+sessions, with a session picker and a Native/JVM trend. The pages are self-contained, so they open offline. They
+show the Native/JVM ratio per benchmark, per-benchmark bars with confidence intervals and every measured iteration,
+and the canaries. To regenerate a dashboard by hand:
+`scala-cli run scripts/dashboard.scala -- <out.html> <session dir | results dir>...` (template in
+`scripts/dashboard/template.html`).
 
 ## 1. Harness: scala-benchmark (validated)
 
