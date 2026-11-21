@@ -251,16 +251,23 @@ class PGStream private (
 
     val soTimeout = getNetworkTimeout()
     connection.setSoTimeout(1)
+    // Scala Native: `return false` inside try/catch becomes a flag tested after it. A break inside `try` throws
+    // boundary.Break, and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    var nothingPending = false
     try {
       if (!pgInput.ensureBytes(1, false)) {
-        break(false)
+        nothingPending = true
+      } else {
+        available = pgInput.peek() != -1
       }
-      available = pgInput.peek() != -1
     } catch {
       case e: SocketTimeoutException =>
-        break(false)
+        nothingPending = true
     } finally {
       connection.setSoTimeout(soTimeout)
+    }
+    if (nothingPending) {
+      break(false)
     }
 
     /*

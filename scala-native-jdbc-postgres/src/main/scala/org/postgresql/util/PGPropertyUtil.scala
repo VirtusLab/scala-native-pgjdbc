@@ -79,10 +79,15 @@ object PGPropertyUtil {
     }
 
     // check port values
-    for (portStr <- ports.split(",")) {
-      if (PGPropertyUtil.convertPgPortToInt(portStr) == null) {
+    // Scala Native: an index loop, not `for (portStr <- ...)`: a break inside the closure throws boundary.Break,
+    // and a throw on Native runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    val portStrs = ports.split(",")
+    var portIdx = 0
+    while (portIdx < portStrs.length) {
+      if (PGPropertyUtil.convertPgPortToInt(portStrs(portIdx)) == null) {
         break(false)
       }
+      portIdx += 1
     }
 
     // check count of hosts and count of ports

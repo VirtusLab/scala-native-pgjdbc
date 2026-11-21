@@ -95,29 +95,36 @@ class GSSInputStream(
     *   if read fails
     */
   @throws[IOException]
-  private def readLength(): Int = boundary { outer ?=>
-    boundary[Unit] {
-      while (true) {
-        val res = wrapped.read(int4Buf, lenPos, 4 - lenPos)
-        if (res == -1) {
-          break(-1)(using outer)
-        }
+  private def readLength(): Int = {
+    // Scala Native: a result and a loop flag, not nested boundaries. With nested boundaries every break throws
+    // boundary.Break, and on Native a throw runs the system unwinder; this runs on every read of a
+    // GSS-encrypted connection (docs/benchmark-results/2026-11-21-cpu.md).
+    var result = 1
+    var reading = true
+    while (reading) {
+      val res = wrapped.read(int4Buf, lenPos, 4 - lenPos)
+      if (res == -1) {
+        result = -1
+        reading = false
+      } else {
         lenPos += res
         if (lenPos == 4) {
-          break(())
-        }
-        if (wrapped.available() <= 0) {
+          reading = false
+        } else if (wrapped.available() <= 0) {
           // Did not read "message length" fully, and there's no more bytes available, so stop trying
-          break(0)(using outer)
+          result = 0
+          reading = false
         }
       }
     }
-    encryptedLength = ByteConverter.int4(int4Buf, 0)
-    if (encrypted.length < encryptedLength) {
-      // If the buffer is too small, reallocate
-      encrypted = new Array[Byte](encryptedLength)
+    if (result == 1) {
+      encryptedLength = ByteConverter.int4(int4Buf, 0)
+      if (encrypted.length < encryptedLength) {
+        // If the buffer is too small, reallocate
+        encrypted = new Array[Byte](encryptedLength)
+      }
     }
-    1
+    result
   }
 
   /** Reads the encrypted message, and unwraps it.
@@ -129,33 +136,38 @@ class GSSInputStream(
     *   if read fails
     */
   @throws[IOException]
-  private def readEncryptedBytesAndUnwrap(): Int = boundary { outer ?=>
-    boundary[Unit] {
-      while (true) {
-        val res =
-          wrapped.read(encrypted, encryptedPos, encryptedLength - encryptedPos)
-        if (res == -1) {
-          // Should we raise something like "incomplete GSS message due to end of input stream"?
-          break(-1)(using outer)
-        }
+  private def readEncryptedBytesAndUnwrap(): Int = {
+    // Scala Native: a result and a loop flag, not nested boundaries (see readLength)
+    var result = 1
+    var reading = true
+    while (reading) {
+      val res =
+        wrapped.read(encrypted, encryptedPos, encryptedLength - encryptedPos)
+      if (res == -1) {
+        // Should we raise something like "incomplete GSS message due to end of input stream"?
+        result = -1
+        reading = false
+      } else {
         encryptedPos += res
         if (encryptedPos == encryptedLength) {
-          break(())
-        }
-        if (wrapped.available() <= 0) {
+          reading = false
+        } else if (wrapped.available() <= 0) {
           // The encrypted message is not yet ready, so we can't read user data yet
-          break(0)(using outer)
+          result = 0
+          reading = false
         }
       }
     }
-    try {
-      this.unencrypted =
-        gssContext.unwrap(encrypted, 0, encryptedLength, messageProp)
-    } catch {
-      case e: GSSException =>
-        throw new IOException(e)
+    if (result == 1) {
+      try {
+        this.unencrypted =
+          gssContext.unwrap(encrypted, 0, encryptedLength, messageProp)
+      } catch {
+        case e: GSSException =>
+          throw new IOException(e)
+      }
+      unencryptedPos = 0
     }
-    unencryptedPos = 0
-    1
+    result
   }
 }

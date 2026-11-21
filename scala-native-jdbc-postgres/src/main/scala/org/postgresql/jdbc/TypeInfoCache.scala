@@ -502,28 +502,33 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getSQLType(pgTypeName: String): Int = boundary {
+  override def getSQLType(pgTypeName: String): Int = {
     val ignore = lock.obtain()
     try {
-      /*
-        Get a few things out of the way such as arrays and known types
-       */
-      if (pgTypeName.endsWith("[]")) {
-        break(Types.ARRAY)
-      }
-      var i: Integer | Null = this.pgNameToSQLType.get(pgTypeName)
-      if (i != null) {
-        break(i.intValue())
-      }
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        /*
+          Get a few things out of the way such as arrays and known types
+         */
+        if (pgTypeName.endsWith("[]")) {
+          break(Types.ARRAY)
+        }
+        var i: Integer | Null = this.pgNameToSQLType.get(pgTypeName)
+        if (i != null) {
+          break(i.intValue())
+        }
 
-      /*
-        All else fails then we will query the database.
-        save for future calls
-       */
-      i = Integer.valueOf(getSQLType(castNonNull(getPGType(pgTypeName))))
+        /*
+          All else fails then we will query the database.
+          save for future calls
+         */
+        i = Integer.valueOf(getSQLType(castNonNull(getPGType(pgTypeName))))
 
-      pgNameToSQLType.put(pgTypeName, i)
-      i.intValue()
+        pgNameToSQLType.put(pgTypeName, i)
+        i.intValue()
+      }
     } finally ignore.close()
   }
 
@@ -537,46 +542,51 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getSQLType(typeOid: Int): Int = boundary {
+  override def getSQLType(typeOid: Int): Int = {
     val ignore = lock.obtain()
     try {
-      if (typeOid == Oid.UNSPECIFIED) {
-        break(Types.OTHER)
-      }
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        if (typeOid == Oid.UNSPECIFIED) {
+          break(Types.OTHER)
+        }
 
-      val boxed = Integer.valueOf(typeOid)
-      val i = oidToSQLType.get(boxed)
-      if (i != null) {
-        break(i.intValue())
-      }
+        val boxed = Integer.valueOf(typeOid)
+        val i = oidToSQLType.get(boxed)
+        if (i != null) {
+          break(i.intValue())
+        }
 
-      LOGGER.log(
-        Level.FINEST,
-        "querying SQL typecode for pg type oid ''{0}''",
-        java.lang.Long.valueOf(intOidToLong(typeOid))
-      )
-
-      val stmt = prepareGetTypeInfoStatement()
-      stmt.setLong(1, intOidToLong(typeOid))
-
-      // Go through BaseStatement to avoid transaction start.
-      if (
-        !stmt
-          .asInstanceOf[BaseStatement]
-          .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
-      ) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
+        LOGGER.log(
+          Level.FINEST,
+          "querying SQL typecode for pg type oid ''{0}''",
+          java.lang.Long.valueOf(intOidToLong(typeOid))
         )
-      }
-      val rs = castNonNull(stmt.getResultSet())
-      var sqlType = Types.OTHER
-      if (rs.next()) sqlType = getSQLTypeFromQueryResult(rs)
-      rs.close()
 
-      oidToSQLType.put(boxed, Integer.valueOf(sqlType))
-      sqlType
+        val stmt = prepareGetTypeInfoStatement()
+        stmt.setLong(1, intOidToLong(typeOid))
+
+        // Go through BaseStatement to avoid transaction start.
+        if (
+          !stmt
+            .asInstanceOf[BaseStatement]
+            .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
+        ) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+        val rs = castNonNull(stmt.getResultSet())
+        var sqlType = Types.OTHER
+        if (rs.next()) sqlType = getSQLTypeFromQueryResult(rs)
+        rs.close()
+
+        oidToSQLType.put(boxed, Integer.valueOf(sqlType))
+        sqlType
+      }
     } finally ignore.close()
   }
 
@@ -698,107 +708,117 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
     }
 
   @throws[SQLException]
-  override def getPGType(pgTypeName: String): Int = boundary {
+  override def getPGType(pgTypeName: String): Int = {
     val ignore = lock.obtain()
     try {
-      // there really isn't anything else to return other than UNSPECIFIED here.
-      if (pgTypeName == null) {
-        break(Oid.UNSPECIFIED)
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        // there really isn't anything else to return other than UNSPECIFIED here.
+        if (pgTypeName == null) {
+          break(Oid.UNSPECIFIED)
+        }
+
+        val cached = pgNameToOid.get(pgTypeName)
+        if (cached != null) {
+          break(cached.intValue())
+        }
+
+        val oidStatement = getOidStatement(pgTypeName)
+
+        // Go through BaseStatement to avoid transaction start.
+        if (
+          !oidStatement
+            .asInstanceOf[BaseStatement]
+            .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
+        ) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        var oid: Int = Oid.UNSPECIFIED
+        val rs = castNonNull(oidStatement.getResultSet())
+        if (rs.next()) {
+          oid = rs.getLong(1).toInt
+          val internalName = castNonNull(rs.getString(2))
+          oidToPgName.put(Integer.valueOf(oid), internalName)
+          pgNameToOid.put(internalName, Integer.valueOf(oid))
+        }
+        pgNameToOid.put(pgTypeName, Integer.valueOf(oid))
+        rs.close()
+
+        oid
       }
-
-      val cached = pgNameToOid.get(pgTypeName)
-      if (cached != null) {
-        break(cached.intValue())
-      }
-
-      val oidStatement = getOidStatement(pgTypeName)
-
-      // Go through BaseStatement to avoid transaction start.
-      if (
-        !oidStatement
-          .asInstanceOf[BaseStatement]
-          .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
-      ) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      var oid: Int = Oid.UNSPECIFIED
-      val rs = castNonNull(oidStatement.getResultSet())
-      if (rs.next()) {
-        oid = rs.getLong(1).toInt
-        val internalName = castNonNull(rs.getString(2))
-        oidToPgName.put(Integer.valueOf(oid), internalName)
-        pgNameToOid.put(internalName, Integer.valueOf(oid))
-      }
-      pgNameToOid.put(pgTypeName, Integer.valueOf(oid))
-      rs.close()
-
-      oid
     } finally ignore.close()
   }
 
   @throws[SQLException]
-  override def getPGType(oid: Int): String | Null = boundary {
+  override def getPGType(oid: Int): String | Null = {
     val ignore = lock.obtain()
     try {
-      if (oid == Oid.UNSPECIFIED) {
-        // TODO: it would be great to forbid UNSPECIFIED argument, and make the return type non-nullable
-        break(null)
-      }
-
-      val boxed = Integer.valueOf(oid)
-      var pgTypeName: String | Null = oidToPgName.get(boxed)
-      if (pgTypeName != null) {
-        break(pgTypeName)
-      }
-
-      val stmt = prepareGetNameStatement()
-      stmt.setInt(1, oid)
-
-      // Go through BaseStatement to avoid transaction start.
-      if (
-        !stmt
-          .asInstanceOf[BaseStatement]
-          .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
-      ) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      val rs = castNonNull(stmt.getResultSet())
-      if (rs.next()) {
-        val onPath = rs.getBoolean(1)
-        val schema = castNonNull(rs.getString(2), "schema")
-        val name = castNonNull(rs.getString(3), "name")
-        if (onPath) {
-          pgTypeName = name
-          pgNameToOid.put(schema + "." + name, boxed)
-        } else {
-          // TODO: escaping !?
-          pgTypeName = "\"" + schema + "\".\"" + name + "\""
-          // if all is lowercase add special type info
-          // TODO: should probably check for all special chars
-          if (
-            schema.equals(schema.toLowerCase(Locale.ROOT)) && schema.indexOf(
-              '.'
-            ) == -1
-            && name
-              .equals(name.toLowerCase(Locale.ROOT)) && name.indexOf('.') == -1
-          ) {
-            pgNameToOid.put(schema + "." + name, boxed)
-          }
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        if (oid == Oid.UNSPECIFIED) {
+          // TODO: it would be great to forbid UNSPECIFIED argument, and make the return type non-nullable
+          break(null)
         }
-        pgNameToOid.put(pgTypeName.asInstanceOf[String], boxed)
-        oidToPgName.put(boxed, pgTypeName.asInstanceOf[String])
-      }
-      rs.close()
 
-      pgTypeName
+        val boxed = Integer.valueOf(oid)
+        var pgTypeName: String | Null = oidToPgName.get(boxed)
+        if (pgTypeName != null) {
+          break(pgTypeName)
+        }
+
+        val stmt = prepareGetNameStatement()
+        stmt.setInt(1, oid)
+
+        // Go through BaseStatement to avoid transaction start.
+        if (
+          !stmt
+            .asInstanceOf[BaseStatement]
+            .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
+        ) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        val rs = castNonNull(stmt.getResultSet())
+        if (rs.next()) {
+          val onPath = rs.getBoolean(1)
+          val schema = castNonNull(rs.getString(2), "schema")
+          val name = castNonNull(rs.getString(3), "name")
+          if (onPath) {
+            pgTypeName = name
+            pgNameToOid.put(schema + "." + name, boxed)
+          } else {
+            // TODO: escaping !?
+            pgTypeName = "\"" + schema + "\".\"" + name + "\""
+            // if all is lowercase add special type info
+            // TODO: should probably check for all special chars
+            if (
+              schema.equals(schema.toLowerCase(Locale.ROOT)) && schema.indexOf(
+                '.'
+              ) == -1
+              && name
+                .equals(name.toLowerCase(Locale.ROOT)) && name.indexOf('.') == -1
+            ) {
+              pgNameToOid.put(schema + "." + name, boxed)
+            }
+          }
+          pgNameToOid.put(pgTypeName.asInstanceOf[String], boxed)
+          oidToPgName.put(boxed, pgTypeName.asInstanceOf[String])
+        }
+        rs.close()
+
+        pgTypeName
+      }
     } finally ignore.close()
   }
 
@@ -842,49 +862,54 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getArrayDelimiter(oid: Int): Char = boundary {
+  override def getArrayDelimiter(oid: Int): Char = {
     val ignore = lock.obtain()
     try {
-      if (oid == Oid.UNSPECIFIED) {
-        break(',')
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        if (oid == Oid.UNSPECIFIED) {
+          break(',')
+        }
+
+        val boxed = Integer.valueOf(oid)
+        val cached = arrayOidToDelimiter.get(boxed)
+        if (cached != null) {
+          break(cached.charValue())
+        }
+
+        val stmt = prepareGetArrayDelimiterStatement()
+        stmt.setInt(1, oid)
+
+        // Go through BaseStatement to avoid transaction start.
+        if (
+          !stmt
+            .asInstanceOf[BaseStatement]
+            .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
+        ) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        val rs = castNonNull(stmt.getResultSet())
+        if (!rs.next()) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        val s = castNonNull(rs.getString(1))
+        val delim = Character.valueOf(s.charAt(0))
+        arrayOidToDelimiter.put(boxed, delim)
+
+        rs.close()
+
+        delim.charValue()
       }
-
-      val boxed = Integer.valueOf(oid)
-      val cached = arrayOidToDelimiter.get(boxed)
-      if (cached != null) {
-        break(cached.charValue())
-      }
-
-      val stmt = prepareGetArrayDelimiterStatement()
-      stmt.setInt(1, oid)
-
-      // Go through BaseStatement to avoid transaction start.
-      if (
-        !stmt
-          .asInstanceOf[BaseStatement]
-          .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
-      ) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      val rs = castNonNull(stmt.getResultSet())
-      if (!rs.next()) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      val s = castNonNull(rs.getString(1))
-      val delim = Character.valueOf(s.charAt(0))
-      arrayOidToDelimiter.put(boxed, delim)
-
-      rs.close()
-
-      delim.charValue()
     } finally ignore.close()
   }
 
@@ -902,61 +927,66 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getPGArrayElement(oid: Int): Int = boundary {
+  override def getPGArrayElement(oid: Int): Int = {
     val ignore = lock.obtain()
     try {
-      if (oid == Oid.UNSPECIFIED) {
-        break(Oid.UNSPECIFIED)
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        if (oid == Oid.UNSPECIFIED) {
+          break(Oid.UNSPECIFIED)
+        }
+
+        val boxed = Integer.valueOf(oid)
+        val cached = pgArrayToPgType.get(boxed)
+
+        if (cached != null) {
+          break(cached.intValue())
+        }
+
+        val stmt = prepareGetArrayElementOidStatement()
+        stmt.setInt(1, oid)
+
+        // Go through BaseStatement to avoid transaction start.
+        if (
+          !stmt
+            .asInstanceOf[BaseStatement]
+            .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
+        ) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        val rs = castNonNull(stmt.getResultSet())
+        if (!rs.next()) {
+          throw new PSQLException(
+            GT.tr("No results were returned by the query."),
+            PSQLState.NO_DATA
+          )
+        }
+
+        val pgType = Integer.valueOf(rs.getLong(1).toInt)
+        val onPath = rs.getBoolean(2)
+        val schema = rs.getString(3)
+        val name = castNonNull(rs.getString(4))
+        pgArrayToPgType.put(boxed, pgType)
+        pgNameToOid.put(schema + "." + name, pgType)
+        val fullName = "\"" + schema + "\".\"" + name + "\""
+        pgNameToOid.put(fullName, pgType)
+        if (onPath && name.equals(name.toLowerCase(Locale.ROOT))) {
+          oidToPgName.put(pgType, name)
+          pgNameToOid.put(name, pgType)
+        } else {
+          oidToPgName.put(pgType, fullName)
+        }
+
+        rs.close()
+
+        pgType.intValue()
       }
-
-      val boxed = Integer.valueOf(oid)
-      val cached = pgArrayToPgType.get(boxed)
-
-      if (cached != null) {
-        break(cached.intValue())
-      }
-
-      val stmt = prepareGetArrayElementOidStatement()
-      stmt.setInt(1, oid)
-
-      // Go through BaseStatement to avoid transaction start.
-      if (
-        !stmt
-          .asInstanceOf[BaseStatement]
-          .executeWithFlags(QueryExecutor.QUERY_SUPPRESS_BEGIN)
-      ) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      val rs = castNonNull(stmt.getResultSet())
-      if (!rs.next()) {
-        throw new PSQLException(
-          GT.tr("No results were returned by the query."),
-          PSQLState.NO_DATA
-        )
-      }
-
-      val pgType = Integer.valueOf(rs.getLong(1).toInt)
-      val onPath = rs.getBoolean(2)
-      val schema = rs.getString(3)
-      val name = castNonNull(rs.getString(4))
-      pgArrayToPgType.put(boxed, pgType)
-      pgNameToOid.put(schema + "." + name, pgType)
-      val fullName = "\"" + schema + "\".\"" + name + "\""
-      pgNameToOid.put(fullName, pgType)
-      if (onPath && name.equals(name.toLowerCase(Locale.ROOT))) {
-        oidToPgName.put(pgType, name)
-        pgNameToOid.put(name, pgType)
-      } else {
-        oidToPgName.put(pgType, fullName)
-      }
-
-      rs.close()
-
-      pgType.intValue()
     } finally ignore.close()
   }
 
@@ -982,28 +1012,33 @@ class TypeInfoCache(conn: BaseConnection, unknownLength: Int) extends TypeInfo {
   }
 
   @throws[SQLException]
-  override def getJavaClass(oid: Int): String = boundary {
+  override def getJavaClass(oid: Int): String = {
     val ignore = lock.obtain()
     try {
-      val pgTypeName = getPGType(oid)
-      if (pgTypeName == null) {
-        // Technically speaking, we should not be here
-        // null result probably means oid == UNSPECIFIED which has no clear way
-        // to map to Java
-        break("java.lang.String")
-      }
+      // Scala Native: the boundary sits inside the try. With the try inside the boundary (Java's early returns
+      // in try-with-resources), every break threw boundary.Break, and on Native a throw runs the system
+      // unwinder; cache hits paid it on every call (docs/benchmark-results/2026-11-21-cpu.md).
+      boundary {
+        val pgTypeName = getPGType(oid)
+        if (pgTypeName == null) {
+          // Technically speaking, we should not be here
+          // null result probably means oid == UNSPECIFIED which has no clear way
+          // to map to Java
+          break("java.lang.String")
+        }
 
-      var result: String | Null = pgNameToJavaClass.get(pgTypeName)
-      if (result != null) {
-        break(result)
-      }
+        var result: String | Null = pgNameToJavaClass.get(pgTypeName)
+        if (result != null) {
+          break(result)
+        }
 
-      if (getSQLType(pgTypeName) == Types.ARRAY) {
-        result = "java.sql.Array"
-        pgNameToJavaClass.put(pgTypeName, result)
-      }
+        if (getSQLType(pgTypeName) == Types.ARRAY) {
+          result = "java.sql.Array"
+          pgNameToJavaClass.put(pgTypeName, result)
+        }
 
-      if (result == null) "java.lang.String" else result.asInstanceOf[String]
+        if (result == null) "java.lang.String" else result.asInstanceOf[String]
+      }
     } finally ignore.close()
   }
 

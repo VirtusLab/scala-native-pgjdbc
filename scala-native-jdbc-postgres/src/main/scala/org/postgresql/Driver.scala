@@ -709,7 +709,12 @@ object Driver {
       // parse the args part of the url
       val args = urlArgs.split("&")
       var serviceName: String | Null = null
-      for (token <- args) {
+      // Scala Native: an index loop, not `for (token <- args)`: the `return null` inside it, as a break in the
+      // closure, throws boundary.Break, and a throw on Native runs the system unwinder
+      // (docs/benchmark-results/2026-11-21-cpu.md).
+      var argIdx = 0
+      while (argIdx < args.length) {
+        val token = args(argIdx)
         if (!token.isEmpty()) {
           val pos = token.indexOf('=')
           if (pos == -1) {
@@ -729,6 +734,7 @@ object Driver {
             }
           }
         }
+        argIdx += 1
       }
 
       // load pg_service.conf
@@ -834,11 +840,16 @@ object Driver {
   /** @return
     *   the timeout from the URL, in milliseconds
     */
-  private def timeout(props: Properties): Long = boundary {
+  private def timeout(props: Properties): Long = {
     val timeout = PGProperty.LOGIN_TIMEOUT.getOrDefault(props)
+    // Scala Native: the `return` inside try becomes a flag tested after it. A break inside `try` throws
+    // boundary.Break, and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    var parsed = 0L
+    var isParsed = false
     if (timeout != null) {
       try {
-        break((java.lang.Float.parseFloat(timeout) * 1000).toLong)
+        parsed = (java.lang.Float.parseFloat(timeout) * 1000).toLong
+        isParsed = true
       } catch {
         case e: NumberFormatException =>
           LOGGER.log(
@@ -848,7 +859,7 @@ object Driver {
           )
       }
     }
-    DriverManager.getLoginTimeout().toLong * 1000
+    if (isParsed) parsed else DriverManager.getLoginTimeout().toLong * 1000
   }
 
   /** This method was added in v6.5, and simply throws an SQLException for an

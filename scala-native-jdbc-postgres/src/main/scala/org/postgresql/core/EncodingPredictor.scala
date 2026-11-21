@@ -70,73 +70,108 @@ object EncodingPredictor {
 
   def decode(bytes: Array[Byte], offset: Int, length: Int): DecodeResult | Null = {
     val defaultEncoding: Encoding = Encoding.defaultEncoding()
-    boundary[DecodeResult | Null] { outer ?=>
-      for (tr <- FATAL_TRANSLATIONS) {
-        for (encoding <- tr.encodings) {
-          boundary[Unit] { continue ?=>
-            val encoder: Encoding = Encoding.getDatabaseEncoding(encoding)
-            if (encoder eq defaultEncoding) {
-              break()(using continue)
-            }
-
-            // If there is a translation for "FATAL", then try typical encodings for that language
-            if (tr.fatalText != null) {
-              var encoded: Array[Byte] = null
-              try {
-                val tmp: Array[Byte] = encoder.encode(tr.fatalText.nn)
-                encoded = new Array[Byte](tmp.length + 2)
-                encoded(0) = 'S'.toByte
-                encoded(encoded.length - 1) = 0
-                System.arraycopy(tmp, 0, encoded, 1, tmp.length)
-              } catch {
-                case e: IOException =>
-                  break()(using continue) // should not happen
-              }
-
-              if (!arrayContains(bytes, offset, length, encoded, 0, encoded.length)) {
-                break()(using continue)
-              }
-            }
-
-            // No idea how to tell Japanese from Latin languages, thus just hard-code certain Japanese words
-            if (tr.texts != null) {
-              var foundOne = false
-              boundary[Unit] { textsLoop ?=>
-                for (text <- tr.texts.nn) {
-                  try {
-                    val textBytes: Array[Byte] = encoder.encode(text)
-                    if (arrayContains(bytes, offset, length, textBytes, 0, textBytes.length)) {
-                      foundOne = true
-                      break()(using textsLoop)
-                    }
-                  } catch {
-                    case e: IOException =>
-                    // do not care, will try other encodings
-                  }
-                }
-              }
-              if (!foundOne) {
-                // Error message does not have key parts, will try other encodings
-                break()(using continue)
-              }
-            }
-
-            try {
-              val decoded: String = encoder.decode(bytes, offset, length)
-              if (decoded.indexOf(65533) != -1) {
-                // bad character in string, try another encoding
-                break()(using continue)
-              }
-              break(new DecodeResult(decoded, encoder.name()))(using outer)
-            } catch {
-              case e: IOException =>
-              // do not care
-            }
-          }
-        }
+    // Scala Native: index loops, and the body of the inner loop in tryEncoding, where `continue` is a null result
+    // and `return` a non-null one. The direct port used `for` closures and nested boundaries, where every break
+    // throws boundary.Break, and on Native a throw runs the system unwinder
+    // (docs/benchmark-results/2026-11-21-cpu.md).
+    var result: DecodeResult | Null = null
+    var t = 0
+    while (result == null && t < FATAL_TRANSLATIONS.length) {
+      val tr = FATAL_TRANSLATIONS(t)
+      var e = 0
+      while (result == null && e < tr.encodings.length) {
+        result = tryEncoding(tr, tr.encodings(e), defaultEncoding, bytes, offset, length)
+        e += 1
       }
+      t += 1
+    }
+    result
+  }
+
+  /** One iteration of [[decode]]'s inner loop: `null` where pgjdbc `continue`s, the result where it returns. */
+  private def tryEncoding(
+      tr: Translation,
+      encoding: String,
+      defaultEncoding: Encoding,
+      bytes: Array[Byte],
+      offset: Int,
+      length: Int
+  ): DecodeResult | Null = {
+    val encoder: Encoding = Encoding.getDatabaseEncoding(encoding)
+    if (encoder eq defaultEncoding) {
       null
     }
+    // If there is a translation for "FATAL", then try typical encodings for that language
+    else if (tr.fatalText != null && !containsFatal(tr, encoder, bytes, offset, length)) {
+      null
+    }
+    // No idea how to tell Japanese from Latin languages, thus just hard-code certain Japanese words
+    else if (tr.texts != null && !containsAnyText(tr, encoder, bytes, offset, length)) {
+      // Error message does not have key parts, will try other encodings
+      null
+    } else {
+      try {
+        val decoded: String = encoder.decode(bytes, offset, length)
+        if (decoded.indexOf(65533) != -1) {
+          // bad character in string, try another encoding
+          null
+        } else {
+          new DecodeResult(decoded, encoder.name())
+        }
+      } catch {
+        case e: IOException =>
+          // do not care
+          null
+      }
+    }
+  }
+
+  /** The `tr.fatalText != null` block of pgjdbc's loop: false where it `continue`s. */
+  private def containsFatal(
+      tr: Translation,
+      encoder: Encoding,
+      bytes: Array[Byte],
+      offset: Int,
+      length: Int
+  ): Boolean = {
+    var encoded: Array[Byte] | Null = null
+    try {
+      val tmp: Array[Byte] = encoder.encode(tr.fatalText.nn)
+      encoded = new Array[Byte](tmp.length + 2)
+      encoded(0) = 'S'.toByte
+      encoded(encoded.length - 1) = 0
+      System.arraycopy(tmp, 0, encoded, 1, tmp.length)
+    } catch {
+      case e: IOException =>
+        encoded = null // should not happen
+    }
+    encoded != null && arrayContains(bytes, offset, length, encoded, 0, encoded.length)
+  }
+
+  /** The `tr.texts != null` block of pgjdbc's loop: its `foundOne`. */
+  private def containsAnyText(
+      tr: Translation,
+      encoder: Encoding,
+      bytes: Array[Byte],
+      offset: Int,
+      length: Int
+  ): Boolean = {
+    val texts = tr.texts.nn
+    var foundOne = false
+    var k = 0
+    while (!foundOne && k < texts.length) {
+      try {
+        val textBytes: Array[Byte] = encoder.encode(texts(k))
+        if (arrayContains(bytes, offset, length, textBytes, 0, textBytes.length)) {
+          foundOne = true
+        }
+      } catch {
+        case e: IOException =>
+        // do not care, will try other encodings
+      }
+      k += 1
+    }
+    foundOne
   }
 
   private def arrayContains(

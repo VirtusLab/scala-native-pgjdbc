@@ -45,10 +45,16 @@ object GSSEncMode {
       break(ALLOW)
     }
 
-    for (mode <- VALUES) {
+    // Scala Native: an index loop, not `for (mode <- VALUES)`: a break inside the closure throws
+    // boundary.Break, and a throw on Native runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    val candidates = VALUES
+    var idx = 0
+    while (idx < candidates.length) {
+      val mode = candidates(idx)
       if (mode.value.equalsIgnoreCase(gssEncMode)) {
         break(mode)
       }
+      idx += 1
     }
     throw new PSQLException(
       GT.tr("Invalid gssEncMode value: {0}", gssEncMode),

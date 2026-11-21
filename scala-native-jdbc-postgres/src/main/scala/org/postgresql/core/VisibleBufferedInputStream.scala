@@ -200,19 +200,24 @@ class VisibleBufferedInputStream(in: InputStream, bufferSize: Int)
       canFit = buffer.length - endIndex
     }
     var read = 0
+    // Scala Native: `return false` inside try/catch becomes a flag tested after it. A break inside `try` throws
+    // boundary.Break, and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    var nothingRead = false
     try {
       read = wrapped.read(buffer, endIndex, canFit)
       if (!block && read == 0) {
-        break(false)
+        nothingRead = true
       }
     } catch {
       case e: SocketTimeoutException =>
         if (!block) {
-          break(false)
-        }
-        if (timeoutRequested) {
+          nothingRead = true
+        } else if (timeoutRequested) {
           throw e
         }
+    }
+    if (nothingRead) {
+      break(false)
     }
     if (read < 0) {
       break(false)
@@ -286,6 +291,8 @@ class VisibleBufferedInputStream(in: InputStream, bufferSize: Int)
     // then directly from wrapped stream
     while ({
       var r = 0
+      // Scala Native: `return read` from the catch becomes a flag tested after it (see readMore)
+      var timedOut = false
       try {
         r = wrapped.read(to, off, len)
       } catch {
@@ -293,7 +300,10 @@ class VisibleBufferedInputStream(in: InputStream, bufferSize: Int)
           if (read == 0 && timeoutRequested) {
             throw e
           }
-          break(read)
+          timedOut = true
+      }
+      if (timedOut) {
+        break(read)
       }
       if (r <= 0) {
         break(if (read == 0) r else read)

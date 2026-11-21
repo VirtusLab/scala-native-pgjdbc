@@ -1666,7 +1666,7 @@ class QueryExecutorImpl(
   private[v3] def processCopyResults(
       op0: CopyOperationImpl | Null,
       block0: Boolean
-  ): CopyOperationImpl | Null = boundary {
+  ): CopyOperationImpl | Null = {
     var op = op0
     var block = block0
 
@@ -1687,250 +1687,253 @@ class QueryExecutorImpl(
         Level.INFO,
         "Ignoring request to process copy results, already processing"
       )
-      break(null)
-    }
+      null
+    } else {
+      // Scala Native: `return null` above became if/else, so the method has no boundary and the loop's
+      // boundary below is not nested in another. With nested boundaries every break throws boundary.Break,
+      // and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+      // put this all in a try, finally block and reset the processingCopyResults in the finally clause
+      try {
+        var endReceiving = false
+        var error: SQLException | Null = null
+        var errors: SQLException | Null = null
+        var len = 0
 
-    // put this all in a try, finally block and reset the processingCopyResults in the finally clause
-    try {
-      var endReceiving = false
-      var error: SQLException | Null = null
-      var errors: SQLException | Null = null
-      var len = 0
+        boundary { // labeled-break target for the `break` out of the while loop below
+          while (!endReceiving && (block || pgStream.hasMessagePending())) {
 
-      boundary { // labeled-break target for the `break` out of the while loop below
-        while (!endReceiving && (block || pgStream.hasMessagePending())) {
-
-          // There is a bug in the server's implementation of the copy
-          // protocol. It returns command complete immediately upon
-          // receiving the EOF marker in the binary protocol,
-          // potentially before we've issued CopyDone. When we are not
-          // blocking, we don't think we are done, so we hold off on
-          // processing command complete and any subsequent messages
-          // until we actually are done with the copy.
-          //
-          if (!block) {
-            val c = pgStream.peekChar()
-            if (c == PgMessageType.COMMAND_COMPLETE_RESPONSE) {
-              LOGGER.log(
-                Level.FINEST,
-                " <=BE CommandStatus, Ignored until CopyDone"
-              )
-              break()
+            // There is a bug in the server's implementation of the copy
+            // protocol. It returns command complete immediately upon
+            // receiving the EOF marker in the binary protocol,
+            // potentially before we've issued CopyDone. When we are not
+            // blocking, we don't think we are done, so we hold off on
+            // processing command complete and any subsequent messages
+            // until we actually are done with the copy.
+            //
+            if (!block) {
+              val c = pgStream.peekChar()
+              if (c == PgMessageType.COMMAND_COMPLETE_RESPONSE) {
+                LOGGER.log(
+                  Level.FINEST,
+                  " <=BE CommandStatus, Ignored until CopyDone"
+                )
+                break()
+              }
             }
-          }
 
-          val c = pgStream.receiveChar()
-          c match {
+            val c = pgStream.receiveChar()
+            c match {
 
-            case PgMessageType.ASYNCHRONOUS_NOTICE =>
-              LOGGER.log(
-                Level.FINEST,
-                " <=BE Asynchronous Notification while copying"
-              )
+              case PgMessageType.ASYNCHRONOUS_NOTICE =>
+                LOGGER.log(
+                  Level.FINEST,
+                  " <=BE Asynchronous Notification while copying"
+                )
 
-              receiveAsyncNotify()
+                receiveAsyncNotify()
 
-            case PgMessageType.NOTICE_RESPONSE =>
-              LOGGER.log(Level.FINEST, " <=BE Notification while copying")
+              case PgMessageType.NOTICE_RESPONSE =>
+                LOGGER.log(Level.FINEST, " <=BE Notification while copying")
 
-              addWarning(receiveNoticeResponse())
+                addWarning(receiveNoticeResponse())
 
-            case PgMessageType.COMMAND_COMPLETE_RESPONSE => // Command Complete
+              case PgMessageType.COMMAND_COMPLETE_RESPONSE => // Command Complete
 
-              val status = receiveCommandStatus()
+                val status = receiveCommandStatus()
 
-              try {
-                if (op == null) {
-                  throw new PSQLException(
+                try {
+                  if (op == null) {
+                    throw new PSQLException(
+                      GT.tr(
+                        "Received CommandComplete ''{0}'' without an active copy operation",
+                        status
+                      ),
+                      PSQLState.OBJECT_NOT_IN_STATE
+                    )
+                  }
+                  op.handleCommandStatus(status)
+                } catch {
+                  case se: SQLException =>
+                    error = se
+                }
+
+                block = true
+
+              case PgMessageType.ERROR_RESPONSE => // ErrorMessage (expected response to CopyFail)
+
+                error = receiveErrorResponse()
+                // We've received the error and we now expect to receive
+                // Ready for query, but we must block because it might still be
+                // on the wire and not here yet.
+                block = true
+
+              case PgMessageType.COPY_IN_RESPONSE => // CopyInResponse
+
+                LOGGER.log(Level.FINEST, " <=BE CopyInResponse")
+
+                if (op != null) {
+                  error = new PSQLException(
                     GT.tr(
-                      "Received CommandComplete ''{0}'' without an active copy operation",
-                      status
+                      "Got CopyInResponse from server during an active {0}",
+                      op.getClass().getName()
                     ),
                     PSQLState.OBJECT_NOT_IN_STATE
                   )
                 }
-                op.handleCommandStatus(status)
-              } catch {
-                case se: SQLException =>
-                  error = se
-              }
 
-              block = true
+                val newOp = new CopyInImpl()
+                op = newOp
+                initCopy(newOp)
+                endReceiving = true
 
-            case PgMessageType.ERROR_RESPONSE => // ErrorMessage (expected response to CopyFail)
+              case PgMessageType.COPY_OUT_RESPONSE => // CopyOutResponse
 
-              error = receiveErrorResponse()
-              // We've received the error and we now expect to receive
-              // Ready for query, but we must block because it might still be
-              // on the wire and not here yet.
-              block = true
+                LOGGER.log(Level.FINEST, " <=BE CopyOutResponse")
 
-            case PgMessageType.COPY_IN_RESPONSE => // CopyInResponse
+                if (op != null) {
+                  error = new PSQLException(
+                    GT.tr(
+                      "Got CopyOutResponse from server during an active {0}",
+                      op.getClass().getName()
+                    ),
+                    PSQLState.OBJECT_NOT_IN_STATE
+                  )
+                }
 
-              LOGGER.log(Level.FINEST, " <=BE CopyInResponse")
+                val newOp = new CopyOutImpl()
+                op = newOp
+                initCopy(newOp)
+                endReceiving = true
 
-              if (op != null) {
-                error = new PSQLException(
+              case PgMessageType.COPY_BOTH_RESPONSE => // CopyBothResponse
+
+                LOGGER.log(Level.FINEST, " <=BE CopyBothResponse")
+
+                if (op != null) {
+                  error = new PSQLException(
+                    GT.tr(
+                      "Got CopyBothResponse from server during an active {0}",
+                      op.getClass().getName()
+                    ),
+                    PSQLState.OBJECT_NOT_IN_STATE
+                  )
+                }
+
+                val newOp = new CopyDualImpl()
+                op = newOp
+                initCopy(newOp)
+                endReceiving = true
+
+              case PgMessageType.COPY_DATA => // CopyData
+
+                LOGGER.log(Level.FINEST, " <=BE CopyData")
+
+                len = pgStream.receiveInteger4() - 4
+
+                // Java assert (disabled by default, no -ea), not executed:
+                // assert len > 0 : "Copy Data length must be greater than 4";
+
+                val buf = pgStream.receive(len)
+                if (op == null) {
+                  error = new PSQLException(
+                    GT.tr("Got CopyData without an active copy operation"),
+                    PSQLState.OBJECT_NOT_IN_STATE
+                  )
+                } else if (!op.isInstanceOf[CopyOut]) {
+                  error = new PSQLException(
+                    GT.tr(
+                      "Unexpected copydata from server for {0}",
+                      op.getClass().getName()
+                    ),
+                    PSQLState.COMMUNICATION_ERROR
+                  )
+                } else {
+                  op.handleCopydata(buf)
+                }
+                endReceiving = true
+
+              case PgMessageType.COPY_DONE => // CopyDone (expected after all copydata received)
+
+                LOGGER.log(Level.FINEST, " <=BE CopyDone")
+
+                len = pgStream.receiveInteger4() - 4
+                if (len > 0) {
+                  pgStream.receive(len) // not in specification; should never appear
+                }
+
+                if (!op.isInstanceOf[CopyOut]) {
+                  error = new PSQLException(
+                    "Got CopyDone while not copying from server",
+                    PSQLState.OBJECT_NOT_IN_STATE
+                  )
+                }
+
+                // keep receiving since we expect a CommandComplete
+                block = true
+              case PgMessageType.PARAMETER_STATUS_RESPONSE => // Parameter Status
+                try {
+                  receiveParameterStatus()
+                } catch {
+                  case e: SQLException =>
+                    error = e
+                    endReceiving = true
+                }
+
+              case PgMessageType.READY_FOR_QUERY_RESPONSE => // ReadyForQuery: After FE:CopyDone => BE:CommandComplete
+
+                receiveRFQ()
+                if (op != null && hasLock(op)) {
+                  unlock(op)
+                }
+                op = null
+                endReceiving = true
+
+              // If the user sends a non-copy query, we've got to handle some additional things.
+              //
+              case PgMessageType.ROW_DESCRIPTION_RESPONSE => // Row Description (response to Describe)
+                LOGGER.log(
+                  Level.FINEST,
+                  " <=BE RowDescription (during copy ignored)"
+                )
+
+                skipMessage()
+
+              case PgMessageType.DATA_ROW_RESPONSE => // DataRow
+                LOGGER.log(Level.FINEST, " <=BE DataRow (during copy ignored)")
+
+                skipMessage()
+
+              case _ =>
+                throw new IOException(
                   GT.tr(
-                    "Got CopyInResponse from server during an active {0}",
-                    op.getClass().getName()
-                  ),
-                  PSQLState.OBJECT_NOT_IN_STATE
+                    "Unexpected packet type during copy: {0}",
+                    Integer.toString(c)
+                  )
                 )
-              }
-
-              val newOp = new CopyInImpl()
-              op = newOp
-              initCopy(newOp)
-              endReceiving = true
-
-            case PgMessageType.COPY_OUT_RESPONSE => // CopyOutResponse
-
-              LOGGER.log(Level.FINEST, " <=BE CopyOutResponse")
-
-              if (op != null) {
-                error = new PSQLException(
-                  GT.tr(
-                    "Got CopyOutResponse from server during an active {0}",
-                    op.getClass().getName()
-                  ),
-                  PSQLState.OBJECT_NOT_IN_STATE
-                )
-              }
-
-              val newOp = new CopyOutImpl()
-              op = newOp
-              initCopy(newOp)
-              endReceiving = true
-
-            case PgMessageType.COPY_BOTH_RESPONSE => // CopyBothResponse
-
-              LOGGER.log(Level.FINEST, " <=BE CopyBothResponse")
-
-              if (op != null) {
-                error = new PSQLException(
-                  GT.tr(
-                    "Got CopyBothResponse from server during an active {0}",
-                    op.getClass().getName()
-                  ),
-                  PSQLState.OBJECT_NOT_IN_STATE
-                )
-              }
-
-              val newOp = new CopyDualImpl()
-              op = newOp
-              initCopy(newOp)
-              endReceiving = true
-
-            case PgMessageType.COPY_DATA => // CopyData
-
-              LOGGER.log(Level.FINEST, " <=BE CopyData")
-
-              len = pgStream.receiveInteger4() - 4
-
-              // Java assert (disabled by default, no -ea), not executed:
-              // assert len > 0 : "Copy Data length must be greater than 4";
-
-              val buf = pgStream.receive(len)
-              if (op == null) {
-                error = new PSQLException(
-                  GT.tr("Got CopyData without an active copy operation"),
-                  PSQLState.OBJECT_NOT_IN_STATE
-                )
-              } else if (!op.isInstanceOf[CopyOut]) {
-                error = new PSQLException(
-                  GT.tr(
-                    "Unexpected copydata from server for {0}",
-                    op.getClass().getName()
-                  ),
-                  PSQLState.COMMUNICATION_ERROR
-                )
-              } else {
-                op.handleCopydata(buf)
-              }
-              endReceiving = true
-
-            case PgMessageType.COPY_DONE => // CopyDone (expected after all copydata received)
-
-              LOGGER.log(Level.FINEST, " <=BE CopyDone")
-
-              len = pgStream.receiveInteger4() - 4
-              if (len > 0) {
-                pgStream.receive(len) // not in specification; should never appear
-              }
-
-              if (!op.isInstanceOf[CopyOut]) {
-                error = new PSQLException(
-                  "Got CopyDone while not copying from server",
-                  PSQLState.OBJECT_NOT_IN_STATE
-                )
-              }
-
-              // keep receiving since we expect a CommandComplete
-              block = true
-            case PgMessageType.PARAMETER_STATUS_RESPONSE => // Parameter Status
-              try {
-                receiveParameterStatus()
-              } catch {
-                case e: SQLException =>
-                  error = e
-                  endReceiving = true
-              }
-
-            case PgMessageType.READY_FOR_QUERY_RESPONSE => // ReadyForQuery: After FE:CopyDone => BE:CommandComplete
-
-              receiveRFQ()
-              if (op != null && hasLock(op)) {
-                unlock(op)
-              }
-              op = null
-              endReceiving = true
-
-            // If the user sends a non-copy query, we've got to handle some additional things.
-            //
-            case PgMessageType.ROW_DESCRIPTION_RESPONSE => // Row Description (response to Describe)
-              LOGGER.log(
-                Level.FINEST,
-                " <=BE RowDescription (during copy ignored)"
-              )
-
-              skipMessage()
-
-            case PgMessageType.DATA_ROW_RESPONSE => // DataRow
-              LOGGER.log(Level.FINEST, " <=BE DataRow (during copy ignored)")
-
-              skipMessage()
-
-            case _ =>
-              throw new IOException(
-                GT.tr(
-                  "Unexpected packet type during copy: {0}",
-                  Integer.toString(c)
-                )
-              )
-          }
-
-          // Collect errors into a neat chain for completeness
-          if (error != null) {
-            if (errors != null) {
-              error.setNextException(errors)
             }
-            errors = error
-            error = null
+
+            // Collect errors into a neat chain for completeness
+            if (error != null) {
+              if (errors != null) {
+                error.setNextException(errors)
+              }
+              errors = error
+              error = null
+            }
           }
         }
-      }
 
-      if (errors != null) {
-        throw errors
-      }
-      op
+        if (errors != null) {
+          throw errors
+        }
+        op
 
-    } finally {
-      /*
-      reset here in the finally block to make sure it really is cleared
-       */
-      processingCopyResults.set(false)
+      } finally {
+        /*
+        reset here in the finally block to make sure it really is cleared
+         */
+        processingCopyResults.set(false)
+      }
     }
   }
 
@@ -3549,18 +3552,23 @@ class QueryExecutorImpl(
   private def interpretCommandStatus(
       status: String,
       handler: ResultHandler
-  ): Unit = boundary {
+  ): Unit = {
+    // Scala Native: `return` from the catch becomes a flag tested after it. A break inside `try` throws
+    // boundary.Break, and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    var parsed = true
     try {
       commandCompleteParser.parse(status)
     } catch {
       case e: SQLException =>
         handler.handleError(e)
-        break()
+        parsed = false
     }
-    val oid = commandCompleteParser.getOid()
-    val count = commandCompleteParser.getRows()
+    if (parsed) {
+      val oid = commandCompleteParser.getOid()
+      val count = commandCompleteParser.getRows()
 
-    handler.handleCommandStatus(status, count, oid)
+      handler.handleCommandStatus(status, count, oid)
+    }
   }
 
   @throws[IOException]

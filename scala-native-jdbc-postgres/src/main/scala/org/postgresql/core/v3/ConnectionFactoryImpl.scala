@@ -238,7 +238,7 @@ class ConnectionFactoryImpl extends ConnectionFactory {
   override def openConnectionImpl(
       hostSpecs: Array[HostSpec],
       info: Properties
-  ): QueryExecutor = boundary { done ?=>
+  ): QueryExecutor = {
     val sslMode = SslMode.of(info)
     val gssEncMode = GSSEncMode.of(info)
 
@@ -263,11 +263,15 @@ class ConnectionFactoryImpl extends ConnectionFactory {
     val hostIter: Iterator[CandidateHost] = hostChooser.iterator()
     val knownStates: Map[HostSpec, HostStatus] =
       new HashMap[HostSpec, HostStatus]()
-    while (hostIter.hasNext()) {
+    // Scala Native: the Java loop's `continue` and `return queryExecutor` are if/else and the `connected` result
+    // tested by the loop, not boundary/break. They sit inside try/catch and nested boundaries, where a break
+    // throws boundary.Break, and on Native a throw runs the system unwinder: every connection paid for it
+    // (docs/benchmark-results/2026-11-21-cpu.md).
+    var connected: QueryExecutor | Null = null
+    while (connected == null && hostIter.hasNext()) {
       val candidateHost = hostIter.next()
       val hostSpec = candidateHost.hostSpec
-      // `continue` of the Java loop body is `break(())` to this label
-      boundary[Unit] { continue ?=>
+      locally {
         LOGGER.log(
           Level.FINE,
           "Trying to establish a protocol version 3 connection to {0}",
@@ -294,207 +298,212 @@ class ConnectionFactoryImpl extends ConnectionFactory {
               )
             )
           }
-          break(())(using continue)
-        }
+          // continue: try the next host
+        } else {
 
-        //
-        // Establish a connection.
-        //
+          //
+          // Establish a connection.
+          //
 
-        var newStream: PGStream | Null = null
-        try {
+          var newStream: PGStream | Null = null
           try {
-            newStream =
-              tryConnect(info, socketFactory, hostSpec, sslMode, gssEncMode)
+            try {
+              newStream =
+                tryConnect(info, socketFactory, hostSpec, sslMode, gssEncMode)
+            } catch {
+              case e: SQLException =>
+                if (
+                  sslMode == SslMode.PREFER
+                  && PSQLState.INVALID_AUTHORIZATION_SPECIFICATION
+                    .getState()
+                    .equals(e.getSQLState())
+                ) {
+                  // Try non-SSL connection to cover case like "non-ssl only db"
+                  // Note: PREFER allows loss of encryption, so no significant harm is made
+                  var ex: Throwable | Null = null
+                  try {
+                    newStream = tryConnect(
+                      info,
+                      socketFactory,
+                      hostSpec,
+                      SslMode.DISABLE,
+                      gssEncMode
+                    )
+                    LOGGER.log(
+                      Level.FINE,
+                      "Downgraded to non-encrypted connection for host {0}",
+                      hostSpec
+                    )
+                  } catch {
+                    case ee: (SQLException | IOException) =>
+                      ex = ee
+                  }
+
+                  if (ex != null) {
+                    log(
+                      Level.FINE,
+                      "sslMode==PREFER, however non-SSL connection failed as well",
+                      ex.nn
+                    )
+                    // non-SSL failed as well, so re-throw original exception
+                    // Add non-SSL exception as suppressed
+                    e.addSuppressed(ex.nn)
+                    throw e
+                  }
+                } else if (
+                  sslMode == SslMode.ALLOW
+                  && PSQLState.INVALID_AUTHORIZATION_SPECIFICATION
+                    .getState()
+                    .equals(e.getSQLState())
+                ) {
+                  // Try using SSL
+                  var ex: Throwable | Null = null
+                  try {
+                    newStream = tryConnect(
+                      info,
+                      socketFactory,
+                      hostSpec,
+                      SslMode.REQUIRE,
+                      gssEncMode
+                    )
+                    LOGGER.log(
+                      Level.FINE,
+                      "Upgraded to encrypted connection for host {0}",
+                      hostSpec
+                    )
+                  } catch {
+                    case ee: SQLException =>
+                      ex = ee
+                    case ee: IOException =>
+                      ex = ee // Can't use multi-catch in Java 6 :(
+                  }
+                  if (ex != null) {
+                    log(
+                      Level.FINE,
+                      "sslMode==ALLOW, however SSL connection failed as well",
+                      ex.nn
+                    )
+                    // non-SSL failed as well, so re-throw original exception
+                    // Add SSL exception as suppressed
+                    e.addSuppressed(ex.nn)
+                    throw e
+                  }
+
+                } else {
+                  throw e
+                }
+            }
+
+            val cancelSignalTimeout =
+              PGProperty.CANCEL_SIGNAL_TIMEOUT.getInt(info) * 1000
+
+            // CheckerFramework can't infer newStream is non-nullable
+            castNonNull(newStream)
+            // Do final startup.
+            val queryExecutor: QueryExecutor =
+              new QueryExecutorImpl(newStream.nn, cancelSignalTimeout, info)
+
+            // Check Primary or Secondary
+            var hostStatus: HostStatus = HostStatus.ConnectOK
+            if (candidateHost.targetServerType != HostRequirement.any) {
+              hostStatus =
+                if (isPrimary(queryExecutor)) HostStatus.Primary
+                else HostStatus.Secondary
+            }
+            GlobalHostStatusTracker.reportHostStatus(hostSpec, hostStatus)
+            knownStates.put(hostSpec, hostStatus)
+            if (!candidateHost.targetServerType.allowConnectingTo(hostStatus)) {
+              queryExecutor.close()
+              // continue: try the next host
+            } else {
+              runInitialQueries(queryExecutor, info)
+
+              // And we're done.
+              connected = queryExecutor
+            }
           } catch {
-            case e: SQLException =>
-              if (
-                sslMode == SslMode.PREFER
-                && PSQLState.INVALID_AUTHORIZATION_SPECIFICATION
-                  .getState()
-                  .equals(e.getSQLState())
-              ) {
-                // Try non-SSL connection to cover case like "non-ssl only db"
-                // Note: PREFER allows loss of encryption, so no significant harm is made
-                var ex: Throwable | Null = null
-                try {
-                  newStream = tryConnect(
-                    info,
-                    socketFactory,
-                    hostSpec,
-                    SslMode.DISABLE,
-                    gssEncMode
-                  )
-                  LOGGER.log(
-                    Level.FINE,
-                    "Downgraded to non-encrypted connection for host {0}",
-                    hostSpec
-                  )
-                } catch {
-                  case ee: (SQLException | IOException) =>
-                    ex = ee
-                }
-
-                if (ex != null) {
-                  log(
-                    Level.FINE,
-                    "sslMode==PREFER, however non-SSL connection failed as well",
-                    ex.nn
-                  )
-                  // non-SSL failed as well, so re-throw original exception
-                  // Add non-SSL exception as suppressed
-                  e.addSuppressed(ex.nn)
-                  throw e
-                }
-              } else if (
-                sslMode == SslMode.ALLOW
-                && PSQLState.INVALID_AUTHORIZATION_SPECIFICATION
-                  .getState()
-                  .equals(e.getSQLState())
-              ) {
-                // Try using SSL
-                var ex: Throwable | Null = null
-                try {
-                  newStream = tryConnect(
-                    info,
-                    socketFactory,
-                    hostSpec,
-                    SslMode.REQUIRE,
-                    gssEncMode
-                  )
-                  LOGGER.log(
-                    Level.FINE,
-                    "Upgraded to encrypted connection for host {0}",
-                    hostSpec
-                  )
-                } catch {
-                  case ee: SQLException =>
-                    ex = ee
-                  case ee: IOException =>
-                    ex = ee // Can't use multi-catch in Java 6 :(
-                }
-                if (ex != null) {
-                  log(
-                    Level.FINE,
-                    "sslMode==ALLOW, however SSL connection failed as well",
-                    ex.nn
-                  )
-                  // non-SSL failed as well, so re-throw original exception
-                  // Add SSL exception as suppressed
-                  e.addSuppressed(ex.nn)
-                  throw e
-                }
-
+            case cex: ConnectException =>
+              // Added by Peter Mount <peter@retep.org.uk>
+              // ConnectException is thrown when the connection cannot be made.
+              // we trap this an return a more meaningful message for the end user
+              GlobalHostStatusTracker.reportHostStatus(
+                hostSpec,
+                HostStatus.ConnectFail
+              )
+              knownStates.put(hostSpec, HostStatus.ConnectFail)
+              if (hostIter.hasNext()) {
+                log(
+                  Level.FINE,
+                  "ConnectException occurred while connecting to {0}",
+                  cex,
+                  hostSpec
+                )
+                // still more addresses to try
               } else {
-                throw e
+                throw new PSQLException(
+                  GT.tr(
+                    "Connection to {0} refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.",
+                    hostSpec
+                  ),
+                  PSQLState.CONNECTION_UNABLE_TO_CONNECT,
+                  cex
+                )
+              }
+            case ioe: IOException =>
+              closeStream(newStream)
+              GlobalHostStatusTracker.reportHostStatus(
+                hostSpec,
+                HostStatus.ConnectFail
+              )
+              knownStates.put(hostSpec, HostStatus.ConnectFail)
+              if (hostIter.hasNext()) {
+                log(
+                  Level.FINE,
+                  "IOException occurred while connecting to {0}",
+                  ioe,
+                  hostSpec
+                )
+                // still more addresses to try
+              } else {
+                throw new PSQLException(
+                  GT.tr("The connection attempt failed."),
+                  PSQLState.CONNECTION_UNABLE_TO_CONNECT,
+                  ioe
+                )
+              }
+            case se: SQLException =>
+              closeStream(newStream)
+              GlobalHostStatusTracker.reportHostStatus(
+                hostSpec,
+                HostStatus.ConnectFail
+              )
+              knownStates.put(hostSpec, HostStatus.ConnectFail)
+              if (hostIter.hasNext()) {
+                log(
+                  Level.FINE,
+                  "SQLException occurred while connecting to {0}",
+                  se,
+                  hostSpec
+                )
+                // still more addresses to try
+              } else {
+                throw se
               }
           }
-
-          val cancelSignalTimeout =
-            PGProperty.CANCEL_SIGNAL_TIMEOUT.getInt(info) * 1000
-
-          // CheckerFramework can't infer newStream is non-nullable
-          castNonNull(newStream)
-          // Do final startup.
-          val queryExecutor: QueryExecutor =
-            new QueryExecutorImpl(newStream.nn, cancelSignalTimeout, info)
-
-          // Check Primary or Secondary
-          var hostStatus: HostStatus = HostStatus.ConnectOK
-          if (candidateHost.targetServerType != HostRequirement.any) {
-            hostStatus =
-              if (isPrimary(queryExecutor)) HostStatus.Primary
-              else HostStatus.Secondary
-          }
-          GlobalHostStatusTracker.reportHostStatus(hostSpec, hostStatus)
-          knownStates.put(hostSpec, hostStatus)
-          if (!candidateHost.targetServerType.allowConnectingTo(hostStatus)) {
-            queryExecutor.close()
-            break(())(using continue)
-          }
-
-          runInitialQueries(queryExecutor, info)
-
-          // And we're done.
-          break(queryExecutor)(using done)
-        } catch {
-          case cex: ConnectException =>
-            // Added by Peter Mount <peter@retep.org.uk>
-            // ConnectException is thrown when the connection cannot be made.
-            // we trap this an return a more meaningful message for the end user
-            GlobalHostStatusTracker.reportHostStatus(
-              hostSpec,
-              HostStatus.ConnectFail
-            )
-            knownStates.put(hostSpec, HostStatus.ConnectFail)
-            if (hostIter.hasNext()) {
-              log(
-                Level.FINE,
-                "ConnectException occurred while connecting to {0}",
-                cex,
-                hostSpec
-              )
-              // still more addresses to try
-              break(())(using continue)
-            }
-            throw new PSQLException(
-              GT.tr(
-                "Connection to {0} refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.",
-                hostSpec
-              ),
-              PSQLState.CONNECTION_UNABLE_TO_CONNECT,
-              cex
-            )
-          case ioe: IOException =>
-            closeStream(newStream)
-            GlobalHostStatusTracker.reportHostStatus(
-              hostSpec,
-              HostStatus.ConnectFail
-            )
-            knownStates.put(hostSpec, HostStatus.ConnectFail)
-            if (hostIter.hasNext()) {
-              log(
-                Level.FINE,
-                "IOException occurred while connecting to {0}",
-                ioe,
-                hostSpec
-              )
-              // still more addresses to try
-              break(())(using continue)
-            }
-            throw new PSQLException(
-              GT.tr("The connection attempt failed."),
-              PSQLState.CONNECTION_UNABLE_TO_CONNECT,
-              ioe
-            )
-          case se: SQLException =>
-            closeStream(newStream)
-            GlobalHostStatusTracker.reportHostStatus(
-              hostSpec,
-              HostStatus.ConnectFail
-            )
-            knownStates.put(hostSpec, HostStatus.ConnectFail)
-            if (hostIter.hasNext()) {
-              log(
-                Level.FINE,
-                "SQLException occurred while connecting to {0}",
-                se,
-                hostSpec
-              )
-              // still more addresses to try
-              break(())(using continue)
-            }
-            throw se
         }
       }
     }
-    throw new PSQLException(
-      GT.tr(
-        "Could not find a server with specified targetServerType: {0}",
-        targetServerType
-      ),
-      PSQLState.CONNECTION_UNABLE_TO_CONNECT
-    )
+    if (connected != null) {
+      connected.nn
+    } else {
+      throw new PSQLException(
+        GT.tr(
+          "Could not find a server with specified targetServerType: {0}",
+          targetServerType
+        ),
+        PSQLState.CONNECTION_UNABLE_TO_CONNECT
+      )
+    }
   }
 }
 
@@ -764,6 +773,10 @@ object ConnectionFactoryImpl {
 
       case 'G' =>
         LOGGER.log(Level.FINEST, " <=BE GSSEncryptedOk")
+        // Scala Native: the returns inside try/catch set `gssStream`, tested after it. A break inside `try`
+        // throws boundary.Break, and on Native a throw runs the system unwinder
+        // (docs/benchmark-results/2026-11-21-cpu.md).
+        var gssStream: PGStream | Null = null
         try {
           AuthenticationPluginManager.withPassword[Unit](
             AuthenticationRequestType.GSS,
@@ -784,14 +797,17 @@ object ConnectionFactoryImpl {
               )
             }
           )
-          break(pgStream)
+          gssStream = pgStream
         } catch {
           case ex: PSQLException =>
             // allow the connection to proceed
             if (gssEncMode == GSSEncMode.PREFER) {
               // we have to reconnect to continue
-              break(new PGStream(pgStream, connectTimeout))
+              gssStream = new PGStream(pgStream, connectTimeout)
             }
+        }
+        if (gssStream != null) {
+          break(gssStream.nn)
         }
         // fallthrough
         throw new PSQLException(

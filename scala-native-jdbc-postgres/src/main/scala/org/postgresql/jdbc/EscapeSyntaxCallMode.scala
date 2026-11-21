@@ -24,10 +24,16 @@ enum EscapeSyntaxCallMode(private val _value: String) extends java.lang.Enum[Esc
 
 object EscapeSyntaxCallMode {
   def of(mode: String): EscapeSyntaxCallMode = boundary {
-    for (escapeSyntaxCallMode <- values) {
+    // Scala Native: an index loop, not `for (escapeSyntaxCallMode <- values)`: a break inside the closure throws
+    // boundary.Break, and a throw on Native runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+    val candidates = values
+    var idx = 0
+    while (idx < candidates.length) {
+      val escapeSyntaxCallMode = candidates(idx)
       if (escapeSyntaxCallMode._value.equals(mode)) {
         break(escapeSyntaxCallMode)
       }
+      idx += 1
     }
     SELECT
   }

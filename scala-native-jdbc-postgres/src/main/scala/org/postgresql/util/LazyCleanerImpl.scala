@@ -28,8 +28,6 @@ import java.util.concurrent.ForkJoinPool
 import java.util.function.BooleanSupplier
 import java.util.logging.{Level, Logger}
 
-import scala.util.boundary
-import scala.util.boundary.break
 
 /** LazyCleaner is a utility class that allows to register objects for deferred
   * cleanup.
@@ -119,8 +117,12 @@ class LazyCleanerImpl(threadName: String, threadTtl: Duration)
           threadTtl,
           new BooleanSupplier { def getAsBoolean(): Boolean = checkEmpty() }
         )
-        boundary {
-          while (!checkEmpty()) {
+        // Scala Native: the loop's `break` from the catch is the `running` flag. A break inside `try` throws
+        // boundary.Break, and on Native a throw runs the system unwinder
+        // (docs/benchmark-results/2026-11-21-cpu.md).
+        var running = true
+        locally {
+          while (running && !checkEmpty()) {
             try {
               ForkJoinPool.managedBlock(blocker)
               val ref = blocker.drainOne().asInstanceOf[Node[?] | Null]
@@ -134,12 +136,13 @@ class LazyCleanerImpl(threadName: String, threadTtl: Duration)
                     Level.FINE,
                     "Got interrupt and the cleanup queue is empty, will terminate the cleanup thread"
                   )
-                  break()
+                  running = false
+                } else {
+                  LazyCleanerImpl.LOGGER.log(
+                    Level.FINE,
+                    "Got interrupt and the cleanup queue is NOT empty. Will ignore the interrupt"
+                  )
                 }
-                LazyCleanerImpl.LOGGER.log(
-                  Level.FINE,
-                  "Got interrupt and the cleanup queue is NOT empty. Will ignore the interrupt"
-                )
               case e: Throwable =>
                 LazyCleanerImpl.LOGGER.log(
                   Level.WARNING,

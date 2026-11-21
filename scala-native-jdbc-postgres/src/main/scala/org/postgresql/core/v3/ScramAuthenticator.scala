@@ -223,6 +223,9 @@ object ScramAuthenticator {
     val socket: Socket = stream.getSocket()
     if (socket.isInstanceOf[SSLSocket]) {
       val session: SSLSession = socket.asInstanceOf[SSLSocket].getSession()
+      // Scala Native: the return inside try sets `bindingData`, tested after it. A break inside `try` throws
+      // boundary.Break, and on Native a throw runs the system unwinder (docs/benchmark-results/2026-11-21-cpu.md).
+      var bindingData: Array[Byte] | Null = null
       try {
         val certificates: Array[Certificate] | Null =
           session.getPeerCertificates()
@@ -231,7 +234,7 @@ object ScramAuthenticator {
             certificates.nn(0) // First certificate is the peer's certificate
           peerCert match {
             case cert: X509Certificate =>
-              break(TlsServerEndpoint.getChannelBindingData(cert))
+              bindingData = TlsServerEndpoint.getChannelBindingData(cert)
             case _ =>
           }
         }
@@ -248,6 +251,9 @@ object ScramAuthenticator {
               PSQLState.CONNECTION_REJECTED
             )
           }
+      }
+      if (bindingData != null) {
+        break(bindingData.nn)
       }
     } else if (channelBinding == ChannelBinding.REQUIRE) {
       throw new PSQLException(

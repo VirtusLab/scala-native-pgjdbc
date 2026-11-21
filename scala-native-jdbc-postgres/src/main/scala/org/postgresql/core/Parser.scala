@@ -392,10 +392,10 @@ object Parser {
       i: Int,
       keywordStart: Int,
       wordLength: Int
-  ): SqlCommandType | Null = boundary {
+  ): SqlCommandType | Null = {
     // This parses `with x as (...) ...`
     // Corner case is `with select as (insert ..) select * from select
-    val command: SqlCommandType =
+    val command: SqlCommandType | Null =
       if (wordLength == 6 && parseUpdateKeyword(aChars, keywordStart)) {
         SqlCommandType.UPDATE
       } else if (wordLength == 6 && parseDeleteKeyword(aChars, keywordStart)) {
@@ -405,33 +405,40 @@ object Parser {
       } else if (wordLength == 6 && parseSelectKeyword(aChars, keywordStart)) {
         SqlCommandType.SELECT
       } else {
-        break(null)
+        null
       }
-    // update/delete/insert/select keyword detected
-    // Check if `AS` follows
-    var nextInd = i
-    // The loop should skip whitespace and comments
-    boundary[Unit] { loop ?=>
-      while (nextInd < aChars.length) {
+    // Scala Native: if/else and a loop flag, not nested boundaries (a break then throws, and a throw on Native
+    // runs the system unwinder; see escapeFunctionArguments).
+    if (command == null) {
+      null
+    } else {
+      // update/delete/insert/select keyword detected
+      // Check if `AS` follows
+      var nextInd = i
+      // The loop should skip whitespace and comments
+      var skipping = true
+      while (skipping && nextInd < aChars.length) {
         val nextChar = aChars(nextInd)
         if (nextChar == '-') {
           nextInd = Parser.parseLineComment(aChars, nextInd)
         } else if (nextChar == '/') {
           nextInd = Parser.parseBlockComment(aChars, nextInd)
         } else if (!Character.isWhitespace(nextChar)) {
-          break()(using loop)
+          skipping = false
         }
-        nextInd += 1
+        if (skipping) {
+          nextInd += 1
+        }
       }
-    }
-    if (
-      nextInd + 2 >= aChars.length ||
-      (!parseAsKeyword(aChars, nextInd) ||
-        isIdentifierContChar(aChars(nextInd + 2)))
-    ) {
-      command
-    } else {
-      null
+      if (
+        nextInd + 2 >= aChars.length ||
+        (!parseAsKeyword(aChars, nextInd) ||
+          isIdentifierContChar(aChars(nextInd + 2)))
+      ) {
+        command
+      } else {
+        null
+      }
     }
   }
 
@@ -1413,18 +1420,17 @@ object Parser {
 
       // the following loop will check if the function call has parameters
       // eg "{ ? = call pack_getValue(?) }" vs "{ ? = call pack_getValue() }
-      boundary[Unit] { loop ?=>
-        var j = opening + prefixLength
-        while (j < sb.length()) {
-          val c: Char = sb.charAt(j)
-          if (c == ')') {
-            break()(using loop)
-          }
-
-          if (!Character.isWhitespace(c)) {
-            needComma = true
-            break()(using loop)
-          }
+      // Scala Native: a loop flag, not a boundary nested in the method's (see escapeFunctionArguments)
+      var j = opening + prefixLength
+      var scanning = true
+      while (scanning && j < sb.length()) {
+        val c: Char = sb.charAt(j)
+        if (c == ')') {
+          scanning = false
+        } else if (!Character.isWhitespace(c)) {
+          needComma = true
+          scanning = false
+        } else {
           j += 1
         }
       }
@@ -1719,24 +1725,27 @@ object Parser {
       sql: Array[Char],
       iArg: Int,
       stdStrings: Boolean
-  ): Int = boundary {
+  ): Int = {
     var i = iArg
     // Maximum arity of functions in EscapedFunctions is 3
     val parsedArgs: List[CharSequence] = new ArrayList[CharSequence](3)
-    boundary[Unit] { loop ?=>
-      while (true) {
-        val arg = new java.lang.StringBuilder()
-        val lastPos = i
-        i = parseSql(sql, i, arg, true, stdStrings)
-        if (i != lastPos) {
-          parsedArgs.add(arg)
-        }
-        if (
-          i >= sql.length || // should not happen
-          sql(i) != ','
-        ) {
-          break()(using loop)
-        }
+    // Scala Native: a flag and if/else, not boundary/break. With a boundary nested in another, every break
+    // throws boundary.Break, and on Native each throw runs the system unwinder (several microseconds); this runs
+    // once per `{fn ...}` escape (docs/benchmark-results/2026-11-21-cpu.md).
+    var moreArgs = true
+    while (moreArgs) {
+      val arg = new java.lang.StringBuilder()
+      val lastPos = i
+      i = parseSql(sql, i, arg, true, stdStrings)
+      if (i != lastPos) {
+        parsedArgs.add(arg)
+      }
+      if (
+        i >= sql.length || // should not happen
+        sql(i) != ','
+      ) {
+        moreArgs = false
+      } else {
         i += 1
       }
     }
@@ -1745,20 +1754,20 @@ object Parser {
     if (method == null) {
       newsql.append(functionName)
       EscapedFunctions2.appendCall(newsql, "(", ",", ")", parsedArgs)
-      break(i)
-    }
-    // pgjdbc invokes the handler reflectively (Method.invoke) and unwraps
-    // InvocationTargetException; Scala Native has no reflection, so the handler
-    // is called directly and its exceptions are translated the same way.
-    try {
-      method.nn(newsql, parsedArgs)
-    } catch {
-      case targetException: SQLException =>
-        throw targetException
-      case targetException: Throwable =>
-        val message: String =
-          if (targetException == null) "no message" else targetException.getMessage()
-        throw new PSQLException(message, PSQLState.SYSTEM_ERROR)
+    } else {
+      // pgjdbc invokes the handler reflectively (Method.invoke) and unwraps
+      // InvocationTargetException; Scala Native has no reflection, so the handler
+      // is called directly and its exceptions are translated the same way.
+      try {
+        method.nn(newsql, parsedArgs)
+      } catch {
+        case targetException: SQLException =>
+          throw targetException
+        case targetException: Throwable =>
+          val message: String =
+            if (targetException == null) "no message" else targetException.getMessage()
+          throw new PSQLException(message, PSQLState.SYSTEM_ERROR)
+      }
     }
     i
   }
@@ -1785,10 +1794,16 @@ object Parser {
 
     private[Parser] val escapeKeyword: Array[Char] = escapeKeywordStr.toCharArray()
 
+    // Scala Native: index loops, not `for (c <- array) { ... break(...) }`. A `for` body is a closure, so a
+    // `break` inside it throws `boundary.Break`, and on Native every throw runs the system unwinder: these
+    // methods run for every `{` and every escape kind, and the closure form made `replaceProcessing` with JDBC
+    // escapes about 300x slower than pgjdbc on the JVM (docs/benchmark-results/2026-11-21-cpu.md).
     private def startMatches(sql: Array[Char], posArg: Int): Boolean = boundary {
       var pos = posArg
       // check for the keyword
-      for (c <- escapeKeyword) {
+      var k = 0
+      while (k < escapeKeyword.length) {
+        val c = escapeKeyword(k)
         if (pos >= sql.length) {
           break(false)
         }
@@ -1797,6 +1812,7 @@ object Parser {
         if (curr != c && curr != Character.toUpperCase(c)) {
           break(false)
         }
+        k += 1
       }
       pos < sql.length
     }
@@ -1819,10 +1835,14 @@ object Parser {
         }
         curr = sql(newPos)
       }
-      for (c <- allowedValues) {
+      // Scala Native: an index loop, see startMatches
+      var k = 0
+      while (k < allowedValues.length) {
+        val c = allowedValues(k)
         if (curr == c || (c == '0' && Character.isLetter(curr))) {
           break(newPos - pos)
         }
+        k += 1
       }
       0
     }
