@@ -4,7 +4,14 @@ Goal: a comparison of pgjdbc 42.7.10 on the JVM with our Scala Native port of th
 broad enough that a user can trust it for "is the Native driver fast enough for my workload", and precise enough
 to show where the port loses time.
 
-Status (2026-11-20): harness chosen and validated (section 1); nothing built yet.
+Status (2026-11-20): harness chosen and validated (section 1). Phase 1 is built: the benchmark module runs on the
+harness, with the original workloads, the libpq floor, the canaries, a native Postgres server and a report script.
+
+**Running it:** `scala-native-jdbc-postgres-bench/scripts/bench.sh` (all groups), or
+`bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset with custom JMH options. Results and
+`report.md` go to `scala-native-jdbc-postgres-bench/target/bench-results/<timestamp>/`. The script publishes the
+harness from the submodule on first use, starts the benchmark server, builds both platforms, then runs the
+platforms in alternation group by group. `scripts/pg.sh start|stop|status|psql` manages the server.
 
 ## 1. Harness: scala-benchmark (validated)
 
@@ -81,8 +88,8 @@ statistics aggregation for every mode.
   - a raw libpq baseline: the existing `scala-native-libpq` contender, the server's floor for the same SQL;
   - a raw socket echo, the floor of the transport.
 
-  The driver's cost is then contender time minus the libpq floor. Optionally, the server can run natively on the
-  host (Homebrew `postgresql@16`) for lower noise (decision 2).
+  The driver's cost is then contender time minus the libpq floor. The server runs natively on the host
+  (Homebrew `postgresql@16`, port 5440), not in Docker: no VM in the path (decision 2).
 - **Reporting.**
   - The JSON from both platforms is merged into one table per group: Native/JVM ratio with 99.9% confidence
     intervals, plus absolute times, and the libpq floor where one exists.
@@ -218,8 +225,9 @@ The user-visible numbers. Each benchmark also runs on the libpq baseline where l
 ## 5. Decisions needed
 
 1. ~~The SNAPSHOT dependency~~: decided 2026-11-20, a git submodule (`vendor/scala-benchmark`), published locally.
-2. **Server placement.** Keep Postgres in Docker (the existing setup; noise measured by the floors) or run a native
-   Postgres 16 on the host for the benchmark sessions.
+2. ~~Server placement~~: decided 2026-11-20, a native Postgres 16 (Homebrew `postgresql@16`) on the host, port
+   5440, managed by `scala-native-jdbc-postgres-bench/scripts/pg.sh`. Data in the module's `target/pgdata`;
+   `synchronous_commit = off` and the other settings are listed and justified in the script.
 3. **Upstream feedback for scala-benchmark.** Two findings so far, both for you to decide whether to send:
    - GraalVM's default flags relock compiler blackholes in JVM forks (section 1, pitfall 1);
    - the Scala 3.3.9 minimum is enforced only by a confusing compile error.

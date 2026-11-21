@@ -268,9 +268,10 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     )
   )
 
-// Same JDBC workloads on both platforms: JVM runs real pgjdbc, Native runs our driver
-// (plus a raw-libpq baseline). Run with `sbtn scala-native-jdbc-postgres-benchJVM/run`
-// and `sbtn scala-native-jdbc-postgres-benchNative/run`; see bench.Config for env vars.
+// JVM-vs-Native benchmarks on scala-benchmark (JMH API, vendor/scala-benchmark, published locally): the same
+// benchmarks run pgjdbc on the JVM and our driver on Native, plus a raw-libpq baseline on Native. Plan and
+// method: docs/BENCHMARK.md; run with scala-native-jdbc-postgres-bench/scripts/bench.sh (outside sbt: the
+// harness forks fresh processes, and measurements must not share a JVM with sbt).
 lazy val `scala-native-jdbc-postgres-bench` = crossProject(
   JVMPlatform,
   NativePlatform
@@ -280,11 +281,15 @@ lazy val `scala-native-jdbc-postgres-bench` = crossProject(
   .settings(
     name := "scala-native-jdbc-postgres-bench",
     noPublishSettings,
-    Compile / mainClass := Some("bench.Main")
+    Compile / mainClass := Some("bench.Main"),
+    libraryDependencies += "io.github.wojciechmazur" %%% "scala-benchmark" % "0.1.0-SNAPSHOT"
   )
   .nativeSettings(
+    // release-full: measure fully optimised code (the harness warns on debug builds); multithreading: the
+    // harness stops each iteration from a timer thread
     nativeConfig ~= { c =>
-      c.withMode(scala.scalanative.build.Mode.releaseFast)
+      c.withMode(scala.scalanative.build.Mode.releaseFull)
+        .withMultithreading(true)
         .withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
     }
   )
@@ -293,8 +298,6 @@ lazy val `scala-native-jdbc-postgres-bench` = crossProject(
     _.dependsOn(`scala-native-jdbc-postgres`, `scala-native-libpq`)
   )
   .jvmSettings(
-    run / fork := true,
-    run / javaOptions ++= Seq("-Xms1g", "-Xmx1g"),
     libraryDependencies ++= Seq(
       "org.postgresql" % "postgresql" % "42.7.10"
     )
