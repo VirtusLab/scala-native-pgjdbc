@@ -92,12 +92,15 @@ class Decode {
   var timestamptz: String = Inputs.TimestamptzText
   var timestamp: String = Inputs.TimestampText
   var timestampBinary: Array[Byte] = new Array[Byte](8)
+  var dateBinary: Array[Byte] = new Array[Byte](4)
   val ts = new TimestampUtils(false, Inputs.utc)
 
   @Setup(Level.Trial) def prepare(): Unit = {
     // 2024-02-20 16:59:00 UTC in microseconds since 2000-01-01, the binary timestamptz wire form
     ByteConverter.int8(timestampBinary, 0, (1708448340L - 946684800L) * 1000000L)
     val epochMs = 1708448340000L
+    // 2024-02-20 in days since 2000-01-01, the binary date wire form
+    ByteConverter.int4(dateBinary, 0, 8816)
     Inputs.check("int", int() == 73019L, int())
     Inputs.check("numericText", numericText() == new BigDecimal("100036.03"), numericText())
     Inputs.check("numericBin", numericBin() == new BigDecimal("100036.03"), numericBin())
@@ -106,6 +109,7 @@ class Decode {
     Inputs.check("localDateTime", localDateTime() == LocalDateTime.of(2024, 2, 20, 16, 59), localDateTime())
     Inputs.check("offsetDateTime", offsetDateTime().toInstant.toEpochMilli == epochMs, offsetDateTime())
     Inputs.check("jdkCalendar", jdkCalendar() == epochMs, jdkCalendar())
+    Inputs.check("dateBin", dateBin().toString == "2024-02-20", dateBin())
   }
 
   /** `getInt` on a text column. */
@@ -120,6 +124,8 @@ class Decode {
   /** `getTimestamp` on a text timestamptz. */
   @Benchmark def timestampText(): Timestamp = ts.toTimestamp(null, timestamptz)
   @Benchmark def timestampBin(): Timestamp = ts.toTimestampBin(null, timestampBinary, true)
+  /** `getDate` on a binary date column with the default calendar (the JVM's default time zone). */
+  @Benchmark def dateBin(): java.sql.Date = ts.toDateBin(null, dateBinary)
   @Benchmark def localDateTime(): LocalDateTime = ts.toLocalDateTime(timestamp)
   @Benchmark def offsetDateTime(): java.time.OffsetDateTime = ts.toOffsetDateTime(timestamptz)
 

@@ -1055,7 +1055,7 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
           time += ONE_HOUR * (nh - h)
           // the new local time in the zone (ZONE_OFFSET/DST_OFFSET fields do not apply here)
           var offsets = offsetsAt(getZone(), time)
-          var local = localDateTime(time, offsets(0) + offsets(1))
+          var local = localDateTime(time, ZoneInfo.standardOf(offsets) + ZoneInfo.dstOf(offsets))
           if (internalGet(DAY_OF_MONTH) != dateOfFixed(local(0)).day) {
             // a DST change moved the hour onto another day: keep the date, take the new hour
             val year = normalizedYear()
@@ -1065,9 +1065,9 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
               else julianFixed(year, internalGet(MONTH) + 1, internalGet(DAY_OF_MONTH))
             val wall = (fd - EPOCH_OFFSET) * ONE_DAY + local(1) + (if (field == HOUR) 12 * ONE_HOUR else 0L)
             offsets = offsetsByWall(getZone(), wall, Int.MinValue)
-            time = wall - (offsets(0) + offsets(1))
+            time = wall - (ZoneInfo.standardOf(offsets) + ZoneInfo.dstOf(offsets))
             offsets = offsetsAt(getZone(), time)
-            local = localDateTime(time, offsets(0) + offsets(1))
+            local = localDateTime(time, ZoneInfo.standardOf(offsets) + ZoneInfo.dstOf(offsets))
           }
           val hourOfDay = (local(1) / ONE_HOUR).toInt
           internalSet(field, hourOfDay % unit)
@@ -1076,8 +1076,8 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
             internalSet(AM_PM, hourOfDay / 12)
             internalSet(HOUR, hourOfDay % 12)
           }
-          internalSet(ZONE_OFFSET, offsets(0))
-          internalSet(DST_OFFSET, offsets(1))
+          internalSet(ZONE_OFFSET, ZoneInfo.standardOf(offsets))
+          internalSet(DST_OFFSET, ZoneInfo.dstOf(offsets))
           rollGeneric = false
         case MONTH =>
           val mon = Math.floorMod(internalGet(MONTH) + amount, 12)
@@ -1256,13 +1256,16 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
   /** Computes the fields in `fieldMask` from `time`, using ZONE_OFFSET/DST_OFFSET as set when they are in
     * `tzMask`. Returns the mask of the fields that were computed.
     */
-  private def computeFields(fieldMask: Int, tzMask: Int): Int = {
+  private def computeFields(fieldMask: Int, tzMask: Int): Int = computeFields(fieldMask, tzMask, false, 0L)
+
+  /** As `computeFields(fieldMask, tzMask)`; when `offsetsKnown`, `knownOffsets` are the zone's offsets at `time`. */
+  private def computeFields(fieldMask: Int, tzMask: Int, offsetsKnown: Boolean, knownOffsets: Long): Int = {
     var rawOffset = 0
     var dstOffset = 0
     if (tzMask != (ZONE_OFFSET_MASK | DST_OFFSET_MASK)) {
-      val offsets = offsetsAt(getZone(), time)
-      rawOffset = offsets(0)
-      dstOffset = offsets(1)
+      val offsets = if (offsetsKnown) knownOffsets else offsetsAt(getZone(), time)
+      rawOffset = ZoneInfo.standardOf(offsets)
+      dstOffset = ZoneInfo.dstOf(offsets)
     }
     if (tzMask != 0) {
       if (isFieldSet(tzMask, ZONE_OFFSET)) rawOffset = internalGet(ZONE_OFFSET)
@@ -1270,13 +1273,12 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
     }
     val zoneOffset = rawOffset + dstOffset
 
-    val local = localDateTime(time, zoneOffset)
-    val fixedDate = local(0)
-    val timeOfDay = local(1)
+    val fixedDate = localFixedDate(time, zoneOffset)
+    val timeOfDay = localTimeOfDay(time, zoneOffset)
 
     val gregorian = fixedDate >= gregorianCutoverDate
     val d = dateFromFixed(fixedDate, gregorian)
-    lastCalendarGregorian = Some(gregorian)
+    lastCalendarGregorian = if (gregorian) GregorianCalendar.SomeTrue else GregorianCalendar.SomeFalse
     cachedFixedDate = fixedDate
 
     var era = AD
@@ -1437,14 +1439,28 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
     val tzMask = fieldMask & (ZONE_OFFSET_MASK | DST_OFFSET_MASK)
     var rawOffset = 0
     var dstOffset = 0
+    // the UTC instant the zone offsets were taken at, when they come from one (tzdb zones)
+    var offsetsInstant = NoInstant
+    var offsets = 0L
     if (tzMask != (ZONE_OFFSET_MASK | DST_OFFSET_MASK)) {
-      val offsets = offsetsByWall(
-        getZone(),
-        millis,
-        if (isFieldSet(fieldMask, ZONE_OFFSET)) internalGet(ZONE_OFFSET) else Int.MinValue
-      )
-      rawOffset = offsets(0)
-      dstOffset = offsets(1)
+      val zone = getZone()
+      val rules = if (isZoneInfo(zone)) rulesOf(zone) else null
+      if (rules != null && !rules.isFixedOffset()) {
+        // Scala Native: outside a gap the probes already found the total offset at the reference instant
+        val wo = wallOffset(zone, millis)
+        offsetsInstant = millis - wallOffsetOf(wo)
+        offsets =
+          if (wallOffsetInGap(wo)) offsetsAt(zone, offsetsInstant)
+          else zone.asInstanceOf[ZoneInfo].offsetsAtWithTotal(offsetsInstant, wallOffsetOf(wo))
+      } else {
+        offsetsInstant = wallInstant(zone, millis)
+        offsets =
+          if (offsetsInstant != NoInstant) offsetsAt(zone, offsetsInstant)
+          else
+            offsetsByWall(zone, millis, if (isFieldSet(fieldMask, ZONE_OFFSET)) internalGet(ZONE_OFFSET) else Int.MinValue)
+      }
+      rawOffset = ZoneInfo.standardOf(offsets)
+      dstOffset = ZoneInfo.dstOf(offsets)
     }
     if (tzMask != 0) {
       if (isFieldSet(tzMask, ZONE_OFFSET)) rawOffset = internalGet(ZONE_OFFSET)
@@ -1454,7 +1470,9 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
 
     time = millis
 
-    val mask = computeFields(fieldMask | getSetStateFields(), tzMask)
+    // Scala Native: outside a DST gap the time lands on the instant the offsets were taken at; computeFields reuses
+    // them instead of looking the zone up again
+    val mask = computeFields(fieldMask | getSetStateFields(), tzMask, tzMask == 0 && offsetsInstant == time, offsets)
 
     if (!isLenient()) {
       var field = 0
@@ -1583,6 +1601,11 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
 }
 
 object GregorianCalendar {
+
+  /** `lastCalendarGregorian` values, so computeFields does not allocate a Some per call. */
+  private[util] val SomeTrue: Option[Boolean] = Some(true)
+  private[util] val SomeFalse: Option[Boolean] = Some(false)
+
 
   /** Era before the common era (year 1 BC is normalized year 0). */
   final val BC = 0
@@ -1743,18 +1766,28 @@ object GregorianCalendar {
   /** [local fixed date, local millis of day] of the UTC instant `utc` at `zoneOffset`, without overflowing
     * near Long.MinValue/MaxValue.
     */
-  private def localDateTime(utc: Long, zoneOffset: Int): Array[Long] = {
+  private def localDateTime(utc: Long, zoneOffset: Int): Array[Long] =
+    Array(localFixedDate(utc, zoneOffset), localTimeOfDay(utc, zoneOffset))
+
+  /** The local fixed date of `localDateTime`, without allocating. */
+  private def localFixedDate(utc: Long, zoneOffset: Int): Long = {
     var fixedDate = zoneOffset / ONE_DAY + utc / ONE_DAY
     var timeOfDay = zoneOffset % ONE_DAY + utc % ONE_DAY
-    if (timeOfDay >= ONE_DAY) {
-      timeOfDay -= ONE_DAY
-      fixedDate += 1
-    } else
+    if (timeOfDay >= ONE_DAY) fixedDate += 1
+    else
       while (timeOfDay < 0) {
         timeOfDay += ONE_DAY
         fixedDate -= 1
       }
-    Array(fixedDate + EPOCH_OFFSET, timeOfDay)
+    fixedDate + EPOCH_OFFSET
+  }
+
+  /** The local millis of day of `localDateTime`, without allocating. */
+  private def localTimeOfDay(utc: Long, zoneOffset: Int): Long = {
+    var timeOfDay = zoneOffset % ONE_DAY + utc % ONE_DAY
+    if (timeOfDay >= ONE_DAY) timeOfDay -= ONE_DAY
+    else while (timeOfDay < 0) timeOfDay += ONE_DAY
+    timeOfDay
   }
 
   private def getRolledValue(value: Int, amount: Int, min: Int, max: Int): Int = {
@@ -1781,20 +1814,69 @@ object GregorianCalendar {
     */
   private def rulesOf(zone: TimeZone): ZoneRules | Null = zone.asInstanceOf[ZoneInfo].rules
 
-  /** [standard offset, daylight saving] of the zone at the UTC instant `utc`. */
-  private def offsetsAt(zone: TimeZone, utc: Long): Array[Int] = {
-    val total = zone.getOffset(utc)
-    if (isZoneInfo(zone)) {
-      val rules = rulesOf(zone)
-      val dst =
-        if (rules == null || rules.isFixedOffset() || utc < ZoneInfo.UTC1900) 0 // ZoneInfo ignores pre-1900 rules
-        else rules.getDaylightSavings(Instant.ofEpochMilli(utc)).toMillis().toInt
-      Array(total - dst, dst)
-    } else {
+  /** [standard offset, daylight saving] of the zone at the UTC instant `utc`, packed (`ZoneInfo.packOffsets`). */
+  private def offsetsAt(zone: TimeZone, utc: Long): Long =
+    if (isZoneInfo(zone)) zone.asInstanceOf[ZoneInfo].offsetsAt(utc)
+    else {
+      val total = zone.getOffset(utc)
       val raw = zone.getRawOffset()
-      Array(raw, total - raw)
+      ZoneInfo.packOffsets(raw, total - raw)
     }
+
+  /** Marks "no UTC instant" for `wallInstant`. */
+  private final val NoInstant = Long.MinValue
+
+  /** The UTC instant whose offsets apply to the local wall time `wall` in a tzdb zone, or `NoInstant` for other
+    * zones (their offsets by wall time are not those of one instant).
+    */
+  private def wallInstant(zone: TimeZone, wall: Long): Long = {
+    val rules = if (isZoneInfo(zone)) rulesOf(zone) else null
+    if (rules == null) NoInstant
+    else if (rules.isFixedOffset()) wall - zone.getRawOffset()
+    else wallReference(zone, wall)
   }
+
+  /** A UTC instant whose offsets apply to the local wall time `wall` of a tzdb zone: in a gap one just before the
+    * transition, in an overlap one after it (standard time), otherwise `wall` at its valid offset.
+    *
+    * Scala Native: found with `getOffset(long)` probes only. `ZoneRules.getTransition(LocalDateTime)` gives the same
+    * answer, but scala-java-time's `getOffsetInfo` returns from inside a closure, which throws, and on Scala Native
+    * that cost about 80 µs per call (every `getDate`/`getTimestamp` with a calendar). Equivalent for all tzdb zones
+    * from 1900 to 2100 around every transition; it assumes no two transitions of a zone are under a day apart.
+    */
+  private def wallReference(zone: TimeZone, wall: Long): Long = wall - wallOffsetOf(wallOffset(zone, wall))
+
+  /** For `wallReference`: the offset `o` with `wall - o` the reference instant, packed with whether `wall` is in a
+    * gap. Outside a gap `o` is also the zone's total offset at that instant; in a gap it is not.
+    */
+  private def wallOffset(zone: TimeZone, wall: Long): Long = {
+    val raw = zone.getRawOffset()
+    val o1 = zone.getOffset(wall - raw)
+    // before 1900 ZoneInfo has no transitions: the zone's raw offset applies (see TimeZone.scala)
+    if (wall - raw < ZoneInfo.UTC1900) return wallOffsetValid(o1)
+    // wall - o1 is the instant already probed when o1 == raw
+    val o2 = if (o1 == raw) o1 else zone.getOffset(wall - o1)
+    val valid =
+      if (o2 == o1) o1
+      else {
+        val o3 = zone.getOffset(wall - o2)
+        if (o3 == o2) o2
+        else return wallOffsetGap(Math.max(o1, o2)) // gap: probes alternate; the earlier instant is before it
+      }
+    // overlap: the offset on the other side of a nearby transition is valid for this wall time too
+    val before = zone.getOffset(wall - valid - 86400000L)
+    val after = zone.getOffset(wall - valid + 86400000L)
+    val other =
+      if (before != valid && zone.getOffset(wall - before) == before) before
+      else if (after != valid && zone.getOffset(wall - after) == after) after
+      else return wallOffsetValid(valid)
+    wallOffsetValid(Math.min(valid, other)) // overlap: the later instant is after the transition
+  }
+
+  private inline def wallOffsetValid(offset: Int): Long = offset.toLong & 0xffffffffL
+  private inline def wallOffsetGap(offset: Int): Long = (1L << 32) | (offset.toLong & 0xffffffffL)
+  private inline def wallOffsetOf(packed: Long): Int = packed.toInt
+  private inline def wallOffsetInGap(packed: Long): Boolean = (packed >>> 32) != 0
 
   /** [standard offset, daylight saving] that apply to the local wall time `wall` (local millis).
     *
@@ -1802,32 +1884,15 @@ object GregorianCalendar {
     * Other zones: the offsets at `wall - rawOffset` (`gmtOffset` if ZONE_OFFSET is set, else the zone's raw
     * offset), as the JDK's `TimeZone.getOffsets`.
     */
-  private def offsetsByWall(zone: TimeZone, wall: Long, gmtOffset: Int): Array[Int] = {
-    val rules = if (isZoneInfo(zone)) rulesOf(zone) else null
-    if (rules != null) {
-      if (rules.isFixedOffset()) offsetsAt(zone, wall - zone.getRawOffset())
-      else {
-        val ldt = LocalDateTime.ofEpochSecond(
-          Math.floorDiv(wall, 1000L),
-          Math.floorMod(wall, 1000L).toInt * 1000000,
-          ZoneOffset.UTC
-        )
-        // before 1900 ZoneInfo has no transitions: the zone's raw offset applies (see TimeZone.scala)
-        val transition = if (wall - zone.getRawOffset() < ZoneInfo.UTC1900) null else rules.getTransition(ldt)
-        val reference =
-          if (transition == null) wall - zone.getOffset(wall - zone.getRawOffset())
-          else {
-            val transitionMillis = transition.getInstant().toEpochMilli()
-            if (transition.isGap()) transitionMillis - 1 else transitionMillis
-          }
-        offsetsAt(zone, reference)
-      }
-    } else {
+  private def offsetsByWall(zone: TimeZone, wall: Long, gmtOffset: Int): Long = {
+    val instant = wallInstant(zone, wall)
+    if (instant != NoInstant) offsetsAt(zone, instant)
+    else {
       val raw = if (gmtOffset != Int.MinValue) gmtOffset else zone.getRawOffset()
       val utc = wall - raw
       val zoneRaw = zone.getRawOffset()
       val dst = if (zone.inDaylightTime(new Date(utc))) zone.getDSTSavings() else 0
-      Array(zoneRaw, dst)
+      ZoneInfo.packOffsets(zoneRaw, dst)
     }
   }
 }

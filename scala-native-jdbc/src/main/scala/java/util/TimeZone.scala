@@ -293,8 +293,36 @@ private[util] final class ZoneInfo(id: String, private[util] val rules: ZoneRule
     getOffset(localStandard - standard)
   }
 
-  override def getRawOffset(): Int =
-    millis(rules.getStandardOffset(Instant.now())) + rawOffsetDiff
+  /** The zone's standard offset when it was created: like the JDK's ZoneInfo, whose raw offset is fixed when the
+    * zone is loaded. Scala Native: looked up once, not per call (`getRawOffset` runs several times per
+    * `Calendar.getTimeInMillis`, and each lookup read the clock and searched the zone's rules).
+    */
+  private val standardOffset: Int = millis(rules.getStandardOffset(Instant.now()))
+
+  /** `offsetsAt(utc)` when the total offset at `utc` (`getOffset(utc)`) is already known: one rules lookup. */
+  private[util] def offsetsAtWithTotal(utc: Long, total: Int): Long =
+    if (fixedOffset || utc < ZoneInfo.UTC1900) ZoneInfo.packOffsets(getRawOffset(), 0)
+    else {
+      val standard = millis(rules.getStandardOffset(Instant.ofEpochMilli(utc))) + rawOffsetDiff
+      ZoneInfo.packOffsets(standard, total - standard)
+    }
+
+  /** A fixed-offset zone (UTC, GMT+02:00): its offset is the standard offset, with no daylight saving time. */
+  private val fixedOffset: Boolean = rules.isFixedOffset()
+
+  override def getRawOffset(): Int = standardOffset + rawOffsetDiff
+
+  /** [standard offset, daylight saving] at the UTC instant `utc`, packed with `ZoneInfo.packOffsets`: the same values
+    * as `getOffset(utc)` split by `ZoneRules.getDaylightSavings`, with one rules lookup of each kind on one Instant.
+    */
+  private[util] def offsetsAt(utc: Long): Long =
+    if (fixedOffset || utc < ZoneInfo.UTC1900) ZoneInfo.packOffsets(getRawOffset(), 0) // pre-1900 rules are ignored
+    else {
+      val instant = Instant.ofEpochMilli(utc)
+      val standard = millis(rules.getStandardOffset(instant))
+      val total = millis(rules.getOffset(instant))
+      ZoneInfo.packOffsets(standard + rawOffsetDiff, total - standard)
+    }
 
   override def setRawOffset(offsetMillis: Int): Unit =
     rawOffsetDiff += offsetMillis - getRawOffset()
@@ -348,6 +376,11 @@ private[util] object ZoneInfo {
 
   /** 1900-01-01T00:00:00Z; the JDK's ZoneInfo ignores earlier transitions. */
   final val UTC1900 = -2208988800000L
+
+  /** [standard offset, daylight saving] in one Long, without allocating an array per lookup. */
+  inline def packOffsets(standard: Int, dst: Int): Long = (standard.toLong << 32) | (dst.toLong & 0xffffffffL)
+  inline def standardOf(offsets: Long): Int = (offsets >> 32).toInt
+  inline def dstOf(offsets: Long): Int = offsets.toInt
 
   def fixed(id: String, offsetMillis: Int): ZoneInfo =
     new ZoneInfo(id, ZoneOffset.ofTotalSeconds(offsetMillis / 1000).getRules())
