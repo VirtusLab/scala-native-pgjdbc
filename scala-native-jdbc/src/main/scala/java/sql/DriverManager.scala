@@ -44,8 +44,13 @@ object DriverManager {
     }
   }
 
+  // The DriverAction each driver was registered with (registerDriver(Driver, DriverAction)), run on deregistration.
+  private val driverActions: ju.concurrent.ConcurrentHashMap[Driver, DriverAction] =
+    new ju.concurrent.ConcurrentHashMap[Driver, DriverAction]()
+
   @volatile private var loginTimeout: Int = 0
   @volatile private var logWriter: PrintWriter | Null = null
+  @volatile private var logStream: java.io.PrintStream | Null = null
 
   /** Retrieves the log writer.
     */
@@ -55,8 +60,28 @@ object DriverManager {
     * DriverManager and all drivers. A null argument disables logging.
     */
   def setLogWriter(out: PrintWriter | Null): Unit = {
+    logStream = null
     logWriter = out
   }
+
+  /** Sets the logging/tracing PrintStream; a null argument disables logging.
+    *
+    * @deprecated
+    *   use `setLogWriter`
+    */
+  @deprecated("use setLogWriter", "JDK 1.2")
+  def setLogStream(out: java.io.PrintStream | Null): Unit = {
+    logStream = out
+    logWriter = if (out != null) new PrintWriter(out) else null
+  }
+
+  /** Retrieves the logging/tracing PrintStream set by `setLogStream`.
+    *
+    * @deprecated
+    *   use `getLogWriter`
+    */
+  @deprecated("use getLogWriter", "JDK 1.2")
+  def getLogStream(): java.io.PrintStream | Null = logStream
 
   /** Prints a message to the current JDBC log stream.
     */
@@ -87,9 +112,20 @@ object DriverManager {
     *   if `driver` is null
     */
   @throws[SQLException]
-  def registerDriver(driver: Driver): Unit = {
+  def registerDriver(driver: Driver): Unit = registerDriver(driver, null)
+
+  /** Registers the given driver with the DriverManager; `da` (may be null) runs when the driver is deregistered. A
+    * driver that is already registered keeps its first registration.
+    *
+    * @throws NullPointerException
+    *   if `driver` is null
+    */
+  @throws[SQLException]
+  def registerDriver(driver: Driver, da: DriverAction | Null): Unit = {
     if (driver != null) {
-      registeredDrivers.addIfAbsent(driver)
+      if (registeredDrivers.addIfAbsent(driver) && da != null) {
+        driverActions.put(driver, da)
+      }
     } else {
       // This is for compatibility with the original DriverManager
       throw new NullPointerException()
@@ -106,6 +142,12 @@ object DriverManager {
       return
     }
     println("DriverManager.deregisterDriver: " + driver)
+    if (registeredDrivers.contains(driver)) {
+      val da = driverActions.remove(driver)
+      if (da != null) {
+        da.deregister()
+      }
+    }
     if (!registeredDrivers.remove(driver)) {
       // If the driver is not found, the JDK just logs it
       println("    couldn't find driver to unload")

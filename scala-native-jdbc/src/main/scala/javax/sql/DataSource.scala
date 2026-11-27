@@ -1,25 +1,28 @@
 package javax.sql
 
-import java.sql.*
-import java.io.PrintWriter
-import java.util.logging.Logger
+// Mirrors javax.sql.DataSource of JDK 21 member for member (parents, abstract members, default methods, constants):
+// code compiles against the JDK interface but links against this one on Scala Native (ISS-293).
+trait DataSource extends CommonDataSource with java.sql.Wrapper {
+  @throws[java.sql.SQLException]
+  def getConnection(): java.sql.Connection
 
-trait DataSource {
-  def getConnection(): Connection
+  @throws[java.sql.SQLException]
+  def getConnection(username: String, password: String): java.sql.Connection
 
-  def getParentLogger(): Logger
+  @throws[java.sql.SQLException]
+  def getLogWriter(): java.io.PrintWriter
 
-  def getConnection(username: String, password: String): Connection
+  @throws[java.sql.SQLException]
+  def setLogWriter(out: java.io.PrintWriter): Unit
 
-  def getLogWriter(): PrintWriter
-
-  def getLoginTimeout(): Int
-
+  @throws[java.sql.SQLException]
   def setLoginTimeout(seconds: Int): Unit
 
-  def setLogWriter(out: PrintWriter): Unit
+  @throws[java.sql.SQLException]
+  def getLoginTimeout(): Int
 
-  def unwrap[T](iface: Class[T]): T
-
-  def isWrapperFor(iface: Class[?]): Boolean
+  /** The default throws `SQLFeatureNotSupportedException`. */
+  @throws[java.sql.SQLException]
+  def createConnectionBuilder(): java.sql.ConnectionBuilder =
+    throw new java.sql.SQLFeatureNotSupportedException("createConnectionBuilder not implemented")
 }

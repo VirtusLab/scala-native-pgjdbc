@@ -2,6 +2,45 @@
 
 Open follow-ups that are not tracked as re-scale issues. Remove an entry when it is done.
 
+## Before the first release (2026-11-26)
+
+Release blockers that are not tracked elsewhere.
+
+- [ ] **CI does not run the Postgres driver.** `.github/workflows/ci.yml` runs `sbt test` on Java 11 without a
+      PostgreSQL server, so the Postgres test modules would fail there. To do: Temurin 21; a PostgreSQL service set up
+      like `docker-compose.yml`/`initdb/` (two hot standbys on 5433/5434, `hstore`, TLS certificates,
+      `max_prepared_transactions=64`); OpenSSL 3 development libraries; Native tests of the driver (JVM tests in CI are
+      fine there, they run against pgjdbc). sbt needs a 6 GB heap to link the Native test binary (the local
+      `.jvmopts`: `-Xmx6G -Xss4M`); with the 1 GB default the link runs out of memory.
+- [ ] **One Native test fails on Linux: `ConnectionTests.pGStreamSettings`** (first Linux run 2026-11-26: Arch x86_64,
+      OpenSSL 4.1, Scala Native 0.5.13: 11399 tests, 1 failed, 33 skipped, 3 ignored). `getReceiveBufferSize()` returns
+      8192 after `setReceiveBufferSize(2048)`. Linux doubles `SO_RCVBUF`/`SO_SNDBUF` internally and the JDK halves what
+      `getsockopt` returns (the JDK reports 2048 on the same machine); javalib 0.5.13 (`AbstractPlainSocketImpl.getOption`)
+      returns the raw value. A javalib divergence: report upstream, and decide how the test treats Linux meanwhile.
+- [ ] **Publishing settings.** The root project aggregates `scala-native-libpq` without `noPublishSettings`, so
+      `sbt ci-release` would publish the legacy libpq bindings (only the benchmark baseline uses them). Decide the
+      `versionScheme` (commented out in `build.sbt`) and the first version number.
+- [ ] **OpenSSL linking in users' builds.** `opensslLinkingOptions` (the pkg-config / Homebrew `openssl@3` library path)
+      is set only in this build's `nativeConfig`, which does not reach downstream projects; on macOS a user's link fails
+      unless they add `-L$(brew --prefix openssl@3)/lib` themselves. To do: document it in the README, or find a
+      mechanism that carries the path to users.
+- [ ] **README.** It covers SQLite and DuckDB only. Add the Postgres driver: coordinates, the OpenSSL requirement, the
+      tzdb dependency, and what is unsupported on Native (next entry).
+- [ ] **Document what is unsupported on Native.** XML (`SQLXML`, above); replication (ported, untested: mark it
+      experimental or disable it); GSS/Kerberos and SSPI (open "explicit scope decisions" in `PLAN.md`); translated error
+      messages (`translation.messages_*` not ported: English only); no console prompt for an SSL key password (above);
+      PKCS#12 key stores only, no JKS (`docs/SSL.md`).
+- [ ] **Remaining performance work** (session 20261125-203513, Scala Native 0.5.13: 1.55× the JVM overall, 88 of 160
+      rows above the 1.1× target). Round trips, writes and concurrency are at 1.02–1.11×. Fixable in our code: numeric
+      text coding (4.5–4.9×), timestamp and java.time text coding (2.7–3×), MD5 auth (2.8×), SQL parsing (2.1–2.5×),
+      `Decode.dateBin` (2.5×). UTF-8 (11–147×) is a Scala Native javalib problem and is reported upstream only.
+      Decide whether 1.1× gates the first release.
+- [ ] **Release mechanics.** Merge `postgres` into `main`. The repository, the `com.github.lolgab` coordinates, the
+      Sonatype/PGP secrets and the release tags belong to the repository owner, who publishes.
+- [ ] **Repository cleanup before merging.** Analysis leftovers at the top level (`*.sc` scripts, `clusters.json`,
+      `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`, `PGJDBC_TESTS_TO_MIGRATE.md`,
+      `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices" table still lists done work as future.
+
 ## Found during Slice 5 (2026-11-17)
 
 - [ ] **Flaky `ConnectionTests.pGStreamSettings` on macOS 27.2: kernel race, not a port bug.** About 1 in 50 runs,
@@ -32,6 +71,11 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       server with `wal_level=logical`, replication connections allowed in `pg_hba.conf`, and the `test_decoding` plugin;
       the docker test setup must provide that first.
 
+- [ ] **`java.sql.SQLPermission` is not shimmed** (2026-11-26, ISS-293; to decide). It extends
+      `java.security.BasicPermission`, and javalib has no `java.security.Permission` classes; the Security Manager that
+      uses them is removed from the JDK too. Code that references the class does not link on Native. The driver keeps
+      its two permissions by name (`PgConnection`, marked `// Scala Native:`).
+
 ## Found during SSL research (2026-11-18)
 
 - [ ] **Interactive SSL key password prompt on Scala Native.** `System.console()` cannot be added to javalib's
@@ -48,15 +92,3 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
       the query string with `ApplicationName=Driver Tests` and (2) appends every other `test.url.<name>` property as a
       URL-encoded `&name=value` parameter. Port both when a test needs them, or for parity (check that
       `ApplicationName` does not break tests that assert it).
-
-## Found during the XA slice (2026-11-20)
-
-- [ ] **The core `java.sql` / `javax.sql` shims in `scala-native-jdbc/` are not JDK-complete** (ISS-291, ISS-293).
-      `java.sql.Connection` extends only `AutoCloseable` (the JDK's extends `Wrapper` too) and declares 13 of the JDK's
-      abstract members; no JDBC 4.3 builders exist (`XADataSource.createXAConnectionBuilder`,
-      `DataSource.createConnectionBuilder`, `ConnectionBuilder`, `XAConnectionBuilder`, `ShardingKeyBuilder`, ...).
-      Drivers compile against the JDK's interfaces, so calls work, but on Native a connection is not a `java.sql.Wrapper`
-      (type tests / pattern matches on the JDK supertype fail) and a JDK default method missing from the shim does not
-      exist at all. Fix: make every `java.sql`/`javax.sql` shim match the JDK member-for-member (same parents, abstract
-      members, default bodies, `final val` constants); this module is shared with the SQLite and DuckDB drivers, so
-      rebuild and test those too.

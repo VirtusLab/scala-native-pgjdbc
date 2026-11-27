@@ -1,121 +1,198 @@
 package java.sql
 
-import scala.scalanative.unsafe.*
-import scala.util.Try
-
-/** Represents a connection to a database. This is the main interface for
-  * interacting with a database in the JDBC API.
-  */
-trait Connection extends AutoCloseable {
-
-  /** Creates a Statement object for sending SQL statements to the database.
-    */
+// Mirrors java.sql.Connection of JDK 21 member for member (parents, abstract members, default methods, constants):
+// code compiles against the JDK interface but links against this one on Scala Native (ISS-293).
+// Constants live in the companion object, since a Scala trait cannot declare static fields; code
+// compiled against the JDK inlines them.
+trait Connection extends Wrapper with AutoCloseable {
+  @throws[SQLException]
   def createStatement(): Statement
 
-  /** Creates a PreparedStatement object for sending parameterized SQL
-    * statements to the database.
-    */
+  @throws[SQLException]
   def prepareStatement(sql: String): PreparedStatement
 
-  /** Sets this connection's auto-commit mode.
-    */
+  @throws[SQLException]
+  def prepareCall(sql: String): CallableStatement
+
+  @throws[SQLException]
+  def nativeSQL(sql: String): String
+
+  @throws[SQLException]
   def setAutoCommit(autoCommit: Boolean): Unit
 
-  /** Retrieves the current auto-commit mode.
-    */
+  @throws[SQLException]
   def getAutoCommit(): Boolean
 
-  /** Makes all changes made since the previous commit/rollback permanent.
-    */
+  @throws[SQLException]
   def commit(): Unit
 
-  /** Undoes all changes made in the current transaction.
-    */
+  @throws[SQLException]
   def rollback(): Unit
 
-  /** Releases this Connection object's database and JDBC resources immediately.
-    */
+  @throws[SQLException]
   def close(): Unit
 
-  /** Retrieves whether this Connection object has been closed.
-    */
+  @throws[SQLException]
   def isClosed(): Boolean
 
-  /** Creates a savepoint in the current transaction.
-    */
-  def setSavepoint(): Savepoint
+  @throws[SQLException]
+  def getMetaData(): DatabaseMetaData
 
-  /** Creates a savepoint with the given name in the current transaction.
-    */
-  def setSavepoint(name: String): Savepoint
+  @throws[SQLException]
+  def setReadOnly(readOnly: Boolean): Unit
 
-  /** Removes the specified Savepoint and subsequent Savepoint objects from the
-    * current transaction.
-    */
-  def releaseSavepoint(savepoint: Savepoint): Unit
+  @throws[SQLException]
+  def isReadOnly(): Boolean
 
-  /** Retrieves the current transaction isolation level.
-    */
-  def getTransactionIsolation(): Int
+  @throws[SQLException]
+  def setCatalog(catalog: String): Unit
 
-  /** Attempts to change the transaction isolation level.
-    */
+  @throws[SQLException]
+  def getCatalog(): String
+
+  @throws[SQLException]
   def setTransactionIsolation(level: Int): Unit
 
-  // JDK default methods (java.sql.Connection, JDK 9+). Drivers that do not override them inherit
-  // these bodies on the JVM, so the shim carries the same bodies.
-
-  /** Hints to the driver that a request, an independent unit of work, is beginning on this
-    * connection. The default implementation takes no action.
-    */
   @throws[SQLException]
-  def beginRequest(): Unit = {
-    // Default method takes no action
-  }
+  def getTransactionIsolation(): Int
 
-  /** Hints to the driver that a request, an independent unit of work, has completed. The default
-    * implementation takes no action.
-    */
   @throws[SQLException]
-  def endRequest(): Unit = {
-    // Default method takes no action
-  }
+  def getWarnings(): SQLWarning
 
-  /** Sets and validates the sharding keys for this connection. The default implementation throws
-    * `SQLFeatureNotSupportedException`.
-    */
   @throws[SQLException]
-  def setShardingKeyIfValid(
-      shardingKey: ShardingKey,
-      superShardingKey: ShardingKey,
-      timeout: Int
-  ): Boolean =
+  def clearWarnings(): Unit
+
+  @throws[SQLException]
+  def createStatement(resultSetType: Int, resultSetConcurrency: Int): Statement
+
+  @throws[SQLException]
+  def prepareStatement(sql: String, resultSetType: Int, resultSetConcurrency: Int): PreparedStatement
+
+  @throws[SQLException]
+  def prepareCall(sql: String, resultSetType: Int, resultSetConcurrency: Int): CallableStatement
+
+  @throws[SQLException]
+  def getTypeMap(): java.util.Map[String, Class[?]]
+
+  @throws[SQLException]
+  def setTypeMap(map: java.util.Map[String, Class[?]]): Unit
+
+  @throws[SQLException]
+  def setHoldability(holdability: Int): Unit
+
+  @throws[SQLException]
+  def getHoldability(): Int
+
+  @throws[SQLException]
+  def setSavepoint(): Savepoint
+
+  @throws[SQLException]
+  def setSavepoint(name: String): Savepoint
+
+  @throws[SQLException]
+  def rollback(savepoint: Savepoint): Unit
+
+  @throws[SQLException]
+  def releaseSavepoint(savepoint: Savepoint): Unit
+
+  @throws[SQLException]
+  def createStatement(resultSetType: Int, resultSetConcurrency: Int, resultSetHoldability: Int): Statement
+
+  @throws[SQLException]
+  def prepareStatement(sql: String, resultSetType: Int, resultSetConcurrency: Int, resultSetHoldability: Int): PreparedStatement
+
+  @throws[SQLException]
+  def prepareCall(sql: String, resultSetType: Int, resultSetConcurrency: Int, resultSetHoldability: Int): CallableStatement
+
+  @throws[SQLException]
+  def prepareStatement(sql: String, autoGeneratedKeys: Int): PreparedStatement
+
+  @throws[SQLException]
+  def prepareStatement(sql: String, columnIndexes: scala.Array[Int]): PreparedStatement
+
+  @throws[SQLException]
+  def prepareStatement(sql: String, columnNames: scala.Array[String]): PreparedStatement
+
+  @throws[SQLException]
+  def createClob(): Clob
+
+  @throws[SQLException]
+  def createBlob(): Blob
+
+  @throws[SQLException]
+  def createNClob(): NClob
+
+  @throws[SQLException]
+  def createSQLXML(): SQLXML
+
+  @throws[SQLException]
+  def isValid(timeout: Int): Boolean
+
+  @throws[SQLClientInfoException]
+  def setClientInfo(name: String, value: String): Unit
+
+  @throws[SQLClientInfoException]
+  def setClientInfo(properties: java.util.Properties): Unit
+
+  @throws[SQLException]
+  def getClientInfo(name: String): String
+
+  @throws[SQLException]
+  def getClientInfo(): java.util.Properties
+
+  @throws[SQLException]
+  def createArrayOf(typeName: String, elements: scala.Array[Object]): java.sql.Array
+
+  @throws[SQLException]
+  def createStruct(typeName: String, attributes: scala.Array[Object]): Struct
+
+  @throws[SQLException]
+  def setSchema(schema: String): Unit
+
+  @throws[SQLException]
+  def getSchema(): String
+
+  @throws[SQLException]
+  def abort(executor: java.util.concurrent.Executor): Unit
+
+  @throws[SQLException]
+  def setNetworkTimeout(executor: java.util.concurrent.Executor, milliseconds: Int): Unit
+
+  @throws[SQLException]
+  def getNetworkTimeout(): Int
+
+  /** Hints that a request (an independent unit of work) begins. The default takes no action. */
+  @throws[SQLException]
+  def beginRequest(): Unit =
+    ()
+
+  /** Hints that a request has completed. The default takes no action. */
+  @throws[SQLException]
+  def endRequest(): Unit =
+    ()
+
+  /** The default throws `SQLFeatureNotSupportedException`. */
+  @throws[SQLException]
+  def setShardingKeyIfValid(shardingKey: ShardingKey, superShardingKey: ShardingKey, timeout: Int): Boolean =
     throw new SQLFeatureNotSupportedException("setShardingKeyIfValid not implemented")
 
-  /** Sets and validates the sharding key for this connection. The default implementation throws
-    * `SQLFeatureNotSupportedException`.
-    */
+  /** The default throws `SQLFeatureNotSupportedException`. */
   @throws[SQLException]
   def setShardingKeyIfValid(shardingKey: ShardingKey, timeout: Int): Boolean =
     throw new SQLFeatureNotSupportedException("setShardingKeyIfValid not implemented")
 
-  /** Specifies a shardingKey and superShardingKey to use with this Connection. The default
-    * implementation throws `SQLFeatureNotSupportedException`.
-    */
+  /** The default throws `SQLFeatureNotSupportedException`. */
   @throws[SQLException]
   def setShardingKey(shardingKey: ShardingKey, superShardingKey: ShardingKey): Unit =
     throw new SQLFeatureNotSupportedException("setShardingKey not implemented")
 
-  /** Specifies a shardingKey to use with this Connection. The default implementation throws
-    * `SQLFeatureNotSupportedException`.
-    */
+  /** The default throws `SQLFeatureNotSupportedException`. */
   @throws[SQLException]
   def setShardingKey(shardingKey: ShardingKey): Unit =
     throw new SQLFeatureNotSupportedException("setShardingKey not implemented")
 }
 
 object Connection {
-  // Transaction Isolation Levels
   final val TRANSACTION_NONE = 0
   final val TRANSACTION_READ_UNCOMMITTED = 1
   final val TRANSACTION_READ_COMMITTED = 2
