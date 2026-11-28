@@ -99,6 +99,8 @@ lazy val `scala-native-libpq` = project
   .enablePlugins(ScalaNativePlugin, VcpkgNativePlugin)
   .settings(
     name := "scala-native-libpq",
+    // legacy bindings, used only by the benchmark's raw-libpq baseline: never published
+    noPublishSettings,
     vcpkgDependencies := VcpkgDependencies("libpq"),
     libraryDependencies ++= Seq(
       "org.scalameta" %%% "munit" % "1.0.0" % Test

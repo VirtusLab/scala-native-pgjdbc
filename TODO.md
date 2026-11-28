@@ -17,9 +17,8 @@ Release blockers that are not tracked elsewhere.
       8192 after `setReceiveBufferSize(2048)`. Linux doubles `SO_RCVBUF`/`SO_SNDBUF` internally and the JDK halves what
       `getsockopt` returns (the JDK reports 2048 on the same machine); javalib 0.5.13 (`AbstractPlainSocketImpl.getOption`)
       returns the raw value. A javalib divergence: report upstream, and decide how the test treats Linux meanwhile.
-- [ ] **Publishing settings.** The root project aggregates `scala-native-libpq` without `noPublishSettings`, so
-      `sbt ci-release` would publish the legacy libpq bindings (only the benchmark baseline uses them). Decide the
-      `versionScheme` (commented out in `build.sbt`) and the first version number.
+- [ ] **Version scheme.** Decide the `versionScheme` (commented out in `build.sbt`) and the first version number.
+      (`scala-native-libpq` is excluded from publishing since 2026-11-27.)
 - [ ] **OpenSSL linking in users' builds.** `opensslLinkingOptions` (the pkg-config / Homebrew `openssl@3` library path)
       is set only in this build's `nativeConfig`, which does not reach downstream projects; on macOS a user's link fails
       unless they add `-L$(brew --prefix openssl@3)/lib` themselves. To do: document it in the README, or find a
