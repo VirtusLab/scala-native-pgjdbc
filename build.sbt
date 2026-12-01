@@ -27,7 +27,8 @@ lazy val `scala-native-jdbc` = project
       _.filter { case (_, path) =>
         !path.endsWith(".class") || !path.endsWith(".tasty")
       }
-    }
+    },
+    licenseMappings
   )
   .enablePlugins(ScalaNativePlugin)
 
@@ -142,6 +143,7 @@ lazy val `scala-native-jdbc-postgres` = project
       "org.scalameta" %%% "munit" % "1.0.0" % Test
     ),
     testFrameworks += new TestFramework("munit.Framework"),
+    licenseMappings,
     // java.security/javax.crypto/javax.net.ssl shims bind OpenSSL libcrypto and libssl (@link("crypto"), @link("ssl"))
     nativeConfig ~= { c =>
       c.withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
@@ -328,6 +330,14 @@ lazy val root = project
 lazy val noPublishSettings = Seq(
   publish / skip := true
 )
+
+// The license and the notices of the code this project derives from (NOTICE), in META-INF of every
+// published jar and sources jar (Apache-2.0 section 4; the BSD-2-Clause licenses of pgjdbc and OnGres).
+lazy val licenseFiles = Seq("LICENSE", "NOTICE", "LICENSE-pgjdbc", "LICENSE-ongres")
+lazy val licenseMappings: Seq[Setting[_]] =
+  Seq(Compile / packageBin, Compile / packageSrc).map { task =>
+    task / mappings ++= licenseFiles.map(f => ((LocalRootProject / baseDirectory).value / f) -> s"META-INF/$f")
+  }
 
 // Runtime coverage of real pgjdbc per test suite, used to choose porting slices (PLAN.md §2.2).
 // Not part of the build: runs ALL ported suites with `.ignore` markers removed (except tests

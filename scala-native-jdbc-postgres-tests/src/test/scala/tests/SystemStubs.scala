@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package tests
 
 /** Stand-ins for the system-stubs library pgjdbc's tests use (`@StubEnvironmentAndProperties` with

@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.security.cert
 
 /** JDK-shaped `java.security.cert.CertificateParsingException` for Scala Native (missing from javalib).

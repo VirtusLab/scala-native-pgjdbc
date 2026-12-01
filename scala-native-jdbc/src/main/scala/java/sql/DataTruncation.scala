@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 /** Reported (as a warning on reads, thrown on writes) when a value is truncated for a reason other than exceeding

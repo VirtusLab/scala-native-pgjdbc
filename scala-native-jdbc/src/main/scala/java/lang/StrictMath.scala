@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.lang
 
 /** Partial `java.lang.StrictMath` for Scala Native, whose javalib (checked 0.5.12) has no

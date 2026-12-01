@@ -1,0 +1,53 @@
+scala-native-pgjdbc
+Copyright (c) 2026 VirtusLab
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains code derived from the following projects. Each derived file keeps the original copyright
+header, followed by a note on what VirtusLab changed.
+
+----------------------------------------------------------------------------------------------------
+pgjdbc, the PostgreSQL JDBC driver, version 42.7.10
+https://github.com/pgjdbc/pgjdbc
+Copyright (c) 1997, PostgreSQL Global Development Group, and the other copyright holders named in
+the individual files (such as Open Cloud Limited).
+License: BSD-2-Clause, see LICENSE-pgjdbc.
+
+The driver (scala-native-jdbc-postgres, packages org.postgresql.*) and its test suite
+(scala-native-jdbc-postgres-tests) are a port of pgjdbc to Scala Native. In the headers of the ported
+files, "the LICENSE file in the project root" refers to pgjdbc's license, LICENSE-pgjdbc here.
+
+----------------------------------------------------------------------------------------------------
+OnGres SCRAM and stringprep (com.ongres.scram 3.2, com.ongres.stringprep 2.2), as shaded by pgjdbc
+https://github.com/ongres/scram
+Copyright (c) 2017, 2019 OnGres, Inc.
+License: BSD-2-Clause, see LICENSE-ongres.
+
+Ported to Scala Native in scala-native-jdbc-postgres, packages com.ongres.*.
+
+----------------------------------------------------------------------------------------------------
+scala-native-jdbc
+https://github.com/lolgab/scala-native-jdbc
+Copyright 2025 Lorenzo Gabriele and contributors.
+License: Apache-2.0, see LICENSE.
+
+This project started from scala-native-jdbc. Its java.sql and javax.sql shims (scala-native-jdbc
+module) and parts of the build come from there; the files that contain its code keep its header.
+
+----------------------------------------------------------------------------------------------------
+Scala Native javalib, version 0.5.8 and 0.5.12
+https://github.com/scala-native/scala-native
+Copyright (c) 2013-2018 EPFL, and contributors (including the Scala.js project).
+License: Apache-2.0, see LICENSE.
+
+Three files are copied from javalib to replace its classes: java/util/Arrays.scala,
+java/util/ArraysJDK9Methods.scala and niocharset/UTF_8.scala (scala-native-jdbc module).
+
+----------------------------------------------------------------------------------------------------
+utf8proc, version 2.9.0 (bundled C library)
+https://github.com/JuliaStrings/utf8proc
+Copyright (c) 2014-2021 Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas Fonseca, and other
+contributors; Copyright (c) 2009, 2013 Public Software Group e. V., Berlin, Germany.
+Unicode data: Copyright (c) 1991-2007 Unicode, Inc.
+License: MIT, and the Unicode data license, see
+scala-native-jdbc-postgres/src/main/resources/scala-native/utf8proc/LICENSE.md.

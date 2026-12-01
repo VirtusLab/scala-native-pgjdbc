@@ -6,7 +6,12 @@
  **                          |/____/                                     **
 \*                                                                      */
 
-// Copied from Scala Native javalib 0.5.12 (niocharset/UTF_8.scala, BSD-3-Clause, see the
+/*
+ * Modified by VirtusLab in 2026. The changes are Copyright (c) 2026 VirtusLab,
+ * SPDX-License-Identifier: Apache-2.0.
+ */
+
+// Copied from Scala Native javalib 0.5.12 (niocharset/UTF_8.scala, Apache-2.0, see the
 // Scala Native LICENSE) to shadow it: classes of this project take precedence at link time.
 // Scala Native: javalib validates only "is a continuation byte" for the second byte of a
 // 3- and 4-byte sequence and accepts any lead byte F0..F7, so a truncated or overlong prefix

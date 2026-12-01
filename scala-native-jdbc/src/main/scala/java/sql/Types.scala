@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 /** The generic SQL type identifiers (type codes), as JDK 21's `java.sql.Types`. Not instantiable. */

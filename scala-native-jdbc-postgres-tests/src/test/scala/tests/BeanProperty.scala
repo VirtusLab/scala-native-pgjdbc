@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package tests
 
 /** One JavaBeans property of a class: what pgjdbc's PGPropertyTest reads from a

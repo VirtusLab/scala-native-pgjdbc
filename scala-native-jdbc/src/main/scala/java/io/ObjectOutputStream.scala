@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.io
 
 /** Scala Native: javalib (0.5.12) has no Java object serialization. This stub links, delegates

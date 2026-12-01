@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 /** How an `SQLException` (or subclass) constructor behaves, as observed on JDK 21:

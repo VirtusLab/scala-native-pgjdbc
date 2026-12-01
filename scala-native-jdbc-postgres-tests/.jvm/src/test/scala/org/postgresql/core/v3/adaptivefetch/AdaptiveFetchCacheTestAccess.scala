@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package org.postgresql.core.v3.adaptivefetch
 
 import java.lang.reflect.Field

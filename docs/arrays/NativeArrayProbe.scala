@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 // Research probe used on 2026-11-16 to produce docs/arrays/native-array-probe.txt (see docs/ARRAYS.md).
 // Not part of the build. To rerun: copy into scala-native-jdbc-postgres/src/test/scala/, run
 //   sbtn "scala-native-jdbc-postgres/testOnly ArrayEmptyProbe"

@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 //> using scala 3.3.9
 //> using platform scala-native
 //> using options -deprecation -feature

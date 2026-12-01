@@ -1,4 +1,4 @@
-/* Copied unchanged from Scala Native javalib 0.5.8 (BSD-3-Clause) because java.util.Arrays is
+/* Copied unchanged from Scala Native javalib 0.5.8 (Apache-2.0) because java.util.Arrays is
  * shadowed in this module (see Arrays.scala). */
 package java.util
 

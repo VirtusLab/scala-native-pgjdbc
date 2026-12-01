@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import munit.FunSuite
 
 /** Regression test: PgConnection's leakHandle used to be a write-only private field, which was

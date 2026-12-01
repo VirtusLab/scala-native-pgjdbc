@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package org.postgresql.core.v3.adaptivefetch
 
 /** The private state of an AdaptiveFetchCache that pgjdbc's AdaptiveFetchCacheTest reads and writes

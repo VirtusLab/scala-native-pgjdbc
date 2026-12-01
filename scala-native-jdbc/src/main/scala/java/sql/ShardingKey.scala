@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 /** Interface used to indicate that this object represents a Sharding Key (JDK 9+). Shimmed from

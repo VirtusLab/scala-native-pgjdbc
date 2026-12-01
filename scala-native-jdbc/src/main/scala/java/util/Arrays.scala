@@ -1,7 +1,13 @@
-/* Copied from Scala Native javalib 0.5.8 (java/util/Arrays.scala, BSD-3-Clause), which was
+/* Copied from Scala Native javalib 0.5.8 (java/util/Arrays.scala, Apache-2.0), which was
  * ported from Scala.js commit ba618ed dated 2020-10-05. Shadows javalib's class: the only change is
  * toStringImpl (see the Scala Native comment there).
  */
+
+/*
+ * Modified by VirtusLab in 2026. The changes are Copyright (c) 2026 VirtusLab,
+ * SPDX-License-Identifier: Apache-2.0.
+ */
+
 /* Ported from Scala.js commit: ba618ed dated: 2020-10-05
  * 
  *  Contains Scala Native specific updates subsequent to original port.

@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package org.postgresql.core.v3
 
 /** Test-only access to package-private members of `org.postgresql.core.v3` classes, for tests

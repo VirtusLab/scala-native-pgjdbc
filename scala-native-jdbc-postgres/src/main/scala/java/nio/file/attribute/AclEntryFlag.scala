@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.nio.file.attribute
 
 /** JDK-shaped `java.nio.file.attribute.AclEntryFlag` for Scala Native (missing from javalib): the

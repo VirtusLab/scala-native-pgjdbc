@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.security.cert
 
 /** JDK-shaped `java.security.cert.X509Extension` for Scala Native (missing from javalib): access to

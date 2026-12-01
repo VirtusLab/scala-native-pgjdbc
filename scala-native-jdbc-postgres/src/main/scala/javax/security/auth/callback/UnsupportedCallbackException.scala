@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package javax.security.auth.callback
 
 /** JDK-shaped `javax.security.auth.callback.UnsupportedCallbackException` for Scala Native (missing

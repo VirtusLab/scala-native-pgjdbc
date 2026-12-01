@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 /** Usage restrictions of a pseudo or hidden column (`DatabaseMetaData.getPseudoColumns`). */

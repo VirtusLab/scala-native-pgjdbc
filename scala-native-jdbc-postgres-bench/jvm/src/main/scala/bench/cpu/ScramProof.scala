@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package bench.cpu
 
 import org.postgresql.shaded.com.ongres.scram.common.{ScramFunctions, ScramMechanism, StringPreparation}

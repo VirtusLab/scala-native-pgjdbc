@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 2026, PostgreSQL Global Development Group
- * See the LICENSE file in the project root for more information.
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package javax.naming

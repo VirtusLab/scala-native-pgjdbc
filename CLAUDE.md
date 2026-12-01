@@ -17,6 +17,23 @@ in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be r
 - **sbt hangs on build.sbt errors**: kill with `pgjdbc-dev proc kill-sbt`, fix, retry
 - **Fix bugs, don't work around them**: when a test reveals a pre-existing bug, fix it in source
 
+## License headers
+
+The project is Apache-2.0 (`LICENSE`); `NOTICE` lists the code it derives from. Every Scala file starts with one of:
+
+- **A port of a pgjdbc file** (main or test): pgjdbc's header copied verbatim from the original (its
+  `Copyright (c) YEAR, PostgreSQL Global Development Group` line(s), and an `Open Cloud Limited` line if the
+  original has one), then the block
+  `Ported to Scala Native by VirtusLab in 2026. pgjdbc's license (BSD-2-Clause) is in LICENSE-pgjdbc.` /
+  `The changes are Copyright (c) 2026 VirtusLab, SPDX-License-Identifier: Apache-2.0.`
+- **A port of an OnGres file** (`com.ongres.*`): OnGres's header verbatim, then the same block naming
+  `OnGres's license (BSD-2-Clause) is in LICENSE-ongres`.
+- **Code from scala-native-jdbc (Lorenzo Gabriele) or Scala Native javalib**: keep their header, add the
+  `Modified by VirtusLab in 2026` block when changing the file.
+- **Anything else (our own code, including JDK-shaped shims written here)**:
+  `/*` / ` * Copyright (c) 2026 VirtusLab` / ` * SPDX-License-Identifier: Apache-2.0` / ` */`.
+  Never put the PostgreSQL Global Development Group header on a file that does not port pgjdbc code.
+
 ## Project Structure
 
 | Directory | Purpose |

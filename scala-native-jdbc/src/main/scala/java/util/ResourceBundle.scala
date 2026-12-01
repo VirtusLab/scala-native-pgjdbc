@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.util
 
 /** Minimal stub for ResourceBundle. On Scala Native we don't have i18n resource

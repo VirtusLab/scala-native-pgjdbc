@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.sql
 
 // Mirrors java.sql.ParameterMetaData of JDK 21 member for member (parents, abstract members, default methods, constants):

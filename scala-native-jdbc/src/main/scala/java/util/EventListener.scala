@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.util
 
 /** `java.util.EventListener` for Scala Native, whose javalib (checked 0.5.12) does not have it although

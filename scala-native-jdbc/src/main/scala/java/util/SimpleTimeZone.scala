@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package java.util
 
 /** Scala Native: the fixed-offset subset of the JDK's `SimpleTimeZone`.

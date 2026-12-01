@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026 VirtusLab
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import munit.FunSuite
 
 /** Checks the java.util.Arrays shadow in the core module (javalib 0.5.8's toString was quadratic). */
