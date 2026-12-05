@@ -1,42 +1,26 @@
-# scala-native-jdbc
+# scala-native-pgjdbc
 
-JDBC driver implementations for Scala Native
+A Scala Native port of [pgjdbc](https://github.com/pgjdbc/pgjdbc), the PostgreSQL JDBC driver: a drop-in
+replacement with the same `org.postgresql.*` packages, public API and behaviour, including pgjdbc's own
+implementation of the PostgreSQL wire protocol (no libpq).
 
-## Implementations
+## Usage
 
-### SQLite
-
-Add the following dependency to your build:
-```scala
-"com.github.lolgab" %%% "scala-native-jdbc-sqlite" % "0.0.3"
-```
-
-Then you can use a subset of the APIs that you available for `"org.xerial" % "sqlite-jdbc" % "3.43.0.0"`
-
-### DuckDB
-
-Add the following dependency to your build:
-```scala
-"com.github.lolgab" %%% "scala-native-jdbc-duckdb" % "0.0.3"
-```
-
-## Published libraries
-
-Some Scala JDBC libraries were published under `com.github.lolgab` until
-the official repositories start supporting Scala Native.
-
-### [magnum](https://github.com/augustnagro/magnum)
-
-Add the following dependency to your build:
+Not released yet. The driver will be published as:
 
 ```scala
-"com.github.lolgab" %%% "magnum" % "1.3.1"
+"org.virtuslab" %%% "scala-native-pgjdbc" % "<version>"
 ```
 
-### [scalasql](https://github.com/com-lihaoyi/scalasql)
+It links OpenSSL 3 (`libcrypto`, `libssl`) for TLS, SCRAM and the other cryptography the JDK provides on the JVM.
 
-Add the following dependency to your build:
+## License
 
-```scala
-"com.github.lolgab" %%% "scalasql" % "0.1.20"
-```
+Apache-2.0 (`LICENSE`). The driver is ported from pgjdbc (BSD-2-Clause, `LICENSE-pgjdbc`) and includes code from
+OnGres (BSD-2-Clause, `LICENSE-ongres`) and from [scala-native-jdbc](https://github.com/lolgab/scala-native-jdbc)
+by Lorenzo Gabriele (Apache-2.0); see `NOTICE`.
+
+## Trademarks
+
+Java and JDBC are trademarks or registered trademarks of Oracle and/or its affiliates. This project is not
+affiliated with or endorsed by Oracle.

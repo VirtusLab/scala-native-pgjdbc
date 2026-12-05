@@ -9,7 +9,7 @@ import java.text.DateFormatSymbols
 import java.time.{DateTimeException, Instant, LocalDate, ZoneId, ZoneOffset}
 import java.time.zone.{ZoneRules, ZoneRulesProvider}
 
-import com.github.lolgab.jdbc.internal.SystemTimeZone
+import org.virtuslab.jdbc.internal.SystemTimeZone
 
 /** Scala Native: a JDK-shaped `java.util.TimeZone`.
   *
@@ -20,7 +20,7 @@ import com.github.lolgab.jdbc.internal.SystemTimeZone
   *   - keeps only a fixed standard offset per zone, so daylight saving time is lost.
   *
   * Here, as in the JDK, a zone looked up by ID is backed by its tzdb rules (the JDK's `ZoneInfo`), and the
-  * default zone is detected on first use ([[com.github.lolgab.jdbc.internal.SystemTimeZone]]).
+  * default zone is detected on first use ([[org.virtuslab.jdbc.internal.SystemTimeZone]]).
   *
   * scala-java-time's own classes call `getDefault`, `getTimeZone(String)`, `getID` and `getDisplayName`,
   * which keep their signatures.

@@ -7,7 +7,7 @@ import java.nio.file.Files
 import java.time.{Instant, LocalDateTime, ZoneId, ZoneOffset}
 import java.util.TimeZone
 
-import com.github.lolgab.jdbc.internal.SystemTimeZone
+import org.virtuslab.jdbc.internal.SystemTimeZone
 
 /** scala-java-time-tzdb and the system default time-zone shim. */
 class TimeZoneShimTest extends munit.FunSuite {

@@ -38,16 +38,12 @@ The project is Apache-2.0 (`LICENSE`); `NOTICE` lists the code it derives from. 
 
 | Directory | Purpose |
 |-----------|---------|
-| `scala-native-jdbc/` | Core JDBC API (java.sql types for Scala Native) |
+| `scala-native-jdbc/` | Core JDBC API (java.sql types for Scala Native), JDK shims, `org.virtuslab.jdbc` helpers |
 | `scala-native-jdbc-postgres/` | PostgreSQL driver (pgjdbc ported to Scala Native) |
 | `scala-native-jdbc-postgres-bench/` | Benchmark: pgjdbc (JVM) vs our driver (Native) vs raw libpq baseline |
 | `scala-native-libpq/` | libpq bindings — legacy, used only by the benchmark baseline; the driver must not depend on it |
 | `.rescale/data/` | re-scale databases: per-file migration status, audit verdicts, issues |
-| `scala-native-jdbc-sqlite/` | SQLite driver (amalgamation) |
-| `scala-native-jdbc-duckdb/` | DuckDB driver |
 | `scala-native-jdbc-postgres-tests/` | PostgreSQL tests (JVM + Native cross-compiled) |
-| `scala-native-jdbc-sqlite-tests/` | SQLite tests (JVM + Native cross-compiled) |
-| `scala-native-jdbc-duckdb-tests/` | DuckDB tests (JVM + Native cross-compiled) |
 | `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
 | `vendor/scala-benchmark/` | JMH-style harness for JVM and Native benchmarks (git submodule, published locally; docs/BENCHMARK.md) |
 | `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |

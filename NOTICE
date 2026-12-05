@@ -3,6 +3,9 @@ Copyright (c) 2026 VirtusLab
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
+Java and JDBC are trademarks or registered trademarks of Oracle and/or its affiliates. This project is not
+affiliated with or endorsed by Oracle.
+
 It contains code derived from the following projects. Each derived file keeps the original copyright
 header, followed by a note on what VirtusLab changed.
 

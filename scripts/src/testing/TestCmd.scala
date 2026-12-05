@@ -49,11 +49,7 @@ object TestCmd {
 
   private def verify(): Unit = {
     Term.info("Verifying all test modules on all platforms...")
-    val modules = List(
-      "scala-native-jdbc-postgres-tests",
-      "scala-native-jdbc-sqlite-tests",
-      "scala-native-jdbc-duckdb-tests"
-    )
+    val modules = List("scala-native-jdbc-postgres-tests")
     for (module <- modules) {
       for (suffix <- List("JVM", "Native")) {
         val target = s"$module$suffix"
@@ -76,8 +72,6 @@ object TestCmd {
               |  verify    Compile all test modules on all platforms
               |
               |Modules:
-              |  scala-native-jdbc-postgres-tests (default)
-              |  scala-native-jdbc-sqlite-tests
-              |  scala-native-jdbc-duckdb-tests""".stripMargin)
+              |  scala-native-jdbc-postgres-tests (default)""".stripMargin)
   }
 }

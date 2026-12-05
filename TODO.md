@@ -6,8 +6,8 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
 
 Release blockers that are not tracked elsewhere.
 
-- [ ] **CI does not run the Postgres driver.** `.github/workflows/ci.yml` runs `sbt test` on Java 11 without a
-      PostgreSQL server, so the Postgres test modules would fail there. To do: Temurin 21; a PostgreSQL service set up
+- [ ] **CI does not run the Postgres driver.** `.github/workflows/ci.yml` only runs `sbt Test/compile` (Temurin 21,
+      since 2026-12-02). To do: a PostgreSQL service set up
       like `docker-compose.yml`/`initdb/` (two hot standbys on 5433/5434, `hstore`, TLS certificates,
       `max_prepared_transactions=64`); OpenSSL 3 development libraries; Native tests of the driver (JVM tests in CI are
       fine there, they run against pgjdbc). sbt needs a 6 GB heap to link the Native test binary (the local
@@ -23,8 +23,8 @@ Release blockers that are not tracked elsewhere.
       is set only in this build's `nativeConfig`, which does not reach downstream projects; on macOS a user's link fails
       unless they add `-L$(brew --prefix openssl@3)/lib` themselves. To do: document it in the README, or find a
       mechanism that carries the path to users.
-- [ ] **README.** It covers SQLite and DuckDB only. Add the Postgres driver: coordinates, the OpenSSL requirement, the
-      tzdb dependency, and what is unsupported on Native (next entry).
+- [ ] **README.** A stub since the SQLite/DuckDB drivers were dropped (2026-12-02). Add: the first version's
+      coordinates, OpenSSL linking per platform, the tzdb dependency, and what is unsupported on Native (next entry).
 - [ ] **Document what is unsupported on Native.** XML (`SQLXML`, above); replication (ported, untested: mark it
       experimental or disable it); GSS/Kerberos and SSPI (open "explicit scope decisions" in `PLAN.md`); translated error
       messages (`translation.messages_*` not ported: English only); no console prompt for an SSL key password (above);
@@ -34,8 +34,8 @@ Release blockers that are not tracked elsewhere.
       text coding (4.5–4.9×), timestamp and java.time text coding (2.7–3×), MD5 auth (2.8×), SQL parsing (2.1–2.5×),
       `Decode.dateBin` (2.5×). UTF-8 (11–147×) is a Scala Native javalib problem and is reported upstream only.
       Decide whether 1.1× gates the first release.
-- [ ] **Release mechanics.** Merge `postgres` into `main`. The repository, the `com.github.lolgab` coordinates, the
-      Sonatype/PGP secrets and the release tags belong to the repository owner, who publishes.
+- [ ] **Release mechanics.** Move to `VirtusLab/scala-native-pgjdbc` (history without the scala-native-jdbc commits
+      before ours), coordinates `org.virtuslab`; set up the Sonatype namespace and the PGP/Sonatype secrets there.
 - [ ] **Repository cleanup before merging.** Analysis leftovers at the top level (`*.sc` scripts, `clusters.json`,
       `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`, `PGJDBC_TESTS_TO_MIGRATE.md`,
       `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices" table still lists done work as future.

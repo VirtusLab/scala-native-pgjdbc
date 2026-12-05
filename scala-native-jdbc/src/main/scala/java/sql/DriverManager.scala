@@ -44,8 +44,8 @@ object DriverManager {
   // re-entrant `registerDriver` fires, producing a NullPointerException.
   //
   // The JDK only iterates the ServiceLoader to load the driver classes; each
-  // driver registers itself from its static initializer. Drivers here may not
-  // (sqlite/duckdb don't), so the provider instance is registered, unless
+  // driver registers itself from its static initializer. A service-loaded driver
+  // may not, so the provider instance is registered, unless
   // instantiating it already registered a driver of the same class
   // (org.postgresql.Driver does): registering both would list the driver twice,
   // make getConnection try it twice and leave it registered after

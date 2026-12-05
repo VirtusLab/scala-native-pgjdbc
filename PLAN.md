@@ -508,7 +508,7 @@ in scope per platform before porting, and record the decision in re-scale.
 
 ### 6.3 Publishing
 - Configure sbt-ci-release for the new postgres module
-- Artifact: `com.github.lolgab::scala-native-jdbc-postgres::VERSION`
+- Artifact: `org.virtuslab::scala-native-pgjdbc::VERSION`
 
 ---
 
@@ -553,4 +553,4 @@ in scope per platform before porting, and record the decision in re-scale.
 9. Large objects (Blob) work via pgjdbc's fastpath-based `LargeObjectManager`
 10. Server-side cursors and fetch size (portals) work as in pgjdbc
 11. Batches are pipelined in a single round trip as in pgjdbc
-12. Published as a Maven artifact alongside existing SQLite/DuckDB drivers
+12. Published as a Maven artifact (the SQLite and DuckDB drivers were dropped on 2026-12-02)

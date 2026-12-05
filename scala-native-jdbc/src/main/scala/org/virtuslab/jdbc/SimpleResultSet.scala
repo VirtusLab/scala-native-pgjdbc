@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
-package com.github.lolgab.jdbc
+/*
+ * Modified by VirtusLab in 2026. The changes are Copyright (c) 2026 VirtusLab,
+ * SPDX-License-Identifier: Apache-2.0.
+ */
+
+package org.virtuslab.jdbc
 
 import java.sql.ResultSet
 

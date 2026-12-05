@@ -94,20 +94,12 @@ object BuildCmd {
       case None if all => List(
         "scala-native-jdbc",
         "scala-native-jdbc-postgres",
-        "scala-native-jdbc-sqlite",
-        "scala-native-jdbc-duckdb",
-        "scala-native-jdbc-postgres-tests",
-        "scala-native-jdbc-sqlite-tests",
-        "scala-native-jdbc-duckdb-tests"
+        "scala-native-jdbc-postgres-tests"
       )
       case None => List("scala-native-jdbc-postgres") // default
     }
 
-    val testModules = Set(
-      "scala-native-jdbc-postgres-tests",
-      "scala-native-jdbc-sqlite-tests",
-      "scala-native-jdbc-duckdb-tests"
-    )
+    val testModules = Set("scala-native-jdbc-postgres-tests")
 
     if (all || (!jvm && !native)) {
       // Default: JVM for test modules, base for others

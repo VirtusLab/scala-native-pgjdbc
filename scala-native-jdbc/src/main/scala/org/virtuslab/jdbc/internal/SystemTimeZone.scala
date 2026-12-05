@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.github.lolgab.jdbc.internal
+package org.virtuslab.jdbc.internal
 
 import java.io.File
 import java.nio.file.{Files, Paths}

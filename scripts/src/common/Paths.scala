@@ -45,9 +45,7 @@ object Paths {
   /** All implementation source directories. */
   def allImplSrcDirs: List[String] = List(
     s"$projectRoot/scala-native-jdbc/src/main/scala",
-    s"$projectRoot/scala-native-jdbc-postgres/src/main/scala",
-    s"$projectRoot/scala-native-jdbc-sqlite/src/main/scala",
-    s"$projectRoot/scala-native-jdbc-duckdb/src/main/scala"
+    s"$projectRoot/scala-native-jdbc-postgres/src/main/scala"
   )
 
   def dataDir: String = s"$projectRoot/scripts/data"
