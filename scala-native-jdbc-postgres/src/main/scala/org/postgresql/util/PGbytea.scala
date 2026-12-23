@@ -239,6 +239,8 @@ object PGbytea {
       case _ =>
         throw new IllegalArgumentException(
           GT.tr(
+            // Not as in pgjdbc: its single quote starts a quoted section of the MessageFormat pattern, so the
+            // message comes out as "Cant convert {0} to {1} literal"
             "Can''t convert {0} to {1} literal",
             value.getClass.asInstanceOf[AnyRef],
             "bytea".asInstanceOf[AnyRef]

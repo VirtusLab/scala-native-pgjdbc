@@ -98,7 +98,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         pass an `Integer` array, not an `Object` array, in `arrayTypeInfo`.
   - [x] **`SingleCertValidatingFactoryTests.testConnect`:** move the "expected exception" `fail` out of the `try`, whose
         `catch` wraps munit's exception in a `RuntimeException`.
-  - [ ] **Comments:** mark our intentional differences: `PGbytea.toPGLiteral` (the `''` fixes pgjdbc's message, which
+  - [x] **Comments:** mark our intentional differences: `PGbytea.toPGLiteral` (the `''` fixes pgjdbc's message, which
         prints `Cant convert {0} to {1} literal`) and `CopyLargeFileTests` (rethrows failures that pgjdbc swallows).
 - [ ] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day). Mostly workarounds and comments written for Scala Native 0.5.8-0.5.12 that 0.5.14 made obsolete (checked

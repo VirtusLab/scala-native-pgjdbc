@@ -133,6 +133,7 @@ class CopyLargeFileTests extends munit.FunSuite:
           s"Using seed = $s for StrangeInputStream. Set -DStrangeInputStream.seed=$s to reproduce") {
           override def fillInStackTrace(): Throwable = this
         })
+        // Not as in pgjdbc, which swallows every failure here (it never rethrows) and passes
         throw t
     finally
       if in != null then in.close()
