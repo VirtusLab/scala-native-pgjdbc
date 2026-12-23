@@ -90,7 +90,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `AuthenticationPluginManager`; `private[util]` `TempFileHolder`; `private[jdbc]` `QueryExecutorTimeZoneProvider`.
         Members: `Tuple.data`, `CopyManager.DEFAULT_BUFFER_SIZE`, `ServerErrorMessage.getNonSensitiveErrorMessage`
         (`CopyOperationImpl.handleCommandStatus`, also listed by the review, is public in pgjdbc: unchanged).
-  - [ ] **`PGPropertyMaxResultBufferParser`: fix the logger name**, which ends in `$` (`classOf[X.type].getName`).
+  - [x] **`PGPropertyMaxResultBufferParser`: fix the logger name**, which ends in `$` (`classOf[X.type].getName`).
   - [ ] **`PGEnvironment`: restore the duplicate-name check** (`PROPS_BY_NAME`), as `PGProperty` has.
   - [ ] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
         shims have no JDK default bodies; they have them now.

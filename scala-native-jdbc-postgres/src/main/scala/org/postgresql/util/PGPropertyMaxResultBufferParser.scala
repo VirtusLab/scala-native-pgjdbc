@@ -15,7 +15,7 @@ import java.util.logging.{Level, Logger}
 
 object PGPropertyMaxResultBufferParser {
   private val LOGGER =
-    Logger.getLogger(classOf[PGPropertyMaxResultBufferParser.type].getName)
+    Logger.getLogger("org.postgresql.util.PGPropertyMaxResultBufferParser")
 
   private val PERCENT_PHRASES = Array("p", "pct", "percent")
 
