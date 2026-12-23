@@ -15,12 +15,13 @@ import java.nio.file.Files
 import java.sql.*
 import java.util.Properties
 
+import org.postgresql.{PGEnvironment, PGProperty}
+
 /**
  * Ported from pgjdbc's DriverTest.java.
  *
  * Adaptations:
- *   - verifyUrl: replaced reflection-based parsing check with acceptsURL-only checks
- *     (internal URL parsing is driver-specific, not JDBC API)
+ *   - verifyUrl: calls the public Driver.parseURL directly (pgjdbc calls it by reflection)
  *   - connectService/connectPassword: use system properties instead of systemstubs library
  *   - registration: adapted to not depend on pgjdbc-specific static methods
  */
@@ -51,44 +52,51 @@ class DriverTests extends munit.FunSuite:
   }
 
   // --- acceptsURL ---
-  test("acceptsURL accepts valid PostgreSQL URLs") {
-    val drv = findPgDriver()
+  test("acceptsURL") {
+    val drv = new org.postgresql.Driver()
 
-    // simple form
-    assert(drv.acceptsURL("jdbc:postgresql:test"))
-    // host/db
-    assert(drv.acceptsURL("jdbc:postgresql://localhost/test"))
-    // multi-host
-    assert(drv.acceptsURL("jdbc:postgresql://localhost,locahost2/test"))
-    assert(drv.acceptsURL("jdbc:postgresql://localhost:5433,locahost2:5434/test"))
-    // IPv6
-    assert(drv.acceptsURL("jdbc:postgresql://[::1]:5433,:5434,[::1]/test"))
-    // port in query param
-    assert(drv.acceptsURL("jdbc:postgresql://localhost/test?port=8888"))
-    // host:port/db
-    assert(drv.acceptsURL("jdbc:postgresql://localhost:5432/test"))
-    // dbname override in query
-    assert(drv.acceptsURL("jdbc:postgresql://localhost:5432/test?dbname=test2"))
-    // IP address
-    assert(drv.acceptsURL("jdbc:postgresql://127.0.0.1/anydbname"))
-    assert(drv.acceptsURL("jdbc:postgresql://127.0.0.1:5433/hidden"))
-    // IPv6 with port
-    assert(drv.acceptsURL("jdbc:postgresql://[::1]:5740/db"))
-    // percent-encoded db name
-    assert(drv.acceptsURL("jdbc:postgresql://[::1]:5740/my%20data%23base%251?loggerFile=C%3A%5Cdir%5Cfile.log"))
-    // failover URLs
-    assert(drv.acceptsURL("jdbc:postgresql://localhost,127.0.0.1:5432/test"))
-    assert(drv.acceptsURL("jdbc:postgresql://localhost:5433,127.0.0.1:5432/test"))
-    assert(drv.acceptsURL("jdbc:postgresql://[::1],[::1]:5432/db"))
-    assert(drv.acceptsURL("jdbc:postgresql://[::1]:5740,127.0.0.1:5432/db"))
-  }
+    // These are always correct
+    verifyUrl(drv, "jdbc:postgresql:test", "localhost", "5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost/test", "localhost", "5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost,locahost2/test", "localhost,locahost2", "5432,5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost:5433,locahost2:5434/test", "localhost,locahost2", "5433,5434", "test")
+    verifyUrl(drv, "jdbc:postgresql://[::1]:5433,:5434,[::1]/test", "[::1],localhost,[::1]", "5433,5434,5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost/test?port=8888", "localhost", "8888", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost:5432/test", "localhost", "5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost:5432/test?dbname=test2", "localhost", "5432", "test2")
+    verifyUrl(drv, "jdbc:postgresql://127.0.0.1/anydbname", "127.0.0.1", "5432", "anydbname")
+    verifyUrl(drv, "jdbc:postgresql://127.0.0.1:5433/hidden", "127.0.0.1", "5433", "hidden")
+    verifyUrl(drv, "jdbc:postgresql://127.0.0.1:5433/hidden?port=7777", "127.0.0.1", "7777", "hidden")
+    verifyUrl(drv, "jdbc:postgresql://[::1]:5740/db", "[::1]", "5740", "db")
+    verifyUrl(drv, "jdbc:postgresql://[::1]:5740/my%20data%23base%251?loggerFile=C%3A%5Cdir%5Cfile.log", "[::1]", "5740", "my data#base%1")
 
-  test("acceptsURL rejects invalid URLs") {
-    val drv = findPgDriver()
+    // tests for service syntax
+    val urlFileProps = SystemStubs.pgjdbcTestResourcePath("/pg_service/pgservicefileProps.conf")
+    assert(urlFileProps != null)
+    SystemStubs.withEnvironmentAndProperties(
+      Seq(),
+      Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), urlFileProps.asInstanceOf[String])
+    ) { _ =>
+      // correct cases
+      verifyUrl(drv, "jdbc:postgresql://?service=driverTestService1", "test-host1", "5444", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql://?service=driverTestService1&host=other-host", "other-host", "5444", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql:///?service=driverTestService1", "test-host1", "5444", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql:///?service=driverTestService1&port=3333&dbname=other-db", "test-host1", "3333", "other-db")
+      verifyUrl(drv, "jdbc:postgresql://localhost:5432/test?service=driverTestService1", "localhost", "5432", "test")
+      verifyUrl(drv, "jdbc:postgresql://localhost:5432/test?port=7777&dbname=other-db&service=driverTestService1", "localhost", "7777", "other-db")
+      verifyUrl(drv, "jdbc:postgresql://[::1]:5740/?service=driverTestService1", "[::1]", "5740", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql://:5740/?service=driverTestService1", "localhost", "5740", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql://[::1]/?service=driverTestService1", "[::1]", "5432", "testdb1")
+      verifyUrl(drv, "jdbc:postgresql://localhost/?service=driverTestService2", "localhost", "5432", "testdb1")
+      // fail cases
+      assert(!drv.acceptsURL("jdbc:postgresql://?service=driverTestService2"))
+    }
 
+    // Badly formatted url's
     assert(!drv.acceptsURL("jdbc:postgres:test"))
     assert(!drv.acceptsURL("jdbc:postgresql:/test"))
     assert(!drv.acceptsURL("jdbc:postgresql:////"))
+    assert(!drv.acceptsURL("jdbc:postgresql:///?service=my data#base%1"))
     assert(!drv.acceptsURL("jdbc:postgresql://[::1]:5740/my data#base%1"))
     assert(!drv.acceptsURL("jdbc:postgresql://localhost/dbname?loggerFile=C%3A%5Cdir%5Cfile.%log"))
     assert(!drv.acceptsURL("postgresql:test"))
@@ -97,7 +105,23 @@ class DriverTests extends munit.FunSuite:
     assert(!drv.acceptsURL("jdbc:postgresql://localhost:500000/test"))
     assert(!drv.acceptsURL("jdbc:postgresql://localhost:0/test"))
     assert(!drv.acceptsURL("jdbc:postgresql://localhost:-2/test"))
+
+    // failover urls
+    verifyUrl(drv, "jdbc:postgresql://localhost,127.0.0.1:5432/test", "localhost,127.0.0.1",
+        "5432,5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://localhost:5433,127.0.0.1:5432/test", "localhost,127.0.0.1",
+        "5433,5432", "test")
+    verifyUrl(drv, "jdbc:postgresql://[::1],[::1]:5432/db", "[::1],[::1]", "5432,5432", "db")
+    verifyUrl(drv, "jdbc:postgresql://[::1]:5740,127.0.0.1:5432/db", "[::1],127.0.0.1", "5740,5432",
+        "db")
   }
+
+  private def verifyUrl(drv: org.postgresql.Driver, url: String, hosts: String, ports: String, dbName: String): Unit =
+    assert(drv.acceptsURL(url), url)
+    val p = org.postgresql.Driver.parseURL(url, null)
+    assertEquals(p.getProperty(PGProperty.PG_DBNAME.getName()), dbName, url)
+    assertEquals(p.getProperty(PGProperty.PG_HOST.getName()), hosts, url)
+    assertEquals(p.getProperty(PGProperty.PG_PORT.getName()), ports, url)
 
   // --- connect ---
   test("connect with URL, username and password") {

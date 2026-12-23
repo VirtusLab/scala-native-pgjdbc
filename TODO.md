@@ -57,7 +57,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `NumberFormatException` (the "whole string consumed" check is missing), and `"9."` / `"9.x"` must give 90000, not
         0 (pgjdbc counts the part after the dot even when it is empty). Follow pgjdbc's loop; add these inputs to
         `ServerVersionParseTests`.
-  - [ ] **`DriverTests`: restore pgjdbc's `verifyUrl`**, which checks the parsed host, port and database, not only
+  - [x] **`DriverTests`: restore pgjdbc's `verifyUrl`**, which checks the parsed host, port and database, not only
         `acceptsURL` (`Driver.parseURL` is public; the "internal" comment is wrong). Add the missing cases: the 10
         accepted service URLs and 1 rejected one (they need `pg_service/pgservicefileProps.conf`),
         `127.0.0.1:5433/hidden?port=7777`, and the rejected `///?service=my data#base%1`.
