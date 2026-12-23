@@ -80,7 +80,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         make `encoding` and `fastASCIINumbers` private.
   - [x] **Comments:** mark the extra `passed > 0` check in `QuotationTests` as ours; `GetObjectTests.getMoney` says it is
         disabled but runs (pgjdbc disables it as locale-dependent): keep it running and say so.
-- [ ] **S2 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
+- [x] **S2 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day; the overlapping ones are in the S0 and S1 items above):
   - [x] **`PSQLException`: make the primary constructor `(String, String, Throwable)` private.** pgjdbc has no such
         constructor, and it makes `new PSQLException("msg", null, cause)` an ambiguous overload in Scala.
