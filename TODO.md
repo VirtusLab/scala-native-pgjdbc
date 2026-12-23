@@ -68,7 +68,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         (`GetObjectTests`, `ArrayTests`; check the rest).
   - [x] **`ParameterStatusTests` compares `application_name` with itself** (3 tests). Connect with
         `ApplicationName=Driver Tests` and expect that value (see also the `TestUtil.getURL` item below).
-  - [ ] **`ParameterMetaDataTests`: run in both `BinaryMode`s**, as pgjdbc does.
+  - [x] **`ParameterMetaDataTests`: run in both `BinaryMode`s**, as pgjdbc does.
   - [ ] **Restore skip conditions:** not in simple query mode for `ServerPreparedStmtTests`, `ParameterMetaDataTests`,
         `BinaryTests` and `StringTypeParameterTests` (`testVarcharAsEnum`, `testMultipleEnumBinds`); server >= 9.4 for
         `ConnectionValidTimeoutTests`; server >= 8.4 for the `date` cases of `GetObject310InfinityTests`. From S2:
