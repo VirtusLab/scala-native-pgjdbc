@@ -105,6 +105,14 @@ class ServerVersionParseTests extends munit.FunSuite:
     ("9.4.1bobs", 90401, null),
     ("9.4.1bobspatched9.4", 90401, null),
     ("9.4.1-bobs-patched-postgres-v2.2", 90401, null),
+    /* Scala Native: not in pgjdbc's test; they check our replacement for NumberFormat */
+    ("90401abc", -1, "Garbage after a preparsed version"),
+    ("90401.", -1, "Dot after a preparsed version"),
+    ("9.", 90000, null),
+    ("9.x", 90000, null),
+    ("10.", 100000, null),
+    ("devel", 0, null),
+    ("", 0, null),
   )
 
   for (versionString, versionNum, rejectReason) <- data do

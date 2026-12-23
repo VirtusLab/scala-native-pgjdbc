@@ -53,7 +53,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         the port. Re-check ISS-063..ISS-066 (`GSSOutputStream` looks fully ported now) and close them if stale.
 - [ ] **S1 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; each checked against the
       code, scope agreed the same day):
-  - [ ] **`core.ServerVersion.parseServerVersionStr` accepts malformed versions.** `"90401abc"` and `"90401."` must throw
+  - [x] **`core.ServerVersion.parseServerVersionStr` accepts malformed versions.** `"90401abc"` and `"90401."` must throw
         `NumberFormatException` (the "whole string consumed" check is missing), and `"9."` / `"9.x"` must give 90000, not
         0 (pgjdbc counts the part after the dot even when it is empty). Follow pgjdbc's loop; add these inputs to
         `ServerVersionParseTests`.

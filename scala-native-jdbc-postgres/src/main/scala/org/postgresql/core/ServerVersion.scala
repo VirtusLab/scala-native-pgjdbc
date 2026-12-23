@@ -67,34 +67,38 @@ object ServerVersion {
   private[core] def parseServerVersionStr(serverVersion: String | Null): Int = {
     if (serverVersion == null) return 0
 
-    // Parse version parts separated by dots, stopping at non-numeric characters
+    // Scala Native: javalib has no NumberFormat, which pgjdbc uses with a ParsePosition to read the parts
     val parts = new Array[Int](3)
     var versionParts = 0
     var pos = 0
     var continue = true
-    while (versionParts < 3 && pos < serverVersion.length() && continue) {
-      // Read digits
+    while (continue && versionParts < 3) {
       val start = pos
-      while (
-        pos < serverVersion.length() && serverVersion.charAt(pos).isDigit
-      ) {
+      while (pos < serverVersion.length() && serverVersion.charAt(pos).isDigit) {
         pos += 1
       }
       if (pos == start) {
         continue = false
       } else {
         parts(versionParts) = serverVersion.substring(start, pos).toInt
-        if (pos < serverVersion.length() && serverVersion.charAt(pos) == '.') {
-          pos += 1
-        } else {
+        if (pos == serverVersion.length() || serverVersion.charAt(pos) != '.') {
           continue = false
+        } else {
+          // Skip .
+          pos += 1
+          versionParts += 1
         }
-        versionParts += 1
       }
     }
+    versionParts += 1
 
     if (parts(0) >= 10000) {
-      if (versionParts == 1) {
+      /*
+       * PostgreSQL version 1000? I don't think so. We're seeing a version like 90401; return it
+       * verbatim, but only if there's nothing else in the version. If there is, treat it as a parse
+       * error.
+       */
+      if (pos == serverVersion.length() && versionParts == 1) {
         return parts(0)
       } else {
         throw new NumberFormatException(
