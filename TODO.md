@@ -94,7 +94,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
   - [x] **`PGEnvironment`: restore the duplicate-name check** (`PROPS_BY_NAME`), as `PGProperty` has.
   - [x] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
         shims have no JDK default bodies; they have them now.
-  - [ ] **`DatabaseMetaDataTests`:** read every column that pgjdbc's `getUDT*` tests read, so that a missing column fails;
+  - [x] **`DatabaseMetaDataTests`:** read every column that pgjdbc's `getUDT*` tests read, so that a missing column fails;
         pass an `Integer` array, not an `Object` array, in `arrayTypeInfo`.
   - [ ] **`SingleCertValidatingFactoryTests.testConnect`:** move the "expected exception" `fail` out of the `try`, whose
         `catch` wraps munit's exception in a `RuntimeException`.
