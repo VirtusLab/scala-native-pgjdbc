@@ -25,6 +25,10 @@ class ServerPreparedStmtTests extends BaseTest:
   private val spsFixture = FunFixture[Connection](
     setup = _ =>
       val c = TestUtil.openDB()
+      TestUtil.assumeNotSimpleQueryMode(
+        c,
+        "Server-prepared statements are not supported in simple protocol, thus ignoring the tests"
+      )
       TestUtil.createTempTable(c, "testsps", "id integer, value boolean")
       val stmt = c.createStatement()
       stmt.executeUpdate("INSERT INTO testsps VALUES (1,'t')")

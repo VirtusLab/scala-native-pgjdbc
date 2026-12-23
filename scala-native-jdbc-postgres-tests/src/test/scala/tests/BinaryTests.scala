@@ -23,6 +23,10 @@ class BinaryTests extends munit.FunSuite:
   val fixture: FunFixture[Connection] = FunFixture[Connection](
     setup = _ =>
       val c = TestUtil.openDB()
+      TestUtil.assumeNotSimpleQueryMode(
+        c,
+        "Server-prepared statements are not supported in 'simple protocol only'"
+      )
       c
     ,
     teardown = c =>

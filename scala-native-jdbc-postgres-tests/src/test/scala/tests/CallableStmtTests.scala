@@ -24,6 +24,7 @@ class CallableStmtTests extends munit.FunSuite:
   val callConn: FunFixture[Connection] = FunFixture[Connection](
     setup = _ =>
       val c = TestUtil.openDB()
+      TestUtil.assumeCallableStatementsSupported(c)
       TestUtil.createTable(c, "int_table", "id int")
       val stmt = c.createStatement()
       stmt.execute(

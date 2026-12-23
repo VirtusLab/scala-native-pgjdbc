@@ -15,6 +15,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 
+import org.postgresql.core.ServerVersion
+
 import tests.BinaryMode
 
 class GetObject310InfinityTests extends munit.FunSuite {
@@ -64,7 +66,12 @@ class GetObject310InfinityTests extends munit.FunSuite {
     val fixture = FunFixture[Connection](
       setup = { _ =>
         val props = tc.binaryMode.connProps
-        TestUtil.openDB(props)
+        val con = TestUtil.openDB(props)
+        assume(
+          tc.pgType != "date" || TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4),
+          "PostgreSQL 8.3 does not support 'infinity' for 'date'"
+        )
+        con
       },
       teardown = { con =>
         TestUtil.closeDB(con)

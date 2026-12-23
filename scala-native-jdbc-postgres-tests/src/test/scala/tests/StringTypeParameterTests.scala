@@ -44,6 +44,7 @@ class StringTypeParameterTests extends munit.FunSuite:
     val fix = mkFixture(st)
 
     fix.test(s"testVarcharAsEnum - stringType=$label") { con =>
+      TestUtil.assumeNotSimpleQueryMode(con, "simple protocol sends the values as untyped literals")
       val update = con.prepareStatement("insert into stringtypetest (m) values (?)")
       for i <- 0 until 2 do
         update.clearParameters()
@@ -77,6 +78,7 @@ class StringTypeParameterTests extends munit.FunSuite:
     val fix = mkFixture(st)
 
     fix.test(s"testMultipleEnumBinds - stringType=$label") { con =>
+      TestUtil.assumeNotSimpleQueryMode(con, "simple protocol sends the values as untyped literals")
       val query = con.prepareStatement("select * from stringtypetest where m = ? or m = ?")
       query.setString(1, "sad")
       query.setObject(2, "sad", Types.VARCHAR)

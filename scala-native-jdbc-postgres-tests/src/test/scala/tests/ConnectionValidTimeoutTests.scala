@@ -13,6 +13,7 @@ package tests
 import java.sql.*
 import java.util.Properties
 import org.postgresql.PGProperty
+import org.postgresql.core.ServerVersion
 import org.postgresql.test.util.StrangeProxyServer // pgjdbc internal — will be reimplemented
 
 class ConnectionValidTimeoutTests extends munit.FunSuite:
@@ -36,6 +37,7 @@ class ConnectionValidTimeoutTests extends munit.FunSuite:
     test(
       s"isValidRespectsSmallerTimeout(networkTimeout=${p.networkTimeoutMillis}ms, validationTimeout=${p.validationTimeoutSeconds}s, expectedMax=${p.expectedMaxValidationTimeMillis}ms)"
     ) {
+      TestUtil.assumeHaveMinimumServerVersion(ServerVersion.v9_4)
       val proxyServer = new StrangeProxyServer(TestUtil.getServer(), TestUtil.getPort().toInt)
       try
         val props = new Properties()

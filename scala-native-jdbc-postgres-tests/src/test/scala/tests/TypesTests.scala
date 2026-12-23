@@ -12,6 +12,9 @@ package tests
 
 import java.sql.*
 
+import org.postgresql.PGConnection
+import org.postgresql.jdbc.PreferQueryMode
+
 /** Ported from pgjdbc's TypesTest.java. */
 class TypesTests extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(30, "s")
@@ -44,8 +47,11 @@ class TypesTests extends munit.FunSuite:
     assert(rs.wasNull())
     assertEquals(rs.getObject(2), null)
     assert(rs.getBoolean(3))
-    // V3 protocol returns strongly typed Boolean
-    assert(!rs.getObject(4).asInstanceOf[Boolean])
+    // Only the V3 protocol return will be strongly typed.
+    // The V2 path will return a String because it doesn't know
+    // any better.
+    if conn.unwrap(classOf[PGConnection]).getPreferQueryMode() != PreferQueryMode.SIMPLE then
+      assertEquals(rs.getObject(4), java.lang.Boolean.FALSE)
     rs.close()
     pstmt.close()
   }

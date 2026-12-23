@@ -28,6 +28,7 @@ class ProcedureTransactionTests extends munit.FunSuite:
       val con = TestUtil.openDB(props)
       assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v11),
         "Procedures require PostgreSQL 11+")
+      TestUtil.assumeCallableStatementsSupported(con)
       val stmt = con.createStatement()
       stmt.execute("create temp table proc_test ( some_val bigint )")
       stmt.execute(

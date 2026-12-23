@@ -14,6 +14,7 @@ import java.sql.*
 import java.util.UUID
 
 import org.postgresql.PGProperty
+import org.postgresql.core.ServerVersion
 import org.postgresql.jdbc.PreferQueryMode
 import org.postgresql.util.PSQLState
 
@@ -44,6 +45,7 @@ class UUIDTests extends munit.FunSuite:
       val props = params.binaryMode.connProps
       PGProperty.STRING_TYPE.set(props, params.stringType.toString.toLowerCase)
       val c = TestUtil.openDB(props)
+      assume(TestUtil.haveMinimumServerVersion(c, ServerVersion.v8_3), "UUID requires PostgreSQL 8.3+")
       val stmt = c.createStatement()
       stmt.execute("CREATE TEMP TABLE uuidtest(id uuid)")
       stmt.close()
