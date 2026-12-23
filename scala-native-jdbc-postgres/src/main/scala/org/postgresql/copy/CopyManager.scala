@@ -331,5 +331,5 @@ object CopyManager {
   // do figure it out we can just set it here and they reap the rewards.
   // Note that this is currently being used for both a number of bytes and a number
   // of characters.
-  val DEFAULT_BUFFER_SIZE: Int = 65536
+  private[copy] val DEFAULT_BUFFER_SIZE: Int = 65536
 }

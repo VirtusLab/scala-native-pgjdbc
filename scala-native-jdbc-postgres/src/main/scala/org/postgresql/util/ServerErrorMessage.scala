@@ -103,7 +103,7 @@ class ServerErrorMessage extends Serializable {
     }
   }
 
-  private[postgresql] def getNonSensitiveErrorMessage(): String = {
+  private[util] def getNonSensitiveErrorMessage(): String = {
     val totalMessage = new StringBuilder
     mesgParts.get(SEVERITY).foreach(s => totalMessage.append(s).append(": "))
     mesgParts.get(MESSAGE).foreach(s => totalMessage.append(s))

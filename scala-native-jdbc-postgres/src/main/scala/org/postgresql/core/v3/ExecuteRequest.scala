@@ -15,7 +15,7 @@ package org.postgresql.core.v3
   * @see
   *   QueryExecutorImpl#pendingExecuteQueue
   */
-class ExecuteRequest(
+private[v3] class ExecuteRequest(
     val query: SimpleQuery,
     val portal: Portal | Null,
     val asSimple: Boolean

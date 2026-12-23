@@ -21,7 +21,7 @@ import java.sql.SQLException
   * delegate to one SimpleParameterList per statement, and translate parameter
   * indexes as needed.
   */
-class CompositeParameterList(
+private[v3] class CompositeParameterList(
     private val subparams: Array[SimpleParameterList],
     private val offsets: Array[Int]
 ) extends V3ParameterList {

@@ -28,7 +28,7 @@ enum ChannelBinding {
   case REQUIRE
 }
 
-object ChannelBinding {
+private[v3] object ChannelBinding {
   @throws[PSQLException]
   def of(info: Properties): ChannelBinding = {
     val option =

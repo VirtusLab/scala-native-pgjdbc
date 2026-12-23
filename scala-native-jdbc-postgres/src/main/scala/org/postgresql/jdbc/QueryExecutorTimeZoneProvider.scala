@@ -15,7 +15,7 @@ import org.postgresql.util.GT
 
 import java.util.TimeZone
 
-class QueryExecutorTimeZoneProvider(queryExecutor: QueryExecutor)
+private[jdbc] class QueryExecutorTimeZoneProvider(queryExecutor: QueryExecutor)
     extends Provider[TimeZone] {
   override def get(): TimeZone = {
     val timeZone = queryExecutor.getTimeZone()

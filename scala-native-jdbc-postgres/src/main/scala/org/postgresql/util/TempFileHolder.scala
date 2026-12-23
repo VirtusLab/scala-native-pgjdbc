@@ -17,7 +17,7 @@ import java.util.logging.{Level, Logger}
 /** Deletes temporary file in case the user submits a large input stream, and
   * then abandons the statement.
   */
-class TempFileHolder(private var tempFile: Path | Null)
+private[util] class TempFileHolder(private var tempFile: Path | Null)
     extends LazyCleaner.CleaningAction[IOException] {
 
   private var stream: InputStream | Null = null

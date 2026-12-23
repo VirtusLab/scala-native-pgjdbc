@@ -39,7 +39,7 @@ import javax.net.ssl.{SSLPeerUnverifiedException, SSLSession, SSLSocket}
 import scala.util.boundary
 import scala.util.boundary.break
 
-final class ScramAuthenticator @throws[PSQLException] private[v3] (
+private[v3] final class ScramAuthenticator @throws[PSQLException] private[v3] (
     password: Array[Char],
     private val pgStream: PGStream,
     channelBinding: ChannelBinding
@@ -142,7 +142,7 @@ final class ScramAuthenticator @throws[PSQLException] private[v3] (
   }
 }
 
-object ScramAuthenticator {
+private[v3] object ScramAuthenticator {
   private val LOGGER = Logger.getLogger(classOf[ScramAuthenticator].getName)
 
   @throws[PSQLException]

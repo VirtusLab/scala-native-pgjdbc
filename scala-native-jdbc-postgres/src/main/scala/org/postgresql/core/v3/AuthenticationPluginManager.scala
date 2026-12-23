@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets
 import java.util.{Arrays, Properties}
 import java.util.logging.{Level, Logger}
 
-object AuthenticationPluginManager {
+private[v3] object AuthenticationPluginManager {
   private val LOGGER =
     Logger.getLogger(classOf[AuthenticationPluginManager].getName)
 

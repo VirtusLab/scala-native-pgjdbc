@@ -84,7 +84,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       day; the overlapping ones are in the S0 and S1 items above):
   - [x] **`PSQLException`: make the primary constructor `(String, String, Throwable)` private.** pgjdbc has no such
         constructor, and it makes `new PSQLException("msg", null, cause)` an ambiguous overload in Scala.
-  - [ ] **Restore pgjdbc's package-private visibility** (hiding these after the release would break compatibility):
+  - [x] **Restore pgjdbc's package-private visibility** (hiding these after the release would break compatibility):
         `private[core]` `CallableQueryKey`; `private[v3]` `Portal`, `ExecuteRequest`, `V3ParameterList`,
         `ScramAuthenticator`, `CompositeQuery`, `CompositeParameterList`, `ChannelBinding`,
         `AuthenticationPluginManager`; `private[util]` `TempFileHolder`; `private[jdbc]` `QueryExecutorTimeZoneProvider`.

@@ -19,7 +19,7 @@ import java.util.{Map as JMap}
   * split it up into one SimpleQuery per statement, and wrap the corresponding
   * per-statement SimpleParameterList objects in a CompositeParameterList.
   */
-class CompositeQuery(
+private[v3] class CompositeQuery(
     private val subqueries: Array[SimpleQuery],
     private val offsets: Array[Int]
 ) extends Query {

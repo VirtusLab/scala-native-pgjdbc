@@ -17,7 +17,7 @@ import java.sql.SQLException
 
 /** Common interface for all V3 parameter list implementations.
   */
-trait V3ParameterList extends ParameterList {
+private[v3] trait V3ParameterList extends ParameterList {
 
   /** Ensure that all parameters in this list have been assigned values. Return
     * silently if all is well, otherwise throw an appropriate exception.

@@ -11,7 +11,7 @@
 package org.postgresql.core
 
 class Tuple private (
-    val data: Array[Array[Byte] | Null],
+    private[core] val data: Array[Array[Byte] | Null],
     private val forUpdate: Boolean
 ) {
 

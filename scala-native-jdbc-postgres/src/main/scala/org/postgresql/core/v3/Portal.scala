@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets
   * state of a single Portal. We use a PhantomReference managed by our caller to
   * handle resource cleanup.
   */
-class Portal(
+private[v3] class Portal(
     private val query: SimpleQuery | Null,
     private val portalName: String
 ) extends ResultCursor {

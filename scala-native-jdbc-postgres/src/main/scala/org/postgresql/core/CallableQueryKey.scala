@@ -10,7 +10,7 @@
 
 package org.postgresql.core
 
-class CallableQueryKey(sql: String) extends BaseQueryKey(sql, true, true) {
+private[core] class CallableQueryKey(sql: String) extends BaseQueryKey(sql, true, true) {
 
   override def toString: String =
     s"CallableQueryKey{sql='${this.sql}', isParameterized=${this.isParameterized}, escapeProcessing=${this.escapeProcessing}}"
