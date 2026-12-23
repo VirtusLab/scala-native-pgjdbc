@@ -15,11 +15,7 @@ import org.postgresql.util.internal.Nullness.castNonNull
 import java.io.IOException
 import java.lang.ref.Reference
 import java.lang.ref.ReferenceQueue
-// Platform deviation: pgjdbc uses SoftReference. On Scala Native 0.5.8 SoftReference is a plain
-// strong reference that is never cleared or enqueued, so the static interner would grow without bound.
-// WeakReference is GC-integrated there; entries are reclaimed sooner, which only lowers the hit rate.
-// TODO: fix upstream when proven correct (SoftReference support in Scala Native), then revert.
-import java.lang.ref.{WeakReference => SoftReference}
+import java.lang.ref.SoftReference
 import java.lang.StringBuilder
 import java.nio.charset.StandardCharsets
 import java.util.Arrays

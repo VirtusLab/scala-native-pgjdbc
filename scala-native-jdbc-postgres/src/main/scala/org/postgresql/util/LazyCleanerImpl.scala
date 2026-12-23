@@ -27,7 +27,7 @@
 
 package org.postgresql.util
 
-import java.lang.ref.{Reference, ReferenceQueue, WeakReference}
+import java.lang.ref.{PhantomReference, Reference, ReferenceQueue}
 import java.time.Duration
 import java.util.concurrent.ForkJoinPool
 import java.util.function.BooleanSupplier
@@ -44,13 +44,6 @@ import java.util.logging.{Level, Logger}
   * {@link java.lang.ref.Cleaner} API via the multi-release JAR mechanism.</p>
   *
   * <p>Note: this is a driver-internal class</p>
-  *
-  * Scala Native: the 0.5.x javalib only integrates `WeakReference` with the GC
-  * (`PhantomReference` drops its referent and queue and is never enqueued), and
-  * `ReferenceQueue.remove(timeout)` computes `wait((deadline - now).min(0L))`,
-  * i.e. `wait(0)`, and blocks forever. Hence `Node` extends `WeakReference`
-  * and the cleaner thread waits with `poll()` plus a timed wait on the queue
-  * monitor (see `RefQueueBlocker.removeWithTimeout`).
   *
   * @param threadName
   *   the name for the cleanup thread
@@ -187,13 +180,10 @@ class LazyCleanerImpl(threadName: String, threadTtl: Duration)
     }
   }
 
-  // Scala Native: extends WeakReference instead of PhantomReference, because only
-  // WeakReference is enqueued by the Scala Native GC.
-  // TODO: fix upstream when proven correct
   private class Node[T <: Throwable](
       referent: AnyRef,
       action: LazyCleaner.CleaningAction[T]
-  ) extends WeakReference[AnyRef](referent, queue)
+  ) extends PhantomReference[AnyRef](referent, queue)
       with LazyCleaner.Cleanable[T]
       with LazyCleaner.CleaningAction[T] {
     // named prevNode/nextNode: java.lang.ref.Reference already has a final `next`
@@ -272,40 +262,11 @@ object LazyCleanerImpl {
         try {
           currentThread.setName(threadName)
           // Perform blocking operation
-          ref = removeWithTimeout(blockTimeoutMillis)
+          ref = queue.remove(blockTimeoutMillis)
         } finally {
           currentThread.setName(oldName)
         }
         false
-      }
-    }
-
-    /** Scala Native replacement for `queue.remove(timeoutMillis)`: the javalib
-      * version computes `wait((deadline - now).min(0L))` = `wait(0)` and never
-      * times out. `ReferenceQueue.enqueue` calls `notifyAll()` on the queue
-      * while holding its monitor, so polling and waiting under that monitor
-      * cannot miss an enqueue. Like `remove(timeout)`, this returns null when
-      * the timeout elapses and throws InterruptedException when interrupted.
-      */
-    // TODO: fix upstream when proven correct
-    @throws[InterruptedException]
-    private def removeWithTimeout(timeoutMillis: Long): Reference[? <: T] | Null = {
-      if (timeoutMillis < 0) throw new IllegalArgumentException()
-      val deadline = System.nanoTime() + timeoutMillis * 1000000L
-      queue.synchronized {
-        var result: Reference[? <: T] | Null = queue.poll()
-        var remainingNanos = deadline - System.nanoTime()
-        while (result == null && (timeoutMillis == 0 || remainingNanos > 0)) {
-          if (timeoutMillis == 0) {
-            queue.wait()
-          } else {
-            // round up so that a sub-millisecond remainder never becomes wait(0)
-            queue.wait((remainingNanos + 999999L) / 1000000L)
-          }
-          result = queue.poll()
-          remainingNanos = deadline - System.nanoTime()
-        }
-        result
       }
     }
 

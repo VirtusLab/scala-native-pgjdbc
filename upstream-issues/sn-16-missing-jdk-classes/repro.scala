@@ -1,0 +1,143 @@
+// Title: javalib is missing many java.base classes and members (link-time "Unknown type/method")
+// Status (2026-12-20): the gaps not tracked elsewhere are scala-native#5326 (open); still reproduces on 0.5.13.
+// Upstream: Scala Native javalib 0.5.12 (Scala 3.10.1)
+// JDK behaviour: every reference below exists in the JDK (java.base; java.util.logging is in
+//   java.logging), so this file compiles: scalac type-checks java.* against the JDK.
+// Actual: `nativeLink` fails with "Unknown type ..." / "Unknown method ..." / "Unknown constructor ..."
+//   for (nearly) every line below. javalib's own URI.toURL() and File.toURL() also fail to link,
+//   because java.net.URL does not exist. Runtime.maxMemory() is missing too, but the linker does not
+//   report it: it links and throws scala.scalanative.runtime.UndefinedBehaviorError when called.
+// Run: ./repro.sh   (links this file once, then links each unreported line on its own, and prints
+//   the exact list of missing references). The program never executes the references: it only
+//   needs to link. On the JVM `scala-cli run --platform jvm repro.scala` prints OK.
+//
+// Exactly ONE reference per `ref(...)` line: repro.sh maps linker errors back to line numbers.
+//> using scala 3.10.1
+//> using platform scala-native
+//> using nativeVersion 0.5.13
+
+def ref(label: String)(v: Any): Unit = ()
+def nul[T]: T = null.asInstanceOf[T]
+
+@main def run(args: String*): Unit =
+  if args.nonEmpty then // never true: references only have to link, not run
+    // java.lang / java.io
+    ref("java.lang.StrictMath")(StrictMath.sqrt(2.0))
+    ref("Integer.parseInt(CharSequence,int,int,int)")(Integer.parseInt("x12", 1, 3, 10))
+    ref("Long.parseLong(CharSequence,int,int,int)")(java.lang.Long.parseLong("x12", 1, 3, 10))
+    ref("System.setProperties(Properties)")(System.setProperties(new java.util.Properties()))
+    ref("System.console()")(System.console())
+    ref("java.io.Console")(classOf[java.io.Console])
+    ref("Runtime.maxMemory()")(Runtime.getRuntime().maxMemory())
+    ref("java.io.ObjectInputStream")(classOf[java.io.ObjectInputStream])
+    ref("java.io.ObjectOutputStream")(classOf[java.io.ObjectOutputStream])
+    // java.util
+    ref("java.util.Timer")(classOf[java.util.Timer])
+    ref("java.util.TimerTask")(classOf[java.util.TimerTask])
+    ref("java.util.Calendar")(classOf[java.util.Calendar])
+    ref("java.util.GregorianCalendar")(classOf[java.util.GregorianCalendar])
+    ref("java.util.EventObject")(classOf[java.util.EventObject])
+    ref("java.util.EventListener")(classOf[java.util.EventListener])
+    // java.util.logging (module java.logging, not java.base)
+    ref("java.util.logging.Logger")(classOf[java.util.logging.Logger])
+    ref("java.util.logging.Level")(classOf[java.util.logging.Level])
+    ref("java.util.logging.LogManager")(classOf[java.util.logging.LogManager])
+    ref("java.util.logging.Handler")(classOf[java.util.logging.Handler])
+    ref("java.util.logging.StreamHandler")(classOf[java.util.logging.StreamHandler])
+    ref("java.util.logging.ConsoleHandler")(classOf[java.util.logging.ConsoleHandler])
+    ref("java.util.logging.Formatter")(classOf[java.util.logging.Formatter])
+    ref("java.util.logging.SimpleFormatter")(classOf[java.util.logging.SimpleFormatter])
+    ref("java.util.logging.LogRecord")(classOf[java.util.logging.LogRecord])
+    ref("java.util.logging.Filter")(classOf[java.util.logging.Filter])
+    ref("java.util.logging.ErrorManager")(classOf[java.util.logging.ErrorManager])
+    // java.net / java.text
+    ref("java.net.URL")(classOf[java.net.URL])
+    ref("java.net.URI.toURL() (javalib method)")(java.net.URI.create("http://x").toURL())
+    ref("java.io.File.toURL() (javalib method)")(new java.io.File("x").toURL())
+    ref("java.net.IDN")(classOf[java.net.IDN])
+    ref("java.text.MessageFormat")(classOf[java.text.MessageFormat])
+    // java.security
+    ref("java.security.AlgorithmParameters")(classOf[java.security.AlgorithmParameters])
+    ref("java.security.DigestException")(classOf[java.security.DigestException])
+    ref("java.security.InvalidAlgorithmParameterException")(classOf[java.security.InvalidAlgorithmParameterException])
+    ref("java.security.InvalidKeyException")(classOf[java.security.InvalidKeyException])
+    ref("java.security.InvalidParameterException")(classOf[java.security.InvalidParameterException])
+    ref("java.security.Key")(classOf[java.security.Key])
+    ref("java.security.KeyException")(classOf[java.security.KeyException])
+    ref("java.security.KeyFactory")(classOf[java.security.KeyFactory])
+    ref("java.security.KeyManagementException")(classOf[java.security.KeyManagementException])
+    ref("java.security.KeyStore")(classOf[java.security.KeyStore])
+    ref("java.security.KeyStoreException")(classOf[java.security.KeyStoreException])
+    ref("java.security.MessageDigest")(classOf[java.security.MessageDigest])
+    ref("java.security.MessageDigestSpi")(classOf[java.security.MessageDigestSpi])
+    ref("java.security.NoSuchProviderException")(classOf[java.security.NoSuchProviderException])
+    ref("java.security.PrivateKey")(classOf[java.security.PrivateKey])
+    ref("java.security.ProviderException")(classOf[java.security.ProviderException])
+    ref("java.security.PublicKey")(classOf[java.security.PublicKey])
+    ref("java.security.SecureRandom")(classOf[java.security.SecureRandom])
+    ref("java.security.SignatureException")(classOf[java.security.SignatureException])
+    ref("java.security.UnrecoverableEntryException")(classOf[java.security.UnrecoverableEntryException])
+    ref("java.security.UnrecoverableKeyException")(classOf[java.security.UnrecoverableKeyException])
+    ref("java.security.AccessController")(classOf[java.security.AccessController])
+    ref("java.security.PrivilegedExceptionAction")(classOf[java.security.PrivilegedExceptionAction[?]])
+    ref("java.lang.SecurityManager")(classOf[java.lang.SecurityManager])
+    ref("java.security.cert.Certificate")(classOf[java.security.cert.Certificate])
+    ref("java.security.cert.CertificateEncodingException")(classOf[java.security.cert.CertificateEncodingException])
+    ref("java.security.cert.CertificateException")(classOf[java.security.cert.CertificateException])
+    ref("java.security.cert.CertificateExpiredException")(classOf[java.security.cert.CertificateExpiredException])
+    ref("java.security.cert.CertificateFactory")(classOf[java.security.cert.CertificateFactory])
+    ref("java.security.cert.CertificateNotYetValidException")(classOf[java.security.cert.CertificateNotYetValidException])
+    ref("java.security.cert.CertificateParsingException")(classOf[java.security.cert.CertificateParsingException])
+    ref("java.security.cert.CertPath")(classOf[java.security.cert.CertPath])
+    ref("java.security.cert.CertPathValidatorException")(classOf[java.security.cert.CertPathValidatorException])
+    ref("java.security.cert.PKIXReason")(classOf[java.security.cert.PKIXReason])
+    ref("java.security.cert.X509Certificate")(classOf[java.security.cert.X509Certificate])
+    ref("java.security.cert.X509Extension")(classOf[java.security.cert.X509Extension])
+    ref("java.security.spec.AlgorithmParameterSpec")(classOf[java.security.spec.AlgorithmParameterSpec])
+    ref("java.security.spec.EncodedKeySpec")(classOf[java.security.spec.EncodedKeySpec])
+    ref("java.security.spec.InvalidKeySpecException")(classOf[java.security.spec.InvalidKeySpecException])
+    ref("java.security.spec.KeySpec")(classOf[java.security.spec.KeySpec])
+    ref("java.security.spec.PKCS8EncodedKeySpec")(classOf[java.security.spec.PKCS8EncodedKeySpec])
+    ref("java.security.spec.X509EncodedKeySpec")(classOf[java.security.spec.X509EncodedKeySpec])
+    // javax.crypto
+    ref("javax.crypto.Cipher")(classOf[javax.crypto.Cipher])
+    ref("javax.crypto.Mac")(classOf[javax.crypto.Mac])
+    ref("javax.crypto.SecretKey")(classOf[javax.crypto.SecretKey])
+    ref("javax.crypto.SecretKeyFactory")(classOf[javax.crypto.SecretKeyFactory])
+    ref("javax.crypto.EncryptedPrivateKeyInfo")(classOf[javax.crypto.EncryptedPrivateKeyInfo])
+    ref("javax.crypto.BadPaddingException")(classOf[javax.crypto.BadPaddingException])
+    ref("javax.crypto.IllegalBlockSizeException")(classOf[javax.crypto.IllegalBlockSizeException])
+    ref("javax.crypto.NoSuchPaddingException")(classOf[javax.crypto.NoSuchPaddingException])
+    ref("javax.crypto.ShortBufferException")(classOf[javax.crypto.ShortBufferException])
+    ref("javax.crypto.interfaces.PBEKey")(classOf[javax.crypto.interfaces.PBEKey])
+    ref("javax.crypto.spec.PBEKeySpec")(classOf[javax.crypto.spec.PBEKeySpec])
+    ref("javax.crypto.spec.SecretKeySpec")(classOf[javax.crypto.spec.SecretKeySpec])
+    // javax.net / javax.net.ssl
+    ref("javax.net.SocketFactory")(classOf[javax.net.SocketFactory])
+    ref("javax.net.ssl.HostnameVerifier")(classOf[javax.net.ssl.HostnameVerifier])
+    ref("javax.net.ssl.KeyManager")(classOf[javax.net.ssl.KeyManager])
+    ref("javax.net.ssl.KeyManagerFactory")(classOf[javax.net.ssl.KeyManagerFactory])
+    ref("javax.net.ssl.ManagerFactoryParameters")(classOf[javax.net.ssl.ManagerFactoryParameters])
+    ref("javax.net.ssl.SSLContext")(classOf[javax.net.ssl.SSLContext])
+    ref("javax.net.ssl.SSLException")(classOf[javax.net.ssl.SSLException])
+    ref("javax.net.ssl.SSLHandshakeException")(classOf[javax.net.ssl.SSLHandshakeException])
+    ref("javax.net.ssl.SSLKeyException")(classOf[javax.net.ssl.SSLKeyException])
+    ref("javax.net.ssl.SSLParameters")(classOf[javax.net.ssl.SSLParameters])
+    ref("javax.net.ssl.SSLPeerUnverifiedException")(classOf[javax.net.ssl.SSLPeerUnverifiedException])
+    ref("javax.net.ssl.SSLProtocolException")(classOf[javax.net.ssl.SSLProtocolException])
+    ref("javax.net.ssl.SSLSession")(classOf[javax.net.ssl.SSLSession])
+    ref("javax.net.ssl.SSLSocket")(classOf[javax.net.ssl.SSLSocket])
+    ref("javax.net.ssl.SSLSocketFactory")(classOf[javax.net.ssl.SSLSocketFactory])
+    ref("javax.net.ssl.TrustManager")(classOf[javax.net.ssl.TrustManager])
+    ref("javax.net.ssl.TrustManagerFactory")(classOf[javax.net.ssl.TrustManagerFactory])
+    ref("javax.net.ssl.X509KeyManager")(classOf[javax.net.ssl.X509KeyManager])
+    ref("javax.net.ssl.X509TrustManager")(classOf[javax.net.ssl.X509TrustManager])
+    // javax.security.auth
+    ref("javax.security.auth.Destroyable")(classOf[javax.security.auth.Destroyable])
+    ref("javax.security.auth.DestroyFailedException")(classOf[javax.security.auth.DestroyFailedException])
+    ref("javax.security.auth.x500.X500Principal")(classOf[javax.security.auth.x500.X500Principal])
+    ref("javax.security.auth.callback.Callback")(classOf[javax.security.auth.callback.Callback])
+    ref("javax.security.auth.callback.CallbackHandler")(classOf[javax.security.auth.callback.CallbackHandler])
+    ref("javax.security.auth.callback.PasswordCallback")(classOf[javax.security.auth.callback.PasswordCallback])
+    ref("javax.security.auth.callback.UnsupportedCallbackException")(classOf[javax.security.auth.callback.UnsupportedCallbackException])
+  println("OK: program linked (all references exist)")

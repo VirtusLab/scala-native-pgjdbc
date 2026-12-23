@@ -10,6 +10,8 @@
 
 package org.postgresql.util
 
+import org.virtuslab.jdbc.postgres.internal.Environment
+
 import java.io.File
 import java.util.Locale
 
@@ -26,9 +28,14 @@ object OSUtil {
   /** @return
     *   OS specific root directory for user specific configurations
     */
-  def getUserConfigRootDirectory(): String =
+  def getUserConfigRootDirectory(): String = getUserConfigRootDirectory(Environment.system)
+
+  /** Not in pgjdbc: `getUserConfigRootDirectory()` reading `APPDATA` from `env`, so tests can pass their
+    * own environment instead of changing the process's (see Environment for why).
+    */
+  def getUserConfigRootDirectory(env: Environment): String =
     if (isWindows()) {
-      System.getenv("APPDATA") + File.separator + "postgresql"
+      env.getenv("APPDATA") + File.separator + "postgresql"
     } else {
       System.getProperty("user.home")
     }

@@ -21,7 +21,7 @@ import org.postgresql.core.{
 }
 import org.postgresql.jdbc.PgResultSet
 
-import java.lang.ref.WeakReference
+import java.lang.ref.PhantomReference
 import java.nio.charset.StandardCharsets
 import java.util.{BitSet, Map as JMap}
 import java.util.logging.{Level, Logger}
@@ -58,10 +58,7 @@ private[v3] class SimpleQuery private[v3] (
   private var portalDescribed: Boolean = false
   // pgjdbc field `statementDescribed`
   private var statementDescribedFlag: Boolean = false
-  // Scala Native: WeakReference instead of pgjdbc's PhantomReference, which the 0.5.x
-  // javalib never enqueues (see QueryExecutorImpl.CleanupReference).
-  // TODO: fix upstream when proven correct
-  private var cleanupRef: WeakReference[?] | Null = null
+  private var cleanupRef: PhantomReference[?] | Null = null
   private var preparedTypes: Array[Int] | Null = null
   private var unspecifiedParams: BitSet | Null = null
   private var deallocateEpoch: Short = 0
@@ -340,7 +337,7 @@ private[v3] class SimpleQuery private[v3] (
 
   override def isEmpty(): Boolean = getNativeSql().isEmpty()
 
-  private[v3] def setCleanupRef(cleanupRef: WeakReference[?]): Unit = {
+  private[v3] def setCleanupRef(cleanupRef: PhantomReference[?]): Unit = {
     val oldCleanupRef = this.cleanupRef
     if (oldCleanupRef != null) {
       oldCleanupRef.nn.clear()

@@ -13,6 +13,7 @@ package org.postgresql.jdbcurlresolver
 import org.postgresql.PGEnvironment
 import org.postgresql.util.OSUtil
 import org.postgresql.util.internal.FileUtils
+import org.virtuslab.jdbc.postgres.internal.Environment
 
 import java.io.{BufferedReader, File, IOException, InputStream, InputStreamReader, Reader}
 import java.net.{MalformedURLException, URL}
@@ -31,11 +32,13 @@ class PgPassParser private (
     private val hostname: String,
     private val port: String,
     private val database: String,
-    private val user: String
+    private val user: String,
+    // Not in pgjdbc: where environment variables come from (see Environment)
+    private val env: Environment
 ) {
 
   private def findPassword(): String | Null = boundary {
-    val resourceName = PgPassParser.findPgPasswordResourceName()
+    val resourceName = PgPassParser.findPgPasswordResourceName(env)
     if (resourceName == null) {
       break(null)
     }
@@ -132,6 +135,17 @@ object PgPassParser {
       port: String | Null,
       database: String | Null,
       user: String | Null
+  ): String | Null = getPassword(hostname, port, database, user, Environment.system)
+
+  /** Not in pgjdbc: `getPassword` reading `PGPASSFILE` (and `APPDATA` on Windows) from `env`, so tests can pass
+    * their own environment instead of changing the process's (see Environment for why).
+    */
+  def getPassword(
+      hostname: String | Null,
+      port: String | Null,
+      database: String | Null,
+      user: String | Null,
+      env: Environment
   ): String | Null = {
     if (hostname == null || hostname.isEmpty()) {
       null
@@ -142,7 +156,7 @@ object PgPassParser {
     } else if (user == null || user.isEmpty()) {
       null
     } else {
-      val pgPassParser = new PgPassParser(hostname, port, database, user)
+      val pgPassParser = new PgPassParser(hostname, port, database, user, env)
       pgPassParser.findPassword()
     }
   }
@@ -162,7 +176,7 @@ object PgPassParser {
   }
 
   // choose resource where to search for service description
-  private def findPgPasswordResourceName(): String | Null = boundary {
+  private def findPgPasswordResourceName(env: Environment): String | Null = boundary {
     // default file name
     val pgPassFileDefaultName = PGEnvironment.PGPASSFILE.getDefaultValue()
 
@@ -183,7 +197,7 @@ object PgPassParser {
     // if there is value, use it - 2nd priority
     {
       val envVariableName = PGEnvironment.PGPASSFILE.getName()
-      val resourceName = System.getenv().get(envVariableName)
+      val resourceName = env.getenv(envVariableName)
       if (resourceName != null && !resourceName.trim().isEmpty()) {
         LOGGER.log(
           Level.FINE,
@@ -204,7 +218,7 @@ object PgPassParser {
       if (OSUtil.isWindows()) {
         resourceName += ".conf"
       }
-      val resourceFile = new File(OSUtil.getUserConfigRootDirectory(), resourceName)
+      val resourceFile = new File(OSUtil.getUserConfigRootDirectory(env), resourceName)
       if (resourceFile.canRead()) {
         LOGGER.log(
           Level.FINE,

@@ -11,9 +11,16 @@ package tests
   *
   * Why it exists: system-stubs is a JVM-only library (it swaps the JDK's environment map through
   * reflection) with no Scala Native build, and the test sources are shared between JVM and Native,
-  * so both platforms use this helper. Writing the environment is platform-specific (see
-  * PlatformEnvironment). Scala Native also has no classpath resources, so `getResource` is replaced
-  * by a file lookup (pgjdbcTestResourcePath).
+  * so both platforms use this helper. Scala Native also has no classpath resources, so
+  * `getResource` is replaced by a file lookup (pgjdbcTestResourcePath).
+  *
+  * Divergence from pgjdbc's tests: the environment variables reach the code under test through
+  * the block's TestEnvironment, so the tests call `env.getPassword(...)` where pgjdbc calls
+  * `PgPassParser.getPassword(...)` (likewise `getServiceProperties`, `getUserConfigRootDirectory`).
+  * On Scala Native it passes the variables to the driver as an argument, and the process
+  * environment is never changed (`org.virtuslab.jdbc.postgres.internal.Environment` explains why);
+  * on the JVM it calls pgjdbc after editing the JDK's environment map, as system-stubs does (see
+  * the two PlatformEnvironment versions).
   *
   * pgjdbc's annotation also marks the tests `@Isolated` (no other test runs concurrently while the
   * environment is modified). Here that holds because suites run sequentially (Native:
@@ -23,25 +30,19 @@ package tests
 object SystemStubs:
 
   /** Runs `body` with the given environment variables and system properties set, restoring the
-    * previous values (or absence) afterwards, like system-stubs' `Resources.with(...).execute`.
-    * Name/value pairs are given flat, as system-stubs takes them: ("NAME1", "v1", "NAME2", "v2").
+    * previous property values (or absence) afterwards, like system-stubs'
+    * `Resources.with(...).execute`. The variables are seen only through the TestEnvironment given to
+    * `body`. Name/value pairs are given flat, as system-stubs takes them: ("NAME1", "v1", ...).
     */
-  def withEnvironmentAndProperties[T](env: Seq[String], props: Seq[String])(body: => T): T =
+  def withEnvironmentAndProperties[T](env: Seq[String], props: Seq[String])(body: TestEnvironment => T): T =
     require(env.length % 2 == 0 && props.length % 2 == 0, "name/value pairs expected")
-    val envMap = PlatformEnvironment.mutableEnvironment()
     val envPairs = env.grouped(2).map(p => p(0) -> p(1)).toSeq
     val propPairs = props.grouped(2).map(p => p(0) -> p(1)).toSeq
-    val savedEnv = envPairs.map((k, _) => k -> Option(envMap.get(k)))
     val savedProps = propPairs.map((k, _) => k -> Option(System.getProperty(k)))
     try
-      envPairs.foreach((k, v) => envMap.put(k, v))
       propPairs.foreach((k, v) => System.setProperty(k, v))
-      body
+      PlatformEnvironment.withVariables(envPairs)(body)
     finally
-      savedEnv.foreach {
-        case (k, Some(v)) => envMap.put(k, v)
-        case (k, None) => envMap.remove(k)
-      }
       savedProps.foreach {
         case (k, Some(v)) => System.setProperty(k, v)
         case (k, None) => System.clearProperty(k)

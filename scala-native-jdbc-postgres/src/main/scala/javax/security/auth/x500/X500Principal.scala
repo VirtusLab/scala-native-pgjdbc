@@ -474,7 +474,7 @@ object X500Principal {
       .replace("\\ ", " ")
       .trim
     v = v.toUpperCase(Locale.US).toLowerCase(Locale.US)
-    if (v.exists(_ > 0x7f)) java.text.Normalizer.normalize(v, java.text.Normalizer.Form.NFKD)
+    if (v.exists(_ > 0x7f)) org.virtuslab.jdbc.postgres.internal.Normalizer.normalize(v, org.virtuslab.jdbc.postgres.internal.Normalizer.Form.NFKD)
     else v
   }
 

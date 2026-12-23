@@ -35,7 +35,7 @@ class SimpleFormatter extends Formatter {
   override def format(record: LogRecord): String = {
     val zdt = ZonedDateTime.ofInstant(
       record.getInstant(),
-      SimpleFormatter.systemZone()
+      LogFormat.systemZone()
     )
     var source: String = null
     if (record.getSourceClassName() != null) {
@@ -75,10 +75,6 @@ object SimpleFormatter {
   private[logging] val DEFAULT_FORMAT =
     "%1$tb %1$td, %1$tY %1$tl:%1$tM:%1$tS %1$Tp %2$s%n%4$s: %5$s%6$s%n"
 
-  private[logging] def systemZone(): ZoneId =
-    try ZoneId.systemDefault()
-    catch { case _: Exception => ZoneOffset.UTC }
-
   // JDK: jdk.internal.logger.SurrogateLogger.getSimpleFormat
   private def getSimpleFormat(): String = {
     var format = System.getProperty(FORMAT_PROP_KEY)
@@ -91,7 +87,7 @@ object SimpleFormatter {
         LogFormat.format(
           format,
           scala.Array[AnyRef](
-            ZonedDateTime.now(systemZone()),
+            ZonedDateTime.now(LogFormat.systemZone()),
             "",
             "",
             "",
@@ -118,6 +114,12 @@ object SimpleFormatter {
   * delegates every other conversion to `String.format`.
   */
 private[logging] object LogFormat {
+
+  // Here rather than in `object SimpleFormatter`: scaladoc resolves `SimpleFormatter` to the JDK's class,
+  // which has no such member.
+  private[logging] def systemZone(): ZoneId =
+    try ZoneId.systemDefault()
+    catch { case _: Exception => ZoneOffset.UTC }
 
   // %[argument_index$][flags][width][.precision][t]conversion
   private val fsPattern = java.util.regex.Pattern.compile(
@@ -251,14 +253,14 @@ private[logging] object LogFormat {
       case l: java.lang.Long =>
         ZonedDateTime.ofInstant(
           Instant.ofEpochMilli(l.longValue()),
-          SimpleFormatter.systemZone()
+          LogFormat.systemZone()
         )
       case d: java.util.Date =>
-        ZonedDateTime.ofInstant(d.toInstant(), SimpleFormatter.systemZone())
+        ZonedDateTime.ofInstant(d.toInstant(), LogFormat.systemZone())
       case c: java.util.Calendar =>
         ZonedDateTime.ofInstant(
           Instant.ofEpochMilli(c.getTimeInMillis()),
-          SimpleFormatter.systemZone()
+          LogFormat.systemZone()
         )
       case _ =>
         throw new java.util.IllegalFormatConversionException(

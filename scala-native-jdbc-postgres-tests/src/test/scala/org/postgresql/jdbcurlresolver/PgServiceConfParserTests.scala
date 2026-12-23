@@ -20,9 +20,11 @@ import java.util.Properties
   *
   * pgjdbc runs it with system-stubs (@StubEnvironmentAndProperties, `Resources.with(new
   * EnvironmentVariables(...), new SystemProperties(...)).execute(...)`); here
-  * tests.SystemStubs.withEnvironmentAndProperties sets and restores the same variables and
-  * properties. `getClass().getResource("/pg_service...").getPath()` (or `.getFile()`, identical for
-  * these file URLs) becomes the path of the same file in vendor/pgjdbc/pgjdbc/src/test/resources
+  * tests.SystemStubs.withEnvironmentAndProperties sets and restores the same variables and properties.
+  * Its block gets the environment as `env`, and `env.getServiceProperties(...)` replaces pgjdbc's
+  * `PgServiceConfParser.getServiceProperties(...)` (see tests.SystemStubs for why).
+  * `getClass().getResource("/pg_service...").getPath()` (or `.getFile()`, identical for these file
+  * URLs) becomes the path of the same file in vendor/pgjdbc/pgjdbc/src/test/resources
   * (tests.SystemStubs.pgjdbcTestResourcePath): Scala Native has no classpath resources. The helper
   * returns null for a missing file, as getResource does, so the `assertNotNull` checks are kept.
   */
@@ -39,8 +41,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", PGEnvironment.PGSYSCONFDIR.getName(), ""),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", "/tmp/dir-nonexistent")
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("service-nonexistent")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("service-nonexistent")
       assert(result == null)
     }
   }
@@ -56,10 +58,10 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", "/tmp/dir-nonexistent")
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("service-nonexistent")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("service-nonexistent")
       assert(result == null)
-      result = PgServiceConfParser.getServiceProperties("empty-service1")
+      result = env.getServiceProperties("empty-service1")
       assert(result != null)
       assert(result.nn.isEmpty())
     }
@@ -76,8 +78,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", "/tmp/dir-nonexistent")
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result != null)
       assertEquals(result.nn.get("PGDBNAME"), "test_dbname")
       assertEquals(result.nn.get("PGHOST"), "global-test-host.test.net")
@@ -97,8 +99,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", PGEnvironment.PGSYSCONFDIR.getName(), nonExistingDir),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", "/tmp/dir-nonexistent")
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result == null)
     }
   }
@@ -114,10 +116,10 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("service-nonexistent")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("service-nonexistent")
       assert(result == null)
-      result = PgServiceConfParser.getServiceProperties("empty-service1")
+      result = env.getServiceProperties("empty-service1")
       assert(result != null)
       assert(result.nn.isEmpty())
     }
@@ -134,8 +136,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", "APPDATA", urlPath, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result != null)
       assertEquals(result.nn.get("PGDBNAME"), " test_dbname")
       assertEquals(result.nn.get("PGHOST"), "local-test-host.test.net")
@@ -158,10 +160,10 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), urlFileEnv, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("service-nonexistent")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("service-nonexistent")
       assert(result == null)
-      result = PgServiceConfParser.getServiceProperties("empty-service1")
+      result = env.getServiceProperties("empty-service1")
       assert(result != null)
       assert(result.nn.isEmpty())
     }
@@ -180,8 +182,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), urlFileEnv, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result != null)
       assertEquals(result.nn.get("PGDBNAME"), "test_dbname")
       assertEquals(result.nn.get("PGHOST"), "pgservicefileEnv-test-host.test.net")
@@ -204,8 +206,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), nonExistingFile, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result == null)
     }
   }
@@ -225,10 +227,10 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), urlFileEnv, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), urlFileProps, "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("service-nonexistent")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("service-nonexistent")
       assert(result == null)
-      result = PgServiceConfParser.getServiceProperties("empty-service1")
+      result = env.getServiceProperties("empty-service1")
       assert(result != null)
       assert(result.nn.isEmpty())
     }
@@ -249,8 +251,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), urlFileEnv, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), urlFileProps, "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result != null)
       assertEquals(result.nn.get("PGDBNAME"), "test_dbname")
       assertEquals(result.nn.get("PGHOST"), "pgservicefileProps-test-host.test.net")
@@ -274,8 +276,8 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), urlFileEnv, PGEnvironment.PGSYSCONFDIR.getName(), urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), nonExistingFile, "user.home", urlPath)
-    ) {
-      var result: Properties | Null = PgServiceConfParser.getServiceProperties("test-service1")
+    ) { env =>
+      var result: Properties | Null = env.getServiceProperties("test-service1")
       assert(result == null)
     }
   }
@@ -287,27 +289,27 @@ class PgServiceConfParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGSERVICEFILE.getName(), "", "APPDATA", urlPath, PGEnvironment.PGSYSCONFDIR.getName(), ""),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGSERVICEFILE.getName(), "", "user.home", urlPath)
-    ) {
+    ) { env =>
       var result: Properties | Null = null
       // fail if there is space between key and equal sign
-      result = PgServiceConfParser.getServiceProperties("fail-case-1")
+      result = env.getServiceProperties("fail-case-1")
       assert(result == null)
       // service name is case-sensitive
-      result = PgServiceConfParser.getServiceProperties("fail-case-2")
+      result = env.getServiceProperties("fail-case-2")
       assert(result == null)
       // service name is case-sensitive
-      result = PgServiceConfParser.getServiceProperties("fail-case-2")
+      result = env.getServiceProperties("fail-case-2")
       assert(result == null)
       // invalid line in the section
-      result = PgServiceConfParser.getServiceProperties("fail-case-3")
+      result = env.getServiceProperties("fail-case-3")
       assert(result == null)
       // service name: space before and after name becomes part of name
-      result = PgServiceConfParser.getServiceProperties(" success-case-3 ")
+      result = env.getServiceProperties(" success-case-3 ")
       assert(result != null)
       assertEquals(result.nn.get("PGHOST"), "local-somehost3")
       assertEquals(result.nn.size(), 1)
       // service name: space inside name is part of name
-      result = PgServiceConfParser.getServiceProperties("success case 4")
+      result = env.getServiceProperties("success case 4")
       assert(result != null)
       assertEquals(result.nn.get("PGHOST"), "local-somehost4")
       assertEquals(result.nn.size(), 1)

@@ -11,7 +11,8 @@
 package com.ongres.stringprep
 
 import java.nio.CharBuffer
-import java.text.Normalizer
+// Scala Native: our Normalizer, not scala-java-locales' java.text.Normalizer (see its doc)
+import org.virtuslab.jdbc.postgres.internal.Normalizer
 import java.util.EnumSet
 import java.util.Locale
 import java.util.Objects

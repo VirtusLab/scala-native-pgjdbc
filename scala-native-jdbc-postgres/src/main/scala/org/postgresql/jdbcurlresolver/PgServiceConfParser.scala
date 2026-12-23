@@ -13,6 +13,7 @@ package org.postgresql.jdbcurlresolver
 import org.postgresql.{PGEnvironment, PGProperty}
 import org.postgresql.util.{OSUtil, PGPropertyUtil}
 import org.postgresql.util.internal.FileUtils
+import org.virtuslab.jdbc.postgres.internal.Environment
 
 import java.io.{BufferedReader, File, IOException, InputStream, InputStreamReader, Reader}
 import java.net.{MalformedURLException, URL}
@@ -28,7 +29,11 @@ import scala.util.boundary.break
 /** helps to read Connection Service File.
   * https://www.postgresql.org/docs/current/libpq-pgservice.html
   */
-class PgServiceConfParser private (private val serviceName: String) {
+class PgServiceConfParser private (
+    private val serviceName: String,
+    // Not in pgjdbc: where environment variables come from (see Environment)
+    private val env: Environment
+) {
 
   private var ignoreIfOpenFails: Boolean = true
 
@@ -79,7 +84,7 @@ class PgServiceConfParser private (private val serviceName: String) {
     // if there is value, use it - 2nd priority
     {
       val envVariableName = PGEnvironment.PGSERVICEFILE.getName()
-      val resourceName = System.getenv().get(envVariableName)
+      val resourceName = env.getenv(envVariableName)
       if (resourceName != null && !resourceName.trim().isEmpty()) {
         this.ignoreIfOpenFails = false
         PgServiceConfParser.LOGGER.log(
@@ -97,7 +102,7 @@ class PgServiceConfParser private (private val serviceName: String) {
      */
     {
       val resourceName = "." + pgServiceConfFileDefaultName
-      val resourceFile = new File(OSUtil.getUserConfigRootDirectory(), resourceName)
+      val resourceFile = new File(OSUtil.getUserConfigRootDirectory(env), resourceName)
       if (resourceFile.canRead()) {
         PgServiceConfParser.LOGGER.log(
           Level.FINE,
@@ -111,7 +116,7 @@ class PgServiceConfParser private (private val serviceName: String) {
     // if there is value, use it - 4th priority
     {
       val envVariableName = PGEnvironment.PGSYSCONFDIR.getName()
-      val pgSysconfDir = System.getenv().get(envVariableName)
+      val pgSysconfDir = env.getenv(envVariableName)
       if (pgSysconfDir != null && !pgSysconfDir.trim().isEmpty()) {
         val resourceName = pgSysconfDir + File.separator + pgServiceConfFileDefaultName
         PgServiceConfParser.LOGGER.log(
@@ -266,8 +271,15 @@ object PgServiceConfParser {
     * @param serviceName service name to search for
     * @return key value pairs
     */
-  def getServiceProperties(serviceName: String): Properties | Null = {
-    val pgServiceConfParser = new PgServiceConfParser(serviceName)
+  def getServiceProperties(serviceName: String): Properties | Null =
+    getServiceProperties(serviceName, Environment.system)
+
+  /** Not in pgjdbc: `getServiceProperties` reading `PGSERVICEFILE`, `PGSYSCONFDIR` (and `APPDATA` on Windows)
+    * from `env`, so tests can pass their own environment instead of changing the process's (see Environment
+    * for why).
+    */
+  def getServiceProperties(serviceName: String, env: Environment): Properties | Null = {
+    val pgServiceConfParser = new PgServiceConfParser(serviceName, env)
     pgServiceConfParser.findServiceDescription()
   }
 

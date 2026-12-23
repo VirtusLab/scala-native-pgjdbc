@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# The benchmark PostgreSQL server: Homebrew postgresql@16, run natively on the host (no Docker VM in the path),
-# separate from the Docker test server. Data lives in scala-native-jdbc-postgres-bench/target/pgdata (ignored).
+# The benchmark PostgreSQL server, PostgreSQL 16, separate from the Docker test server. Data lives in
+# scala-native-jdbc-postgres-bench/target/pgdata (ignored).
+#   macOS: Homebrew postgresql@16, run natively on the host (Docker would put a VM in the path).
+#   Linux: the postgres:16 image's binaries in a container with host networking (no VM, no NAT: the same
+#          loopback as a native server), running as the calling user, with the data directory and /tmp mounted
+#          at the same paths. PG_BIN set to a directory of PostgreSQL 16 binaries runs those instead.
 #
 #   scripts/pg.sh start | stop | status | psql [args]
 #
@@ -18,16 +22,38 @@
 #   bench_md5 / test     md5           connection benchmarks: md5 authentication
 #   bench_trust          trust         connection benchmarks: no authentication
 set -euo pipefail
-PG_BIN="${PG_BIN:-/opt/homebrew/opt/postgresql@16/bin}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 DATA="$HERE/target/pgdata"
 PORT="${BENCH_PG_PORT:-5440}"
+if [ -z "${PG_BIN:-}" ] && [ "$(uname -s)" = Darwin ]; then PG_BIN=/opt/homebrew/opt/postgresql@16/bin; fi
+PG_BIN="${PG_BIN:-}"
+CONTAINER=scala-native-jdbc-bench-pg
+PG_IMAGE="${BENCH_PG_IMAGE:-postgres:16}"
+
+# Runs a PostgreSQL tool (initdb, pg_ctl, psql, createdb): from PG_BIN, or in the container.
+pgtool() {
+  local tool="$1"; shift
+  if [ -n "$PG_BIN" ]; then "$PG_BIN/$tool" "$@"
+  else docker exec -i "$CONTAINER" "/usr/lib/postgresql/16/bin/$tool" "$@"; fi
+}
+
+# Linux without PG_BIN: a long-lived container (tini as PID 1 reaps the server's children); pg_ctl starts the
+# server inside it. /etc/passwd is mounted so the server can look up the calling user, as initdb requires.
+ensure_container() {
+  [ -n "$PG_BIN" ] && return
+  [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = true ] && return
+  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  mkdir -p "$DATA"
+  docker run -d --init --name "$CONTAINER" --network host --user "$(id -u):$(id -g)" \
+    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro -v "$DATA:$DATA" -v /tmp:/tmp \
+    --entrypoint sleep "$PG_IMAGE" infinity >/dev/null
+}
 
 init() {
   [ -f "$DATA/PG_VERSION" ] && return
   mkdir -p "$DATA"
-  local pw; pw="$(mktemp)"; echo test > "$pw"
-  "$PG_BIN/initdb" -D "$DATA" -U test --pwfile="$pw" --auth-local=trust --auth-host=scram-sha-256 \
+  local pw; pw="$(mktemp /tmp/bench-pw.XXXXXX)"; echo test > "$pw"
+  pgtool initdb -D "$DATA" -U test --pwfile="$pw" --auth-local=trust --auth-host=scram-sha-256 \
     --encoding=UTF8 --locale=C >/dev/null
   rm "$pw"
   cat >>"$DATA/postgresql.conf" <<CONF
@@ -65,7 +91,7 @@ HBA
 # The connection-benchmark roles. bench_md5's password is stored as an md5 hash ('md5' || md5(password || user)),
 # whatever password_encryption says.
 ensure_roles() {
-  "$PG_BIN/psql" -h /tmp -p "$PORT" -U test postgres -q <<'SQL'
+  pgtool psql -h /tmp -p "$PORT" -U test postgres -q <<'SQL'
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bench_trust') THEN CREATE ROLE bench_trust LOGIN; END IF;
@@ -77,26 +103,27 @@ SQL
 }
 
 ensure_db() {
-  "$PG_BIN/psql" -h /tmp -p "$PORT" -U test postgres -tAc "select 1 from pg_database where datname = 'test'" | grep -q 1 ||
-    "$PG_BIN/createdb" -h /tmp -p "$PORT" -U test test
+  pgtool psql -h /tmp -p "$PORT" -U test postgres -tAc "select 1 from pg_database where datname = 'test'" | grep -q 1 ||
+    pgtool createdb -h /tmp -p "$PORT" -U test test
 }
 
 case "${1:-}" in
   start)
+    ensure_container
     init
     ensure_config
-    if "$PG_BIN/pg_ctl" -D "$DATA" status >/dev/null 2>&1; then
+    if pgtool pg_ctl -D "$DATA" status >/dev/null 2>&1; then
       # pick up pg_hba.conf changes; a first-time `ssl = on` needs a restart
-      if [ "$("$PG_BIN/psql" -h /tmp -p "$PORT" -U test postgres -tAc 'show ssl')" != "on" ]; then
-        "$PG_BIN/pg_ctl" -D "$DATA" -l "$DATA/server.log" -w restart >/dev/null && echo "restarted on $PORT"
+      if [ "$(pgtool psql -h /tmp -p "$PORT" -U test postgres -tAc 'show ssl')" != "on" ]; then
+        pgtool pg_ctl -D "$DATA" -l "$DATA/server.log" -w restart >/dev/null && echo "restarted on $PORT"
       else
-        "$PG_BIN/pg_ctl" -D "$DATA" reload >/dev/null && echo "already running on $PORT"
+        pgtool pg_ctl -D "$DATA" reload >/dev/null && echo "already running on $PORT"
       fi
-    else "$PG_BIN/pg_ctl" -D "$DATA" -l "$DATA/server.log" -w start >/dev/null && echo "started on $PORT"; fi
+    else pgtool pg_ctl -D "$DATA" -l "$DATA/server.log" -w start >/dev/null && echo "started on $PORT"; fi
     ensure_db
     ensure_roles ;;
-  stop) "$PG_BIN/pg_ctl" -D "$DATA" -w stop ;;
-  status) "$PG_BIN/pg_ctl" -D "$DATA" status ;;
-  psql) shift; "$PG_BIN/psql" -h /tmp -p "$PORT" -U test test "$@" ;;
+  stop) pgtool pg_ctl -D "$DATA" -w stop; if [ -z "$PG_BIN" ]; then docker rm -f "$CONTAINER" >/dev/null; fi ;;
+  status) pgtool pg_ctl -D "$DATA" status ;;
+  psql) shift; pgtool psql -h /tmp -p "$PORT" -U test test "$@" ;;
   *) echo "usage: $0 start|stop|status|psql [args]" >&2; exit 2 ;;
 esac

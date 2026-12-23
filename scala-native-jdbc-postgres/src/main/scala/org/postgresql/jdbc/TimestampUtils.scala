@@ -41,8 +41,9 @@ import java.util.Calendar
 import java.util.GregorianCalendar
 import java.util.HashMap
 import java.util.Objects
-import java.util.SimpleTimeZone
 import java.util.TimeZone
+
+import org.virtuslab.jdbc.internal.TimeZones
 
 import scala.util.boundary
 import scala.util.boundary.break
@@ -80,7 +81,9 @@ class TimestampUtils(
       // But this seems to cause issues for some crazy offsets as returned by server for BC dates!
       val tzid =
         if (offset.getTotalSeconds() == 0) "UTC" else "GMT".concat(offset.getId())
-      val syntheticTZ: TimeZone = new SimpleTimeZone(offset.getTotalSeconds() * 1000, tzid)
+      // Scala Native: a fixed zone of our own, as users' SimpleTimeZone (scala-java-time's) has no getOffset(long)
+      // for Calendar to call (org.virtuslab.jdbc.internal.TimeZones)
+      val syntheticTZ: TimeZone = TimeZones.fixed(tzid, offset.getTotalSeconds() * 1000)
       val newCal = new GregorianCalendar(syntheticTZ)
       calCache = newCal
       calCacheZone = offset
@@ -892,7 +895,8 @@ class TimestampUtils(
       if (isSimpleTimeZone(timeZone.getID())) {
         offsetMillis = timeZone.getRawOffset()
       } else {
-        offsetMillis = timeZone.getOffset(input.toEpochSecond() * 1000L)
+        // Scala Native: through TimeZones, as scala-java-time's TimeZone has no getOffset(long)
+        offsetMillis = TimeZones.of(timeZone).getOffset(input.toEpochSecond() * 1000L)
       }
       input.withOffsetSameInstant(
         if (offsetMillis == 0) ZoneOffset.UTC
@@ -1500,7 +1504,8 @@ class TimestampUtils(
     // The problem is we typically do not know for sure what is the exact required date/timestamp
     // type
     // Thus pgjdbc sticks to text transfer.
-    millis += tz.asInstanceOf[TimeZone].getOffset(millis)
+    // Scala Native: through TimeZones, as scala-java-time's TimeZone has no getOffset(long)
+    millis += TimeZones.of(tz.asInstanceOf[TimeZone]).getOffset(millis)
 
     val secs = toPgSecs(millis / 1000)
     ByteConverter.int4(bytes, 0, (secs / 86400).toInt)
@@ -1532,10 +1537,11 @@ object TimestampUtils {
       var timeZone: TimeZone = null
       var pgZoneName: String = null
       if (i == 0) {
-        timeZone = TimeZone.getTimeZone("GMT")
+        timeZone = TimeZones.getTimeZone("GMT")
         pgZoneName = "GMT"
       } else {
-        timeZone = TimeZone.getTimeZone("GMT" + (if (i <= 0) "+" else "-") + Math.abs(i))
+        // Scala Native: TimeZones.getTimeZone is the JDK's lookup (see org.virtuslab.jdbc.internal.TimeZones)
+        timeZone = TimeZones.getTimeZone("GMT" + (if (i <= 0) "+" else "-") + Math.abs(i))
         pgZoneName = "GMT" + (if (i >= 0) "+" else "-")
       }
 
@@ -1607,7 +1613,7 @@ object TimestampUtils {
     tzField
   }
 
-  private val UTC_TIMEZONE: TimeZone = TimeZone.getTimeZone(ZoneOffset.UTC)
+  private val UTC_TIMEZONE: TimeZone = TimeZones.getTimeZone(ZoneOffset.UTC)
 
   private val INFINITY: Array[Byte] = "infinity".getBytes(StandardCharsets.UTF_8)
   private val NEGATIVE_INFINITY: Array[Byte] = "-infinity".getBytes(StandardCharsets.UTF_8)
@@ -2110,7 +2116,8 @@ object TimestampUtils {
         break(tz)
       }
     }
-    TimeZone.getTimeZone(timeZone)
+    // Scala Native: the JDK's lookup; scala-java-time's TimeZone.getTimeZone throws for IDs ZoneId.of rejects
+    TimeZones.getTimeZone(timeZone)
   }
 
   private def floorDiv(x: Long, y: Long): Long = {

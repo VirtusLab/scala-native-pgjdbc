@@ -10,15 +10,15 @@
 
 package tests
 
-import org.postgresql.util.OSUtil
-
 import java.io.File
 
 /** Ported from pgjdbc's util/OSUtilTest.java.
   *
   * pgjdbc stubs the environment and system properties with system-stubs (`@StubEnvironmentAndProperties`,
   * `Resources.with(new EnvironmentVariables(...), new SystemProperties(...)).execute(...)`), a JVM-only
-  * library; [[SystemStubs.withEnvironmentAndProperties]] stands in for it on both platforms.
+  * library; [[SystemStubs.withEnvironmentAndProperties]] stands in for it on both platforms. Its block gets
+  * the environment as `env`, and `env.getUserConfigRootDirectory()` replaces pgjdbc's
+  * `OSUtil.getUserConfigRootDirectory()` (see SystemStubs for why).
   */
 class OSUtilTests extends munit.FunSuite:
 
@@ -27,13 +27,13 @@ class OSUtilTests extends munit.FunSuite:
     SystemStubs.withEnvironmentAndProperties(
       Seq("APPDATA", "C:\\Users\\realuser\\AppData\\Roaming"),
       Seq("os.name", "Windows 10")
-    ) {
-      val result = OSUtil.getUserConfigRootDirectory()
+    ) { env =>
+      val result = env.getUserConfigRootDirectory()
       assertEquals(result, "C:\\Users\\realuser\\AppData\\Roaming" + File.separator + "postgresql")
     }
     // linux
-    SystemStubs.withEnvironmentAndProperties(Seq(), Seq("os.name", "Linux", "user.home", "/home/realuser")) {
-      val result = OSUtil.getUserConfigRootDirectory()
+    SystemStubs.withEnvironmentAndProperties(Seq(), Seq("os.name", "Linux", "user.home", "/home/realuser")) { env =>
+      val result = env.getUserConfigRootDirectory()
       assertEquals(result, "/home/realuser")
     }
   }

@@ -2,23 +2,161 @@
 
 A Scala Native port of [pgjdbc](https://github.com/pgjdbc/pgjdbc), the PostgreSQL JDBC driver: a drop-in
 replacement with the same `org.postgresql.*` packages, public API and behaviour, including pgjdbc's own
-implementation of the PostgreSQL wire protocol (no libpq).
+implementation of the PostgreSQL wire protocol (no libpq). It is ported from pgjdbc 42.7.10, and pgjdbc's test
+suites are ported with it and run on Scala Native.
+
+## Status
+
+The first release will be 0.1.0. Until then, every commit to `main` is published as `0.1.0-SNAPSHOT`.
+
+- Scala 3.3 (LTS) or newer, Scala Native 0.5.14 or newer.
+- Tested on macOS (arm64) and Linux (x86_64, aarch64) against PostgreSQL 16. Windows is not tested.
+- Performance is not tuned yet: the driver is about 1.5× slower than pgjdbc on the JVM overall, with round trips,
+  writes and concurrency close to the JVM. Faster encoding and decoding is planned before 1.0.0.
+
+## Installation
+
+sbt:
+
+```scala
+resolvers += Resolver.sonatypeCentralSnapshots // only for -SNAPSHOT versions
+libraryDependencies += "org.virtuslab" %%% "scala-native-pgjdbc" % "0.1.0-SNAPSHOT"
+```
+
+scala-cli:
+
+```scala
+//> using platform scala-native
+//> using repository https://central.sonatype.com/repository/maven-snapshots
+//> using dep org.virtuslab::scala-native-pgjdbc::0.1.0-SNAPSHOT
+```
+
+The driver also brings `scala-native-jdbc` (the `java.sql` and `javax.sql` API for Scala Native) and
+[scala-java-time](https://github.com/cquiroz/scala-java-time) with its time-zone database.
+The driver defines no JDK class that Scala Native's javalib, scala-java-time or scala-java-locales also define, so the
+order of your dependencies doesn't matter.
+
+## Native libraries
+
+The driver links OpenSSL (`libssl`, `libcrypto`; 3.x or 4.x) for TLS, SCRAM authentication and the other
+cryptography the JDK provides on the JVM. Scala Native's own `java.util.zip` links zlib.
+
+- **Debian, Ubuntu:** `apt install libssl-dev zlib1g-dev`
+- **Fedora, RHEL:** `dnf install openssl-devel zlib-devel`
+- **Arch:** `pacman -S openssl zlib`
+- **macOS:** `brew install openssl@3` (zlib comes with macOS).
+
+On macOS, Scala Native searches `/opt/homebrew/lib` (and `/usr/local/lib`) by default. Homebrew's `openssl@3`
+is keg-only, so its libraries are only there if some OpenSSL formula is linked. If linking fails with
+`library 'ssl' not found` (or `'crypto'`), point the linker at the keg in one of these ways:
+
+```scala
+// sbt
+nativeConfig ~= { c =>
+  c.withLinkingOptions(c.linkingOptions :+ "-L/opt/homebrew/opt/openssl@3/lib")
+}
+```
+
+```scala
+// scala-cli
+//> using nativeLinking -L/opt/homebrew/opt/openssl@3/lib
+```
+
+```sh
+# or, without changing the build (Scala Native then searches only these directories)
+export SCALANATIVE_LIB_DIRS="$(brew --prefix openssl@3)/lib"
+```
+
+The same options select a specific OpenSSL when several are installed.
 
 ## Usage
 
-Not released yet. The driver will be published as:
+Connect as with pgjdbc. One difference: Scala Native loads `META-INF/services` providers only when the build
+lists them, so `DriverManager` finds the driver only if it is registered. In sbt, list it:
 
 ```scala
-"org.virtuslab" %%% "scala-native-pgjdbc" % "<version>"
+nativeConfig ~= (_.withServiceProviders(Map("java.sql.Driver" -> Seq("org.postgresql.Driver"))))
 ```
 
-It links OpenSSL 3 (`libcrypto`, `libssl`) for TLS, SCRAM and the other cryptography the JDK provides on the JVM.
+Or initialize the driver before the first `DriverManager` call, as JDBC code did before service loading (this
+also works in scala-cli, which cannot list service providers):
+
+```scala
+org.postgresql.Driver.isRegistered() // initializing the driver registers it with DriverManager
+```
+
+A `DataSource` (`org.postgresql.ds.PGSimpleDataSource`, `PGConnectionPoolDataSource`, `PGXADataSource`) needs no
+registration.
+
+```scala
+import java.sql.DriverManager
+
+@main def run(): Unit =
+  org.postgresql.Driver.isRegistered()
+  val conn = DriverManager.getConnection("jdbc:postgresql://localhost:5432/mydb?sslmode=require", "user", "secret")
+  try
+    val ps = conn.prepareStatement("select ?::int + 1")
+    ps.setInt(1, 41)
+    val rs = ps.executeQuery()
+    rs.next()
+    println(rs.getInt(1)) // 42
+  finally conn.close()
+```
+
+## Differences from pgjdbc on the JVM
+
+- **XML:** `SQLXML` (`createSQLXML`, `getSQLXML`, `setSQLXML`) throws `SQLFeatureNotSupportedException`. Scala
+  Native has no `javax.xml` parsers.
+- **Authentication:** GSSAPI/Kerberos and SSPI are not supported. Password, MD5, SCRAM-SHA-256 (with channel
+  binding) and TLS client certificates are.
+- **Replication** (`org.postgresql.replication`) is ported but not tested yet. Treat it as experimental.
+- **Error messages** are in English only; pgjdbc's translations are not included.
+- **TLS:**
+  - Key and trust stores must be PKCS#12; there is no JKS support.
+  - There is no console prompt for an SSL key password. Use `sslpassword` or `sslpasswordcallback`.
+  - Without `javax.net.ssl.trustStore`, the default trust store is OpenSSL's (the system CA bundle, or
+    `SSL_CERT_FILE` / `SSL_CERT_DIR`).
+  - The full list is in [docs/SSL.md](docs/SSL.md), section 5.9.
+- **Default time zone:** the driver uses `TimeZone.getDefault()` like pgjdbc, and on Scala Native that is
+  scala-java-time's, which is `UTC` until the application sets it (scala-java-time 2.7.0, the last release for
+  Scala 3.3; `ZoneId.systemDefault()` is `UTC` too). Timestamps without a time zone are read and written in that
+  zone, and it is sent to the server as the session's `TimeZone`. To use another zone, set it at startup:
+  ```scala
+  java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Warsaw"))
+  ```
+  Zones keep their daylight saving time in the driver, although scala-java-time's `TimeZone` keeps only a fixed
+  offset: the driver looks the zone's rules up by its ID.
+- **`java.sql.SQLPermission`** is not available; Scala Native has no `java.security.Permission` classes.
+- **Linux:** `Socket.getReceiveBufferSize`/`getSendBufferSize` return twice the size that was set
+  ([scala-native#5826](https://github.com/scala-native/scala-native/issues/5826)), so a buffer size copied from
+  one connection's socket to another doubles. This affects buffer sizes only, not results.
+
+## Building and testing
+
+The build uses sbt and JDK 21. The tests need a PostgreSQL server configured like pgjdbc's test server: TLS,
+`hstore`, prepared transactions and two hot standbys. `docker-compose.yml` starts one (the TLS certificates come
+from the `vendor/pgjdbc` submodule):
+
+```sh
+git submodule update --init vendor/pgjdbc
+docker compose up -d
+sbt -J-Xmx6G -J-Xss4M scala-native-jdbc-postgres/test scala-native-jdbc-postgres-testsNative/test
+```
+
+Linking the test binary needs a 6 GB heap. Set `PG_TEST_URL`, `PG_TEST_USER` and `PG_TEST_PASSWORD` to use
+another server.
+
+The tests link JDK-accurate `java.util.TimeZone` and `java.text.SimpleDateFormat` classes from
+`scala-native-jdbc-test-shims`, which is never published; applications get scala-java-time's and
+scala-java-locales'. `downstream-check/` builds a small application that way against locally published jars and
+runs it against the same server (instructions in `downstream-check/project.scala`).
 
 ## License
 
 Apache-2.0 (`LICENSE`). The driver is ported from pgjdbc (BSD-2-Clause, `LICENSE-pgjdbc`) and includes code from
-OnGres (BSD-2-Clause, `LICENSE-ongres`) and from [scala-native-jdbc](https://github.com/lolgab/scala-native-jdbc)
-by Lorenzo Gabriele (Apache-2.0); see `NOTICE`.
+OnGres (BSD-2-Clause, `LICENSE-ongres`), from [scala-native-jdbc](https://github.com/lolgab/scala-native-jdbc)
+by Lorenzo Gabriele (Apache-2.0) and the bundled [utf8proc](https://github.com/JuliaStrings/utf8proc) (MIT); see
+`NOTICE`.
 
 ## Trademarks
 

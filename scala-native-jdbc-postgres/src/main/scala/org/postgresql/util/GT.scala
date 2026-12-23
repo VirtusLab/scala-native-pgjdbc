@@ -11,7 +11,7 @@
 package org.postgresql.util
 
 import java.text.MessageFormat
-import java.util.{Locale, MissingResourceException, ResourceBundle}
+import java.util.{MissingResourceException, ResourceBundle}
 
 object GT {
 
@@ -24,21 +24,17 @@ object GT {
 
 private class GT {
 
-  private val bundle: ResourceBundle =
-    try {
-      ResourceBundle.getBundle(
-        "org.postgresql.translation.messages",
-        Locale.getDefault(Locale.Category.DISPLAY)
-      )
-    } catch {
-      case _: MissingResourceException => null
-    }
+  // Scala Native: javalib's ResourceBundle has no getBundle (scala-native#5338) and pgjdbc's translations
+  // (org.postgresql.translation.messages_*) are not ported, so there is no bundle and messages stay
+  // untranslated, as with pgjdbc when getBundle throws MissingResourceException. Shadowing ResourceBundle
+  // does not work in users' builds: javalib precedes this library on their classpath.
+  private val bundle: ResourceBundle | Null = null
 
   def translate(message: String, args: Array[AnyRef]): String = {
     var msg = message
     if (bundle != null && msg != null) {
       try {
-        msg = bundle.getString(msg)
+        msg = bundle.nn.getString(msg)
       } catch {
         case _: MissingResourceException => // use untranslated
       }

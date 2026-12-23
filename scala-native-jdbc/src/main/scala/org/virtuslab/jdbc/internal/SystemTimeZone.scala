@@ -15,10 +15,12 @@ import scala.scalanative.unsafe.{Zone, alloc}
 import scala.util.boundary
 import scala.util.boundary.break
 
-/** Scala Native: system default time zone detection for the `java.util.TimeZone` shim.
+/** Scala Native: system default time zone detection, as the JDK does it.
   *
   * The JDK computes the default zone on first use of `TimeZone.getDefault` (`TimeZone.setDefaultZone` and
-  * `TimeZone_md.c`). The shim calls [[detect]] at the same point. Detection order:
+  * `TimeZone_md.c`). The driver does not use it: it follows `TimeZone.getDefault()`, which in users' builds is
+  * scala-java-time's (`UTC` on Scala Native before 2.11.0, see UPSTREAM.md 7.1). The JDK-accurate `TimeZone` our
+  * tests link (scala-native-jdbc-test-shims) calls [[detect]] through `TimeZones.systemDefault`. Detection order:
   *   1. the `user.timezone` system property, if non-empty;
   *   2. the `TZ` environment variable, if non-empty (a leading `:` and a `posix/` prefix are ignored); if it
   *      is not a known zone ID (e.g. a POSIX rule string like `CET-1CEST`), the current libc offset as

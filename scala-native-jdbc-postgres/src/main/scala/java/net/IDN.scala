@@ -5,10 +5,10 @@
 
 package java.net
 
-import java.text.Normalizer
 import java.text.ParseException
 
 import com.ongres.stringprep.Tables
+import org.virtuslab.jdbc.postgres.internal.Normalizer
 
 /** JDK-shaped `java.net.IDN` for Scala Native (missing from javalib).
   *

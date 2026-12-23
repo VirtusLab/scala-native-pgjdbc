@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.text.Normalizer
-import java.text.Normalizer.Form
+import org.virtuslab.jdbc.postgres.internal.Normalizer
+import org.virtuslab.jdbc.postgres.internal.Normalizer.Form
 
-/** The java.text.Normalizer shim over bundled utf8proc must match the JDK. */
+/** Our Normalizer over bundled utf8proc must match the JDK's java.text.Normalizer. */
 class NormalizerShimTest extends munit.FunSuite {
 
   test("four forms") {

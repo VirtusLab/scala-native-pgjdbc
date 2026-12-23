@@ -1,8 +1,21 @@
 ThisBuild / scalaVersion := "3.3.9"
-// ThisBuild / versionScheme := Some("early-semver")
+ThisBuild / versionScheme := Some("early-semver")
+// sbt-dynver derives the version from git tags: a release is a `v<version>` tag (the tag's version is used as is).
+// Every other commit is the next planned release's snapshot, not dynver's `<last tag>+N-<sha>-SNAPSHOT`.
+ThisBuild / version := {
+  val tagged = dynverGitDescribeOutput.value.exists(_.isCleanAfterTag)
+  if (tagged) (ThisBuild / version).value else "0.1.0-SNAPSHOT"
+}
 
 ThisBuild / organization := "org.virtuslab"
 ThisBuild / homepage := Some(url("https://github.com/VirtusLab/scala-native-pgjdbc"))
+ThisBuild / scmInfo := Some(
+  ScmInfo(
+    url("https://github.com/VirtusLab/scala-native-pgjdbc"),
+    "scm:git:https://github.com/VirtusLab/scala-native-pgjdbc.git",
+    "scm:git:git@github.com:VirtusLab/scala-native-pgjdbc.git"
+  )
+)
 ThisBuild / licenses := List(
   "Apache-2.0" -> url("http://www.apache.org/licenses/LICENSE-2.0")
 )
@@ -15,22 +28,38 @@ ThisBuild / developers := List(
   )
 )
 
+// scala-java-time 2.8.0 and later (and scala-java-locales 1.6.0) are built with Scala 3.9: they would move users
+// off the 3.3 LTS line, so stay on the last 3.3-built releases. The tzdb artifact must match scala-java-time.
+val scalaJavaTimeVersion = "2.7.0"
+val munitVersion = "1.3.7"
+
 lazy val `scala-native-jdbc` = project
   .in(file("scala-native-jdbc"))
   .settings(
     name := "scala-native-jdbc",
     libraryDependencies ++= Seq(
-      "io.github.cquiroz" %%% "scala-java-time" % "2.6.0",
+      "io.github.cquiroz" %%% "scala-java-time" % scalaJavaTimeVersion,
       "io.github.cquiroz" %%% "scala-java-locales" % "1.5.4"
     ),
-    Compile / packageBin / mappings ~= {
-      _.filter { case (_, path) =>
-        !path.endsWith(".class") || !path.endsWith(".tasty")
-      }
-    },
+    jdkShimsNirOnly,
     licenseMappings
   )
   .enablePlugins(ScalaNativePlugin)
+
+// JDK-accurate java.util.TimeZone/SimpleTimeZone and java.text.Format/DateFormat/SimpleDateFormat for our tests
+// only. The published modules leave these classes to scala-java-time and scala-java-locales (users get whichever
+// copy comes first on their classpath, and a second copy of ours would win or lose depending on dependency order);
+// the driver goes through org.virtuslab.jdbc.internal.TimeZones, which works with either. Our tests call these
+// classes directly (pgjdbc's tests use TimeZone.getTimeZone("GMT+8:00"), SimpleDateFormat, ...), so they link
+// these copies: internal dependencies come before library jars on the classpath. Never published.
+lazy val `scala-native-jdbc-test-shims` = project
+  .in(file("scala-native-jdbc-test-shims"))
+  .enablePlugins(ScalaNativePlugin)
+  .settings(
+    name := "scala-native-jdbc-test-shims",
+    noPublishSettings
+  )
+  .dependsOn(`scala-native-jdbc`)
 
 lazy val `scala-native-libpq` = project
   .in(file("scala-native-libpq"))
@@ -41,7 +70,7 @@ lazy val `scala-native-libpq` = project
     noPublishSettings,
     vcpkgDependencies := VcpkgDependencies("libpq"),
     libraryDependencies ++= Seq(
-      "org.scalameta" %%% "munit" % "1.0.0" % Test
+      "org.scalameta" %%% "munit" % munitVersion % Test
     ),
     testFrameworks += new TestFramework("munit.Framework")
   )
@@ -77,10 +106,11 @@ lazy val `scala-native-jdbc-postgres` = project
     libraryDependencies ++= Seq(
       // IANA time-zone rules for java.time (ZoneId.of("Europe/Warsaw") etc.);
       // must match the scala-java-time version used by scala-native-jdbc
-      "io.github.cquiroz" %%% "scala-java-time-tzdb" % "2.6.0",
-      "org.scalameta" %%% "munit" % "1.0.0" % Test
+      "io.github.cquiroz" %%% "scala-java-time-tzdb" % scalaJavaTimeVersion,
+      "org.scalameta" %%% "munit" % munitVersion % Test
     ),
     testFrameworks += new TestFramework("munit.Framework"),
+    jdkShimsNirOnly,
     licenseMappings,
     // java.security/javax.crypto/javax.net.ssl shims bind OpenSSL libcrypto and libssl (@link("crypto"), @link("ssl"))
     nativeConfig ~= { c =>
@@ -88,7 +118,7 @@ lazy val `scala-native-jdbc-postgres` = project
     }
   )
   // no libpq: the driver ports pgjdbc's own wire protocol (only the benchmark baseline uses libpq)
-  .dependsOn(`scala-native-jdbc`)
+  .dependsOn(`scala-native-jdbc`, `scala-native-jdbc-test-shims` % Test)
 
 lazy val `scala-native-jdbc-postgres-tests` = crossProject(
   JVMPlatform,
@@ -100,7 +130,7 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     name := "scala-native-jdbc-postgres-tests",
     noPublishSettings,
     libraryDependencies ++= Seq(
-      "org.scalameta" %%% "munit" % "1.0.0" % Test
+      "org.scalameta" %%% "munit" % munitVersion % Test
     )
   )
   .nativeSettings(
@@ -133,7 +163,7 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     }
   )
   .nativeConfigure(
-    _.dependsOn(`scala-native-jdbc-postgres`)
+    _.dependsOn(`scala-native-jdbc-postgres`, `scala-native-jdbc-test-shims` % Test)
   )
   .jvmSettings(
     Test / fork := true,
@@ -185,11 +215,23 @@ lazy val root = project
   )
   .aggregate(
     `scala-native-jdbc`,
+    `scala-native-jdbc-test-shims`,
     `scala-native-libpq`,
     `scala-native-jdbc-postgres`,
     `scala-native-jdbc-postgres-tests`.jvm,
     `scala-native-jdbc-postgres-tests`.native
   )
+
+// The java.*, javax.* and org.w3c.* shims ship as NIR only, like Scala Native's javalib: users' code type-checks
+// against the JDK's classes and links against the shims. With their .class/.tasty files in the jar, which
+// definition the compiler sees would depend on classpath order.
+lazy val jdkShimsNirOnly: Setting[_] =
+  Compile / packageBin / mappings ~= {
+    _.filterNot { case (_, path) =>
+      val jdkPackage = path.startsWith("java/") || path.startsWith("javax/") || path.startsWith("org/w3c/")
+      jdkPackage && (path.endsWith(".class") || path.endsWith(".tasty"))
+    }
+  }
 
 lazy val noPublishSettings = Seq(
   publish / skip := true
@@ -218,7 +260,7 @@ lazy val `scala-native-jdbc-postgres-coverage` = project
     noPublishSettings,
     ivyConfigurations += JacocoAgent,
     libraryDependencies ++= Seq(
-      "org.scalameta" %% "munit" % "1.0.0" % Test,
+      "org.scalameta" %% "munit" % munitVersion % Test,
       "org.postgresql" % "postgresql" % "42.7.10",
       ("org.jacoco" % "org.jacoco.agent" % jacocoVersion % JacocoAgent).classifier("runtime")
     ),

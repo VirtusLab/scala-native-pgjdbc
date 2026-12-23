@@ -1,9 +1,9 @@
 [submodule "vendor/pgjdbc"]
 	path = vendor/pgjdbc
-	url = git@github.com:pgjdbc/pgjdbc.git
+	url = https://github.com/pgjdbc/pgjdbc.git
 [submodule "vendor/sn-bindgen-examples"]
 	path = vendor/sn-bindgen-examples
-	url = git@github.com:indoorvivants/sn-bindgen-examples.git
+	url = https://github.com/indoorvivants/sn-bindgen-examples.git
 [submodule "vendor/scala-benchmark"]
 	path = vendor/scala-benchmark
 	url = https://github.com/WojciechMazur/scala-benchmark.git

@@ -864,7 +864,7 @@ class Logger private[logging] (
   private def findResourceBundle(name: String): ResourceBundle = {
     if (name == null) return null
     try {
-      ResourceBundle.getBundle(name, Locale.getDefault())
+      ResourceBundles.getBundle(name, Locale.getDefault())
     } catch {
       case _: MissingResourceException => null
     }
@@ -892,7 +892,7 @@ class Logger private[logging] (
     }
 
     val rb =
-      try ResourceBundle.getBundle(name, Locale.getDefault())
+      try ResourceBundles.getBundle(name, Locale.getDefault())
       catch { case _: MissingResourceException => null }
     if (rb == null) {
       // We've failed to find an expected ResourceBundle.

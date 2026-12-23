@@ -18,9 +18,11 @@ import tests.SystemStubs.withEnvironmentAndProperties
   *
   * pgjdbc runs it with system-stubs (@StubEnvironmentAndProperties, `Resources.with(new
   * EnvironmentVariables(...), new SystemProperties(...)).execute(...)`); here
-  * tests.SystemStubs.withEnvironmentAndProperties sets and restores the same variables and
-  * properties. `getClass().getResource("/pg_service...").getPath()` (or `.getFile()`, identical for
-  * these file URLs) becomes the path of the same file in vendor/pgjdbc/pgjdbc/src/test/resources
+  * tests.SystemStubs.withEnvironmentAndProperties sets and restores the same variables and properties.
+  * Its block gets the environment as `env`, and `env.getPassword(...)` replaces pgjdbc's
+  * `PgPassParser.getPassword(...)` (see tests.SystemStubs for why).
+  * `getClass().getResource("/pg_service...").getPath()` (or `.getFile()`, identical for these file
+  * URLs) becomes the path of the same file in vendor/pgjdbc/pgjdbc/src/test/resources
   * (tests.SystemStubs.pgjdbcTestResourcePath): Scala Native has no classpath resources. The helper
   * returns null for a missing file, as getResource does, so the `assertNotNull` checks are kept.
   */
@@ -36,8 +38,8 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), "", "APPDATA", "/tmp/dir-nonexistent"),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), "", "user.home", "/tmp/dir-nonexistent")
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost", "5432", "postgres", "postgres")
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost", "5432", "postgres", "postgres")
       assert(result == null)
     }
   }
@@ -52,44 +54,44 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), "", "APPDATA", urlPath ),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost", "5432", "postgres",
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost", "5432", "postgres",
           "postgres")
       assertEquals(result, "postgres1")
-      result = PgPassParser.getPassword("localhost2", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost2", "5432", "postgres", "postgres")
       assertEquals(result, "postgres\\")
-      result = PgPassParser.getPassword("localhost3", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost3", "5432", "postgres", "postgres")
       assertEquals(result, "postgres:")
-      result = PgPassParser.getPassword("localhost4", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost4", "5432", "postgres", "postgres")
       assertEquals(result, "postgres1:")
-      result = PgPassParser.getPassword("localhost5", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost5", "5432", "postgres", "postgres")
       assertEquals(result, "postgres5")
-      result = PgPassParser.getPassword("localhost6", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost6", "5432", "postgres", "postgres")
       assertEquals(result, "post\\gres\\")
-      result = PgPassParser.getPassword("localhost7", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost7", "5432", "postgres", "postgres")
       assertEquals(result, " ab cd")
-      result = PgPassParser.getPassword("localhost8", "5432", "postgres", "postgres")
+      result = env.getPassword("localhost8", "5432", "postgres", "postgres")
       assertEquals(result, "")
       //
-      result = PgPassParser.getPassword("::1", "1234", "colon:db", "colon:user")
+      result = env.getPassword("::1", "1234", "colon:db", "colon:user")
       assertEquals(result, "pass:pass")
-      result = PgPassParser.getPassword("::1", "12345", "colon:db", "colon:user")
+      result = env.getPassword("::1", "12345", "colon:db", "colon:user")
       assertEquals(result, "pass:pass1")
-      result = PgPassParser.getPassword("::1", "1234", "slash\\db", "slash\\user")
+      result = env.getPassword("::1", "1234", "slash\\db", "slash\\user")
       assertEquals(result, "pass\\pass")
-      result = PgPassParser.getPassword("::1", "12345", "slash\\db", "slash\\user")
+      result = env.getPassword("::1", "12345", "slash\\db", "slash\\user")
       assertEquals(result, "pass\\pass1")
       //
-      result = PgPassParser.getPassword("any", "5432", "postgres", "postgres")
+      result = env.getPassword("any", "5432", "postgres", "postgres")
       assertEquals(result, "anyhost5")
-      result = PgPassParser.getPassword("localhost11", "9999", "postgres", "postgres")
+      result = env.getPassword("localhost11", "9999", "postgres", "postgres")
       assertEquals(result, "anyport5")
-      result = PgPassParser.getPassword("localhost12", "5432", "anydb", "postgres")
+      result = env.getPassword("localhost12", "5432", "anydb", "postgres")
       assertEquals(result, "anydb5")
-      result = PgPassParser.getPassword("localhost13", "5432", "postgres", "anyuser")
+      result = env.getPassword("localhost13", "5432", "postgres", "anyuser")
       assertEquals(result, "anyuser5")
       //
-      result = PgPassParser.getPassword("anyhost", "6544", "anydb", "anyuser")
+      result = env.getPassword("anyhost", "6544", "anydb", "anyuser")
       assertEquals(result, "absolute-any")
     }
   }
@@ -106,8 +108,8 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), urlFileEnv, "APPDATA", urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost-missing", "5432", "postgres1", "postgres2")
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost-missing", "5432", "postgres1", "postgres2")
       assert(result == null)
     }
   }
@@ -124,8 +126,8 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), urlFileEnv, "APPDATA", urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost", "5432", "postgres1",
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost", "5432", "postgres1",
           "postgres2")
       assertEquals(result, "postgres3")
     }
@@ -145,8 +147,8 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), urlFileEnv, "APPDATA", urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), "", "user.home", urlPath)
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost-missing", "5432", "postgres1", "postgres2")
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost-missing", "5432", "postgres1", "postgres2")
       assert(result == null)
     }
   }
@@ -165,12 +167,12 @@ class PgPassParserTests extends munit.FunSuite:
     withEnvironmentAndProperties(
         Seq(PGEnvironment.PGPASSFILE.getName(), urlFileEnv, "APPDATA", urlPath),
         Seq(PGEnvironment.ORG_POSTGRESQL_PGPASSFILE.getName(), urlFileProps, "user.home", urlPath)
-    ) {
-      var result: String | Null = PgPassParser.getPassword("localhost77", "5432", "any", "postgres11")
+    ) { env =>
+      var result: String | Null = env.getPassword("localhost77", "5432", "any", "postgres11")
       assertEquals(result, "postgres22")
-      result = PgPassParser.getPassword("localhost888", "5432", "any", "postgres11")
+      result = env.getPassword("localhost888", "5432", "any", "postgres11")
       assert(result == null)
-      result = PgPassParser.getPassword("localhost999", "5432", "any", "postgres11")
+      result = env.getPassword("localhost999", "5432", "any", "postgres11")
       assert(result == null)
     }
   }

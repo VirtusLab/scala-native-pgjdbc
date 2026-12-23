@@ -14,6 +14,9 @@ First full AC session (phases 1–3): `docs/benchmark-results/2026-11-21-e2e.md`
 benchmark/parameter combinations), libpq floors for connections and the text scans. Every benchmark checks its
 first result in the trial setup. A one-iteration smoke run passes on both platforms. Section 3.C lists what it
 covers and where it departs from the plan.
+First Linux session, on a Ryzen 7 5800X3D workstation with Immix and Commix side by side:
+`docs/benchmark-results/2026-12-06-linux.md`. Commix brings nothing over Immix, and `Notify` exposes a Scala Native
+socket-timeout problem on Linux.
 
 **Running it:** `scala-native-jdbc-postgres-bench/scripts/bench.sh` (all groups), or
 `bench.sh --suite e2e|cpu` for one suite, `bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset
@@ -21,7 +24,11 @@ with custom JMH options. Run on AC power: the script records the power source an
 preliminary. Results and
 `report.md` go to `scala-native-jdbc-postgres-bench/target/bench-results/<timestamp>/`. The script publishes the
 harness from the submodule on first use, starts the benchmark server, builds both platforms, then runs the
-platforms in alternation group by group. `scripts/pg.sh start|stop|status|psql` manages the server.
+platforms in alternation group by group. `scripts/pg.sh start|stop|status|psql` manages the server. `--gc "immix commix"`
+links one Native binary per GC and writes one session directory per GC (`<timestamp>-<gc>/`), sharing the JVM
+runs. On Linux, `pg.sh` runs the `postgres:16` image's server with host networking, and `scripts/tuned.sh bench.sh ...`
+fixes the CPU governor to `performance` with boost off for the run and restores both afterwards (`--restore` after
+a `kill -9`).
 
 **Charts:** each session also gets `dashboard.html`, and `target/bench-results/dashboard.html` covers all
 sessions, with a session picker and a Native/JVM trend. The pages are self-contained, so they open offline. They

@@ -2,43 +2,181 @@
 
 Open follow-ups that are not tracked as re-scale issues. Remove an entry when it is done.
 
-## Before the first release (2026-11-26)
+## Before the first release (0.1.0)
 
-Release blockers that are not tracked elsewhere.
+Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-21: `0.1.0-SNAPSHOT` from `main`,
+`origin` is `VirtusLab/scala-native-pgjdbc` (lolgab's repository is the `lolgab` remote).
 
-- [ ] **CI does not run the Postgres driver.** `.github/workflows/ci.yml` only runs `sbt Test/compile` (Temurin 21,
-      since 2026-12-02). To do: a PostgreSQL service set up
-      like `docker-compose.yml`/`initdb/` (two hot standbys on 5433/5434, `hstore`, TLS certificates,
-      `max_prepared_transactions=64`); OpenSSL 3 development libraries; Native tests of the driver (JVM tests in CI are
-      fine there, they run against pgjdbc). sbt needs a 6 GB heap to link the Native test binary (the local
-      `.jvmopts`: `-Xmx6G -Xss4M`); with the 1 GB default the link runs out of memory.
-- [ ] **One Native test fails on Linux: `ConnectionTests.pGStreamSettings`** (first Linux run 2026-11-26: Arch x86_64,
-      OpenSSL 4.1, Scala Native 0.5.13: 11399 tests, 1 failed, 33 skipped, 3 ignored). `getReceiveBufferSize()` returns
-      8192 after `setReceiveBufferSize(2048)`. Linux doubles `SO_RCVBUF`/`SO_SNDBUF` internally and the JDK halves what
-      `getsockopt` returns (the JDK reports 2048 on the same machine); javalib 0.5.13 (`AbstractPlainSocketImpl.getOption`)
-      returns the raw value. A javalib divergence: report upstream, and decide how the test treats Linux meanwhile.
-- [ ] **Version scheme.** Decide the `versionScheme` (commented out in `build.sbt`) and the first version number.
-      (`scala-native-libpq` is excluded from publishing since 2026-11-27.)
-- [ ] **OpenSSL linking in users' builds.** `opensslLinkingOptions` (the pkg-config / Homebrew `openssl@3` library path)
-      is set only in this build's `nativeConfig`, which does not reach downstream projects; on macOS a user's link fails
-      unless they add `-L$(brew --prefix openssl@3)/lib` themselves. To do: document it in the README, or find a
-      mechanism that carries the path to users.
-- [ ] **README.** A stub since the SQLite/DuckDB drivers were dropped (2026-12-02). Add: the first version's
-      coordinates, OpenSSL linking per platform, the tzdb dependency, and what is unsupported on Native (next entry).
-- [ ] **Document what is unsupported on Native.** XML (`SQLXML`, above); replication (ported, untested: mark it
-      experimental or disable it); GSS/Kerberos and SSPI (open "explicit scope decisions" in `PLAN.md`); translated error
-      messages (`translation.messages_*` not ported: English only); no console prompt for an SSL key password (above);
-      PKCS#12 key stores only, no JKS (`docs/SSL.md`).
+- [x] JDK classes defined twice, by us and by scala-java-time / scala-java-locales (fixed 2026-12-22, UPSTREAM.md
+      4.9, 7.1, 8.1, 8.2). The published jars no longer define `TimeZone`, `SimpleTimeZone`, `Format`, `DateFormat`,
+      `SimpleDateFormat` or `Normalizer`: the driver goes through `org.virtuslab.jdbc.internal.TimeZones` /
+      `RulesTimeZone` and `org.virtuslab.jdbc.postgres.internal.Normalizer`; the JDK-accurate copies moved to
+      `scala-native-jdbc-test-shims` (tests only). The default zone follows `TimeZone.getDefault()` (README).
+      `downstream-check/` links an application with scala-java-time first; on 2026-12-22 it passed all its checks
+      against PostgreSQL, and the full Native suite passed (11,366 passed, 0 failed); CI runs both.
+- [x] 20 environment tests broken by Scala Native 0.5.14 (fixed 2026-12-22, UPSTREAM.md 1.2): `getenv(name)` no
+      longer reads the `getenv()` map our Native test helper edited. Instead of editing javalib's memory, the
+      driver's environment readers (`OSUtil`, `PgPassParser`, `PgServiceConfParser`) got overloads taking an
+      `org.virtuslab.jdbc.postgres.internal.Environment`, and the tests call them through
+      `SystemStubs.withEnvironmentAndProperties { env => ... }`.
+- [x] Shims that javalib now also defines (2026-12-21). javalib comes before this library on every user's
+      classpath, so these shims were dead in users' builds; `ResourceBundle` (no `getBundle`, scala-native#5338)
+      failed the link. Deleted: `Arrays`, `ArraysJDK9Methods`, `AclEntry*`, `niocharset.UTF_8` (fixed in 0.5.14),
+      `EventObject`, `EventListener`, `Timer`, `TimerTask`, `URL`, `ResourceBundle`, `MissingResourceException`
+      (javalib has them since 0.5.13/0.5.14). `GT` no longer calls `getBundle`; the logging shim uses
+      `java.util.logging.ResourceBundles`. No shim class overlaps javalib 0.5.14 now; recheck on every Scala Native
+      upgrade (compare the NIR file names in both jars).
+- [ ] **CI** (rewritten 2026-12-21, not run yet): PostgreSQL from `docker-compose.yml`, OpenSSL dev libraries, the
+      driver module's tests and the pgjdbc suites on Native; publishing on `main` (snapshot) and `v*` tags. Check the
+      first run, in particular that the hot standbys are up for `MultiHostsConnectionTests`.
+- [ ] **Release mechanics.** Sonatype Central namespace `org.virtuslab` and the secrets `PGP_PASSPHRASE`,
+      `PGP_SECRET`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` in `VirtusLab/scala-native-pgjdbc`; enable SNAPSHOT
+      publishing for the namespace in the Central Portal. Then push, and tag `v0.1.0` for the release.
+- [ ] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
+  - [ ] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
+        `ensureInitialized`), `getString`/`setString`, the binary and character streams, `StreamSource`/`StreamResult`
+        (the `javax.xml.transform.stream` stubs need real accessors). DOM, SAX and StAX, including `getSource(null)` and
+        `setResult(null)` (DOM by default), throw a clear "not supported" error with a `// Scala Native:` comment.
+        Restore the pgjdbc lines in `PgConnection.makeSQLXML` (ISS-243), `PgResultSet.getSQLXML` (ISS-247) and
+        `PgPreparedStatement.setObject` (ISS-257).
+  - [ ] **Enable the `XmlTests` that need no parser** (candidates: `testUpdateRS`, `testFree`, `testGetObject`, `testSet`,
+        `testSetNull`, `testEmpty`, `testDoubleSet`), and `GetObjectTests.getXml` if it needs none either. The suite calls
+        `TransformerFactory.newInstance()`, which throws on Native, in its constructor: make that lazy. Give each test
+        that stays ignored a comment with the reason.
+  - [ ] **Port `PgSQLXMLTest`** (`org/postgresql/jdbc`, no port today): `setCharacterStream` needs no parser and must run;
+        port its six XXE tests ignored, with the reason (they need an XML parser).
+  - [ ] **`xml.NullErrorHandler`: make the three methods do nothing**, as in pgjdbc; they throw now (S2 finding).
+  - [ ] **Remove the false libpq claims from `gss.*` and `sspi.*`** (8 files). `MakeGSS` and `SSPIClient` tell users that
+        libpq handles the authentication; say that GSSAPI / SSPI is not supported on Scala Native. The feature itself
+        stays out of 0.1.0: it needs Kerberos library bindings, `org.ietf.jgss` and JAAS shims, and a KDC to test with.
+  - [ ] **README and issues:** `setSQLXML` does not throw (it works with any `SQLXML`); describe what is supported after
+        the port. Re-check ISS-063..ISS-066 (`GSSOutputStream` looks fully ported now) and close them if stale.
+- [ ] **S1 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; each checked against the
+      code, scope agreed the same day):
+  - [ ] **`core.ServerVersion.parseServerVersionStr` accepts malformed versions.** `"90401abc"` and `"90401."` must throw
+        `NumberFormatException` (the "whole string consumed" check is missing), and `"9."` / `"9.x"` must give 90000, not
+        0 (pgjdbc counts the part after the dot even when it is empty). Follow pgjdbc's loop; add these inputs to
+        `ServerVersionParseTests`.
+  - [ ] **`DriverTests`: restore pgjdbc's `verifyUrl`**, which checks the parsed host, port and database, not only
+        `acceptsURL` (`Driver.parseURL` is public; the "internal" comment is wrong). Add the missing cases: the 10
+        accepted service URLs and 1 rejected one (they need `pg_service/pgservicefileProps.conf`),
+        `127.0.0.1:5433/hidden?port=7777`, and the rejected `///?service=my data#base%1`.
+  - [ ] **Boxed numbers in tests:** munit's `assertEquals` uses Scala `==`, so `Long(127)` equals `Integer(127)` and a
+        wrong type from `getObject` passes. Add a helper that compares with `equals`; use it in `PreparedStatementTests`
+        (`checkInfinityLiterals`, `checkNaNParams`, `testSetFloatInteger`, `testSetTinyIntFloat`,
+        `testSetSmallIntFloat`, `testSetBooleanDouble`) and wherever other suites compare boxed numbers
+        (`GetObjectTests`, `ArrayTests`; check the rest).
+  - [ ] **`ParameterStatusTests` compares `application_name` with itself** (3 tests). Connect with
+        `ApplicationName=Driver Tests` and expect that value (see also the `TestUtil.getURL` item below).
+  - [ ] **`ParameterMetaDataTests`: run in both `BinaryMode`s**, as pgjdbc does.
+  - [ ] **Restore skip conditions:** not in simple query mode for `ServerPreparedStmtTests`, `ParameterMetaDataTests`,
+        `BinaryTests` and `StringTypeParameterTests` (`testVarcharAsEnum`, `testMultipleEnumBinds`); server >= 9.4 for
+        `ConnectionValidTimeoutTests`; server >= 8.4 for the `date` cases of `GetObject310InfinityTests`. From S2:
+        `assumeCallableStatementsSupported` for `CallableStmtTests` and `ProcedureTransactionTests`; not in simple query
+        mode for the `getObject(4)` check of `TypesTests.testPreparedBoolean`; server >= 8.3 for `UUIDTests`.
+  - [ ] **`findColumn` in `ColumnSanitiserEnabledTests` and `ColumnSanitiserDisabledTests`:** fail when the query returns
+        no rows, as pgjdbc does.
+  - [ ] **`core.Encoding`:** restore the null-charset `NullPointerException` and the FINEST log line in the constructor;
+        make `encoding` and `fastASCIINumbers` private.
+  - [ ] **Comments:** mark the extra `passed > 0` check in `QuotationTests` as ours; `GetObjectTests.getMoney` says it is
+        disabled but runs (pgjdbc disables it as locale-dependent): keep it running and say so.
+- [ ] **S2 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
+      day; the overlapping ones are in the S0 and S1 items above):
+  - [ ] **`PSQLException`: make the primary constructor `(String, String, Throwable)` private.** pgjdbc has no such
+        constructor, and it makes `new PSQLException("msg", null, cause)` an ambiguous overload in Scala.
+  - [ ] **Restore pgjdbc's package-private visibility** (hiding these after the release would break compatibility):
+        `private[core]` `CallableQueryKey`; `private[v3]` `Portal`, `ExecuteRequest`, `V3ParameterList`,
+        `ScramAuthenticator`, `CompositeQuery`, `CompositeParameterList`, `ChannelBinding`,
+        `AuthenticationPluginManager`; `private[util]` `TempFileHolder`; `private[jdbc]` `QueryExecutorTimeZoneProvider`.
+        Members: `Tuple.data`, `CopyManager.DEFAULT_BUFFER_SIZE`, `CopyOperationImpl.handleCommandStatus` (and its
+        `CopyDualImpl` override), `ServerErrorMessage.getNonSensitiveErrorMessage` (now `private[postgresql]`).
+  - [ ] **`PGPropertyMaxResultBufferParser`: fix the logger name**, which ends in `$` (`classOf[X.type].getName`).
+  - [ ] **`PGEnvironment`: restore the duplicate-name check** (`PROPS_BY_NAME`), as `PGProperty` has.
+  - [ ] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
+        shims have no JDK default bodies; they have them now.
+  - [ ] **`DatabaseMetaDataTests`:** read every column that pgjdbc's `getUDT*` tests read, so that a missing column fails;
+        pass an `Integer` array, not an `Object` array, in `arrayTypeInfo`.
+  - [ ] **`SingleCertValidatingFactoryTests.testConnect`:** move the "expected exception" `fail` out of the `try`, whose
+        `catch` wraps munit's exception in a `RuntimeException`.
+  - [ ] **Comments:** mark our intentional differences: `PGbytea.toPGLiteral` (the `''` fixes pgjdbc's message, which
+        prints `Cant convert {0} to {1} literal`) and `CopyLargeFileTests` (rethrows failures that pgjdbc swallows).
+- [ ] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
+      day). Mostly workarounds and comments written for Scala Native 0.5.8-0.5.12 that 0.5.14 made obsolete (checked
+      against its sources; UPSTREAM.md section 10 lists some of them):
+  - [ ] **`LibPQFactory.ConsoleCallbackHandler`: restore pgjdbc's console prompt.** `System.console()` and
+        `java.io.Console` exist since 0.5.14; the port hard-codes "Console is not available". Update README.md
+        ("Differences", TLS) and `docs/SSL.md` (5.7, 5.9, 8.3).
+  - [ ] **`Driver`: load `org/postgresql/driverconfig.properties` again.** Our `getResources` always returns an empty
+        enumeration, so the file is silently ignored; call `cl.getResources(name)` as pgjdbc does (UPSTREAM.md 2.4).
+        Add a test.
+  - [ ] **`PGmoney.isNull` cannot be set**, although it is a public field in pgjdbc: add `isNull_=`, as `PGpoint` has.
+  - [ ] **Remove obsolete workarounds:** `ExpressionProperties.getRawPropertyValue` (call `super.getProperty(key)`);
+        `ClassUtils.asSubclass` (use `Class.asSubclass`); `PgResultSet`'s `Math.nextUp`/`nextDown` (use `StrictMath`, our
+        shim has them). Tests (change approved 2026-12-23): `MultiHostsConnectionTests.sortedList` (compare the sets
+        directly); `PlatformTestAccess.setSystemProperties` (call `System.setProperties`).
+  - [ ] **Correct stale `// Scala Native:` comments:** `Class.forName` exists (`ClassUtils`, `PGobject`, `Driver`,
+        `BaseDataSource`), and so do `Class.getClassLoader` and `Class.asSubclass` (`PgConnection`), the context class
+        loader (`SharedTimer`, `LazyCleanerImpl`, `SingleCertValidatingFactory`), `Atomic*FieldUpdater` (`PgStatement`;
+        keep the code) and `java.security.Permission` (`PgConnection`, README.md; `BasicPermission` is still missing).
+        Still true but citing old versions: `ObjectFactory`, `TestUtil.NoTypedReferenceArrays`, the `StrictMath` shim.
+  - [ ] **README "Differences":** array element types are inferred from the elements (an empty or all-null `String[]` is
+        sent without a type, `docs/ARRAYS.md`); Java object serialization is not available.
+- [ ] **pgjdbc tests without a port** (review of the 30 unmatched test files, 2026-12-23; scope agreed the same day).
+      Condensed versions of the tests below ran on Native (0.5.14, PostgreSQL 16): all passed except
+      `SocketFactoryTestSuite`.
+  - [ ] **Port the 48 missing tests:** `DatabaseMetaDataTest` of jdbc3 (2), jdbc4 (26) and jdbc42 (12; our
+        `DatabaseMetaDataTests` covers only the jdbc2 one); jdbc42 `PreparedStatementTest` (5, simple query mode);
+        `V3ParameterListTests`, `TestACL` and `SocketFactoryTestSuite` with its `CustomSocketFactory` (1 each).
+  - [ ] **Classes named in `socketFactory`, `sslhostnameverifier` and `sslpasswordcallback` need
+        `@EnableReflectiveInstantiation` on the user's class;** without it the connection fails with
+        `ClassNotFoundException`. User code compiles against the JDK's `SocketFactory`, `HostnameVerifier` and
+        `CallbackHandler`, which lack our shims' annotation (known upstream limitation, UPSTREAM.md 4.6b).
+        `sslfactory` classes that extend `SSLSocketFactory` directly are probably affected too (not tested);
+        `AuthenticationPlugin` and `PGobject` subclasses are not. Document it in README.md ("Differences"), say
+        so in the error that `ObjectFactory` reports for an unregistered class, and check whether it also explains the
+        lost registrations in `docs/SSL.md` 10.3. `SocketFactoryTestSuite` needs the annotation, with a
+        `// Scala Native:` comment.
+  - [ ] **Port the 70 replication tests:** `LogSequenceNumberTest` (15, no server needed), `CopyBothResponseTest` (4),
+        `LogicalReplicationStatusTest` (11), `LogicalReplicationTest` (17), `ReplicationSlotTest` (13; 2 apply only to
+        PostgreSQL before 10), `PhysicalReplicationTest` (6), `ReplicationConnectionTest` (4). First give the test server
+        (`docker-compose.yml`, `docker/pg_hba.conf`) `wal_level=logical`, replication connections over TCP for the
+        privileged user and a `test_2` database; `test_decoding` is in the `postgres` image. Then drop "not tested yet"
+        and "experimental" from README.md, and re-check and close ISS-135..ISS-138 if stale.
+  - [ ] **Correct the records:** `PGJDBC_TESTS_TO_MIGRATE.md` marks the jdbc3, jdbc4 and jdbc42 `DatabaseMetaDataTest` and
+        the jdbc42 `PreparedStatementTest` as DONE; README.md does not say that `org.postgresql.osgi` is not ported.
+  - Not planned, their features are out of scope: `PGDataSourceFactoryTest` (OSGi), `SSPITest`, `GSSStreamTest` (needs
+    `org.ietf.jgss`; its round trip passed with stand-in types).
+- [x] Version: `0.1.0-SNAPSHOT` until the `v0.1.0` tag, `versionScheme` early-semver (2026-12-21).
+- [x] OpenSSL linking for users: documented in the README (a library cannot ship `-L` paths: `@link` and the
+      `scala-native.properties` descriptor only add `-l` names, defines and compile options; Scala Native 0.5.14
+      searches `/opt/homebrew/lib` and `/usr/local/lib` by default, and `SCALANATIVE_LIB_DIRS` overrides that).
+- [x] README (2026-12-21): coordinates, native libraries, driver registration, differences from pgjdbc.
+- [x] `ConnectionTests.pGStreamSettings` on Linux: filed as scala-native#5826 (still in 0.5.14); the test is marked
+      expected to fail on Scala Native on Linux. Remove the marker when the fix is released.
+- Performance does not gate 0.1.0 (decided 2026-12-21); see "Remaining performance work" below.
 - [ ] **Remaining performance work** (session 20261125-203513, Scala Native 0.5.13: 1.55× the JVM overall, 88 of 160
       rows above the 1.1× target). Round trips, writes and concurrency are at 1.02–1.11×. Fixable in our code: numeric
       text coding (4.5–4.9×), timestamp and java.time text coding (2.7–3×), MD5 auth (2.8×), SQL parsing (2.1–2.5×),
       `Decode.dateBin` (2.5×). UTF-8 (11–147×) is a Scala Native javalib problem and is reported upstream only.
-      Decide whether 1.1× gates the first release.
-- [ ] **Release mechanics.** Move to `VirtusLab/scala-native-pgjdbc` (history without the scala-native-jdbc commits
-      before ours), coordinates `org.virtuslab`; set up the Sonatype namespace and the PGP/Sonatype secrets there.
-- [ ] **Repository cleanup before merging.** Analysis leftovers at the top level (`*.sc` scripts, `clusters.json`,
-      `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`, `PGJDBC_TESTS_TO_MIGRATE.md`,
-      `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices" table still lists done work as future.
+- [ ] **Repository cleanup before merging** (to revisit). Analysis leftovers at the top level (`*.sc` scripts,
+      `clusters.json`, `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`,
+      `PGJDBC_TESTS_TO_MIGRATE.md`, `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices"
+      table still lists done work as future.
+
+## Workarounds fixed upstream (2026-12-21)
+
+- [ ] **`MultiHostsConnectionTests` compares sorted lists** (`sortedList`, a `// Scala Native:` TODO) because
+      `HashSet.containsAll`/`equals` threw in javalib 0.5.12 (scala-native#5327). Fixed in 0.5.13: compare the sets
+      directly as pgjdbc does. Approved 2026-12-23, see the S3 findings item above.
+- [ ] **Test comments that describe removed shims** (test changes; need approval):
+      `LazyCleanerShimTest` ("WeakReference nodes, poll + timed wait": the cleaner uses `PhantomReference` and
+      `queue.remove` again since 2026-12-20), `Utf8ShimTest`, `ArraysShimTest`, `TimerShimTest` (they now test
+      javalib's classes, not shims). Rename or reword them.
+- [ ] **Fixed in Scala Native 0.5.14** (released 2026-12-20; UPSTREAM.md "Upstream status" still says main-only):
+      1.2 `getenv` (#5395), 1.3 UTF-8 (#5404, shim deleted), 1.4 `Arrays.toString` (#5390, shim deleted), 1.9 `Date`
+      (#5382), 2.1 `Properties` (#5392), 2.4 `ClassLoader` resources (#5408), 2.6 `AclEntry` (#5410, shim deleted),
+      4.1 `asSubclass` (#5406). 2.1, 2.4 and 4.1 are in the S3 findings item above (0.1.0). Remove the
+      remaining workarounds for 1.2 and 1.9, and update UPSTREAM.md and the reproducers.
 
 ## Found during Slice 5 (2026-11-17)
 
@@ -64,11 +202,9 @@ Release blockers that are not tracked elsewhere.
       TODO; the other 41 `GetObjectTests` run on Native). Open issues: ISS-116, ISS-117, ISS-205..ISS-210. To do: decide
       between shimming the JAXP/SAX/StAX surface pgjdbc touches (a parser and an identity transformer at least) and binding a
       C library (libxml2), then port and enable both.
-- [ ] **Replication is not ported or tested.** `replication.*` and `core.v3.replication.*` (open issues ISS-135..ISS-138).
-      pgjdbc's tests are not ported yet: `LogSequenceNumberTest`, `CopyBothResponseTest`, `LogicalReplicationStatusTest`,
-      `LogicalReplicationTest`, `ReplicationSlotTest`, `PhysicalReplicationTest`, `ReplicationConnectionTest`. They need a
-      server with `wal_level=logical`, replication connections allowed in `pg_hba.conf`, and the `test_decoding` plugin;
-      the docker test setup must provide that first.
+      The parts of `PgSQLXML` that need no parser are planned for 0.1.0 (see the S0 findings item above).
+- [ ] **Replication is ported but its tests are not.** `replication.*` and `core.v3.replication.*` passed condensed
+      versions of pgjdbc's tests on 2026-12-23. Porting the tests moved to 0.1.0, see "pgjdbc tests without a port" above.
 
 - [ ] **`java.sql.SQLPermission` is not shimmed** (2026-11-26, ISS-293; to decide). It extends
       `java.security.BasicPermission`, and javalib has no `java.security.Permission` classes; the Security Manager that
@@ -77,11 +213,9 @@ Release blockers that are not tracked elsewhere.
 
 ## Found during SSL research (2026-11-18)
 
-- [ ] **Interactive SSL key password prompt on Scala Native.** `System.console()` cannot be added to javalib's
-      `java.lang.System`, so `LibPQFactory.ConsoleCallbackHandler` reports "Console is not available" on Native
-      (decided 2026-11-18, `docs/SSL.md` 5.7 and 8.3); `sslpassword` and `sslpasswordcallback` work. To do: a
-      `java.io.Console` shim reading `/dev/tty` with echo off (`termios`), with a `// Scala Native:` one-line
-      change in `ConsoleCallbackHandler` to use it.
+- [ ] **Interactive SSL key password prompt on Scala Native.** `LibPQFactory.ConsoleCallbackHandler` reports "Console is
+      not available" (decided 2026-11-18, when javalib had no console). Scala Native 0.5.14 has `System.console()`, so no
+      shim is needed: moved to 0.1.0, see the S3 findings item above.
 
 ## Found during the SSL slice (2026-11-18)
 

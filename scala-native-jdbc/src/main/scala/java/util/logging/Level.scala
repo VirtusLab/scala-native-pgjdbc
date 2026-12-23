@@ -40,7 +40,7 @@ class Level protected (
     else {
       try {
         val rb =
-          ResourceBundle.getBundle(resourceBundleName, Locale.getDefault())
+          ResourceBundles.getBundle(resourceBundleName, Locale.getDefault())
         val localized = rb.getString(name)
         if (localized == null) name else localized
       } catch {

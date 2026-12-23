@@ -118,7 +118,7 @@ import org.postgresql.util.internal.{IntSet, SourceStreamIOException}
 import org.postgresql.util.internal.Nullness.castNonNull
 
 import java.io.IOException
-import java.lang.ref.{Reference, ReferenceQueue, WeakReference}
+import java.lang.ref.{PhantomReference, Reference, ReferenceQueue}
 import java.net.{Socket, SocketException, SocketTimeoutException}
 import java.nio.charset.StandardCharsets
 import java.sql.{SQLException, SQLWarning}
@@ -2770,13 +2770,9 @@ class QueryExecutorImpl(
   // entry from parsedQueryMap, obtaining the name of the underlying statement in the
   // process. Then we send a message to the backend to deallocate that statement.
   //
-  // Scala Native: PhantomReference is never enqueued by the 0.5.x GC, so a
-  // WeakReference subclass (CleanupReference, see the companion object) is used
-  // instead; it also restores the JDK's "enqueued at most once" rule.
-  // TODO: fix upstream when proven correct
 
-  private val parsedQueryMap: HashMap[CleanupReference[SimpleQuery], String] =
-    new HashMap[CleanupReference[SimpleQuery], String]()
+  private val parsedQueryMap: HashMap[PhantomReference[SimpleQuery], String] =
+    new HashMap[PhantomReference[SimpleQuery], String]()
   private val parsedQueryCleanupQueue: ReferenceQueue[SimpleQuery] =
     new ReferenceQueue[SimpleQuery]()
 
@@ -2788,8 +2784,8 @@ class QueryExecutorImpl(
       break()
     }
 
-    val cleanupRef: CleanupReference[SimpleQuery] =
-      new CleanupReference[SimpleQuery](query, parsedQueryCleanupQueue)
+    val cleanupRef: PhantomReference[SimpleQuery] =
+      new PhantomReference[SimpleQuery](query, parsedQueryCleanupQueue)
     parsedQueryMap.put(cleanupRef, statementName)
     query.setCleanupRef(cleanupRef)
   }
@@ -2815,8 +2811,8 @@ class QueryExecutorImpl(
   // are also closed.
   //
 
-  private val openPortalMap: HashMap[CleanupReference[Portal], String] =
-    new HashMap[CleanupReference[Portal], String]()
+  private val openPortalMap: HashMap[PhantomReference[Portal], String] =
+    new HashMap[PhantomReference[Portal], String]()
   private val openPortalCleanupQueue: ReferenceQueue[Portal] =
     new ReferenceQueue[Portal]()
 
@@ -2826,8 +2822,8 @@ class QueryExecutorImpl(
     }
 
     val portalName = portal.getPortalName()
-    val cleanupRef: CleanupReference[Portal] =
-      new CleanupReference[Portal](portal, openPortalCleanupQueue)
+    val cleanupRef: PhantomReference[Portal] =
+      new PhantomReference[Portal](portal, openPortalCleanupQueue)
     openPortalMap.put(cleanupRef, portalName)
     portal.setCleanupRef(cleanupRef)
   }
@@ -4015,35 +4011,4 @@ object QueryExecutorImpl {
 
   private def startsWithIgnoreCase(str: String, prefix: String): Boolean =
     str.regionMatches(true, 0, prefix, 0, prefix.length())
-
-  /** Scala Native: stands in for pgjdbc's `PhantomReference` cleanup refs on
-    * `parsedQueryCleanupQueue`/`openPortalCleanupQueue`. The 0.5.x javalib
-    * never enqueues a `PhantomReference`; only `WeakReference` is
-    * GC-integrated (same shim as `util.LazyCleanerImpl.Node`). Its
-    * `WeakReference.clear()` also calls `enqueue()`, and `poll()` resets the
-    * enqueued flag, so the `deadRef.clear()` after `poll()` in
-    * processDeadParsedQueries/processDeadPortals would enqueue the reference a
-    * second time. The JDK enqueues a reference at most once; this subclass
-    * restores that rule.
-    *
-    * TODO: fix upstream when proven correct
-    */
-  private[v3] final class CleanupReference[T](
-      referent: T,
-      queue: ReferenceQueue[T]
-  ) extends WeakReference[T](referent, queue) {
-    private var everEnqueued: Boolean = false
-
-    override def enqueue(): Boolean = synchronized {
-      if (everEnqueued) {
-        false
-      } else {
-        val enqueued = super.enqueue()
-        if (enqueued) {
-          everEnqueued = true
-        }
-        enqueued
-      }
-    }
-  }
 }
