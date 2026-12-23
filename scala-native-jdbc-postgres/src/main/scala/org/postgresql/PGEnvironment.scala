@@ -53,3 +53,15 @@ enum PGEnvironment(
   def getDefaultValue(): String | Null = default
   def getDescription(): String = desc
 }
+
+object PGEnvironment {
+  private val PROPS_BY_NAME: java.util.Map[String, PGEnvironment] = {
+    val map = new java.util.HashMap[String, PGEnvironment]()
+    for (prop <- PGEnvironment.values) {
+      if (map.put(prop.getName(), prop) != null) {
+        throw new IllegalStateException("Duplicate PGProperty name: " + prop.getName())
+      }
+    }
+    map
+  }
+}
