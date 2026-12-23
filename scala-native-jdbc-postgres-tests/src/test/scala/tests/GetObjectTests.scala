@@ -735,7 +735,8 @@ class GetObjectTests extends munit.FunSuite:
   }
 
   // -------------------------------------------------------------------------
-  // getMoney (disabled — locale-dependent)
+  // getMoney (pgjdbc disables it because the result depends on the server's lc_monetary; it runs here because our
+  // test server uses the image's default locale)
   // -------------------------------------------------------------------------
 
   table1Fixture.test("getMoney") { conn =>

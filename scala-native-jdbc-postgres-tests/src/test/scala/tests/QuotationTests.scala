@@ -114,7 +114,7 @@ class QuotationTests extends munit.FunSuite:
           case e: SQLException =>
             errors += 1
             TestUtil.closeQuietly(ps)
-      // All test cases should either pass or fail gracefully (matching pgjdbc behavior)
+      // Not in pgjdbc, which ignores every SQLException: at least one expression must be accepted
       assert(passed > 0, s"No test cases passed (errors: $errors)")
     }
 
@@ -139,5 +139,6 @@ class QuotationTests extends munit.FunSuite:
           case e: SQLException =>
             errors += 1
             TestUtil.closeQuietly(ps)
+      // Not in pgjdbc, see quotedString
       assert(passed > 0, s"No test cases passed (errors: $errors)")
     }

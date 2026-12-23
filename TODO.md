@@ -78,7 +78,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         no rows, as pgjdbc does.
   - [x] **`core.Encoding`:** restore the null-charset `NullPointerException` and the FINEST log line in the constructor;
         make `encoding` and `fastASCIINumbers` private.
-  - [ ] **Comments:** mark the extra `passed > 0` check in `QuotationTests` as ours; `GetObjectTests.getMoney` says it is
+  - [x] **Comments:** mark the extra `passed > 0` check in `QuotationTests` as ours; `GetObjectTests.getMoney` says it is
         disabled but runs (pgjdbc disables it as locale-dependent): keep it running and say so.
 - [ ] **S2 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day; the overlapping ones are in the S0 and S1 items above):
