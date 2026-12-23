@@ -114,7 +114,6 @@ import java.sql.DriverManager
 - **Error messages** are in English only; pgjdbc's translations are not included.
 - **TLS:**
   - Key and trust stores must be PKCS#12; there is no JKS support.
-  - There is no console prompt for an SSL key password. Use `sslpassword` or `sslpasswordcallback`.
   - Without `javax.net.ssl.trustStore`, the default trust store is OpenSSL's (the system CA bundle, or
     `SSL_CERT_FILE` / `SSL_CERT_DIR`).
   - The full list is in [docs/SSL.md](docs/SSL.md), section 5.9.

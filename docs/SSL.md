@@ -338,11 +338,10 @@ trusts exactly `sslrootcert`.
 - `PGjdbcHostnameVerifier` runs unchanged on top of `X509Certificate.getSubjectAlternativeNames`,
   `getSubjectX500Principal().getName(RFC2253)`, `LdapName` and `IDN.toASCII`. No OpenSSL host checking
   (`X509_VERIFY_PARAM_set1_host`) is enabled, because pgjdbc verifies separately, after the handshake.
-- `System.console()` cannot be added to javalib's `java.lang.System`. `LibPQFactory.ConsoleCallbackHandler`
-  gets a `// Scala Native:` deviation: the console is reported as unavailable, so it throws
-  `UnsupportedCallbackException(callback, "Console is not available")`, which pgjdbc already handles:
-  `PKCS12KeyManager` and `LazyKeyManager` check for exactly that message and report "console is not available".
-  Alternative in 8.3.
+- `LibPQFactory.ConsoleCallbackHandler` prompts on `System.console()`, as pgjdbc does. (Until Scala Native 0.5.14
+  javalib had no console, and the handler always reported "Console is not available".) Without a console it throws
+  `UnsupportedCallbackException(callback, "Console is not available")`: `PKCS12KeyManager` and `LazyKeyManager`
+  check for exactly that message and report "console is not available".
 
 ### 5.8 Build
 
@@ -356,7 +355,6 @@ trusts exactly `sslrootcert`.
 | Difference | Why | Effect |
 |---|---|---|
 | no JKS file format | proprietary format; only PKCS#12 is parsed (JDK 9+ defaults to PKCS#12 too) | a `javax.net.ssl.trustStore` / `DbKeyStoreSocketFactory` key store must be PKCS#12; in-memory `KeyStore.getInstance("jks")` (what `LibPQFactory` uses) works |
-| `System.console()` reports no console | javalib's `System` cannot be extended | interactive password prompts unavailable; `sslpassword` / `sslpasswordcallback` work |
 | no `Provider` / `Security` framework | out of scope | `getInstance(alg, provider)` throws `NoSuchProviderException` |
 | no `SSLEngine`, no server mode, no session resumption | pgjdbc does not use them | none for the driver |
 | signature algorithm and key-type names come from a mapping table | OpenSSL names differ (`sha256WithRSAEncryption`) | only the mapped names are JDK-exact; unknown ones fall back to the OID |
@@ -428,7 +426,7 @@ Estimated size: about 1,900 lines of 1:1 port and 2,500-3,500 lines of shims and
 |---|---|
 | 8.1 where the SSL tests run | **(a) TLS on the main test server**, pgjdbc's setup; lands together with step 1 |
 | 8.2 JKS files | **PKCS#12 only**; JKS file stores are a documented limitation |
-| 8.3 console prompt | **report "Console is not available" for now** (5.7); a real `/dev/tty` console is a TODO.md item |
+| 8.3 console prompt | **report "Console is not available" for now**; pgjdbc's prompt was restored on 2026-12-23, when javalib had a console (5.7) |
 | `SingleCertValidatingFactoryTests` certificate path | **may be changed** to resolve through `TestUtil.getSslTestCertPath`, as long as the tests' semantics stay the same |
 
 The options as they were presented:
@@ -453,7 +451,9 @@ accept the limitation and document it (PKCS#12 only), unless a user asks.
 
 ### 8.3 Console prompt
 
-Recommendation: the `// Scala Native:` "no console" deviation (5.7). Alternative: a `java.io.Console` shim
+Outdated: Scala Native 0.5.14 has `System.console()`, and the driver uses it (5.7).
+
+Recommendation: the `// Scala Native:` "no console" deviation. Alternative: a `java.io.Console` shim
 reading `/dev/tty` with echo off (`termios`), and a one-line deviation in `ConsoleCallbackHandler` to call it
 instead of `System.console()`.
 
@@ -536,6 +536,6 @@ comparison in Scala does that without native state.
 - **JDK 22+ always has a console.** pgjdbc's `PKCS12KeyTest.TestGoodClientP12` passes no `sslpassword`, so it passes on
   JDK 23 only because `System.console()` is non-null and reads an empty password from stdin. Here it passes because
   the test connection gets `sslpassword` like pgjdbc's other connections; without one, the "console is not available"
-  deviation (5.7) makes the key manager report that error.
+  error is reported when the tests run without a terminal.
 - The sbt client does not show test output; read `scala-native-jdbc-postgres-tests/.native/target/test-reports/*.xml`.
 

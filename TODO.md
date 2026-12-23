@@ -103,7 +103,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
 - [ ] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day). Mostly workarounds and comments written for Scala Native 0.5.8-0.5.12 that 0.5.14 made obsolete (checked
       against its sources; UPSTREAM.md section 10 lists some of them):
-  - [ ] **`LibPQFactory.ConsoleCallbackHandler`: restore pgjdbc's console prompt.** `System.console()` and
+  - [x] **`LibPQFactory.ConsoleCallbackHandler`: restore pgjdbc's console prompt.** `System.console()` and
         `java.io.Console` exist since 0.5.14; the port hard-codes "Console is not available". Update README.md
         ("Differences", TLS) and `docs/SSL.md` (5.7, 5.9, 8.3).
   - [ ] **`Driver`: load `org/postgresql/driverconfig.properties` again.** Our `getResources` always returns an empty
@@ -207,12 +207,6 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       `java.security.BasicPermission`, and javalib has no `java.security.Permission` classes; the Security Manager that
       uses them is removed from the JDK too. Code that references the class does not link on Native. The driver keeps
       its two permissions by name (`PgConnection`, marked `// Scala Native:`).
-
-## Found during SSL research (2026-11-18)
-
-- [ ] **Interactive SSL key password prompt on Scala Native.** `LibPQFactory.ConsoleCallbackHandler` reports "Console is
-      not available" (decided 2026-11-18, when javalib had no console). Scala Native 0.5.14 has `System.console()`, so no
-      shim is needed: moved to 0.1.0, see the S3 findings item above.
 
 ## Found during the SSL slice (2026-11-18)
 

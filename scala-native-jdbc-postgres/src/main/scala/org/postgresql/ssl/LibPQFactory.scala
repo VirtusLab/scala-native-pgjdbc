@@ -269,13 +269,9 @@ object LibPQFactory {
     @throws[IOException]
     @throws[UnsupportedCallbackException]
     override def handle(callbacks: Array[Callback]): Unit = {
-      // Scala Native: javalib has no java.io.Console and System.console() cannot be added to its
-      // java.lang.System, so the console is always reported as unavailable (decided 2026-11-18,
-      // docs/SSL.md 5.7 and 8.3; a real /dev/tty console is a TODO.md item). pgjdbc reads the
-      // password with cons.readPassword("%s", prompt) when there is a console and no password.
-      val consoleAvailable = false
+      val cons = System.console()
       val password = this.passwordChars
-      if (!consoleAvailable && password == null) {
+      if (cons == null && password == null) {
         throw new UnsupportedCallbackException(callbacks(0), "Console is not available")
       }
       for (callback <- callbacks) {
@@ -288,9 +284,9 @@ object LibPQFactory {
         } else {
           // It is used instead of cons.readPassword(prompt), because the prompt may contain '%'
           // characters
-          // Scala Native: unreachable while there is no console (see above); pgjdbc:
-          // pwdCallback.setPassword(castNonNull(cons, "System.console()").readPassword("%s", pwdCallback.getPrompt()))
-          throw new UnsupportedCallbackException(callback, "Console is not available")
+          pwdCallback.setPassword(
+            castNonNull(cons, "System.console()").readPassword("%s", pwdCallback.getPrompt())
+          )
         }
       }
     }
