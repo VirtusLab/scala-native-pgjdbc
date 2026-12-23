@@ -50,6 +50,7 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
       expectedThrowable: Class[_ <: Throwable]
   ): Unit =
     TestUtil.setTestUrlProperty(info, PGProperty.PG_DBNAME, "hostdb")
+    var suppressed = false
     try
       val conn = TestUtil.openDB(info)
       try
@@ -66,18 +67,18 @@ class SingleCertValidatingFactoryTests extends munit.FunSuite:
         stmt.close()
       finally
         conn.close()
-
-      if expectedThrowable != null then
-        fail(s"Expected exception ${expectedThrowable.getName} but it did not occur.")
     catch
       case e: Exception =>
         if expectedThrowable != null && matchesExpected(e, expectedThrowable) then
-          () // suppress expected exception
+          // do nothing and just suppress the exception
+          suppressed = true
         else
           e match
             case re: RuntimeException => throw re
             case se: SQLException     => throw se
             case _                    => throw new RuntimeException(e)
+    if expectedThrowable != null && !suppressed then
+      fail(s"Expected exception ${expectedThrowable.getName} but it did not occur.")
 
   test("connectSSLWithValidationNoCert") {
     val info = new Properties()

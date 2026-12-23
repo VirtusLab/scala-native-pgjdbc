@@ -96,7 +96,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         shims have no JDK default bodies; they have them now.
   - [x] **`DatabaseMetaDataTests`:** read every column that pgjdbc's `getUDT*` tests read, so that a missing column fails;
         pass an `Integer` array, not an `Object` array, in `arrayTypeInfo`.
-  - [ ] **`SingleCertValidatingFactoryTests.testConnect`:** move the "expected exception" `fail` out of the `try`, whose
+  - [x] **`SingleCertValidatingFactoryTests.testConnect`:** move the "expected exception" `fail` out of the `try`, whose
         `catch` wraps munit's exception in a `RuntimeException`.
   - [ ] **Comments:** mark our intentional differences: `PGbytea.toPGLiteral` (the `''` fixes pgjdbc's message, which
         prints `Cant convert {0} to {1} literal`) and `CopyLargeFileTests` (rethrows failures that pgjdbc swallows).
