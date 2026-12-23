@@ -92,7 +92,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         (`CopyOperationImpl.handleCommandStatus`, also listed by the review, is public in pgjdbc: unchanged).
   - [x] **`PGPropertyMaxResultBufferParser`: fix the logger name**, which ends in `$` (`classOf[X.type].getName`).
   - [x] **`PGEnvironment`: restore the duplicate-name check** (`PROPS_BY_NAME`), as `PGProperty` has.
-  - [ ] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
+  - [x] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
         shims have no JDK default bodies; they have them now.
   - [ ] **`DatabaseMetaDataTests`:** read every column that pgjdbc's `getUDT*` tests read, so that a missing column fails;
         pass an `Integer` array, not an `Object` array, in `arrayTypeInfo`.

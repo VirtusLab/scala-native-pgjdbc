@@ -676,11 +676,8 @@ class PGPooledConnection(
 
     // JDK default methods: a JVM proxy routes them through invoke() too, so they get the
     // closed check and reach the physical object's implementation via method.invoke.
-    // Scala Native: PgConnection does not override beginRequest, endRequest,
-    // setShardingKeyIfValid and setShardingKey, and the Native java.sql.Connection
-    // shim carries no JDK default bodies: the physical connection has no
-    // implementation of them on Native, so reaching these delegations fails
-    // exactly like calling the methods on PgConnection directly.
+    // PgConnection does not override beginRequest, endRequest, setShardingKeyIfValid
+    // and setShardingKey, so these reach the default bodies of java.sql.Connection.
     @throws[SQLException]
     override def beginRequest(): Unit =
       handler.invoke(_.beginRequest())
@@ -1072,11 +1069,8 @@ class PGPooledConnection(
 
     // JDK default methods: a JVM proxy routes them through invoke() too, so they get the
     // closed check and reach the physical object's implementation via method.invoke.
-    // Scala Native: PgStatement does not override enquoteLiteral,
-    // enquoteIdentifier, isSimpleIdentifier and enquoteNCharLiteral, and the
-    // Native java.sql.Statement shim carries no JDK default bodies: the physical
-    // statement has no implementation of them on Native, so reaching these
-    // delegations fails exactly like calling the methods on PgStatement directly.
+    // PgStatement does not override enquoteLiteral, enquoteIdentifier, isSimpleIdentifier
+    // and enquoteNCharLiteral, so these reach the default bodies of java.sql.Statement.
     @throws[SQLException]
     override def getLargeUpdateCount(): Long =
       handler.invoke(_.getLargeUpdateCount())
