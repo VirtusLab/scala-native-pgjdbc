@@ -32,7 +32,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
 - [ ] **Release mechanics.** Sonatype Central namespace `org.virtuslab` and the secrets `PGP_PASSPHRASE`,
       `PGP_SECRET`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` in `VirtusLab/scala-native-pgjdbc`; enable SNAPSHOT
       publishing for the namespace in the Central Portal. Then push, and tag `v0.1.0` for the release.
-- [ ] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
+- [x] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
   - [x] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
         `ensureInitialized`), `getString`/`setString`, the binary and character streams, `StreamSource`/`StreamResult`
         (the `javax.xml.transform.stream` stubs need real accessors). DOM, SAX and StAX, including `getSource(null)` and
@@ -46,10 +46,10 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
   - [x] **Port `PgSQLXMLTest`** (`org/postgresql/jdbc`, no port today): `setCharacterStream` needs no parser and must run;
         port its six XXE tests ignored, with the reason (they need an XML parser).
   - [x] **`xml.NullErrorHandler`: make the three methods do nothing**, as in pgjdbc; they throw now (S2 finding).
-  - [ ] **Remove the false libpq claims from `gss.*` and `sspi.*`** (8 files). `MakeGSS` and `SSPIClient` tell users that
+  - [x] **Remove the false libpq claims from `gss.*` and `sspi.*`** (8 files). `MakeGSS` and `SSPIClient` tell users that
         libpq handles the authentication; say that GSSAPI / SSPI is not supported on Scala Native. The feature itself
         stays out of 0.1.0: it needs Kerberos library bindings, `org.ietf.jgss` and JAAS shims, and a KDC to test with.
-  - [ ] **README and issues:** `setSQLXML` does not throw (it works with any `SQLXML`); describe what is supported after
+  - [x] **README and issues:** `setSQLXML` does not throw (it works with any `SQLXML`); describe what is supported after
         the port. Re-check ISS-063..ISS-066 (`GSSOutputStream` looks fully ported now) and close them if stale.
 - [ ] **S1 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; each checked against the
       code, scope agreed the same day):
