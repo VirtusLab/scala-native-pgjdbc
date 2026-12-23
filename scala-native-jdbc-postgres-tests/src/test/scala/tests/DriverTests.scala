@@ -141,6 +141,19 @@ class DriverTests extends munit.FunSuite:
     finally con.close()
   }
 
+  // Not in pgjdbc's DriverTest: src/test/resources/org/postgresql/driverconfig.properties sets ApplicationName
+  test("driverconfig.properties provides the default properties") {
+    val con = TestUtil.openDB()
+    try assertEquals(con.getClientInfo("ApplicationName"), "driverconfig.properties")
+    finally con.close()
+
+    val info = new Properties()
+    PGProperty.APPLICATION_NAME.set(info, "from the connection")
+    val con2 = TestUtil.openDB(info)
+    try assertEquals(con2.getClientInfo("ApplicationName"), "from the connection")
+    finally con2.close()
+  }
+
   // --- connectService ---
   test("connect via pg_service.conf with correct service") {
     val tempDir = Files.createTempDirectory("munit")

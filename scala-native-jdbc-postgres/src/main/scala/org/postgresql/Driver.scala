@@ -33,7 +33,7 @@ import java.sql.{
   SQLException,
   SQLFeatureNotSupportedException
 }
-import java.util.{ArrayList, Collections, Enumeration, Properties}
+import java.util.{ArrayList, Properties}
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.Condition
 import java.util.logging.{Level, Logger}
@@ -158,10 +158,8 @@ class Driver extends java.sql.Driver {
     // earlier files. To do this we've got to read the returned
     // Enumeration into temporary storage.
     val urls = new ArrayList[URL]()
-    val urlEnum = getResources(
-      cl.asInstanceOf[ClassLoader],
-      "org/postgresql/driverconfig.properties"
-    )
+    // Scala Native: finds the file only in an application linked with resource embedding (withEmbedResources(true))
+    val urlEnum = cl.getResources("org/postgresql/driverconfig.properties")
     while (urlEnum.hasMoreElements()) {
       urls.add(urlEnum.nextElement())
     }
@@ -448,12 +446,6 @@ object Driver {
   @throws[Throwable]
   private def doPrivileged[T](action: () => T): T =
     action()
-
-  // Scala Native: there are no classpath resources and java.lang.ClassLoader has no getResources,
-  // so the lookup of org/postgresql/driverconfig.properties always finds no resources.
-  @annotation.nowarn("msg=unused")
-  private def getResources(cl: ClassLoader, name: String): Enumeration[URL] =
-    Collections.emptyEnumeration[URL]()
 
   /** Perform a connect in a separate thread; supports getting the results from
     * the original thread while enforcing a login timeout.
