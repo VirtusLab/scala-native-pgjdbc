@@ -74,7 +74,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `ConnectionValidTimeoutTests`; server >= 8.4 for the `date` cases of `GetObject310InfinityTests`. From S2:
         `assumeCallableStatementsSupported` for `CallableStmtTests` and `ProcedureTransactionTests`; not in simple query
         mode for the `getObject(4)` check of `TypesTests.testPreparedBoolean`; server >= 8.3 for `UUIDTests`.
-  - [ ] **`findColumn` in `ColumnSanitiserEnabledTests` and `ColumnSanitiserDisabledTests`:** fail when the query returns
+  - [x] **`findColumn` in `ColumnSanitiserEnabledTests` and `ColumnSanitiserDisabledTests`:** fail when the query returns
         no rows, as pgjdbc does.
   - [x] **`core.Encoding`:** restore the null-charset `NullPointerException` and the FINEST log line in the constructor;
         make `encoding` and `fastASCIINumbers` private.

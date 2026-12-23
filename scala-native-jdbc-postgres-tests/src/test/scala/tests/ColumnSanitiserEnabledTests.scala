@@ -46,13 +46,12 @@ class ColumnSanitiserEnabledTests extends munit.FunSuite:
     val query = con.prepareStatement("select * from allmixedup")
     try
       val rs = query.executeQuery()
-      if rs.next() then
-        try
-          rs.findColumn(label)
-        catch
-          case _: SQLException =>
-            if failOnNotFound then
-              fail(s"Expected to find the column with the label [$label].")
+      // pgjdbc: TestUtil.findColumn(query, label), 0 when the query returns no rows or the column is not found
+      val column =
+        try if rs.next() then rs.findColumn(label) else 0
+        catch case _: SQLException => 0
+      if column == 0 && failOnNotFound then
+        fail(s"Expected to find the column with the label [$label].")
     finally query.close()
 
   conn.test("tableColumnLowerNowFindFindLowerCaseColumn") { c =>
