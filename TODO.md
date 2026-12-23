@@ -51,7 +51,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         stays out of 0.1.0: it needs Kerberos library bindings, `org.ietf.jgss` and JAAS shims, and a KDC to test with.
   - [x] **README and issues:** `setSQLXML` does not throw (it works with any `SQLXML`); describe what is supported after
         the port. Re-check ISS-063..ISS-066 (`GSSOutputStream` looks fully ported now) and close them if stale.
-- [ ] **S1 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; each checked against the
+- [x] **S1 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; each checked against the
       code, scope agreed the same day):
   - [x] **`core.ServerVersion.parseServerVersionStr` accepts malformed versions.** `"90401abc"` and `"90401."` must throw
         `NumberFormatException` (the "whole string consumed" check is missing), and `"9."` / `"9.x"` must give 90000, not
@@ -61,7 +61,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `acceptsURL` (`Driver.parseURL` is public; the "internal" comment is wrong). Add the missing cases: the 10
         accepted service URLs and 1 rejected one (they need `pg_service/pgservicefileProps.conf`),
         `127.0.0.1:5433/hidden?port=7777`, and the rejected `///?service=my data#base%1`.
-  - [ ] **Boxed numbers in tests:** munit's `assertEquals` uses Scala `==`, so `Long(127)` equals `Integer(127)` and a
+  - [x] **Boxed numbers in tests:** munit's `assertEquals` uses Scala `==`, so `Long(127)` equals `Integer(127)` and a
         wrong type from `getObject` passes. Add a helper that compares with `equals`; use it in `PreparedStatementTests`
         (`checkInfinityLiterals`, `checkNaNParams`, `testSetFloatInteger`, `testSetTinyIntFloat`,
         `testSetSmallIntFloat`, `testSetBooleanDouble`) and wherever other suites compare boxed numbers

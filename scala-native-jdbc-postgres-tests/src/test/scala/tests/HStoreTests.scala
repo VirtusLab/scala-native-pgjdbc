@@ -70,7 +70,7 @@ class HStoreTests extends munit.FunSuite:
     val correct = new HashMap[String, String]()
     correct.put("a", "1")
     correct.put("b", "2")
-    assertEquals(rs.getObject(1), correct: Object)
+    TestUtil.assertObjectEquals(rs.getObject(1), correct: Object)
   }
 
   conFixture.test("testHStoreSelectNullValue") { con =>
@@ -80,7 +80,7 @@ class HStoreTests extends munit.FunSuite:
     assert(rs.next())
     assertEquals(rs.getString(1), "\"a\"=>NULL")
     val correct: Map[String, Object] = Collections.singletonMap("a", null)
-    assertEquals(rs.getObject(1), correct: Object)
+    TestUtil.assertObjectEquals(rs.getObject(1), correct: Object)
   }
 
   conFixture.test("testHStoreSend") { con =>
@@ -110,7 +110,7 @@ class HStoreTests extends munit.FunSuite:
     val rs = pstmt.executeQuery()
     assertEquals(rs.getMetaData().getColumnClassName(1), classOf[Map[?, ?]].getName)
     assert(rs.next())
-    assertEquals(rs.getObject(1), correct: Object)
+    TestUtil.assertObjectEquals(rs.getObject(1), correct: Object)
     assertEquals(rs.getString(1), "\"a\"=>\"t'e\ns\\\"t\"")
   }
 

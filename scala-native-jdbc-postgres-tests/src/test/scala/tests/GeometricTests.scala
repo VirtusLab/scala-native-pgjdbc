@@ -44,7 +44,7 @@ class GeometricTests extends munit.FunSuite:
     val stmt = con.createStatement()
     val rs = stmt.executeQuery(s"SELECT $column FROM testgeometric")
     assert(rs.next())
-    assertEquals(rs.getObject(1), obj, "PGObject#equals(rs.getObject)")
+    TestUtil.assertObjectEquals(rs.getObject(1), obj, "PGObject#equals(rs.getObject)")
     val obj2 = obj.clone().asInstanceOf[PGobject]
     obj2.setValue(rs.getString(1))
     assertEquals(obj2, obj, "PGobject.toString vs rs.getString")

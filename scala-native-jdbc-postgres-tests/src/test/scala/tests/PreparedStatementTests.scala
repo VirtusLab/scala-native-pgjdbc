@@ -135,18 +135,18 @@ class PreparedStatementTests extends munit.FunSuite:
 
   private def checkInfinityLiterals(rs: ResultSet): Unit =
     rs.next()
-    assertEquals(rs.getObject(1), Double.PositiveInfinity: java.lang.Double, "inf numeric rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(1), Double.PositiveInfinity: java.lang.Double, "inf numeric rs.getObject")
     assertEquals(rs.getDouble(1), Double.PositiveInfinity, "inf numeric rs.getDouble")
-    assertEquals(rs.getObject(2), Float.PositiveInfinity: java.lang.Float, "inf real rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(2), Float.PositiveInfinity: java.lang.Float, "inf real rs.getObject")
     assertEquals(rs.getFloat(2), Float.PositiveInfinity, "inf real rs.getFloat")
-    assertEquals(rs.getObject(3), Double.PositiveInfinity: java.lang.Double, "inf double precision rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(3), Double.PositiveInfinity: java.lang.Double, "inf double precision rs.getObject")
     assertEquals(rs.getDouble(3), Double.PositiveInfinity, "inf double precision rs.getDouble")
 
-    assertEquals(rs.getObject(4), Double.NegativeInfinity: java.lang.Double, "-inf numeric rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(4), Double.NegativeInfinity: java.lang.Double, "-inf numeric rs.getObject")
     assertEquals(rs.getDouble(4), Double.NegativeInfinity, "-inf numeric rs.getDouble")
-    assertEquals(rs.getObject(5), Float.NegativeInfinity: java.lang.Float, "-inf real rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(5), Float.NegativeInfinity: java.lang.Float, "-inf real rs.getObject")
     assertEquals(rs.getFloat(5), Float.NegativeInfinity, "-inf real rs.getFloat")
-    assertEquals(rs.getObject(6), Double.NegativeInfinity: java.lang.Double, "-inf double precision rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(6), Double.NegativeInfinity: java.lang.Double, "-inf double precision rs.getObject")
     assertEquals(rs.getDouble(6), Double.NegativeInfinity, "-inf double precision rs.getDouble")
 
     val e1 = intercept[SQLException] {
@@ -168,13 +168,13 @@ class PreparedStatementTests extends munit.FunSuite:
     assert(java.lang.Float.isNaN(rs.getFloat(1)), "Float.isNaN(rs.getFloat")
     assert(java.lang.Double.isNaN(rs.getObject(2).asInstanceOf[Double]), "Double.isNaN((Double) rs.getObject")
     assert(java.lang.Double.isNaN(rs.getDouble(2)), "Double.isNaN(rs.getDouble")
-    assertEquals(rs.getObject(3), Float.PositiveInfinity: java.lang.Float, "Float.POSITIVE_INFINITY rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(3), Float.PositiveInfinity: java.lang.Float, "Float.POSITIVE_INFINITY rs.getObject")
     assertEquals(rs.getFloat(3), Float.PositiveInfinity, "Float.POSITIVE_INFINITY rs.getFloat")
-    assertEquals(rs.getObject(4), Double.PositiveInfinity: java.lang.Double, "Double.POSITIVE_INFINITY rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(4), Double.PositiveInfinity: java.lang.Double, "Double.POSITIVE_INFINITY rs.getObject")
     assertEquals(rs.getDouble(4), Double.PositiveInfinity, "Double.POSITIVE_INFINITY rs.getDouble")
-    assertEquals(rs.getObject(5), Float.NegativeInfinity: java.lang.Float, "Float.NEGATIVE_INFINITY rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(5), Float.NegativeInfinity: java.lang.Float, "Float.NEGATIVE_INFINITY rs.getObject")
     assertEquals(rs.getFloat(5), Float.NegativeInfinity, "Float.NEGATIVE_INFINITY rs.getFloat")
-    assertEquals(rs.getObject(6), Double.NegativeInfinity: java.lang.Double, "Double.NEGATIVE_INFINITY rs.getObject")
+    TestUtil.assertObjectEquals(rs.getObject(6), Double.NegativeInfinity: java.lang.Double, "Double.NEGATIVE_INFINITY rs.getObject")
     assertEquals(rs.getDouble(6), Double.NegativeInfinity, "Double.NEGATIVE_INFINITY rs.getDouble")
     TestUtil.closeQuietly(rs)
     TestUtil.closeQuietly(ps)
@@ -978,8 +978,8 @@ class PreparedStatementTests extends munit.FunSuite:
       val rs = pstmt.executeQuery()
       assert(rs.next())
 
-      assertEquals(rs.getObject(1), maxFloat)
-      assertEquals(rs.getObject(2), minFloat)
+      TestUtil.assertObjectEquals(rs.getObject(1), maxFloat)
+      TestUtil.assertObjectEquals(rs.getObject(2), minFloat)
       rs.getFloat(3)
       assert(rs.wasNull())
       rs.close()
@@ -1082,8 +1082,8 @@ class PreparedStatementTests extends munit.FunSuite:
       val rs = pstmt.executeQuery()
       assert(rs.next())
 
-      assertEquals(rs.getObject(1), maxInt, "maxInt as rs.getObject")
-      assertEquals(rs.getObject(2), minInt, "minInt as rs.getObject")
+      TestUtil.assertObjectEquals(rs.getObject(1), maxInt, "maxInt as rs.getObject")
+      TestUtil.assertObjectEquals(rs.getObject(2), minInt, "minInt as rs.getObject")
       rs.getObject(3)
       assert(rs.wasNull(), "rs.wasNull after rs.getObject")
       assertEquals(rs.getInt(1): java.lang.Integer, maxInt, "maxInt as rs.getInt")
@@ -1133,8 +1133,8 @@ class PreparedStatementTests extends munit.FunSuite:
       val rs = pstmt.executeQuery()
       assert(rs.next())
 
-      assertEquals(rs.getObject(1), maxInt)
-      assertEquals(rs.getObject(2), minInt)
+      TestUtil.assertObjectEquals(rs.getObject(1), maxInt)
+      TestUtil.assertObjectEquals(rs.getObject(2), minInt)
       rs.getFloat(3)
       assert(rs.wasNull())
       rs.close()
@@ -1193,8 +1193,8 @@ class PreparedStatementTests extends munit.FunSuite:
       val rs = pstmt.executeQuery()
       assert(rs.next())
 
-      assertEquals(rs.getObject(1), dBooleanTrue)
-      assertEquals(rs.getObject(2), dBooleanFalse)
+      TestUtil.assertObjectEquals(rs.getObject(1), dBooleanTrue)
+      TestUtil.assertObjectEquals(rs.getObject(2), dBooleanFalse)
       rs.getFloat(3)
       assert(rs.wasNull())
       rs.close()
@@ -1533,7 +1533,7 @@ class PreparedStatementTests extends munit.FunSuite:
             "timestamp", ps, preferQueryMode)
           try
             assert(rs.next())
-            assertEquals(rs.getObject(1), ts,
+            TestUtil.assertObjectEquals(rs.getObject(1), ts,
               "Looks like we got a narrowing of the data (TIMESTAMP -> DATE). It might caused by inappropriate caching of the statement.")
           finally
             rs.close()
@@ -1617,11 +1617,7 @@ class PreparedStatementTests extends munit.FunSuite:
 
   end for // BinaryMode loop
 
-  // Helper to compare possibly-null objects without ambiguity
-  private def assertEqualsO(actual: Any, expected: Any, clue: String = ""): Unit =
-    if clue.nonEmpty then
-      assertEquals(actual.asInstanceOf[AnyRef], expected.asInstanceOf[AnyRef], clue)
-    else
-      assertEquals(actual.asInstanceOf[AnyRef], expected.asInstanceOf[AnyRef])
+  private def assertEqualsO(actual: Any, expected: Any, clue: String = "")(using munit.Location): Unit =
+    TestUtil.assertObjectEquals(actual, expected, clue)
 
 end PreparedStatementTests

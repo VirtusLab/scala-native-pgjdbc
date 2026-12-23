@@ -374,8 +374,8 @@ class GetObjectTests extends munit.FunSuite:
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "smallint_column"))
     try
       assert(rs.next())
-      assertEquals(rs.getObject("smallint_column", classOf[java.lang.Short]), java.lang.Short.valueOf(1.toShort))
-      assertEquals(rs.getObject(1, classOf[java.lang.Short]), java.lang.Short.valueOf(1.toShort))
+      TestUtil.assertObjectEquals(rs.getObject("smallint_column", classOf[java.lang.Short]), java.lang.Short.valueOf(1.toShort))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Short]), java.lang.Short.valueOf(1.toShort))
     finally
       rs.close()
   }
@@ -408,10 +408,10 @@ class GetObjectTests extends munit.FunSuite:
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "smallint_column, integer_column"))
     try
       assert(rs.next())
-      assertEquals(rs.getObject("smallint_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
-      assertEquals(rs.getObject(1, classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
-      assertEquals(rs.getObject("integer_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
-      assertEquals(rs.getObject(2, classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
+      TestUtil.assertObjectEquals(rs.getObject("smallint_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
+      TestUtil.assertObjectEquals(rs.getObject("integer_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
+      TestUtil.assertObjectEquals(rs.getObject(2, classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
     finally
       rs.close()
   }
@@ -463,8 +463,8 @@ class GetObjectTests extends munit.FunSuite:
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "bigint_column"))
     try
       assert(rs.next())
-      assertEquals(rs.getObject("bigint_column", classOf[java.lang.Long]), java.lang.Long.valueOf(2147483648L))
-      assertEquals(rs.getObject(1, classOf[java.lang.Long]), java.lang.Long.valueOf(2147483648L))
+      TestUtil.assertObjectEquals(rs.getObject("bigint_column", classOf[java.lang.Long]), java.lang.Long.valueOf(2147483648L))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Long]), java.lang.Long.valueOf(2147483648L))
     finally
       rs.close()
   }
@@ -499,8 +499,8 @@ class GetObjectTests extends munit.FunSuite:
       assert(rs.next())
       assert(rs.getObject(1, classOf[java.lang.Double]) == java.lang.Double.NEGATIVE_INFINITY)
       assert(rs.next())
-      assertEquals(rs.getObject("double_column", classOf[java.lang.Double]), java.lang.Double.valueOf(1.0d))
-      assertEquals(rs.getObject(1, classOf[java.lang.Double]), java.lang.Double.valueOf(1.0d))
+      TestUtil.assertObjectEquals(rs.getObject("double_column", classOf[java.lang.Double]), java.lang.Double.valueOf(1.0d))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Double]), java.lang.Double.valueOf(1.0d))
       assert(rs.next())
       assert(rs.getObject(1, classOf[java.lang.Double]) == java.lang.Double.POSITIVE_INFINITY)
     finally
@@ -535,8 +535,8 @@ class GetObjectTests extends munit.FunSuite:
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "real_column"))
     try
       assert(rs.next())
-      assertEquals(rs.getObject("real_column", classOf[java.lang.Float]), java.lang.Float.valueOf(1.0f))
-      assertEquals(rs.getObject(1, classOf[java.lang.Float]), java.lang.Float.valueOf(1.0f))
+      TestUtil.assertObjectEquals(rs.getObject("real_column", classOf[java.lang.Float]), java.lang.Float.valueOf(1.0f))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Float]), java.lang.Float.valueOf(1.0f))
     finally
       rs.close()
   }
@@ -574,10 +574,10 @@ class GetObjectTests extends munit.FunSuite:
     val rs = stmt.executeQuery(TestUtil.selectSQL("table1", "smallserial_column, serial_column"))
     try
       assert(rs.next())
-      assertEquals(rs.getObject("smallserial_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
-      assertEquals(rs.getObject(1, classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
-      assertEquals(rs.getObject("serial_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
-      assertEquals(rs.getObject(2, classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
+      TestUtil.assertObjectEquals(rs.getObject("smallserial_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
+      TestUtil.assertObjectEquals(rs.getObject(1, classOf[java.lang.Integer]), java.lang.Integer.valueOf(1))
+      TestUtil.assertObjectEquals(rs.getObject("serial_column", classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
+      TestUtil.assertObjectEquals(rs.getObject(2, classOf[java.lang.Integer]), java.lang.Integer.valueOf(2))
     finally
       rs.close()
   }
@@ -961,9 +961,9 @@ class GetObjectTests extends munit.FunSuite:
         "The string value of the inet should match when fetched via getString(...)")
       assertEquals(rs.getString("inet_column"), expectedText,
         "The string value of the inet should match when fetched via getString(...)")
-      assertEquals(rs.getObject(1), expectedObj,
+      TestUtil.assertObjectEquals(rs.getObject(1), expectedObj,
         "The object value of the inet should match when fetched via getObject(...)")
-      assertEquals(rs.getObject("inet_column"), expectedObj,
+      TestUtil.assertObjectEquals(rs.getObject("inet_column"), expectedObj,
         "The object value of the inet should match when fetched via getObject(...)")
       assertEquals(rs.getObject("inet_column", classOf[InetAddress]), expectedAddr,
         "The InetAddress value should match when fetched via getObject(..., InetAddress.class)")

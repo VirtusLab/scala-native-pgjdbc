@@ -51,7 +51,7 @@ class TypesTests extends munit.FunSuite:
     // The V2 path will return a String because it doesn't know
     // any better.
     if conn.unwrap(classOf[PGConnection]).getPreferQueryMode() != PreferQueryMode.SIMPLE then
-      assertEquals(rs.getObject(4), java.lang.Boolean.FALSE)
+      TestUtil.assertObjectEquals(rs.getObject(4), java.lang.Boolean.FALSE)
     rs.close()
     pstmt.close()
   }

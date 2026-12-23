@@ -80,7 +80,7 @@ class UUIDTests extends munit.FunSuite:
       assert(rs.next())
 
       val uuid2 = rs.getObject(1).asInstanceOf[UUID]
-      assertEquals(rs.getObject(1), uuid)
+      TestUtil.assertObjectEquals(rs.getObject(1), uuid)
       assertEquals(rs.getString(1), uuid.toString)
 
       rs.close()

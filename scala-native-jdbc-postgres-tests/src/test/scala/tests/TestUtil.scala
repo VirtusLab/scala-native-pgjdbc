@@ -241,6 +241,18 @@ object TestUtil:
   def assumeCallableStatementsSupported(con: Connection): Unit =
     assumeNotSimpleQueryMode(con, "callable statements are not fully supported in simple protocol execution mode")
 
+  /** JUnit's `assertEquals(Object, Object)`, which compares with `equals`. munit's `assertEquals` compares with
+    * Scala's `==`, for which `Long.valueOf(127)` and `Integer.valueOf(127)` are equal, so it does not notice a
+    * boxed number of the wrong type.
+    */
+  def assertObjectEquals(obtained: Any, expected: Any, clue: String = "objects are not equal")(using
+      munit.Location
+  ): Unit =
+    def show(x: Any): String =
+      if x == null then "null" else s"$x (${x.asInstanceOf[AnyRef].getClass().getName()})"
+    if !java.util.Objects.equals(obtained, expected) then
+      munit.Assertions.fail(s"$clue: expected ${show(expected)} but got ${show(obtained)}")
+
   def execute(con: Connection, sql: String): Unit =
     val stmt = con.createStatement()
     try stmt.execute(sql)

@@ -1132,10 +1132,10 @@ class ArrayTests extends munit.FunSuite:
         val arr = rs.getArray(1)
         val arrRs = arr.getResultSet()
         assert(arrRs.next())
-        assertEquals(arrRs.getObject(2), in(0): Object)
+        TestUtil.assertObjectEquals(arrRs.getObject(2), in(0): Object)
 
         assert(arrRs.next())
-        assertEquals(arrRs.getObject(2), in(1): Object)
+        TestUtil.assertObjectEquals(arrRs.getObject(2), in(1): Object)
     }
 
     jdbc4Fixture(binaryMode).test(s"testCreateArrayWithNonStandardDelimiter ($binaryMode)") { conn =>
@@ -1150,9 +1150,9 @@ class ArrayTests extends munit.FunSuite:
       val arr = rs.getArray(1)
       val arrRs = arr.getResultSet()
       assert(arrRs.next())
-      assertEquals(arrRs.getObject(2), in(0): Object)
+      TestUtil.assertObjectEquals(arrRs.getObject(2), in(0): Object)
       assert(arrRs.next())
-      assertEquals(arrRs.getObject(2), in(1): Object)
+      TestUtil.assertObjectEquals(arrRs.getObject(2), in(1): Object)
       assert(!arrRs.next())
     }
 
