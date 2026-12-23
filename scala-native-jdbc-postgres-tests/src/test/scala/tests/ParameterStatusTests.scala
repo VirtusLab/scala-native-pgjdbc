@@ -13,7 +13,7 @@ package tests
 import java.sql.*
 import java.util.{Properties, TimeZone}
 
-import org.postgresql.PGConnection
+import org.postgresql.{PGConnection, PGProperty}
 import org.postgresql.core.ServerVersion
 
 /** Ported from pgjdbc's jdbc2/ParameterStatusTest.java. */
@@ -22,11 +22,12 @@ class ParameterStatusTests extends munit.FunSuite:
 
   private val tzPlus0800 = TimeZone.getTimeZone("GMT+8:00")
 
-  // pgjdbc's TestUtil sets ApplicationName="Driver Tests", but our TestUtil
-  // does not, so the default pgjdbc application name is used instead.
-  // We detect this dynamically from the connection to keep tests portable.
-  private def getDefaultAppName(con: Connection): String =
-    con.asInstanceOf[PGConnection].getParameterStatus("application_name")
+  // pgjdbc's TestUtil.getURL sets ApplicationName="Driver Tests"; ours does not, so this suite sets it here.
+  private val defaultAppName = "Driver Tests"
+
+  private def openDB(properties: Properties = new Properties()): Connection =
+    PGProperty.APPLICATION_NAME.set(properties, defaultAppName)
+    TestUtil.openDB(properties)
 
   override def afterEach(context: AfterEach): Unit =
     TimeZone.setDefault(null)
@@ -34,7 +35,7 @@ class ParameterStatusTests extends munit.FunSuite:
   // --- expectedInitialParameters ---
   test("expectedInitialParameters - server reports expected GUC params on connect") {
     TimeZone.setDefault(tzPlus0800)
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
 
@@ -65,7 +66,7 @@ class ParameterStatusTests extends munit.FunSuite:
 
       // application_name should be reported (9.0 or newer)
       if TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0) then
-        assertEquals(params.get("application_name"), getDefaultAppName(con))
+        assertEquals(params.get("application_name"), defaultAppName)
       else
         assertEquals(params.get("application_name"), null)
 
@@ -80,14 +81,14 @@ class ParameterStatusTests extends munit.FunSuite:
   test("expectedApplicationNameWithMinVersion - application_name with assumeMinServerVersion=9.0") {
     val properties = new Properties()
     properties.put("assumeMinServerVersion", "9.0")
-    val con = TestUtil.openDB(properties)
+    val con = openDB(properties)
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "Server version must be >= 9.0"
       )
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
-      assertEquals(params.get("application_name"), getDefaultAppName(con))
+      assertEquals(params.get("application_name"), defaultAppName)
     finally
       TestUtil.closeDB(con)
   }
@@ -96,21 +97,21 @@ class ParameterStatusTests extends munit.FunSuite:
   test("expectedApplicationNameWithNullMinVersion - application_name without assumeMinServerVersion") {
     val properties = new Properties()
     properties.remove("assumeMinServerVersion")
-    val con = TestUtil.openDB(properties)
+    val con = openDB(properties)
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "Server version must be >= 9.0"
       )
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
-      assertEquals(params.get("application_name"), getDefaultAppName(con))
+      assertEquals(params.get("application_name"), defaultAppName)
     finally
       TestUtil.closeDB(con)
   }
 
   // --- reportUpdatedParameters ---
   test("reportUpdatedParameters - SET updates parameter status immediately") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
@@ -132,7 +133,7 @@ class ParameterStatusTests extends munit.FunSuite:
   }
 
   // Shared helper for transactional parameter tests
-  private def transactionalParametersCommon(con: Connection, defaultAppName: String): Unit =
+  private def transactionalParametersCommon(con: Connection): Unit =
     val stmt = con.createStatement()
 
     // Initial value: the default application name
@@ -161,16 +162,15 @@ class ParameterStatusTests extends munit.FunSuite:
 
   // --- transactionalParametersRollback ---
   test("transactionalParametersRollback - SET unwinds on ROLLBACK") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "application_name requires server >= 9.0"
       )
-      val defaultAppName = getDefaultAppName(con)
       con.setAutoCommit(false)
 
-      transactionalParametersCommon(con, defaultAppName)
+      transactionalParametersCommon(con)
 
       // SET unwinds on ROLLBACK
       con.rollback()
@@ -185,16 +185,15 @@ class ParameterStatusTests extends munit.FunSuite:
 
   // --- transactionalParametersCommit ---
   test("transactionalParametersCommit - SET is retained on COMMIT, SET LOCAL is unwound") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "application_name requires server >= 9.0"
       )
-      val defaultAppName = getDefaultAppName(con)
       con.setAutoCommit(false)
 
-      transactionalParametersCommon(con, defaultAppName)
+      transactionalParametersCommon(con)
 
       // SET is retained on commit but SET LOCAL is unwound
       con.commit()
@@ -209,13 +208,12 @@ class ParameterStatusTests extends munit.FunSuite:
 
   // --- transactionalParametersAutocommit ---
   test("transactionalParametersAutocommit - SET LOCAL in autocommit has no visible effect") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "application_name requires server >= 9.0"
       )
-      val defaultAppName = getDefaultAppName(con)
       con.setAutoCommit(true)
       val stmt = con.createStatement()
 
@@ -237,7 +235,7 @@ class ParameterStatusTests extends munit.FunSuite:
 
   // --- parameterMapReadOnly ---
   test("parameterMapReadOnly - getParameterStatuses returns unmodifiable map") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
       intercept[UnsupportedOperationException] {
@@ -249,14 +247,13 @@ class ParameterStatusTests extends munit.FunSuite:
 
   // --- parameterMapIsView ---
   test("parameterMapIsView - getParameterStatuses map reflects live updates") {
-    val con = TestUtil.openDB()
+    val con = openDB()
     try
       assume(
         TestUtil.haveMinimumServerVersion(con, ServerVersion.v9_0),
         "application_name requires server >= 9.0"
       )
 
-      val defaultAppName = getDefaultAppName(con)
       val params = con.asInstanceOf[PGConnection].getParameterStatuses()
       val stmt = con.createStatement()
 

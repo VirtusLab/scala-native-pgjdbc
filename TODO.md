@@ -66,7 +66,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         (`checkInfinityLiterals`, `checkNaNParams`, `testSetFloatInteger`, `testSetTinyIntFloat`,
         `testSetSmallIntFloat`, `testSetBooleanDouble`) and wherever other suites compare boxed numbers
         (`GetObjectTests`, `ArrayTests`; check the rest).
-  - [ ] **`ParameterStatusTests` compares `application_name` with itself** (3 tests). Connect with
+  - [x] **`ParameterStatusTests` compares `application_name` with itself** (3 tests). Connect with
         `ApplicationName=Driver Tests` and expect that value (see also the `TestUtil.getURL` item below).
   - [ ] **`ParameterMetaDataTests`: run in both `BinaryMode`s**, as pgjdbc does.
   - [ ] **Restore skip conditions:** not in simple query mode for `ServerPreparedStmtTests`, `ParameterMetaDataTests`,
