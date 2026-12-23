@@ -12,7 +12,7 @@ package org.postgresql.util
 
 import java.sql.SQLException
 
-class PSQLException(
+class PSQLException private (
     msg: String | Null,
     sqlState: String | Null,
     cause: Throwable | Null
@@ -20,7 +20,7 @@ class PSQLException(
 
   private var serverError: ServerErrorMessage | Null = null
 
-  def this(msg: String | Null, state: PSQLState | Null, cause: Throwable) =
+  def this(msg: String | Null, state: PSQLState | Null, cause: Throwable | Null) =
     this(msg, if (state == null) null else state.getState(), cause)
 
   def this(msg: String | Null, state: PSQLState | Null) =

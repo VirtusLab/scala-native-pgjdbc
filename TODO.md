@@ -82,14 +82,14 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         disabled but runs (pgjdbc disables it as locale-dependent): keep it running and say so.
 - [ ] **S2 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day; the overlapping ones are in the S0 and S1 items above):
-  - [ ] **`PSQLException`: make the primary constructor `(String, String, Throwable)` private.** pgjdbc has no such
+  - [x] **`PSQLException`: make the primary constructor `(String, String, Throwable)` private.** pgjdbc has no such
         constructor, and it makes `new PSQLException("msg", null, cause)` an ambiguous overload in Scala.
   - [ ] **Restore pgjdbc's package-private visibility** (hiding these after the release would break compatibility):
         `private[core]` `CallableQueryKey`; `private[v3]` `Portal`, `ExecuteRequest`, `V3ParameterList`,
         `ScramAuthenticator`, `CompositeQuery`, `CompositeParameterList`, `ChannelBinding`,
         `AuthenticationPluginManager`; `private[util]` `TempFileHolder`; `private[jdbc]` `QueryExecutorTimeZoneProvider`.
-        Members: `Tuple.data`, `CopyManager.DEFAULT_BUFFER_SIZE`, `CopyOperationImpl.handleCommandStatus` (and its
-        `CopyDualImpl` override), `ServerErrorMessage.getNonSensitiveErrorMessage` (now `private[postgresql]`).
+        Members: `Tuple.data`, `CopyManager.DEFAULT_BUFFER_SIZE`, `ServerErrorMessage.getNonSensitiveErrorMessage`
+        (`CopyOperationImpl.handleCommandStatus`, also listed by the review, is public in pgjdbc: unchanged).
   - [ ] **`PGPropertyMaxResultBufferParser`: fix the logger name**, which ends in `$` (`classOf[X.type].getName`).
   - [ ] **`PGEnvironment`: restore the duplicate-name check** (`PROPS_BY_NAME`), as `PGProperty` has.
   - [ ] **`PGPooledConnection`: update the two stale comments** saying that the `java.sql.Connection` and `Statement`
