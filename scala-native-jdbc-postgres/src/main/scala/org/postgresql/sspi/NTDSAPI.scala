@@ -13,8 +13,7 @@ package org.postgresql.sspi
 
 /** Native Windows NTDSAPI bindings for SPN construction.
   *
-  * In the Scala Native reimplementation, libpq handles SSPI/SPN natively, so
-  * this is a stub that preserves the original API constants.
+  * Scala Native: SSPI is not supported (it needs Windows library bindings), so this only keeps pgjdbc's constants.
   */
 private[sspi] object NTDSAPI {
   val ERROR_SUCCESS: Int = 0

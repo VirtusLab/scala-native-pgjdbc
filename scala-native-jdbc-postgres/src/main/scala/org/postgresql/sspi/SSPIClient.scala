@@ -12,7 +12,7 @@
 package org.postgresql.sspi
 
 import org.postgresql.core.PGStream
-import org.postgresql.util.{PSQLException, PSQLState}
+import org.postgresql.util.{GT, PSQLException, PSQLState}
 
 import java.io.IOException
 import java.sql.SQLException
@@ -23,8 +23,7 @@ import java.util.logging.{Level, Logger}
   *
   * SSPI is not supported on a non-Windows client.
   *
-  * In the Scala Native reimplementation, libpq handles SSPI authentication
-  * natively, so this class is a stub that preserves the original API surface.
+  * Scala Native: SSPI is not supported (it needs Windows library bindings), so this class only keeps pgjdbc's API.
   */
 class SSPIClient(
     pgStream: PGStream,
@@ -39,41 +38,36 @@ class SSPIClient(
       SSPIClient.SSPI_DEFAULT_SPN_SERVICE_CLASS
     else spnServiceClass
 
-  /** Test whether we can attempt SSPI authentication. In the Scala Native
-    * driver, SSPI is not supported directly (libpq handles it), so this always
-    * returns false.
+  /** Test whether we can attempt SSPI authentication. Scala Native: SSPI is not supported, so this is always false.
     *
     * @return
     *   false always
     */
   override def isSSPISupported(): Boolean = {
-    LOGGER.log(
-      Level.FINE,
-      "SSPI not supported: Scala Native driver uses libpq for authentication"
-    )
+    LOGGER.log(Level.FINE, "SSPI is not supported on Scala Native")
     false
   }
 
   /** @throws PSQLException
-    *   always, since libpq handles SSPI natively
+    *   always: SSPI is not supported on Scala Native
     */
   @throws[SQLException]
   @throws[IOException]
   override def startSSPI(): Unit = {
     throw new PSQLException(
-      "SSPI authentication is handled natively by libpq in the Scala Native driver",
+      GT.tr("SSPI authentication is not supported on Scala Native."),
       PSQLState.NOT_IMPLEMENTED
     )
   }
 
   /** @throws PSQLException
-    *   always, since libpq handles SSPI natively
+    *   always: SSPI is not supported on Scala Native
     */
   @throws[SQLException]
   @throws[IOException]
   override def continueSSPI(msgLength: Int): Unit = {
     throw new PSQLException(
-      "SSPI authentication is handled natively by libpq in the Scala Native driver",
+      GT.tr("SSPI authentication is not supported on Scala Native."),
       PSQLState.NOT_IMPLEMENTED
     )
   }

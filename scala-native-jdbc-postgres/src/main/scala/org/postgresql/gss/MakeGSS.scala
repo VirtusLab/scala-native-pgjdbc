@@ -11,26 +11,22 @@
 package org.postgresql.gss
 
 import org.postgresql.core.PGStream
-import org.postgresql.util.{PSQLException, PSQLState}
+import org.postgresql.util.{GT, PSQLException, PSQLState}
 
 import java.io.IOException
 import java.util.logging.{Level, Logger}
 
 /** Entry point for GSS authentication.
   *
-  * In the Scala Native reimplementation, libpq handles GSS authentication
-  * natively, so this class is a stub that preserves the original API surface.
+  * Scala Native: GSSAPI is not supported (it needs Kerberos library bindings and org.ietf.jgss), so this class
+  * only keeps pgjdbc's API.
   */
 object MakeGSS {
 
   private val LOGGER: Logger = Logger.getLogger(classOf[MakeGSS].getName)
 
-  /** Perform GSS authentication. In the Scala Native driver, libpq handles GSS
-    * authentication natively at the connection level, so this method should
-    * never be called.
-    *
-    * @throws PSQLException
-    *   always, since libpq handles GSS natively
+  /** @throws PSQLException
+    *   always: GSSAPI is not supported on Scala Native
     */
   @throws[IOException]
   @throws[PSQLException]
@@ -49,7 +45,7 @@ object MakeGSS {
   ): Unit = {
     LOGGER.log(Level.FINEST, " <=BE AuthenticationReqGSS")
     throw new PSQLException(
-      "GSS authentication is handled natively by libpq in the Scala Native driver",
+      GT.tr("GSSAPI authentication and encryption are not supported on Scala Native."),
       PSQLState.NOT_IMPLEMENTED
     )
   }

@@ -709,8 +709,7 @@ class GetObjectTests extends munit.FunSuite:
   // getXml
   // -------------------------------------------------------------------------
 
-  // TODO: XML is temporarily unsupported on Scala Native (see TODO.md); re-enable with the XML slice.
-  table1Fixture.test("getXml".ignore) { conn =>
+  table1Fixture.test("getXml") { conn =>
     assume(
       TestUtil.haveMinimumServerVersion(conn, ServerVersion.v8_3),
       "XML column requires PostgreSQL 8.3+"

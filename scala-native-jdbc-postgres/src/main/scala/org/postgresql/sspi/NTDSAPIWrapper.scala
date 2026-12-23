@@ -14,8 +14,7 @@ package org.postgresql.sspi
 /** Convenience wrapper for NTDSAPI DsMakeSpn with Java-friendly string and
   * exception handling.
   *
-  * In the Scala Native reimplementation, libpq handles SSPI/SPN natively, so
-  * this class is a stub that preserves the original API surface.
+  * Scala Native: SSPI is not supported (it needs Windows library bindings), so this class only keeps pgjdbc's API.
   */
 class NTDSAPIWrapper {
 
@@ -34,7 +33,7 @@ class NTDSAPIWrapper {
     * @return
     *   SPN generated
     * @throws UnsupportedOperationException
-    *   always, since libpq handles this natively
+    *   always: SSPI is not supported on Scala Native
     */
   def DsMakeSpn(
       serviceClass: String,
@@ -44,7 +43,7 @@ class NTDSAPIWrapper {
       referrer: String | Null
   ): String = {
     throw new UnsupportedOperationException(
-      "libpq handles GSS/SSPI authentication"
+      "SSPI authentication is not supported on Scala Native"
     )
   }
 }

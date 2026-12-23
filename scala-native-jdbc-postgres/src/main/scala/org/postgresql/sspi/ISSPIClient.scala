@@ -20,9 +20,6 @@ import scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
   * Windows client and talking to a Windows server.
   *
   * SSPI is not supported on a non-Windows client.
-  *
-  * In the Scala Native reimplementation, libpq handles SSPI authentication
-  * natively.
   */
 // Scala Native: ConnectionFactoryImpl.createSSPI looks SSPIClient up by name, as pgjdbc does with
 // Class.forName + getDeclaredConstructor; that needs reflective instantiation enabled.

@@ -162,7 +162,7 @@ CopyTests
 CopyLargeFileTests
 PGCopyInputStreamTests
 
-# Slice 8 follow-up: GetObjectTests without XML (getXml stays ignored, XML unsupported for now, TODO.md)
+# Slice 8 follow-up
 GetObjectTests
 
 # SSL slice (docs/SSL.md): TLS over OpenSSL; the test server runs with ssl=on (docker-compose.yml)
@@ -221,3 +221,6 @@ PgPassParserTests
 PgServiceConfParserTests
 # XA slice: two-phase commit (needs max_prepared_transactions > 0 on the server)
 XADataSourceTests
+# Slice: XML without a parser (the tests that need one are ignored)
+XmlTests
+PgSQLXMLTests

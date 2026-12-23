@@ -1483,12 +1483,8 @@ class PgConnection @throws[SQLException] (
     new PgClob(this, oid)
 
   @throws[SQLException]
-  protected[jdbc] def makeSQLXML(): SQLXML = {
-    // pgjdbc: return new PgSQLXML(this);
-    // TODO(slice: XML): PgSQLXML is still an abstract skeleton and cannot be instantiated; restore the
-    // line above once it is ported. Tracked as slice blocker ISS-243 (left open on purpose).
-    throw Driver.notImplemented(this.getClass(), "makeSQLXML()")
-  }
+  protected[jdbc] def makeSQLXML(): SQLXML =
+    new PgSQLXML(this)
 
   @throws[SQLException]
   override def createClob(): Clob = {

@@ -3934,10 +3934,7 @@ class PgResultSet private[jdbc] (
       return null
     }
 
-    // TODO(slice: PgSQLXML): pgjdbc returns `new PgSQLXML(connection, data)`. PgSQLXML is still
-    // an abstract skeleton (XML support is out of scope for this slice), so this throws the
-    // standard not-implemented exception until it is ported (ISS-247).
-    throw Driver.notImplemented(classOf[PgSQLXML], "PgSQLXML(BaseConnection, String)")
+    new PgSQLXML(connection, data)
   }
 
   @throws[SQLException]

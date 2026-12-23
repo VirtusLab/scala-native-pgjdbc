@@ -12,12 +12,10 @@ package org.postgresql.gss
 
 /** Provide a more or less redundant callback handler for GSS authentication.
   *
-  * In the Scala Native reimplementation, libpq handles GSS/SSPI authentication
-  * natively, so this class is a stub that preserves the original API surface.
+  * Scala Native: GSSAPI is not supported (it needs Kerberos library bindings and org.ietf.jgss), so this class
+  * only keeps pgjdbc's API.
   */
 private[postgresql] class GSSCallbackHandler(
     user: String,
     password: Array[Char] | Null
-) {
-  // libpq handles GSS authentication natively; this callback handler is not used.
-}
+)

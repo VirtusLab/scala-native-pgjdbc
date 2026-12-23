@@ -10,10 +10,8 @@
 
 package tests
 
-import java.io.{IOException, StringReader, StringWriter}
-import java.lang.reflect.{InvocationHandler, Method, Proxy}
+import java.io.{InputStream, OutputStream, Reader, StringReader, StringWriter, Writer}
 import java.sql.*
-import java.util.{Arrays, HashSet}
 
 import javax.xml.transform.{ErrorListener, Result, Source, Transformer, TransformerException, TransformerFactory}
 import javax.xml.transform.dom.{DOMResult, DOMSource}
@@ -22,6 +20,7 @@ import javax.xml.transform.stax.{StAXResult, StAXSource}
 import javax.xml.transform.stream.{StreamResult, StreamSource}
 
 import org.postgresql.core.ServerVersion
+import org.postgresql.jdbc.PgSQLXML
 import org.w3c.dom.Node
 
 /**
@@ -35,10 +34,14 @@ class XmlTests extends munit.FunSuite:
   private val _xmlDocument = "<a><b>1</b><b>2</b></a>"
   private val _xmlFragment = "<a>f</a><b>g</b>"
 
-  private val factory = TransformerFactory.newInstance()
-  private val xslTransformer: Transformer = factory.newTransformer(new StreamSource(new StringReader(_xsl)))
-  xslTransformer.setErrorListener(new Ignorer())
-  private val identityTransformer: Transformer = factory.newTransformer()
+  // Scala Native: lazy, because TransformerFactory.newInstance() throws there (no XML parser or transformer);
+  // only the ignored tests use these.
+  private lazy val factory = TransformerFactory.newInstance()
+  private lazy val xslTransformer: Transformer =
+    val transformer = factory.newTransformer(new StreamSource(new StringReader(_xsl)))
+    transformer.setErrorListener(new Ignorer())
+    transformer
+  private lazy val identityTransformer: Transformer = factory.newTransformer()
 
   private def isXmlEnabled(conn: Connection): Boolean =
     try
@@ -127,31 +130,39 @@ class XmlTests extends munit.FunSuite:
 
     assert(!rs.next())
 
-  private def newConsumableSQLXML(con: Connection, content: String): SQLXML =
-    val xml = Proxy.newProxyInstance(
-      getClass().getClassLoader(),
-      scala.Array(classOf[SQLXML]),
-      new InvocationHandler:
-        val inner: SQLXML = con.createSQLXML()
-        var consumed: Boolean = false
-        val consumingMethods: java.util.Set[Method] = new HashSet(Arrays.asList(
-          classOf[SQLXML].getMethod("getBinaryStream"),
-          classOf[SQLXML].getMethod("getCharacterStream"),
-          classOf[SQLXML].getMethod("getString")
-        ))
+  // Scala Native: pgjdbc uses a java.lang.reflect.Proxy, which Native does not have; this class delegates instead.
+  private class ConsumableSQLXML(inner: SQLXML) extends SQLXML:
+    private var consumed: Boolean = false
 
-        override def invoke(proxy: AnyRef, method: Method, args: scala.Array[AnyRef]): AnyRef =
-          if consumingMethods.contains(method) then
-            if consumed then
-              fail("SQLXML-object already consumed")
-            else
-              consumed = true
-          if args != null then method.invoke(inner, args*) else method.invoke(inner)
-    ).asInstanceOf[SQLXML]
+    private def consume(): Unit =
+      if consumed then fail("SQLXML-object already consumed")
+      else consumed = true
+
+    override def getBinaryStream(): InputStream =
+      consume()
+      inner.getBinaryStream()
+
+    override def getCharacterStream(): Reader =
+      consume()
+      inner.getCharacterStream()
+
+    override def getString(): String =
+      consume()
+      inner.getString()
+
+    override def free(): Unit = inner.free()
+    override def setBinaryStream(): OutputStream = inner.setBinaryStream()
+    override def setCharacterStream(): Writer = inner.setCharacterStream()
+    override def setString(value: String): Unit = inner.setString(value)
+    override def getSource[T <: Source](sourceClass: Class[T]): T = inner.getSource(sourceClass)
+    override def setResult[T <: Result](resultClass: Class[T]): T = inner.setResult(resultClass)
+
+  private def newConsumableSQLXML(con: Connection, content: String): SQLXML =
+    val xml = new ConsumableSQLXML(con.createSQLXML())
     xml.setString(content)
     xml
 
-  fixture.test("testUpdateRS".ignore) { con =>
+  fixture.test("testUpdateRS") { con =>
     val stmt = con.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_UPDATABLE)
     val rs = stmt.executeQuery("SELECT id, val FROM xmltest")
     assert(rs.next())
@@ -160,6 +171,9 @@ class XmlTests extends munit.FunSuite:
     rs.updateRow()
   }
 
+  // The tests ignored from here to testSAXWrite need an XML parser or transformer (javax.xml.parsers,
+  // javax.xml.stream, TransformerFactory), which Scala Native does not have. streamSource and streamResult below
+  // cover the parser-free part of testStreamRead and testStreamWrite.
   fixture.test("testDOMParse".ignore) { con =>
     val rs = getRS(con)
 
@@ -217,7 +231,63 @@ class XmlTests extends munit.FunSuite:
     testWrite(con, classOf[SAXResult])
   }
 
-  fixture.test("testFree".ignore) { con =>
+  // Scala Native: not in pgjdbc, see the comment on testDOMParse
+  fixture.test("streamSource") { con =>
+    val rs = getRS(con)
+    assert(rs.next())
+    val reader = rs.getSQLXML(1).getSource(classOf[StreamSource]).getReader()
+    val writer = new StringWriter()
+    var c = reader.read()
+    while c != -1 do
+      writer.write(c)
+      c = reader.read()
+    assertEquals(writer.toString(), _xmlDocument)
+  }
+
+  // Scala Native: not in pgjdbc, see the comment on testDOMParse
+  fixture.test("streamResult") { con =>
+    val xml = con.createSQLXML()
+    xml.setResult(classOf[StreamResult]).getWriter().write(_xmlDocument)
+    insertAndCheck(con, xml)
+  }
+
+  // Scala Native: not in pgjdbc
+  fixture.test("binaryStreams") { con =>
+    val xml = con.createSQLXML()
+    xml.setBinaryStream().write("<a>\u017c</a>".getBytes("UTF-8"))
+    insertAndCheck(con, xml, "<a>\u017c</a>")
+    assertEquals(new String(xml.getBinaryStream().readAllBytes(), "UTF-8"), "<a>\u017c</a>")
+  }
+
+  // Scala Native: not in pgjdbc, which supports these
+  test("parser sources and results are not supported") {
+    assume(TestUtil.isScalaNative)
+    def xml = new PgSQLXML(null, _xmlDocument)
+    def empty = new PgSQLXML(null)
+    intercept[SQLFeatureNotSupportedException](xml.getSource(null))
+    intercept[SQLFeatureNotSupportedException](xml.getSource(classOf[DOMSource]))
+    intercept[SQLFeatureNotSupportedException](xml.getSource(classOf[SAXSource]))
+    intercept[SQLFeatureNotSupportedException](xml.getSource(classOf[StAXSource]))
+    intercept[SQLFeatureNotSupportedException](empty.setResult(null))
+    intercept[SQLFeatureNotSupportedException](empty.setResult(classOf[DOMResult]))
+    intercept[SQLFeatureNotSupportedException](empty.setResult(classOf[SAXResult]))
+    intercept[SQLFeatureNotSupportedException](empty.setResult(classOf[StAXResult]))
+  }
+
+  private def insertAndCheck(con: Connection, xml: SQLXML, expected: String = _xmlDocument): Unit =
+    val stmt = con.createStatement()
+    stmt.execute("DELETE FROM xmltest")
+    stmt.close()
+    val ps = con.prepareStatement("INSERT INTO xmltest VALUES (?,?)")
+    ps.setInt(1, 1)
+    ps.setSQLXML(2, xml)
+    ps.executeUpdate()
+    ps.close()
+    val rs = getRS(con)
+    assert(rs.next())
+    assertEquals(rs.getSQLXML(1).getString(), expected)
+
+  fixture.test("testFree") { con =>
     val rs = getRS(con)
     assert(rs.next())
     val xml = rs.getSQLXML(1)
@@ -228,13 +298,13 @@ class XmlTests extends munit.FunSuite:
     }
   }
 
-  fixture.test("testGetObject".ignore) { con =>
+  fixture.test("testGetObject") { con =>
     val rs = getRS(con)
     assert(rs.next())
     val xml = rs.getObject(1).asInstanceOf[SQLXML]
   }
 
-  fixture.test("testSet".ignore) { con =>
+  fixture.test("testSet") { con =>
     val stmt = con.createStatement()
     stmt.execute("DELETE FROM xmltest")
     stmt.close()
@@ -256,7 +326,7 @@ class XmlTests extends munit.FunSuite:
     assert(!rs.next())
   }
 
-  fixture.test("testSetNull".ignore) { con =>
+  fixture.test("testSetNull") { con =>
     val stmt = con.createStatement()
     stmt.execute("DELETE FROM xmltest")
     stmt.close()
@@ -285,7 +355,7 @@ class XmlTests extends munit.FunSuite:
     assert(!rs.next())
   }
 
-  fixture.test("testEmpty".ignore) { con =>
+  fixture.test("testEmpty") { con =>
     val xml = con.createSQLXML()
 
     intercept[SQLException] {
@@ -297,7 +367,7 @@ class XmlTests extends munit.FunSuite:
     }
   }
 
-  fixture.test("testDoubleSet".ignore) { con =>
+  fixture.test("testDoubleSet") { con =>
     val xml = con.createSQLXML()
 
     xml.setString("")

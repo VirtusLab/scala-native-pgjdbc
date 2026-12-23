@@ -577,10 +577,7 @@ class PgPreparedStatement private[jdbc] (
         if (in.isInstanceOf[SQLXML]) {
           setSQLXML(parameterIndex, in.asInstanceOf[SQLXML])
         } else {
-          // pgjdbc: setSQLXML(parameterIndex, new PgSQLXML(connection, in.toString()));
-          // TODO(slice: PgSQLXML): PgSQLXML is a later-slice abstract skeleton and cannot be
-          // instantiated yet; restore the line above once it is ported.
-          throw Driver.notImplemented(classOf[PgSQLXML], "PgSQLXML(BaseConnection, String)")
+          setSQLXML(parameterIndex, new PgSQLXML(connection, in.toString()))
         }
       case Types.INTEGER =>
         setInt(parameterIndex, castToInt(in))

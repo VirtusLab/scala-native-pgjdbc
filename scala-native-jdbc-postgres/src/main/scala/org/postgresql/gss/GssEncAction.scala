@@ -17,8 +17,8 @@ import java.util.logging.Logger
 
 /** GSS encryption action.
   *
-  * In the Scala Native reimplementation, libpq handles GSS encryption natively,
-  * so this class is a stub that preserves the original API surface.
+  * Scala Native: GSSAPI is not supported (it needs Kerberos library bindings and org.ietf.jgss), so this class
+  * only keeps pgjdbc's API.
   */
 class GssEncAction(
     pgStream: PGStream,
@@ -35,7 +35,7 @@ class GssEncAction(
 
   def run(): Exception | Null = {
     throw new UnsupportedOperationException(
-      "libpq handles GSS/SSPI authentication"
+      "GSSAPI encryption is not supported on Scala Native"
     )
   }
 

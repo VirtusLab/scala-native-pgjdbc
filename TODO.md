@@ -33,19 +33,19 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       `PGP_SECRET`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` in `VirtusLab/scala-native-pgjdbc`; enable SNAPSHOT
       publishing for the namespace in the Central Portal. Then push, and tag `v0.1.0` for the release.
 - [ ] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
-  - [ ] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
+  - [x] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
         `ensureInitialized`), `getString`/`setString`, the binary and character streams, `StreamSource`/`StreamResult`
         (the `javax.xml.transform.stream` stubs need real accessors). DOM, SAX and StAX, including `getSource(null)` and
         `setResult(null)` (DOM by default), throw a clear "not supported" error with a `// Scala Native:` comment.
         Restore the pgjdbc lines in `PgConnection.makeSQLXML` (ISS-243), `PgResultSet.getSQLXML` (ISS-247) and
         `PgPreparedStatement.setObject` (ISS-257).
-  - [ ] **Enable the `XmlTests` that need no parser** (candidates: `testUpdateRS`, `testFree`, `testGetObject`, `testSet`,
+  - [x] **Enable the `XmlTests` that need no parser** (candidates: `testUpdateRS`, `testFree`, `testGetObject`, `testSet`,
         `testSetNull`, `testEmpty`, `testDoubleSet`), and `GetObjectTests.getXml` if it needs none either. The suite calls
         `TransformerFactory.newInstance()`, which throws on Native, in its constructor: make that lazy. Give each test
         that stays ignored a comment with the reason.
-  - [ ] **Port `PgSQLXMLTest`** (`org/postgresql/jdbc`, no port today): `setCharacterStream` needs no parser and must run;
+  - [x] **Port `PgSQLXMLTest`** (`org/postgresql/jdbc`, no port today): `setCharacterStream` needs no parser and must run;
         port its six XXE tests ignored, with the reason (they need an XML parser).
-  - [ ] **`xml.NullErrorHandler`: make the three methods do nothing**, as in pgjdbc; they throw now (S2 finding).
+  - [x] **`xml.NullErrorHandler`: make the three methods do nothing**, as in pgjdbc; they throw now (S2 finding).
   - [ ] **Remove the false libpq claims from `gss.*` and `sspi.*`** (8 files). `MakeGSS` and `SSPIClient` tell users that
         libpq handles the authentication; say that GSSAPI / SSPI is not supported on Scala Native. The feature itself
         stays out of 0.1.0: it needs Kerberos library bindings, `org.ietf.jgss` and JAAS shims, and a KDC to test with.
@@ -195,14 +195,11 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
 
 ## Deferred scope (decided 2026-11-18)
 
-- [ ] **XML is temporarily unsupported on Scala Native.** `jdbc.PgSQLXML` and `xml.*` (`DefaultPGXmlFactoryFactory`,
-      `LegacyInsecurePGXmlFactoryFactory`, `EmptyStringEntityResolver`, `NullErrorHandler`) need `javax.xml.parsers`,
-      `javax.xml.transform` (+ `dom`/`sax`/`stax`/`stream`), `javax.xml.stream` and `org.xml.sax`, none of which exist in
-      Scala Native javalib 0.5.12. Disabled: `XmlTests` (whole suite) and `GetObjectTests.getXml` (kept `.ignore` with a
-      TODO; the other 41 `GetObjectTests` run on Native). Open issues: ISS-116, ISS-117, ISS-205..ISS-210. To do: decide
-      between shimming the JAXP/SAX/StAX surface pgjdbc touches (a parser and an identity transformer at least) and binding a
-      C library (libxml2), then port and enable both.
-      The parts of `PgSQLXML` that need no parser are planned for 0.1.0 (see the S0 findings item above).
+- [ ] **XML that needs a parser is unsupported on Scala Native.** The DOM, SAX and StAX sources and results of
+      `jdbc.PgSQLXML` and `xml.*` (`DefaultPGXmlFactoryFactory`, `LegacyInsecurePGXmlFactoryFactory`,
+      `EmptyStringEntityResolver`) need `javax.xml.parsers`, `javax.xml.stream`, `org.xml.sax` and a transformer, none of
+      which exist on Scala Native. Ignored for this reason: 9 `XmlTests` and 6 `PgSQLXMLTests`. Open issues:
+      ISS-205..ISS-209. To do: decide between shimming the JAXP/SAX/StAX surface pgjdbc touches and binding libxml2.
 - [ ] **Replication is ported but its tests are not.** `replication.*` and `core.v3.replication.*` passed condensed
       versions of pgjdbc's tests on 2026-12-23. Porting the tests moved to 0.1.0, see "pgjdbc tests without a port" above.
 

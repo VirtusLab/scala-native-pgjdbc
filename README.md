@@ -105,8 +105,9 @@ import java.sql.DriverManager
 
 ## Differences from pgjdbc on the JVM
 
-- **XML:** `SQLXML` (`createSQLXML`, `getSQLXML`, `setSQLXML`) throws `SQLFeatureNotSupportedException`. Scala
-  Native has no `javax.xml` parsers.
+- **XML:** `SQLXML` works with strings, binary and character streams, `StreamSource` and `StreamResult`. The DOM, SAX
+  and StAX sources and results (also `getSource(null)` and `setResult(null)`, which mean DOM) throw
+  `SQLFeatureNotSupportedException`: Scala Native has no XML parser. `xmlFactoryFactory` has no effect.
 - **Authentication:** GSSAPI/Kerberos and SSPI are not supported. Password, MD5, SCRAM-SHA-256 (with channel
   binding) and TLS client certificates are.
 - **Replication** (`org.postgresql.replication`) is ported but not tested yet. Treat it as experimental.
