@@ -16,9 +16,19 @@ import java.util.HashMap
 import java.util.logging.{Level, Logger}
 
 class Encoding protected (
-    val encoding: Charset,
-    val fastASCIINumbers: Boolean
+    private val encoding: Charset,
+    private val fastASCIINumbers: Boolean
 ) {
+  if (encoding == null) {
+    throw new NullPointerException("Null encoding charset not supported")
+  }
+  if (Encoding.LOGGER.isLoggable(Level.FINEST)) {
+    Encoding.LOGGER.log(
+      Level.FINEST,
+      "Creating new Encoding {0} with fastASCIINumbers {1}",
+      Array[Object](encoding, java.lang.Boolean.valueOf(fastASCIINumbers))
+    )
+  }
 
   protected def this(encoding: Charset) =
     this(encoding, Encoding.testAsciiNumbers(encoding))

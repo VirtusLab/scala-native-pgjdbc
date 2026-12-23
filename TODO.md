@@ -76,7 +76,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         mode for the `getObject(4)` check of `TypesTests.testPreparedBoolean`; server >= 8.3 for `UUIDTests`.
   - [ ] **`findColumn` in `ColumnSanitiserEnabledTests` and `ColumnSanitiserDisabledTests`:** fail when the query returns
         no rows, as pgjdbc does.
-  - [ ] **`core.Encoding`:** restore the null-charset `NullPointerException` and the FINEST log line in the constructor;
+  - [x] **`core.Encoding`:** restore the null-charset `NullPointerException` and the FINEST log line in the constructor;
         make `encoding` and `fastASCIINumbers` private.
   - [ ] **Comments:** mark the extra `passed > 0` check in `QuotationTests` as ours; `GetObjectTests.getMoney` says it is
         disabled but runs (pgjdbc disables it as locale-dependent): keep it running and say so.
