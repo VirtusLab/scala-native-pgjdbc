@@ -77,10 +77,6 @@ object PlatformTestAccess:
       )
     }
 
-  /** `System.setProperties(props)` (pgjdbc PGPropertyTest.isPresentWithParseURLResult). */
-  def setSystemProperties(props: java.util.Properties): Unit =
-    System.setProperties(props)
-
   /** pgjdbc BaseDataSourceTest.testJndi's round trip: `getInitialContext()` (a MiniJndiContext),
     * `ic.rebind(name, ds)`, then `ic.lookup(name)`.
     */

@@ -105,8 +105,8 @@ object PgConnection {
 
   private val LOGGER: Logger = Logger.getLogger(classOf[PgConnection].getName)
   private val SUPPORTED_BINARY_OIDS: JSet[Integer] = getSupportedBinaryOids()
-  // Scala Native: java.sql.SQLPermission / java.security.Permission do not exist. The permissions are
-  // kept by name; they are only ever handed to checkPermission, see there.
+  // Scala Native: java.sql.SQLPermission and its superclass java.security.BasicPermission do not exist. The
+  // permissions are kept by name; they are only ever handed to checkPermission, see there.
   private val SQL_PERMISSION_ABORT: String = "callAbort"
   private val SQL_PERMISSION_NETWORK_TIMEOUT: String = "setNetworkTimeout"
 
@@ -852,7 +852,7 @@ class PgConnection @throws[SQLException] (
   @Deprecated
   override def addDataType(`type`: String, name: String): Unit = {
     try {
-      // Scala Native: Class.getClassLoader does not exist; ClassUtils.forName ignores the loader.
+      // Scala Native: no getClass().getClassLoader(), as ClassUtils.forName ignores the loader.
       addDataType(`type`, ClassUtils.forName(name, classOf[PGobject], null))
     } catch {
       case e: Exception =>
@@ -901,7 +901,7 @@ class PgConnection @throws[SQLException] (
         val className = castNonNull(info.getProperty(propertyName))
         val klass: Class[?] =
           try {
-            // Scala Native: Class.getClassLoader does not exist; ClassUtils.forName ignores the loader.
+            // Scala Native: no getClass().getClassLoader(), as ClassUtils.forName ignores the loader.
             ClassUtils.forName(className, classOf[PGobject], null)
           } catch {
             case cnfe: ClassNotFoundException =>
@@ -912,8 +912,7 @@ class PgConnection @throws[SQLException] (
               )
           }
 
-        // Scala Native: Class.asSubclass is missing from javalib; ClassUtils.asSubclass has the same contract.
-        addDataType(typeName, ClassUtils.asSubclass(klass, classOf[PGobject]))
+        addDataType(typeName, klass.asSubclass(classOf[PGobject]))
       }
     }
   }
@@ -1986,7 +1985,7 @@ class PgConnection @throws[SQLException] (
       val className: String = xmlFactoryFactoryClass
       val clazz: Class[? <: PGXmlFactoryFactory] =
         try {
-          // Scala Native: Class.getClassLoader does not exist; ClassUtils.forName ignores the loader.
+          // Scala Native: no getClass().getClassLoader(), as ClassUtils.forName ignores the loader.
           ClassUtils.forName(className, classOf[PGXmlFactoryFactory], null)
         } catch {
           case ex: ClassNotFoundException =>
@@ -1997,8 +1996,7 @@ class PgConnection @throws[SQLException] (
             )
         }
       try {
-        // Scala Native: Class.asSubclass is missing from javalib; ClassUtils.asSubclass has the same contract.
-        xmlFactoryFactory = newInstance[PGXmlFactoryFactory](ClassUtils.asSubclass(clazz, classOf[PGXmlFactoryFactory]))
+        xmlFactoryFactory = newInstance[PGXmlFactoryFactory](clazz.asSubclass(classOf[PGXmlFactoryFactory]))
       } catch {
         case ex: Exception =>
           throw new PSQLException(

@@ -34,17 +34,7 @@ class ExpressionProperties(defaultProps: Properties*) extends Properties {
   }
 
   def getRawPropertyValue(key: String): String | Null = {
-    // Scala Native: javalib's Properties.getProperty(key) delegates to the overridable
-    // getProperty(key, null), which this class overrides to call back here: infinite recursion.
-    // This is the JDK's Properties.getProperty(key), which reads the table directly; the inherited
-    // Properties.defaults is always null here (super() is the no-arg constructor), so only the table
-    // is read. The call goes through Hashtable.get because javalib's Properties has no `get` of its
-    // own while the JDK's does (we compile against the JDK and link against javalib).
-    // TODO: fix upstream when proven correct
-    val value: String | Null = (this: java.util.Hashtable[AnyRef, AnyRef]).get(key) match {
-      case s: String => s
-      case _         => null
-    }
+    val value: String | Null = super.getProperty(key)
     if (value != null) {
       value
     } else {

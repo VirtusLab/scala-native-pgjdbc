@@ -104,17 +104,6 @@ class MultiHostsConnectionTests extends munit.FunSuite:
     if status == null then assert(hostStatusMap.get(spec) == null)
     else assertEquals(hostStatusMap.get(spec).toString, host + "=" + status)
 
-  // Scala Native: pgjdbc compares `Set`s (assertEquals(new HashSet<>(asList(...)), connectedHosts)).
-  // In Scala Native 0.5.12's javalib, HashSet.containsAll, and so HashSet.equals, throws
-  // UndefinedBehaviorError for any non-empty argument (it eta-expands `contains` in
-  // `c.iterator().scalaOps.forall(contains)`; reproduced standalone). The sets are compared as sorted
-  // lists instead, which checks the same thing.
-  // TODO: compare the sets directly again once the javalib bug is fixed upstream
-  private def sortedList(c: java.util.Collection[String]): java.util.List[String] =
-    val list = new java.util.ArrayList[String](c)
-    java.util.Collections.sort(list)
-    list
-
   private def resetGlobalState(): Unit =
     hostStatusMap.clear()
 
@@ -244,8 +233,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if connectedHosts.size() == 2 && fake1FoundTried then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(primaryIp, secondaryIP)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(primaryIp, secondaryIP)): Set[String],
       "Never connected to all hosts"
     )
     assert(fake1FoundTried, "Never tried to connect to fake node")
@@ -265,8 +254,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
 
     assertRemote(primaryIp)
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(primaryIp)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(primaryIp)): Set[String],
       "Connected to hosts other than primary"
     )
     assertEquals(tryConnectedHosts.size(), 4, "Never tried to connect to fake node")
@@ -284,8 +273,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if connectedHosts.size() == 2 then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(secondaryIP, secondaryIP2)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(secondaryIP, secondaryIP2)): Set[String],
       "Never connected to all secondary hosts"
     )
 
@@ -309,8 +298,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if tryConnectedHosts.size() == 4 then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(secondaryIP, secondaryIP2)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(secondaryIP, secondaryIP2)): Set[String],
       "Never connected to all secondary hosts"
     )
     assertEquals(tryConnectedHosts.size(), 4, "Never tried to connect to fake node")
@@ -326,8 +315,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if connectedHosts.size() == 2 then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(secondaryIP, secondaryIP2)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(secondaryIP, secondaryIP2)): Set[String],
       "Never connected to all secondary hosts"
     )
 
@@ -351,8 +340,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if tryConnectedHosts.size() == 4 then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(secondaryIP, secondaryIP2)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(secondaryIP, secondaryIP2)): Set[String],
       "Did not attempt to connect to all secondary hosts"
     )
     assertEquals(tryConnectedHosts.size(), 4, "Did not attempt to connect to primary and fake node")
@@ -368,8 +357,8 @@ class MultiHostsConnectionTests extends munit.FunSuite:
       if connectedHosts.size() == 2 then done = true
       i += 1
     assertEquals(
-      sortedList(connectedHosts),
-      sortedList(Arrays.asList(secondaryIP, secondaryIP2)),
+      connectedHosts,
+      new HashSet[String](Arrays.asList(secondaryIP, secondaryIP2)): Set[String],
       "Did not connect to all secondary hosts"
     )
   }

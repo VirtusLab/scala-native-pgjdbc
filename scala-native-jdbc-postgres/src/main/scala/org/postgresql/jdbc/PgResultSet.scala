@@ -4126,17 +4126,14 @@ object PgResultSet {
     java.lang.Byte.toString(java.lang.Byte.MIN_VALUE)
   )
 
-  // Scala Native: pgjdbc uses StrictMath.nextDown/nextUp; Scala Native 0.5.8's javalib has no
-  // java.lang.StrictMath, so the call would not link. Math.nextDown/nextUp return the same values
-  // (they are exact IEEE 754 operations).
   private val LONG_MAX_FLOAT: Float =
-    Math.nextDown(java.lang.Long.MAX_VALUE.toFloat)
+    StrictMath.nextDown(java.lang.Long.MAX_VALUE.toFloat)
   private val LONG_MIN_FLOAT: Float =
-    Math.nextUp(java.lang.Long.MIN_VALUE.toFloat)
+    StrictMath.nextUp(java.lang.Long.MIN_VALUE.toFloat)
   private val LONG_MAX_DOUBLE: Double =
-    Math.nextDown(java.lang.Long.MAX_VALUE.toDouble)
+    StrictMath.nextDown(java.lang.Long.MAX_VALUE.toDouble)
   private val LONG_MIN_DOUBLE: Double =
-    Math.nextUp(java.lang.Long.MIN_VALUE.toDouble)
+    StrictMath.nextUp(java.lang.Long.MIN_VALUE.toDouble)
 
   /** A dummy exception thrown when fast byte[] to number parsing fails and no
     * value can be returned. The exact stack trace does not matter because the

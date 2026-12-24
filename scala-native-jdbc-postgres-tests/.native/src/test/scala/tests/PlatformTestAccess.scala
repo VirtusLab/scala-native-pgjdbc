@@ -60,20 +60,6 @@ object PlatformTestAccess:
     */
   inline def beanProperties[T]: Array[BeanProperty] = BeanIntrospection.properties[T]
 
-  /** `System.setProperties(props)` (pgjdbc PGPropertyTest.isPresentWithParseURLResult).
-    *
-    * Scala Native's javalib (checked 0.5.12) has no `System.setProperties`; a reachable call does not
-    * link. Its `System.getProperties()` returns the live system properties object, so the test's
-    * `System.setProperties(System.getProperties())` (after editing that object in place) changes
-    * nothing. This checks that it really is that object and does nothing; anything else would need
-    * the missing method.
-    */
-  def setSystemProperties(props: java.util.Properties): Unit =
-    if !(props eq System.getProperties()) then
-      throw new UnsupportedOperationException(
-        "System.setProperties with a different Properties object is not available on Scala Native"
-      )
-
   /** pgjdbc BaseDataSourceTest.testJndi's round trip (`ic.rebind(name, ds)`, then `ic.lookup(name)`)
     * with the behaviour of pgjdbc's MiniJndiContext, which the JVM version uses through a real
     * `InitialContext`.

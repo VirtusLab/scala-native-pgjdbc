@@ -67,7 +67,7 @@ object ObjectFactory {
       tryString: Boolean,
       stringarg: String | Null
   ): T = {
-    // Scala Native: Scala Native 0.5.8 has no java.lang.reflect.Constructor and no
+    // Scala Native: there is no java.lang.reflect.Constructor and no
     // Class.getConstructor. Classes are found through Scala Native's reflective-instantiation
     // registry, which holds every class annotated with
     // @scala.scalanative.reflect.annotation.EnableReflectiveInstantiation and all of its
@@ -87,7 +87,7 @@ object ObjectFactory {
       .lookupInstantiatableClass(classname)
       .getOrElse(throw new ClassNotFoundException(classname))
     // ClassUtils.forName(classname, expectedClass, ...) = Class.forName(...).asSubclass(expectedClass)
-    ClassUtils.asSubclass(cls.runtimeClass, expectedClass)
+    cls.runtimeClass.asSubclass(expectedClass)
     var ctor = cls.getConstructor(classOf[Properties])
     if (tryString && ctor.isEmpty) {
       ctor = cls.getConstructor(classOf[String])

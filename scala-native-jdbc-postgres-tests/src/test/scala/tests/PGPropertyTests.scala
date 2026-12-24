@@ -144,9 +144,7 @@ class PGPropertyTests extends munit.FunSuite:
 
     val sysProperties = System.getProperties()
     sysProperties.remove("ssl")
-    // pgjdbc: System.setProperties(sysProperties). Scala Native's javalib has no setProperties; see
-    // PlatformTestAccess.setSystemProperties.
-    PlatformTestAccess.setSystemProperties(sysProperties)
+    System.setProperties(sysProperties)
     var parsedProperties = Driver.parseURL(TestUtil.getURL(), givenProperties)
     assert(
       !PGProperty.SSL.isPresent(parsedProperties),
