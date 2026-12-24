@@ -105,6 +105,7 @@ import java.sql.DriverManager
 
 ## Differences from pgjdbc on the JVM
 
+- **OSGi:** `org.postgresql.osgi` is not ported.
 - **XML:** `SQLXML` works with strings, binary and character streams, `StreamSource` and `StreamResult`. The DOM, SAX
   and StAX sources and results (also `getSource(null)` and `setResult(null)`, which mean DOM) throw
   `SQLFeatureNotSupportedException`: Scala Native has no XML parser. `xmlFactoryFactory` has no effect.
@@ -126,6 +127,17 @@ import java.sql.DriverManager
   Zones keep their daylight saving time in the driver, although scala-java-time's `TimeZone` keeps only a fixed
   offset: the driver looks the zone's rules up by its ID.
 - **`java.sql.SQLPermission`** is not available; Scala Native has no `java.security.BasicPermission`, its superclass.
+- **Classes named in connection properties** (`socketFactory`, `sslfactory`, `sslhostnameverifier`,
+  `sslpasswordcallback`): Scala Native can instantiate a class by name only if it is annotated. Without the annotation
+  the connection fails with a `ClassNotFoundException` as the cause:
+  ```scala
+  import scala.scalanative.reflect.annotation.EnableReflectiveInstantiation
+
+  @EnableReflectiveInstantiation
+  class MySocketFactory(arg: String) extends javax.net.SocketFactory { /* ... */ }
+  ```
+  Subclasses of the driver's own types do not need it: `org.postgresql.plugin.AuthenticationPlugin`,
+  `org.postgresql.ssl.WrappedFactory` and `org.postgresql.util.PGobject`.
 - **Java arrays as parameters:** Scala Native arrays of objects do not know their element type, so the driver infers it
   from the elements. An empty or all-null `String[]` is sent without a type, and the server decides it from the
   context; where it cannot, add a cast (`?::text[]`) or use `Connection.createArrayOf`. Arrays of primitives are not

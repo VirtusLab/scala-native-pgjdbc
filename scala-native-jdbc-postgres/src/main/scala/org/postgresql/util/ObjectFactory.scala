@@ -85,7 +85,12 @@ object ObjectFactory {
     var args: Array[Any] = Array(info)
     val cls = Reflect
       .lookupInstantiatableClass(classname)
-      .getOrElse(throw new ClassNotFoundException(classname))
+      .getOrElse(
+        throw new ClassNotFoundException(
+          classname + " (on Scala Native a class instantiated by name must be annotated with"
+            + " @scala.scalanative.reflect.annotation.EnableReflectiveInstantiation)"
+        )
+      )
     // ClassUtils.forName(classname, expectedClass, ...) = Class.forName(...).asSubclass(expectedClass)
     cls.runtimeClass.asSubclass(expectedClass)
     var ctor = cls.getConstructor(classOf[Properties])
