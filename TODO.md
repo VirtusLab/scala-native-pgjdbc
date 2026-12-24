@@ -127,7 +127,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
   - [x] **Port the 48 missing tests:** `DatabaseMetaDataTest` of jdbc3 (2), jdbc4 (26) and jdbc42 (12; our
         `DatabaseMetaDataTests` covers only the jdbc2 one); jdbc42 `PreparedStatementTest` (5, simple query mode);
         `V3ParameterListTests`, `TestACL` and `SocketFactoryTestSuite` with its `CustomSocketFactory` (1 each).
-  - [ ] **Classes named in `socketFactory`, `sslhostnameverifier` and `sslpasswordcallback` need
+  - [x] **Classes named in `socketFactory`, `sslhostnameverifier` and `sslpasswordcallback` need
         `@EnableReflectiveInstantiation` on the user's class;** without it the connection fails with
         `ClassNotFoundException`. User code compiles against the JDK's `SocketFactory`, `HostnameVerifier` and
         `CallbackHandler`, which lack our shims' annotation (known upstream limitation, UPSTREAM.md 4.6b).
