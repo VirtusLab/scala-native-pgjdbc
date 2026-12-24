@@ -119,7 +119,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         loader (`SharedTimer`, `LazyCleanerImpl`, `SingleCertValidatingFactory`), `Atomic*FieldUpdater` (`PgStatement`;
         keep the code) and `java.security.Permission` (`PgConnection`, README.md; `BasicPermission` is still missing).
         Still true but citing old versions: `ObjectFactory`, `TestUtil.NoTypedReferenceArrays`, the `StrictMath` shim.
-  - [ ] **README "Differences":** array element types are inferred from the elements (an empty or all-null `String[]` is
+  - [x] **README "Differences":** array element types are inferred from the elements (an empty or all-null `String[]` is
         sent without a type, `docs/ARRAYS.md`); Java object serialization is not available.
 - [ ] **pgjdbc tests without a port** (review of the 30 unmatched test files, 2026-12-23; scope agreed the same day).
       Condensed versions of the tests below ran on Native (0.5.14, PostgreSQL 16): all passed except

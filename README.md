@@ -126,7 +126,12 @@ import java.sql.DriverManager
   ```
   Zones keep their daylight saving time in the driver, although scala-java-time's `TimeZone` keeps only a fixed
   offset: the driver looks the zone's rules up by its ID.
-- **`java.sql.SQLPermission`** is not available; Scala Native has no `java.security.Permission` classes.
+- **`java.sql.SQLPermission`** is not available; Scala Native has no `java.security.BasicPermission`, its superclass.
+- **Java arrays as parameters:** Scala Native arrays of objects do not know their element type, so the driver infers it
+  from the elements. An empty or all-null `String[]` is sent without a type, and the server decides it from the
+  context; where it cannot, add a cast (`?::text[]`) or use `Connection.createArrayOf`. Arrays of primitives are not
+  affected. See [docs/ARRAYS.md](docs/ARRAYS.md).
+- **Java object serialization** is not available on Scala Native, so data sources and `PGobject`s cannot be serialized.
 - **Linux:** `Socket.getReceiveBufferSize`/`getSendBufferSize` return twice the size that was set
   ([scala-native#5826](https://github.com/scala-native/scala-native/issues/5826)), so a buffer size copied from
   one connection's socket to another doubles. This affects buffer sizes only, not results.
