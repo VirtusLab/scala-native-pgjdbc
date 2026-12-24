@@ -138,3 +138,13 @@ vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyManagerTest.
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/PKCS12KeyTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SingleCertValidatingFactoryTest.java DONE
 vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/ssl/SslTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/core/v3/V3ParameterListTests.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/jdbc2/TestACL.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/socketfactory/SocketFactoryTestSuite.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/LogSequenceNumberTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/CopyBothResponseTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/LogicalReplicationStatusTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/LogicalReplicationTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/ReplicationSlotTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/PhysicalReplicationTest.java DONE
+vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/replication/ReplicationConnectionTest.java DONE

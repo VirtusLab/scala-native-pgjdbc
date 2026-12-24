@@ -121,7 +121,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         Still true but citing old versions: `ObjectFactory`, `TestUtil.NoTypedReferenceArrays`, the `StrictMath` shim.
   - [x] **README "Differences":** array element types are inferred from the elements (an empty or all-null `String[]` is
         sent without a type, `docs/ARRAYS.md`); Java object serialization is not available.
-- [ ] **pgjdbc tests without a port** (review of the 30 unmatched test files, 2026-12-23; scope agreed the same day).
+- [x] **pgjdbc tests without a port** (review of the 30 unmatched test files, 2026-12-23; scope agreed the same day).
       Condensed versions of the tests below ran on Native (0.5.14, PostgreSQL 16): all passed except
       `SocketFactoryTestSuite`.
   - [x] **Port the 48 missing tests:** `DatabaseMetaDataTest` of jdbc3 (2), jdbc4 (26) and jdbc42 (12; our
@@ -142,7 +142,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         (`docker-compose.yml`, `docker/pg_hba.conf`) `wal_level=logical`, replication connections over TCP for the
         privileged user and a `test_2` database; `test_decoding` is in the `postgres` image. Then drop "not tested yet"
         and "experimental" from README.md, and re-check and close ISS-135..ISS-138 if stale.
-  - [ ] **Correct the records:** `PGJDBC_TESTS_TO_MIGRATE.md` marks the jdbc3, jdbc4 and jdbc42 `DatabaseMetaDataTest` and
+  - [x] **Correct the records:** `PGJDBC_TESTS_TO_MIGRATE.md` marks the jdbc3, jdbc4 and jdbc42 `DatabaseMetaDataTest` and
         the jdbc42 `PreparedStatementTest` as DONE; README.md does not say that `org.postgresql.osgi` is not ported.
   - Not planned, their features are out of scope: `PGDataSourceFactoryTest` (OSGi), `SSPITest`, `GSSStreamTest` (needs
     `org.ietf.jgss`; its round trip passed with stand-in types).
