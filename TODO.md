@@ -124,7 +124,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
 - [ ] **pgjdbc tests without a port** (review of the 30 unmatched test files, 2026-12-23; scope agreed the same day).
       Condensed versions of the tests below ran on Native (0.5.14, PostgreSQL 16): all passed except
       `SocketFactoryTestSuite`.
-  - [ ] **Port the 48 missing tests:** `DatabaseMetaDataTest` of jdbc3 (2), jdbc4 (26) and jdbc42 (12; our
+  - [x] **Port the 48 missing tests:** `DatabaseMetaDataTest` of jdbc3 (2), jdbc4 (26) and jdbc42 (12; our
         `DatabaseMetaDataTests` covers only the jdbc2 one); jdbc42 `PreparedStatementTest` (5, simple query mode);
         `V3ParameterListTests`, `TestACL` and `SocketFactoryTestSuite` with its `CustomSocketFactory` (1 each).
   - [ ] **Classes named in `socketFactory`, `sslhostnameverifier` and `sslpasswordcallback` need

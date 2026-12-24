@@ -197,7 +197,7 @@ object TestUtil:
 
   def dropSequence(con: Connection, name: String): Unit =
     val stmt = con.createStatement()
-    try stmt.executeUpdate(s"DROP SEQUENCE IF EXISTS $name")
+    try stmt.executeUpdate(s"DROP SEQUENCE IF EXISTS $name CASCADE")
     finally stmt.close()
 
   def insertSQL(table: String, values: String): String =
@@ -291,6 +291,73 @@ object TestUtil:
     ensurePostgresRunning()
     DriverManager.getConnection(getURL(), getPrivilegedUser(), getPrivilegedPassword())
 
+  /** pgjdbc's TestUtil.openPrivilegedDB(Consumer<Properties>). */
+  def openPrivilegedDB(props: java.util.Properties => Unit): Connection =
+    val properties = new java.util.Properties()
+    org.postgresql.PGProperty.USER.set(properties, getPrivilegedUser())
+    org.postgresql.PGProperty.PASSWORD.set(properties, getPrivilegedPassword())
+    org.postgresql.PGProperty.OPTIONS.set(properties, "-c synchronous_commit=on")
+    props(properties)
+    openDB(properties)
+
+  /** pgjdbc's TestUtil.openReplicationConnection. */
+  def openReplicationConnection(): Connection =
+    val properties = new java.util.Properties()
+    org.postgresql.PGProperty.ASSUME_MIN_SERVER_VERSION.set(properties, "9.4")
+    org.postgresql.PGProperty.PROTOCOL_VERSION.set(properties, "3")
+    org.postgresql.PGProperty.REPLICATION.set(properties, "database")
+    // Only simple query protocol available for replication connection
+    org.postgresql.PGProperty.PREFER_QUERY_MODE.set(properties, "simple")
+    org.postgresql.PGProperty.USER.set(properties, getPrivilegedUser())
+    org.postgresql.PGProperty.PASSWORD.set(properties, getPrivilegedPassword())
+    org.postgresql.PGProperty.OPTIONS.set(properties, "-c synchronous_commit=on")
+    openDB(properties)
+
+  private def executeWithParams(con: Connection, sql: String, params: String*): Unit =
+    val stm = con.prepareStatement(sql)
+    try
+      for (param, i) <- params.zipWithIndex do stm.setString(i + 1, param)
+      stm.execute()
+    finally closeQuietly(stm)
+
+  def recreateLogicalReplicationSlot(con: Connection, slotName: String, outputPlugin: String): Unit =
+    // drop previous slot
+    dropReplicationSlot(con, slotName)
+    executeWithParams(con, "SELECT * FROM pg_create_logical_replication_slot(?, ?)", slotName, outputPlugin)
+
+  def recreatePhysicalReplicationSlot(con: Connection, slotName: String): Unit =
+    // drop previous slot
+    dropReplicationSlot(con, slotName)
+    executeWithParams(con, "SELECT * FROM pg_create_physical_replication_slot(?)", slotName)
+
+  def dropReplicationSlot(con: Connection, slotName: String): Unit =
+    if haveMinimumServerVersion(con, org.postgresql.core.ServerVersion.v9_5) then
+      executeWithParams(con,
+        "select pg_terminate_backend(active_pid) from pg_replication_slots where active = true and slot_name = ?",
+        slotName)
+    waitStopReplicationSlot(con, slotName)
+    executeWithParams(con,
+      "select pg_drop_replication_slot(slot_name) from pg_replication_slots where slot_name = ?", slotName)
+
+  private def isReplicationSlotActive(con: Connection, slotName: String): Boolean =
+    val stm = con.prepareStatement("select active from pg_replication_slots where slot_name = ?")
+    try
+      stm.setString(1, slotName)
+      val rs = stm.executeQuery()
+      rs.next() && rs.getBoolean(1)
+    finally closeQuietly(stm)
+
+  private def waitStopReplicationSlot(con: Connection, slotName: String): Unit =
+    val startWaitTime = System.currentTimeMillis()
+    var timeInWait = 0L
+    var stillActive = isReplicationSlotActive(con, slotName)
+    while stillActive && timeInWait <= 30000 do
+      Thread.sleep(100L)
+      timeInWait = System.currentTimeMillis() - startWaitTime
+      stillActive = isReplicationSlotActive(con, slotName)
+    if stillActive then
+      throw new java.util.concurrent.TimeoutException(s"Wait stop replication slot $timeInWait timeout occurs")
+
   def closeQuietly(rs: ResultSet): Unit =
     try if rs != null then rs.close()
     catch case _: Exception => ()
@@ -365,7 +432,7 @@ object TestUtil:
     val pgConn = conn.unwrap(classOf[org.postgresql.PGConnection])
     val pid = pgConn.getBackendPID()
     // Open a separate connection to terminate the backend
-    val privConn = openDB()
+    val privConn = openPrivilegedDB()
     try
       val stmt = privConn.prepareStatement("SELECT pg_terminate_backend(?)")
       stmt.setInt(1, pid)

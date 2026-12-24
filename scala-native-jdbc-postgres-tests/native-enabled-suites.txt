@@ -225,3 +225,19 @@ XADataSourceTests
 XmlTests
 PgSQLXMLTests
 PublicNullFieldTests
+# pgjdbc tests without a port (review of 2026-12-23)
+V3ParameterListTests
+ACLTests
+SocketFactoryTests
+Jdbc3DatabaseMetaDataTests
+Jdbc4DatabaseMetaDataTests
+Jdbc42DatabaseMetaDataTests
+Jdbc42PreparedStatementTests
+# Replication
+LogSequenceNumberTests
+CopyBothResponseTests
+ReplicationConnectionTests
+ReplicationSlotTests
+LogicalReplicationTests
+LogicalReplicationStatusTests
+PhysicalReplicationTests
