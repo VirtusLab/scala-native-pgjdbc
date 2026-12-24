@@ -54,9 +54,9 @@ object TestUtil:
     *
     * On the JVM every reference array knows its element type: a `String[]` reports
     * `getClass().getName() == "[Ljava.lang.String;"` and `getComponentType() == String.class`.
-    * Scala Native (checked up to 0.5.12) has one class for all of them,
-    * `scala.scalanative.runtime.ObjectArray`, whose `getComponentType()` is hard-coded to
-    * `Object` (nativelib `runtime/Class.scala`). `ObjectArray` is `final` and `getClass` is final,
+    * Scala Native (checked up to 0.5.14) has one class for all of them,
+    * `scala.scalanative.runtime.ObjectArray`, whose `getComponentType()` is
+    * `Object`. `ObjectArray` is `final` and `getClass` is final,
     * so neither the driver nor a wrapper can make a decoded `String[]` or `String[][]` report its
     * element type. Primitive arrays (`int[]`, `byte[]`, ...) are not affected.
     *

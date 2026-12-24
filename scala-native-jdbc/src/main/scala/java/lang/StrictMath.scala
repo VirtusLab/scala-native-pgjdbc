@@ -5,7 +5,7 @@
 
 package java.lang
 
-/** Partial `java.lang.StrictMath` for Scala Native, whose javalib (checked 0.5.12) has no
+/** Partial `java.lang.StrictMath` for Scala Native, whose javalib (checked 0.5.14) has no
   * StrictMath at all: a reachable call fails at nativeLink with "Unknown static method".
   *
   * Only the operations pgjdbc uses are provided (`nextUp`/`nextDown`, in its ResultSetTest), plus

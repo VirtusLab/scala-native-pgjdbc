@@ -23,10 +23,9 @@ class QueryExecutorCloseAction(pgStream0: PGStream) extends Closeable {
   import QueryExecutorCloseAction.LOGGER
 
   // pgjdbc uses a `volatile @Nullable PGStream pgStream` field driven by an
-  // AtomicReferenceFieldUpdater (PG_STREAM_UPDATER). Scala Native's javalib
-  // provides no AtomicReferenceFieldUpdater.newUpdater (no field reflection),
-  // so the same volatile-read + compareAndSet semantics are expressed with an
-  // AtomicReference holding the stream.
+  // AtomicReferenceFieldUpdater (PG_STREAM_UPDATER). Scala Native: javalib had
+  // none before 0.5.13, so the same volatile-read + compareAndSet semantics are
+  // expressed with an AtomicReference holding the stream.
   private val pgStream: AtomicReference[PGStream | Null] =
     new AtomicReference[PGStream | Null](pgStream0)
 

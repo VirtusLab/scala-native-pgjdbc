@@ -100,7 +100,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `catch` wraps munit's exception in a `RuntimeException`.
   - [x] **Comments:** mark our intentional differences: `PGbytea.toPGLiteral` (the `''` fixes pgjdbc's message, which
         prints `Cant convert {0} to {1} literal`) and `CopyLargeFileTests` (rethrows failures that pgjdbc swallows).
-- [ ] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
+- [x] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day). Mostly workarounds and comments written for Scala Native 0.5.8-0.5.12 that 0.5.14 made obsolete (checked
       against its sources; UPSTREAM.md section 10 lists some of them):
   - [x] **`LibPQFactory.ConsoleCallbackHandler`: restore pgjdbc's console prompt.** `System.console()` and
@@ -114,7 +114,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `ClassUtils.asSubclass` (use `Class.asSubclass`); `PgResultSet`'s `Math.nextUp`/`nextDown` (use `StrictMath`, our
         shim has them). Tests (change approved 2026-12-23): `MultiHostsConnectionTests.sortedList` (compare the sets
         directly); `PlatformTestAccess.setSystemProperties` (call `System.setProperties`).
-  - [ ] **Correct stale `// Scala Native:` comments:** `Class.forName` exists (`ClassUtils`, `PGobject`, `Driver`,
+  - [x] **Correct stale `// Scala Native:` comments:** `Class.forName` exists (`ClassUtils`, `PGobject`, `Driver`,
         `BaseDataSource`), and so do `Class.getClassLoader` and `Class.asSubclass` (`PgConnection`), the context class
         loader (`SharedTimer`, `LazyCleanerImpl`, `SingleCertValidatingFactory`), `Atomic*FieldUpdater` (`PgStatement`;
         keep the code) and `java.security.Permission` (`PgConnection`, README.md; `BasicPermission` is still missing).

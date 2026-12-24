@@ -69,8 +69,8 @@ class PgStatement private[jdbc] (
     * cancelTask was created. Note: the field must be set/get/compareAndSet via
     * {@link #CANCEL_TIMER_UPDATER} as per {@link AtomicReferenceFieldUpdater} javadoc.
     */
-  // Scala Native: AtomicReferenceFieldUpdater.newUpdater needs runtime reflection, which Scala
-  // Native lacks; an AtomicReference field gives the same get/set/compareAndSet semantics.
+  // Scala Native: an AtomicReference field instead of an AtomicReferenceFieldUpdater, which javalib had not
+  // before 0.5.13; the get/set/compareAndSet semantics are the same.
   private val cancelTimerTask: AtomicReference[TimerTask | Null] =
     new AtomicReference[TimerTask | Null](null)
 
@@ -85,7 +85,7 @@ class PgStatement private[jdbc] (
     * set/get/compareAndSet via {@link #STATE_UPDATER} as per {@link AtomicIntegerFieldUpdater}
     * javadoc.
     */
-  // Scala Native: AtomicReference instead of AtomicReferenceFieldUpdater (no reflection).
+  // Scala Native: AtomicReference instead of AtomicReferenceFieldUpdater (see cancelTimerTask).
   private val statementState: AtomicReference[StatementCancelState] =
     new AtomicReference[StatementCancelState](StatementCancelState.IDLE)
 
@@ -130,7 +130,7 @@ class PgStatement private[jdbc] (
 
   private var timestampUtils: TimestampUtils | Null = null // our own Object because it's not thread safe
 
-  // Scala Native: AtomicInteger instead of AtomicIntegerFieldUpdater (no reflection). Declared
+  // Scala Native: AtomicInteger instead of AtomicIntegerFieldUpdater (see cancelTimerTask). Declared
   // before the constructor body because checkClosed() (called from setFetchSize) reads it.
   private val isClosedFlag: AtomicInteger = new AtomicInteger(0)
 

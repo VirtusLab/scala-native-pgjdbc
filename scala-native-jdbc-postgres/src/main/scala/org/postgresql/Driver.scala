@@ -440,8 +440,7 @@ object Driver {
       throw new ExceptionInInitializerError(e)
   }
 
-  // Scala Native: java.lang.reflect.Method/Class.forName and java.security.AccessController do not
-  // exist. pgjdbc looks up AccessController reflectively and, when the class is not found (as on
+  // Scala Native: java.lang.reflect.Method and java.security.AccessController do not exist. pgjdbc looks up AccessController reflectively and, when the class is not found (as on
   // JDK versions where it was removed), runs the action directly; that is the only reachable path.
   @throws[Throwable]
   private def doPrivileged[T](action: () => T): T =

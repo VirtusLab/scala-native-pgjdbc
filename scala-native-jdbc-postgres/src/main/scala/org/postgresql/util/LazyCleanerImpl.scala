@@ -107,8 +107,8 @@ class LazyCleanerImpl(threadName: String, threadTtl: Duration)
       .commonPool()
       .execute(() => {
         // Clear setContextClassLoader to avoid leaking the classloader
-        // Scala Native: Thread.setContextClassLoader does not exist (there are no
-        // class loaders to leak), so this call is omitted.
+        // Scala Native: there is a single class loader and Thread.setContextClassLoader
+        // does nothing, so this call is omitted.
         val blocker = new LazyCleanerImpl.RefQueueBlocker[AnyRef](
           queue,
           threadName,

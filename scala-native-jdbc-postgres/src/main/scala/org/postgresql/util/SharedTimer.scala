@@ -31,9 +31,9 @@ class SharedTimer {
       var t = timer
       if (t == null) {
         val index = SharedTimer.timerCount.incrementAndGet()
-        // Scala Native: Thread.get/setContextClassLoader do not exist (there are no class loaders to
-        // leak into the timer thread), so pgjdbc's save / set(null) / restore around the timer
-        // creation is omitted.
+        // Scala Native: there is a single class loader and Thread.setContextClassLoader does nothing, so
+        // pgjdbc's save / set(null) / restore around the timer creation (which keeps the timer thread from
+        // leaking the caller's class loader) is omitted.
         t = new Timer("PostgreSQL-JDBC-SharedTimer-" + index, true)
         timer = t
         timerCleanup = LazyCleanerImpl

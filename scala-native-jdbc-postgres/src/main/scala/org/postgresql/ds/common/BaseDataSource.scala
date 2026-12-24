@@ -1957,7 +1957,7 @@ object BaseDataSource {
    * is located at the application level classloader, thus it might be required to perform manual
    * registration of the driver.
    */
-  // Scala Native: Class.forName cannot load classes by name, so the Driver companion is referenced
+  // Scala Native: Class.forName does not initialize the class, so the Driver companion is referenced
   // directly; initializing it registers the driver exactly as Class.forName does in pgjdbc. Driver
   // is always linked in, so pgjdbc's ClassNotFoundException branch cannot occur. pgjdbc's body:
   //   try {

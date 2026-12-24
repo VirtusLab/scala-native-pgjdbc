@@ -54,9 +54,8 @@ class SingleCertValidatingFactory @throws[GeneralSecurityException] (sslFactoryA
         in = FileUtils.newBufferedInputStream(path)
       } else if (sslFactoryArg.startsWith(CLASSPATH_PREFIX)) {
         val path = sslFactoryArg.substring(CLASSPATH_PREFIX.length())
-        // Scala Native: there are no class loaders (Thread.getContextClassLoader returns null), so
-        // pgjdbc's fallback branch runs: Class.getResourceAsStream, which finds the resources
-        // embedded at link time (nativeConfig.withEmbedResources).
+        // Scala Native: the class loader finds only the resources embedded at link time
+        // (nativeConfig.withEmbedResources).
         val classLoader = Thread.currentThread().getContextClassLoader()
         var inputStream: InputStream = null
         if (classLoader != null) {
