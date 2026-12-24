@@ -109,7 +109,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
   - [x] **`Driver`: load `org/postgresql/driverconfig.properties` again.** Our `getResources` always returns an empty
         enumeration, so the file is silently ignored; call `cl.getResources(name)` as pgjdbc does (UPSTREAM.md 2.4).
         Add a test.
-  - [ ] **`PGmoney.isNull` cannot be set**, although it is a public field in pgjdbc: add `isNull_=`, as `PGpoint` has.
+  - [x] **`PGmoney.isNull` cannot be set**, although it is a public field in pgjdbc: add `isNull_=`, as `PGpoint` has.
   - [ ] **Remove obsolete workarounds:** `ExpressionProperties.getRawPropertyValue` (call `super.getProperty(key)`);
         `ClassUtils.asSubclass` (use `Class.asSubclass`); `PgResultSet`'s `Math.nextUp`/`nextDown` (use `StrictMath`, our
         shim has them). Tests (change approved 2026-12-23): `MultiHostsConnectionTests.sortedList` (compare the sets

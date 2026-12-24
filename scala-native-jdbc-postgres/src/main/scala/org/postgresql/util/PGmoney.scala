@@ -26,12 +26,17 @@ class PGmoney extends PGobject with Cloneable {
     *
     * Note: in the Java original this is a public field named `isNull`, but in
     * Scala it would clash with [[PGobject.isNull]] which is a zero-arg method.
-    * We keep the storage in a private field and override `isNull()` to expose
-    * its value.
+    * We keep the storage in a private field, override `isNull()` to read it and
+    * expose `isNull_=` so that `money.isNull = true` writes it as in Java.
     */
   private var _isNull: Boolean = false
 
   override def isNull(): Boolean = _isNull
+
+  // Scala: write side of the Java public field `isNull` (see above).
+  def isNull_=(isNull: Boolean): Unit = {
+    _isNull = isNull
+  }
 
   def this(value: Double) = {
     this()
