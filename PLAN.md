@@ -425,8 +425,7 @@ Audits pass for all three files. Full Native run: 5521 tests, 0 failed, 32 skipp
 `.ignore`d since the skeleton port; they passed on Native as soon as they were enabled). `PGCopyInputStream`,
 `PGCopyOutputStream`, `CopyDualImpl`, `CopyInImpl` and `CopyOperationImpl` brought to 1:1 (constructor chaining,
 `castNonNull`, visibility, Javadoc) and audited pass; the COPY paths of `QueryExecutorImpl` were audited against pgjdbc and
-match. pgjdbc's `CopyBothResponseTest` is not ported: it needs replication (`wal_level=logical`), so it belongs to the
-replication slice. Full Native run: 5546 tests, 0 failed, 32 skipped.
+match. pgjdbc's `CopyBothResponseTest` was ported with the replication tests (2026-12-24). Full Native run: 5546 tests, 0 failed, 32 skipped.
 
 **Slice 9 — SSL** (2026-11-18): TLS over OpenSSL as designed in `docs/SSL.md` (implementation notes in its section 10).
 A memory-BIO `SSLSocket` (`internal/openssl/OpenSslSocket`) calls the Java trust and key managers from OpenSSL callbacks.
@@ -487,7 +486,7 @@ toward features users hit first. The expected shape (to be confirmed by the rank
 | Charsets | bundled `CharsetProvider` (2.3), `allowEncodingChanges` paths, `EncodingPredictor` | `ClientEncodingTests` |
 | Data sources and pooling | `ds.*` | `BaseDataSourceTests`, `PoolingDataSourceTests` |
 | XA (**done, Slice 11**) | `xa.*` | `XADataSourceTests` |
-| Replication | `replication.*`, `core.v3.replication.*` | none yet: pgjdbc's replication tests were not ported (TODO: port them first; they need a server with `wal_level=logical`) |
+| Replication (**done**, 2026-12-24) | `replication.*`, `core.v3.replication.*` | the seven suites of `org.postgresql.replication` (all of pgjdbc's) |
 
 **Last — explicit scope decisions.** `gss.*`, `sspi.*`, `osgi.*`, `translation.*`, `PgSQLXML`: decide what is
 in scope per platform before porting, and record the decision in re-scale.

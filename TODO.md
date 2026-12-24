@@ -136,7 +136,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         so in the error that `ObjectFactory` reports for an unregistered class, and check whether it also explains the
         lost registrations in `docs/SSL.md` 10.3. `SocketFactoryTestSuite` needs the annotation, with a
         `// Scala Native:` comment.
-  - [ ] **Port the 70 replication tests:** `LogSequenceNumberTest` (15, no server needed), `CopyBothResponseTest` (4),
+  - [x] **Port the 70 replication tests:** `LogSequenceNumberTest` (15, no server needed), `CopyBothResponseTest` (4),
         `LogicalReplicationStatusTest` (11), `LogicalReplicationTest` (17), `ReplicationSlotTest` (13; 2 apply only to
         PostgreSQL before 10), `PhysicalReplicationTest` (6), `ReplicationConnectionTest` (4). First give the test server
         (`docker-compose.yml`, `docker/pg_hba.conf`) `wal_level=logical`, replication connections over TCP for the
@@ -200,7 +200,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       `EmptyStringEntityResolver`) need `javax.xml.parsers`, `javax.xml.stream`, `org.xml.sax` and a transformer, none of
       which exist on Scala Native. Ignored for this reason: 9 `XmlTests` and 6 `PgSQLXMLTests`. Open issues:
       ISS-205..ISS-209. To do: decide between shimming the JAXP/SAX/StAX surface pgjdbc touches and binding libxml2.
-- [ ] **Replication is ported but its tests are not.** `replication.*` and `core.v3.replication.*` passed condensed
+- [x] **Replication is ported but its tests are not.** `replication.*` and `core.v3.replication.*` passed condensed
       versions of pgjdbc's tests on 2026-12-23. Porting the tests moved to 0.1.0, see "pgjdbc tests without a port" above.
 
 - [ ] **`java.sql.SQLPermission` is not shimmed** (2026-11-26, ISS-293; to decide). It extends

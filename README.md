@@ -110,7 +110,6 @@ import java.sql.DriverManager
   `SQLFeatureNotSupportedException`: Scala Native has no XML parser. `xmlFactoryFactory` has no effect.
 - **Authentication:** GSSAPI/Kerberos and SSPI are not supported. Password, MD5, SCRAM-SHA-256 (with channel
   binding) and TLS client certificates are.
-- **Replication** (`org.postgresql.replication`) is ported but not tested yet. Treat it as experimental.
 - **Error messages** are in English only; pgjdbc's translations are not included.
 - **TLS:**
   - Key and trust stores must be PKCS#12; there is no JKS support.
@@ -139,7 +138,7 @@ import java.sql.DriverManager
 ## Building and testing
 
 The build uses sbt and JDK 21. The tests need a PostgreSQL server configured like pgjdbc's test server: TLS,
-`hstore`, prepared transactions and two hot standbys. `docker-compose.yml` starts one (the TLS certificates come
+`hstore`, prepared transactions, logical replication and two hot standbys. `docker-compose.yml` starts one (the TLS certificates come
 from the `vendor/pgjdbc` submodule):
 
 ```sh
