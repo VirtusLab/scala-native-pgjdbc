@@ -141,6 +141,12 @@ lazy val `scala-native-jdbc-postgres-tests` = crossProject(
     // The test server runs with ssl=on (docker-compose.yml, docs/SSL.md), so the SSL suites run
     // (pgjdbc gates them on the same variable / its enable_ssl_tests property).
     Test / envVars ++= Map("PG_SSL_TESTS_ENABLED" -> sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "true")),
+    // SingleCertValidatingFactoryTests reads the server's root certificate from this variable, as in pgjdbc
+    Test / envVars ++= {
+      val cert = (LocalRootProject / baseDirectory).value / "vendor" / "pgjdbc" / "certdir" / "goodroot.crt"
+      sys.env.get("DATASOURCE_SSL_CERT").orElse(if (cert.exists) Some(IO.read(cert)) else None)
+        .map("DATASOURCE_SSL_CERT" -> _).toMap
+    },
     // Slice gating: only the suites listed in native-enabled-suites.txt are compiled for Native
     // (the binary links every compiled suite, so unported slices would block linking).
     Test / unmanagedSources / excludeFilter := {

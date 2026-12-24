@@ -205,7 +205,10 @@ class ConnectionPoolTests extends BaseDataSourceTests:
     con = pc.getConnection()
     assert(!con.isClosed())
 
-    assume(TestUtil.haveMinimumServerVersion(con, ServerVersion.v8_4), "pg_terminate_backend requires PostgreSQL 8.4+")
+    // Scala Native: unwrapped. pgjdbc passes the pooled proxy, for which haveMinimumServerVersion always returns
+    // false, so its test is always skipped.
+    val pgCon = con.unwrap(classOf[org.postgresql.PGConnection]).asInstanceOf[Connection]
+    assume(TestUtil.haveMinimumServerVersion(pgCon, ServerVersion.v8_4), "pg_terminate_backend requires PostgreSQL 8.4+")
 
     TestUtil.terminateBackend(con)
     intercept[SQLException] {
