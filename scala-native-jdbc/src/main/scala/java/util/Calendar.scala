@@ -66,10 +66,12 @@ abstract class Calendar protected (private var zone: TimeZone, aLocale: Locale)
   private var minimalDaysInFirstWeek: Int = 1
 
   /** `zone` as a tzdb-backed zone, for the offset arithmetic. Scala Native: users' `TimeZone`s come from
-    * scala-java-time, which keeps no zone rules (see org.virtuslab.jdbc.internal.TimeZones); converted once per
-    * `setTimeZone`, not per computation.
+    * scala-java-time, which keeps no zone rules (see org.virtuslab.jdbc.internal.TimeZones). Converted by the first
+    * computation after a `setTimeZone` (null until then), not by `setTimeZone`: the conversion looks the zone's
+    * rules up by ID, and the driver sets the default zone for every `getTimestamp`, mostly without computing
+    * anything in it (a `timestamptz` is an instant already).
     */
-  @transient private var rulesZone: RulesTimeZone = TimeZones.of(zone)
+  @transient private var rulesZone: RulesTimeZone | Null = null
 
   {
     val weekData = Calendar.weekData(aLocale)
@@ -359,7 +361,7 @@ abstract class Calendar protected (private var zone: TimeZone, aLocale: Locale)
   def getTimeZone(): TimeZone = zone
 
   def setTimeZone(value: TimeZone): Unit = {
-    rulesZone = TimeZones.of(value)
+    rulesZone = null
     zone = value
     // the fields are recomputed from the time in the new zone on the next get()
     areAllFieldsSet = false
@@ -367,7 +369,13 @@ abstract class Calendar protected (private var zone: TimeZone, aLocale: Locale)
   }
 
   /** The zone as a tzdb-backed zone (see `rulesZone`). */
-  private[util] final def getRulesZone(): RulesTimeZone = rulesZone
+  private[util] final def getRulesZone(): RulesTimeZone = rulesZone match {
+    case r: RulesTimeZone => r
+    case null =>
+      val r = TimeZones.of(zone)
+      rulesZone = r
+      r
+  }
 
   def setLenient(lenient: Boolean): Unit = this.lenient = lenient
 
@@ -503,7 +511,7 @@ abstract class Calendar protected (private var zone: TimeZone, aLocale: Locale)
       other.fields = fields.clone()
       other.stamp = stamp.clone()
       other.zone = zone.clone().asInstanceOf[TimeZone]
-      other.rulesZone = TimeZones.of(other.zone)
+      other.rulesZone = null
       other
     } catch {
       case e: CloneNotSupportedException => throw new InternalError(e)
