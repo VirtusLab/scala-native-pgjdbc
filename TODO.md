@@ -154,10 +154,17 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
 - [x] `ConnectionTests.pGStreamSettings` on Linux: filed as scala-native#5826 (still in 0.5.14); the test is marked
       expected to fail on Scala Native on Linux. Remove the marker when the fix is released.
 - Performance does not gate 0.1.0 (decided 2026-12-21); see "Remaining performance work" below.
-- [ ] **Remaining performance work** (session 20261125-203513, Scala Native 0.5.13: 1.55× the JVM overall, 88 of 160
-      rows above the 1.1× target). Round trips, writes and concurrency are at 1.02–1.11×. Fixable in our code: numeric
-      text coding (4.5–4.9×), timestamp and java.time text coding (2.7–3×), MD5 auth (2.8×), SQL parsing (2.1–2.5×),
-      `Decode.dateBin` (2.5×). UTF-8 (11–147×) is a Scala Native javalib problem and is reported upstream only.
+- [ ] **Remaining performance work** (Linux session of 2026-12-25, Scala Native 0.5.14,
+      `docs/benchmark-results/2026-12-25-linux.md`: 1.23× the JVM end to end, 1.56× in the CPU suite, 99 of 166 rows
+      above the 1.1× target).
+  - [ ] **Regression: reading `timestamptz` columns**, 30% slower in binary and 14% in text than on 2026-12-06 (1.29 →
+        1.58× and 1.45 → 1.56×). It seems to cancel the text gains in scans of 4–5 columns
+        that include one. First suspect: the
+        `TimeZones` indirection of e7584e4. No caches in the driver.
+  - [ ] Fixable in our code: SQL parsing (2.2–3.2×), timestamp and `LocalDateTime` to text (3.1× and 2.3×), MD5 auth
+        (2.2×), `Bytea.encodeHex` (18–26% slower than on 2026-12-06, still faster than the JVM).
+  - [ ] Scala Native's: `Notify` 5.5–6× on Linux (socket timeout, UPSTREAM.md 2.9, `sn-27`, not filed), UTF-8 encoding
+        of CJK text (about 10×), `BigDecimal` from text (3.2×).
 - [ ] **Repository cleanup before merging** (to revisit). Analysis leftovers at the top level (`*.sc` scripts,
       `clusters.json`, `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`,
       `PGJDBC_TESTS_TO_MIGRATE.md`, `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices"

@@ -17,6 +17,8 @@ covers and where it departs from the plan.
 First Linux session, on a Ryzen 7 5800X3D workstation with Immix and Commix side by side:
 `docs/benchmark-results/2026-12-06-linux.md`. Commix brings nothing over Immix, and `Notify` exposes a Scala Native
 socket-timeout problem on Linux.
+Latest session, the same workstation on Scala Native 0.5.14: `docs/benchmark-results/2026-12-25-linux.md`. 1.23× the
+JVM end to end (1.30× on 0.5.13), 1.56× in the CPU suite (3.16×).
 
 **Running it:** `scala-native-jdbc-postgres-bench/scripts/bench.sh` (all groups), or
 `bench.sh --suite e2e|cpu` for one suite, `bench.sh --groups "Select1 Rows100" -- -wi 3 -i 5 -f 3` for a subset
