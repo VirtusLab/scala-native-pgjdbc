@@ -45,6 +45,12 @@ object Main {
       TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
       expect("summer timestamp, default zone America/New_York", rs.getTimestamp(1).toInstant(), at("2024-07-15T16:00:00Z"))
       expect("date, default zone America/New_York", rs.getDate(3).getTime(), at("2024-07-15T04:00:00Z").toEpochMilli())
+
+      // the calendar gets the application's own zone object, not the driver's copy with rules
+      val cal = rs.getObject(1, classOf[Calendar])
+      expect("getObject(Calendar), zone", cal.getTimeZone().getID(), "America/New_York")
+      expect("getObject(Calendar), zone class", cal.getTimeZone().getClass(), TimeZone.getDefault().getClass())
+      expect("getObject(Calendar), hour", cal.get(Calendar.HOUR_OF_DAY), 12)
       rs.close()
 
       val ps = conn.prepareStatement("SELECT ?::timestamp::text")

@@ -343,3 +343,27 @@ class TimezoneCachingTests extends BaseTest:
       TestUtil.closeQuietly(pstmt)
       TestUtil.closeQuietly(stmt)
   }
+
+  // Scala Native: not in pgjdbc. The result set keeps the default zone twice, see PgResultSet.applicationTimeZone.
+  fixture.test("ResultSet - getObject(Calendar) keeps the default zone of the first read") { con =>
+    val prevTz = TimeZone.getDefault
+    try
+      Seq("timestamp '2005-07-01 12:00:00'", "timestamptz '2005-07-01 12:00:00+02'").foreach { value =>
+        Seq(true, false).foreach { readFirst =>
+          val clue = s"$value, readFirst=$readFirst"
+          TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"))
+          val rs = con.createStatement().executeQuery(s"SELECT $value")
+          assert(rs.next())
+          def check(): Unit =
+            val cal = rs.getObject(1, classOf[Calendar])
+            assertEquals(cal.getTimeZone.getID, "Europe/Warsaw", clue)
+            assertEquals(cal.get(Calendar.HOUR_OF_DAY), 12, clue)
+            assertEquals(cal.getTimeInMillis, 1120212000000L, clue)
+          if readFirst then assertEquals(rs.getTimestamp(1).getTime, 1120212000000L, clue) else check()
+          TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
+          check()
+          rs.close()
+        }
+      }
+    finally TimeZone.setDefault(prevTz)
+  }

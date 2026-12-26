@@ -139,6 +139,8 @@ class PgResultSet private[jdbc] (
   // Scala Native: pgjdbc's field is private; private[jdbc] lets TimezoneCachingTests read the cache
   // without reflection (Scala Native has no Class.getDeclaredField). Runtime behaviour is unchanged.
   private[jdbc] var defaultTimeZone: TimeZone | Null = null
+  // Scala Native: the application's own TimeZone that defaultTimeZone (the driver's RulesTimeZone) was made from
+  private var applicationTimeZone: TimeZone | Null = null
   protected val connection: BaseConnection =
     statement.getConnection().asInstanceOf[BaseConnection] // the connection we belong to
   private var timestampUtils: TimestampUtils | Null = null // our own Object because it's not thread safe
@@ -3641,9 +3643,11 @@ class PgResultSet private[jdbc] (
       if (sqlType == Types.TIMESTAMP || sqlType == Types.TIMESTAMP_WITH_TIMEZONE) {
         val timestampValue = getTimestamp(columnIndex)
         if (timestampValue == null) return null.asInstanceOf[T]
-        // Scala Native: not getDefaultCalendar()'s zone, which is the driver's own RulesTimeZone: the caller gets
-        // the application's TimeZone
-        val calendar = Calendar.getInstance(TimeZone.getDefault())
+        // Scala Native: pgjdbc takes getDefaultCalendar()'s zone, which here is the driver's own RulesTimeZone after
+        // the first read; the caller gets the application's TimeZone it was made from
+        val defaultCalendar = getDefaultCalendar()
+        val zone = if (applicationTimeZone != null) applicationTimeZone else defaultCalendar.getTimeZone()
+        val calendar = Calendar.getInstance(zone)
         calendar.setTimeInMillis(timestampValue.nn.getTime())
         return `type`.cast(calendar)
       } else {
@@ -4068,7 +4072,8 @@ class PgResultSet private[jdbc] (
     val sharedCalendar = getTimestampUtils().getSharedCalendar(defaultTimeZone)
     if (defaultTimeZone == null) {
       // Scala Native: with its rules, which scala-java-time's TimeZone lacks: Calendar would look them up per value
-      defaultTimeZone = TimeZones.of(sharedCalendar.getTimeZone())
+      applicationTimeZone = sharedCalendar.getTimeZone()
+      defaultTimeZone = TimeZones.of(applicationTimeZone)
     }
     sharedCalendar
   }
