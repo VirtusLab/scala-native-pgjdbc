@@ -162,9 +162,9 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         looked the default zone up in tzdb; it is now looked up only when the calendar computes something. On the Mac
         (fastest of 105 samples, busy machine): binary 342 → 273 µs, text 594 → 530 µs per 1000 rows.
         Confirmed on Linux (`docs/benchmark-results/2026-12-26-linux-timestamptz.md`): 1.24× and 1.38×.
-  - [x] The same lookup per value for `timestamp` and `date` columns (573035e): 18-24% faster on Linux where the
+  - [x] The same lookup per value for `timestamp` and `date` columns (f209448): 18-24% faster on Linux where the
         calendar computes (`docs/benchmark-results/2026-12-26-linux-zoned.md`).
-  - [x] Calendar arithmetic for `timestamp` and `date` columns in a default zone with daylight saving time (addbc69):
+  - [x] Calendar arithmetic for `timestamp` and `date` columns in a default zone with daylight saving time (b3d68af):
         binary 1.85 → 1.13× and 1.99 → 1.18×, text 1.69 → 1.59× and 1.84 → 1.62× (same document).
   - [ ] Text `timestamp` and `date` in such a zone are still about 1.6× the JVM (1.35× in UTC): they are composed through
         `Calendar` fields. No caches in the driver.
@@ -174,7 +174,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         of CJK text (about 10×), `BigDecimal` from text (3.2×).
 - [x] **Repository cleanup before merging.** Done 2026-12-26: the analysis scripts and their outputs, the coverage
       project, the test lists, `MIGRATION.md`, the old `pgjdbc-dev db` tables and the notes of the translation review
-      (`.rescale/manual-review/`), `PLAN.md` and `GC_STALL.md` are deleted; all are in git history at `5b1983b`.
+      (`.rescale/manual-review/`), `PLAN.md` and `GC_STALL.md` are deleted; all are in git history at `994fd6d`.
       `UPSTREAM.md` is now `upstream-issues/README.md`, checked against the code and Scala Native 0.5.14.
 
 ## Workarounds fixed upstream (2026-12-21)

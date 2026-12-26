@@ -1,6 +1,6 @@
 # Linux workstation, `timestamptz` fix, 2026-12-26
 
-The benchmarks that read `timestamptz` columns, rerun at 456389d with the fix of d95d615, on the machine and with the
+The benchmarks that read `timestamptz` columns, rerun at 701586b with the fix of 5b7b9b4, on the machine and with the
 settings of the [2026-12-25 session](2026-12-25-linux.md) (`tuned.sh`, Immix, 3 forks of 5 + 5 iterations of 1 s).
 Sessions 20261226-011240, 20261226-011502 and 20261226-012038. `Scan` was run with 10,000 rows and 4 and 20 columns
 only.

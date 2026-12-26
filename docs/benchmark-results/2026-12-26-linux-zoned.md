@@ -2,7 +2,7 @@
 
 `ZonedColumn`: 1000 rows of one `timestamp` or `date` column, read with `getTimestamp`/`getDate` and no calendar, with
 the default zone set to UTC and to Europe/Warsaw. Same machine and settings as the
-[2026-12-25 session](2026-12-25-linux.md). "Before" is adc52c4 (session 20261226-111227), "after" is 573035e (session
+[2026-12-25 session](2026-12-25-linux.md). "Before" is f421770 (session 20261226-111227), "after" is f209448 (session
 20261226-112216), which keeps the default zone per result set together with its rules; before, scala-java-time's
 `TimeZone` had its rules looked up again for every value that needs calendar arithmetic. Times are µs per operation;
 the change is Native's.
@@ -18,15 +18,15 @@ the change is Native's.
 | timestamp, text | Europe/Warsaw | 522.9 ± 8.9 | 1101.7 ± 20.4 | 2.11 | 526.0 ± 7.2 | 888.5 ± 12.8 | **1.69** | -19% |
 | timestamp, text | UTC | 494.2 ± 7.8 | 837.6 ± 14.4 | 1.69 | 479.8 ± 10.3 | 658.6 ± 12.9 | **1.37** | -21% |
 
-At 573035e a daylight saving zone still cost Native about 460-530 ns more per binary value than UTC, against about 150 ns on the
+At f209448 a daylight saving zone still cost Native about 460-530 ns more per binary value than UTC, against about 150 ns on the
 JVM: that was our `Calendar`'s arithmetic (field computation and the zone's offset lookups through scala-java-time),
 not the zone lookup.
 
-## Fewer offset lookups, no calendar fields (addbc69)
+## Fewer offset lookups, no calendar fields (b3d68af)
 
 Session 20261226-125129, same settings. In a zone with daylight saving time the driver now converts a wall time to an
 instant with two offset lookups unless a clock change is near, and binary values no longer go through `Calendar`
-fields. "Before" is 573035e, the "after" columns above. The JVM's times are this session's.
+fields. "Before" is f209448, the "after" columns above. The JVM's times are this session's.
 
 | Column | Zone | JVM | Native, before | Native, after | Ratio, before | Ratio, after | Native change |
 |---|---|---|---|---|---|---|---|
