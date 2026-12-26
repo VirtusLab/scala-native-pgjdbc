@@ -80,6 +80,8 @@ import java.util.StringJoiner
 import java.util.TimeZone
 import java.util.UUID
 
+import org.virtuslab.jdbc.internal.TimeZones
+
 // Java: the class and its constructors are package-private.
 class PgPreparedStatement private[jdbc] (
     connection: PgConnection,
@@ -1586,7 +1588,8 @@ class PgPreparedStatement private[jdbc] (
     }
     val sharedCalendar = getTimestampUtils().getSharedCalendar(defaultTimeZone)
     if (defaultTimeZone == null) {
-      defaultTimeZone = sharedCalendar.getTimeZone()
+      // Scala Native: with its rules, which scala-java-time's TimeZone lacks: Calendar would look them up per value
+      defaultTimeZone = TimeZones.of(sharedCalendar.getTimeZone())
     }
     sharedCalendar
   }

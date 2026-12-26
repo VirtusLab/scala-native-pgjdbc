@@ -95,6 +95,8 @@ import java.util.{
 }
 import java.util.concurrent.TimeUnit
 import java.util.logging.Level
+
+import org.virtuslab.jdbc.internal.TimeZones
 import scala.util.boundary
 import scala.util.boundary.break
 
@@ -3639,7 +3641,9 @@ class PgResultSet private[jdbc] (
       if (sqlType == Types.TIMESTAMP || sqlType == Types.TIMESTAMP_WITH_TIMEZONE) {
         val timestampValue = getTimestamp(columnIndex)
         if (timestampValue == null) return null.asInstanceOf[T]
-        val calendar = Calendar.getInstance(getDefaultCalendar().getTimeZone())
+        // Scala Native: not getDefaultCalendar()'s zone, which is the driver's own RulesTimeZone: the caller gets
+        // the application's TimeZone
+        val calendar = Calendar.getInstance(TimeZone.getDefault())
         calendar.setTimeInMillis(timestampValue.nn.getTime())
         return `type`.cast(calendar)
       } else {
@@ -4063,7 +4067,8 @@ class PgResultSet private[jdbc] (
     }
     val sharedCalendar = getTimestampUtils().getSharedCalendar(defaultTimeZone)
     if (defaultTimeZone == null) {
-      defaultTimeZone = sharedCalendar.getTimeZone()
+      // Scala Native: with its rules, which scala-java-time's TimeZone lacks: Calendar would look them up per value
+      defaultTimeZone = TimeZones.of(sharedCalendar.getTimeZone())
     }
     sharedCalendar
   }
