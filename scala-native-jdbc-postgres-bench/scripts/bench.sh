@@ -99,7 +99,8 @@ sbtn shutdown >/dev/null 2>&1 || true
 STAMP="$(date +%Y%m%d-%H%M%S)"
 set -- $GCS
 NGC=$#
-JVM_CP="$(sbtn "export scala-native-jdbc-postgres-benchJVM/Runtime/fullClasspath" 2>/dev/null | grep -E '^/.*classes' | tail -1 | tr -d '\r')"
+# on a server that has just started, a stray "[" can precede the path: match from the first slash
+JVM_CP="$(sbtn "export scala-native-jdbc-postgres-benchJVM/Runtime/fullClasspath" 2>/dev/null | grep -oE '/.*classes:.*' | tail -1 | tr -d '\r')"
 [ -n "$JVM_CP" ] || { echo "JVM classpath not found" >&2; exit 1; }
 for gc in $GCS; do
   case "$gc" in immix|commix|boehm|none) ;; *) echo "unknown GC: $gc" >&2; exit 2 ;; esac
