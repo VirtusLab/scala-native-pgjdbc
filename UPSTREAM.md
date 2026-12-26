@@ -137,7 +137,6 @@ reproduce them.
 - **Removal:**
   - Restore pgjdbc's `assertEquals(new HashSet(...), connectedHosts)`.
   - Drop `sortedList`.
-  - Drop the PLAN.md 2.3 row.
 
 ### 1.2 `System.getenv(name)` upper-cases the name on Unix [R][S] [F-main]
 
@@ -267,7 +266,7 @@ reproduce them.
   - The fix is `<= 0`, preferably with `nanoTime`.
   - 0.5.8 and 0.5.9 were worse: `wait(... .min(0L))` always waited forever.
 - **Workaround:** `drv/util/LazyCleanerImpl.scala:275-306` (`removeWithTimeout`, TODO at `:282`). **It is still
-  required on 0.5.12.** Its scaladoc (`:45-50`) and the PLAN.md 2.3 row describe the 0.5.8 code; update them,
+  required on 0.5.12.** Its scaladoc (`:45-50`) describes the 0.5.8 code; update it,
   but keep the workaround.
 - **Removal:** use `queue.remove(timeoutMillis)`.
 
@@ -869,8 +868,6 @@ pgjdbc's own, copied verbatim (section 11).
 - **Describe 0.5.8 behaviour; update the text, keep the workarounds:**
   - `drv/util/LazyCleanerImpl.scala:45-50` and `:275-281` (1.8);
   - `drv/core/v3/QueryExecutorImpl.scala:4010` (1.7).
-- **PLAN.md 2.3:** the header says "verified ... 0.5.8", and the `ReferenceQueue.remove` row should describe the
-  `remaining == 0` hang (1.8).
 - **`drv/jdbc/PgConnection.scala:313` and `drv/util/StreamWrapper.scala:37`:** blame the cause on scalac, not
   Scala Native (9.1).
 - **`BeanIntrospection.scala:34` and `PublicIntConstants.scala:17`:** the "run clean after changing this macro"

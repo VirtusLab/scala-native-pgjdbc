@@ -4,7 +4,7 @@ scala-native-jdbc is a Scala Native port of pgjdbc — a **DROP-IN REPLACEMENT**
 that provides the same `org.postgresql.*` package, public API and behavior. pgjdbc is ported
 1:1 **including its own wire-protocol implementation** (`PGStream`, `QueryExecutorImpl`,
 `ConnectionFactoryImpl`, auth). The driver does **not** wrap libpq: that plan was abandoned
-in 2026-10 (see `PLAN.md`), and code that still calls or assumes libpq must be re-ported from pgjdbc.
+in 2026-10 (libpq was not faster, and its narrower API caused most of the compatibility gaps), and code that still calls or assumes libpq must be re-ported from pgjdbc.
 
 ## Build Rules
 

@@ -6,8 +6,8 @@
 package java.io
 
 /** Scala Native: javalib (0.5.12) has no Java object serialization. This stub links, delegates
-  * the plain `OutputStream` methods, and throws on the serialization methods (decided in PLAN.md
-  * 2.3: serialization is not emulated).
+  * the plain `OutputStream` methods, and throws on the serialization methods (decision:
+  * serialization is not emulated).
   */
 class ObjectOutputStream(out: OutputStream) extends OutputStream {
   @throws[IOException]

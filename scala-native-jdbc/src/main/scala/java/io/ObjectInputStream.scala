@@ -8,7 +8,7 @@ package java.io
 /** Scala Native: javalib (0.5.12) has no Java object serialization. This is the reading
   * counterpart of the core module's `ObjectOutputStream` stub: it links, delegates the plain
   * `InputStream` methods, and throws on `readObject`, which would need runtime reflection, class
-  * descriptors and `serialVersionUID` (decided in PLAN.md 2.3: serialization is not emulated).
+  * descriptors and `serialVersionUID` (decision: serialization is not emulated).
   */
 class ObjectInputStream(in: InputStream) extends InputStream {
   @throws[IOException]

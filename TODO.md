@@ -174,8 +174,8 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         of CJK text (about 10×), `BigDecimal` from text (3.2×).
 - [ ] **Repository cleanup before merging.** Done 2026-12-26: the analysis scripts and their outputs, the coverage
       project, the test lists, `MIGRATION.md`, the old `pgjdbc-dev db` tables and the notes of the translation review
-      (`.rescale/manual-review/`) are deleted; all are in git history at `5b1983b`. Left: `PLAN.md` (its "Next slices"
-      table still lists done work as future), `GC_STALL.md` and `UPSTREAM.md`: update or move.
+      (`.rescale/manual-review/`), `PLAN.md` and `GC_STALL.md` are deleted; all are in git history at `5b1983b`.
+      Left: `UPSTREAM.md`: move to `upstream-issues/README.md` and fix the stale entries.
 
 ## Workarounds fixed upstream (2026-12-21)
 
