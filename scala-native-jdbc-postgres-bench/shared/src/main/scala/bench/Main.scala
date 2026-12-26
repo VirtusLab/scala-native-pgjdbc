@@ -35,6 +35,7 @@ object Main {
         suite[jdbc.Echo],
         suite[jdbc.Scan],
         suite[jdbc.ColumnType],
+        suite[jdbc.ZonedColumn],
         suite[jdbc.Getters],
         suite[jdbc.ScanMillion],
         suite[jdbc.FetchSize],

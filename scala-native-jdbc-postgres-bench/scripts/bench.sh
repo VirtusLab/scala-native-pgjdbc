@@ -32,7 +32,7 @@ JAVA="$BENCH_JAVA"
 CALIB_GROUPS="Spin Loopback"
 E2E_GROUPS="Connect Select1 PointPrepared Rows100 LargeResult LargeResultNoDecode BatchInsert BatchInsertSeq"
 # phase 3 (docs/BENCHMARK.md 3.C)
-E2E_GROUPS="$E2E_GROUPS ConnectAuth PooledCheckout IsValid ProtocolMode QueryTimeout CancelLatency PointByType Echo Scan ColumnType Getters ScanMillion FetchSize WideRow ScrollUpdate InsertSingle Batch Returning UpdateDelete Copy Txn Xa LargeObjects Callable Metadata Notify SslQuery Concurrent1 Concurrent4 Concurrent8 Concurrent16"
+E2E_GROUPS="$E2E_GROUPS ConnectAuth PooledCheckout IsValid ProtocolMode QueryTimeout CancelLatency PointByType Echo Scan ColumnType ZonedColumn Getters ScanMillion FetchSize WideRow ScrollUpdate InsertSingle Batch Returning UpdateDelete Copy Txn Xa LargeObjects Callable Metadata Notify SslQuery Concurrent1 Concurrent4 Concurrent8 Concurrent16"
 CPU_GROUPS="Utf8 Decode Encode Bytea SqlParse Auth"
 # libpq-only groups (no JDBC counterpart): run on Native only
 NATIVE_ONLY=" LargeResultNoDecode BatchInsertSeq "

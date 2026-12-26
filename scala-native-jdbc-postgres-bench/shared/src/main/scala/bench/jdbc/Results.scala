@@ -370,3 +370,56 @@ class ColumnType extends OnConnection {
     sum
   }
 }
+
+/** `timestamp` and `date` columns, whose wall-clock values are converted in the application's default zone, with that
+  * zone fixed (UTC) and with daylight saving time (Europe/Warsaw). The other benchmarks run in the machine's zone on
+  * the JVM and in UTC on Native (scala-java-time's default).
+  */
+@State(Scope.Thread)
+@BenchmarkMode(Array(Mode.AverageTime))
+@OutputTimeUnit(TimeUnit.MICROSECONDS)
+class ZonedColumn extends OnConnection {
+  @Param(Array("UTC", "Europe/Warsaw")) var zone: String = ""
+  @Param(Array("timestamp", "date")) var tpe: String = ""
+  @Param(Array("text", "binary")) var transfer: String = ""
+  var ps: PreparedStatement = null
+  var kind: Array[Char] = Array.empty
+
+  override def seed(): Unit = {
+    // before connecting: the driver sends the default zone to the server as the session's TimeZone
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(zone))
+    Db.seedE2E()
+  }
+  override def connectionProps: Seq[(String, String)] =
+    if (transfer == "text") Seq("binaryTransfer" -> "false") else Nil
+
+  override def prepare(): Unit = {
+    val (col, k) = tpe match {
+      case "timestamp" => ("timestamp '2024-01-01 00:00:00' + id * interval '1 hour'", 't')
+      case "date"      => ("c10", 'D')
+      case other       => throw new IllegalArgumentException(other)
+    }
+    kind = Array(k)
+    ps = conn.prepareStatement(s"SELECT $col FROM bench_wide WHERE id <= 1000 ORDER BY id")
+    for (_ <- 1 to 7) {
+      val rs = ps.executeQuery()
+      var n = 0
+      while (rs.next()) {
+        val v = Wide.readTyped(rs, kind)
+        // id 1: 2024-01-01 01:00 local time, an hour earlier in UTC in Warsaw (+01:00 in January)
+        if (n == 0 && k == 't') Db.check("first", v == 1704070800000L - (if (zone == "UTC") 0L else 3600000L), v)
+        n += 1
+      }
+      rs.close()
+      Db.check("rows", n == 1000, n)
+    }
+  }
+
+  @Benchmark def run(): Long = {
+    val rs = ps.executeQuery()
+    var sum = 0L
+    while (rs.next()) sum += Wide.readTyped(rs, kind)
+    rs.close()
+    sum
+  }
+}
