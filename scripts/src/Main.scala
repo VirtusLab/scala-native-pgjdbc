@@ -22,8 +22,6 @@ object Main {
         println(s"pgjdbc-dev $version")
       case "hook" :: rest =>
         hook.HookCmd.run(rest)
-      case "db" :: rest =>
-        db.DbCmd.run(rest)
       case "git" :: rest =>
         git.GitCmd.run(rest)
       case "build" :: rest =>
@@ -50,7 +48,6 @@ object Main {
                |
                |Commands:
                |  hook       PreToolUse validator (reads JSON from stdin)
-               |  db         Database queries (migration, issues, audit)
                |  git        Git and GitHub operations
                |  build      Build commands (compile, fmt, reload)
                |  quality    Quality scans (grep, count)

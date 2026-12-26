@@ -48,10 +48,6 @@ object Paths {
     s"$projectRoot/scala-native-jdbc-postgres/src/main/scala"
   )
 
-  def dataDir: String = s"$projectRoot/scripts/data"
-  def migrationTsv: String = s"$dataDir/migration.tsv"
-  def issuesTsv: String = s"$dataDir/issues.tsv"
-  def auditTsv: String = s"$dataDir/audit.tsv"
   def scriptsDir: String = s"$projectRoot/scripts"
   def docsDir: String = s"$projectRoot/docs"
 }

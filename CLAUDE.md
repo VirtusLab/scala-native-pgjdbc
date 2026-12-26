@@ -47,7 +47,6 @@ The project is Apache-2.0 (`LICENSE`); `NOTICE` lists the code it derives from. 
 | `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
 | `vendor/scala-benchmark/` | JMH-style harness for JVM and Native benchmarks (git submodule, published locally; docs/BENCHMARK.md) |
 | `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |
-| `scripts/data/` | TSV databases (migration, issues, audit) |
 
 ## CLI Toolkit: `pgjdbc-dev`
 
@@ -72,20 +71,14 @@ It's defined in `scripts/bin/pgjdbc-dev` and delegates to `scala-cli run scripts
 | `pgjdbc-dev compare file <path>` | Show original/reimpl file paths |
 | `pgjdbc-dev compare package <pkg>` | List files in original package |
 | `pgjdbc-dev compare find <pattern>` | Find files in original source |
-| `pgjdbc-dev compare status` | Porting status |
-| `pgjdbc-dev compare next-batch [-n N]` | Suggest next files to port |
 | `pgjdbc-dev git status/diff/log/blame/branch/tags` | Git read-only |
 | `pgjdbc-dev git stage/commit/push` | Git write |
 | `pgjdbc-dev git gh pr list/view/diff/checks` | GitHub PR operations |
 | `pgjdbc-dev git gh issue list/view` | GitHub issues |
-| `pgjdbc-dev db migration stats/list/get/set/sync` | Migration database |
-| `pgjdbc-dev db issues stats/list/add/resolve` | Issues database |
-| `pgjdbc-dev db audit stats/list/get/set` | Audit database |
 | `pgjdbc-dev proc list/kill/kill-sbt` | Process management |
 
 **Porting status is tracked with re-scale** (`re-scale db migration|audit|issues ...`, data in `.rescale/data/`).
-It is the source of truth after the 2026-10 audit. The `pgjdbc-dev db` tables in `scripts/data/` predate the
-direction change and are stale. Never read or edit the TSV files directly.
+It is the source of truth. Never read or edit the TSV files directly.
 
 ## Running Tests
 
@@ -138,14 +131,3 @@ Load the relevant skill when working on specific areas:
 | `vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/` | `scala-native-jdbc-postgres-tests/src/test/scala/tests/` |
 
 **Never fetch from GitHub** — always use the local `vendor/pgjdbc/` submodule copy.
-
-## Analysis Scripts (scala-cli)
-
-- `depgraph.sc` — Builds pgjdbc internal dependency graph (import + same-package analysis). Outputs `pgjdbc-deps.dot` (DOT graph) and text summary with leaves/deps.
-- `type-tests.sc` — Bidirectional mapping: type→tests and test→types. Outputs `type-tests.json`. Query with `QUERY=PgStatement scala-cli run type-tests.sc` (auto-detects type vs test name).
-- `clusters.sc` — Connected-component clustering of types+tests using union-find over dep graph + test refs. Outputs `clusters.json`. Currently produces one giant cluster due to bridge types (GT, PSQLException, PSQLState, Nullness).
-- `slices.sc` — Static SCCs and per-suite closures joined with re-scale status. The closures are degenerate (every suite reaches ~246 files through `Driver`); use it for SCCs only.
-- `coverage.sc` — **The slice picker.** Per-suite runtime coverage of real pgjdbc, joined with re-scale status: the core every connecting suite executes, per-suite unported files, a greedy slice order, `--suite`/`--file` queries. Input comes from `sbtn scala-native-jdbc-postgres-coverage/test`, which runs every suite on the JVM against pgjdbc with JaCoCo (about 5 minutes). That run is the one exception to "never run JVM tests": it measures pgjdbc, it does not test our driver.
-- `pgjdbc.lst` — All 292 pgjdbc source files (relative paths).
-- `leaves.lst` — Types with no outgoing deps in the dep graph.
-- `orphans.lst` — Types completely disconnected from the dep graph.
