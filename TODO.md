@@ -172,10 +172,10 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         (2.2×), `Bytea.encodeHex` (18–26% slower than on 2026-12-06, still faster than the JVM).
   - [ ] Scala Native's: `Notify` 5.5–6× on Linux (socket timeout, UPSTREAM.md 2.9, `sn-27`, not filed), UTF-8 encoding
         of CJK text (about 10×), `BigDecimal` from text (3.2×).
-- [ ] **Repository cleanup before merging** (to revisit). Analysis leftovers at the top level (`*.sc` scripts,
-      `clusters.json`, `type-tests.json`, `pgjdbc-deps.dot`, `*.lst`, `migration-plan.json`, `tmp/`,
-      `PGJDBC_TESTS_TO_MIGRATE.md`, `ALL_PGJDBC_TESTS.md`); decide what stays. Update `PLAN.md`, whose "Next slices"
-      table still lists done work as future.
+- [ ] **Repository cleanup before merging.** Done 2026-12-26: the analysis scripts and their outputs, the coverage
+      project, the test lists, `MIGRATION.md`, the old `pgjdbc-dev db` tables and the notes of the translation review
+      (`.rescale/manual-review/`) are deleted; all are in git history at `5b1983b`. Left: `PLAN.md` (its "Next slices"
+      table still lists done work as future), `GC_STALL.md` and `UPSTREAM.md`: update or move.
 
 ## Workarounds fixed upstream (2026-12-21)
 

@@ -22,7 +22,7 @@ EncodingTests
 TimestampUtilsTests
 UtilTests
 
-# Slice 1 follow-up: suites that need no unported files (coverage.sc, 2026-11-16)
+# Slice 1 follow-up: suites that need no unported files (runtime coverage, 2026-11-16)
 FixedLengthOutputStreamTests
 JavaVersionTests
 NativeQueryBindLengthTests

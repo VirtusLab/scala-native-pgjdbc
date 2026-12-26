@@ -134,6 +134,9 @@ The dependency analysis is still used for three things:
 
 ### 2.2 Analysis tooling
 
+> These scripts, their outputs, the coverage project and `MIGRATION.md` were deleted on 2026-12-26, once the port was
+> done. They are in git history at `5b1983b`.
+
 - `depgraph.sc` — import and same-package dependency graph (`pgjdbc-deps.dot`)
 - `type-tests.sc` — type → tests and test → types (`type-tests.json`)
 - `clusters.sc` — connected components over the graph plus test references (`clusters.json`)
