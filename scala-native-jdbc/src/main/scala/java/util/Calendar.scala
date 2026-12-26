@@ -1469,11 +1469,11 @@ class GregorianCalendar private (zone0: TimeZone, aLocale: Locale, setToNow: Boo
       val zone = getRulesZone()
       if (!zone.isFixedOffset()) {
         // Scala Native: outside a gap the probes already found the total offset at the reference instant
-        val wo = wallOffset(zone, millis)
-        offsetsInstant = millis - wallOffsetOf(wo)
+        val wo = zone.wallOffset(millis)
+        offsetsInstant = millis - RulesTimeZone.wallOffsetOf(wo)
         offsets =
-          if (wallOffsetInGap(wo)) offsetsAt(zone, offsetsInstant)
-          else zone.offsetsAtWithTotal(offsetsInstant, wallOffsetOf(wo))
+          if (RulesTimeZone.wallOffsetInGap(wo)) offsetsAt(zone, offsetsInstant)
+          else zone.offsetsAtWithTotal(offsetsInstant, RulesTimeZone.wallOffsetOf(wo))
       } else {
         offsetsInstant = millis - zone.getRawOffset()
         offsets = zone.offsetsAt(offsetsInstant)
@@ -1826,53 +1826,11 @@ object GregorianCalendar {
   /** Marks "no UTC instant" in `computeTime`. */
   private final val NoInstant = Long.MinValue
 
-  /** A UTC instant whose offsets apply to the local wall time `wall` of a tzdb zone: in a gap one just before the
-    * transition, in an overlap one after it (standard time), otherwise `wall` at its valid offset.
-    *
-    * Scala Native: found with `getOffset(long)` probes only. `ZoneRules.getTransition(LocalDateTime)` gives the same
-    * answer, but scala-java-time's `getOffsetInfo` returns from inside a closure, which throws, and on Scala Native
-    * that cost about 80 µs per call (every `getDate`/`getTimestamp` with a calendar). Equivalent for all tzdb zones
-    * from 1900 to 2100 around every transition; it assumes no two transitions of a zone are under a day apart.
-    */
-  private def wallReference(zone: RulesTimeZone, wall: Long): Long = wall - wallOffsetOf(wallOffset(zone, wall))
-
-  /** For `wallReference`: the offset `o` with `wall - o` the reference instant, packed with whether `wall` is in a
-    * gap. Outside a gap `o` is also the zone's total offset at that instant; in a gap it is not.
-    */
-  private def wallOffset(zone: RulesTimeZone, wall: Long): Long = {
-    val raw = zone.getRawOffset()
-    val o1 = zone.getOffset(wall - raw)
-    // before 1900 ZoneInfo has no transitions: the zone's raw offset applies (see RulesTimeZone)
-    if (wall - raw < TimeZones.UTC1900) return wallOffsetValid(o1)
-    // wall - o1 is the instant already probed when o1 == raw
-    val o2 = if (o1 == raw) o1 else zone.getOffset(wall - o1)
-    val valid =
-      if (o2 == o1) o1
-      else {
-        val o3 = zone.getOffset(wall - o2)
-        if (o3 == o2) o2
-        else return wallOffsetGap(Math.max(o1, o2)) // gap: probes alternate; the earlier instant is before it
-      }
-    // overlap: the offset on the other side of a nearby transition is valid for this wall time too
-    val before = zone.getOffset(wall - valid - 86400000L)
-    val after = zone.getOffset(wall - valid + 86400000L)
-    val other =
-      if (before != valid && zone.getOffset(wall - before) == before) before
-      else if (after != valid && zone.getOffset(wall - after) == after) after
-      else return wallOffsetValid(valid)
-    wallOffsetValid(Math.min(valid, other)) // overlap: the later instant is after the transition
-  }
-
-  private inline def wallOffsetValid(offset: Int): Long = offset.toLong & 0xffffffffL
-  private inline def wallOffsetGap(offset: Int): Long = (1L << 32) | (offset.toLong & 0xffffffffL)
-  private inline def wallOffsetOf(packed: Long): Int = packed.toInt
-  private inline def wallOffsetInGap(packed: Long): Boolean = (packed >>> 32) != 0
-
   /** [standard offset, daylight saving] that apply to the local wall time `wall` (local millis): in a gap the
     * offsets before the transition, in an overlap those after it (standard time).
     */
   private def offsetsByWall(zone: RulesTimeZone, wall: Long): Long =
     if (zone.isFixedOffset()) offsetsAt(zone, wall - zone.getRawOffset())
-    else offsetsAt(zone, wallReference(zone, wall))
+    else offsetsAt(zone, wall - RulesTimeZone.wallOffsetOf(zone.wallOffset(wall)))
 
 }

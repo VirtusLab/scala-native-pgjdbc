@@ -1331,32 +1331,11 @@ class TimestampUtils(
       // For well-known non-DST time zones, just subtract offset
       millis - zone.getRawOffset()
     } else {
-      // For all the other time zones, enjoy debugging Calendar API
-      // Here we do a straight-forward implementation that splits original timestamp into pieces and
-      // composes it back.
-      // Note: cal.setTimeZone alone is not sufficient as it would alter hour (it will try to keep the
-      // same time instant value)
-      val cal = calendarWithUserTz
-      cal.setTimeZone(UTC_TIMEZONE)
-      cal.setTimeInMillis(millis)
-      val era = cal.get(Calendar.ERA)
-      val year = cal.get(Calendar.YEAR)
-      val month = cal.get(Calendar.MONTH)
-      val day = cal.get(Calendar.DAY_OF_MONTH)
-      val hour = cal.get(Calendar.HOUR_OF_DAY)
-      val min = cal.get(Calendar.MINUTE)
-      val sec = cal.get(Calendar.SECOND)
-      val ms = cal.get(Calendar.MILLISECOND)
-      cal.setTimeZone(zone)
-      cal.set(Calendar.ERA, era)
-      cal.set(Calendar.YEAR, year)
-      cal.set(Calendar.MONTH, month)
-      cal.set(Calendar.DAY_OF_MONTH, day)
-      cal.set(Calendar.HOUR_OF_DAY, hour)
-      cal.set(Calendar.MINUTE, min)
-      cal.set(Calendar.SECOND, sec)
-      cal.set(Calendar.MILLISECOND, ms)
-      cal.getTimeInMillis()
+      // For all the other time zones
+      // Scala Native: pgjdbc splits the timestamp into the fields of a UTC Calendar and composes them back in the
+      // target zone. Only the resulting instant is needed, so our zone converts the wall time directly, with the
+      // rules Calendar uses and without computing calendar fields for every value.
+      TimeZones.of(zone).wallToUtc(millis)
     }
   }
 
@@ -1400,15 +1379,10 @@ class TimestampUtils(
         // Now we have brand-new 7 Jan 00:00 GMT+02:00
         new SqlDate(millis)
       } else {
-        val cal = calendarWithUserTz
-        cal.setTimeZone(zone)
-        cal.setTimeInMillis(millis)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-
-        new SqlDate(cal.getTimeInMillis())
+        // Scala Native: instead of pgjdbc's Calendar, see guessTimestamp
+        val rules = TimeZones.of(zone)
+        millis += rules.getOffset(millis)
+        new SqlDate(rules.wallToUtc(floorDiv(millis, ONEDAY) * ONEDAY))
       }
     }
   }
@@ -1444,15 +1418,10 @@ class TimestampUtils(
       // Now we have brand-new 1970 1 Jan 15:40 GMT+02:00
       new SqlTime(millis)
     } else {
-      val cal = calendarWithUserTz
-      cal.setTimeZone(tz)
-      cal.setTimeInMillis(millis)
-      cal.set(Calendar.ERA, GregorianCalendar.AD)
-      cal.set(Calendar.YEAR, 1970)
-      cal.set(Calendar.MONTH, 0)
-      cal.set(Calendar.DAY_OF_MONTH, 1)
-
-      new SqlTime(cal.getTimeInMillis())
+      // Scala Native: instead of pgjdbc's Calendar, see guessTimestamp
+      val rules = TimeZones.of(tz)
+      millis += rules.getOffset(millis)
+      new SqlTime(rules.wallToUtc(floorMod(millis, ONEDAY)))
     }
   }
 
@@ -1612,8 +1581,6 @@ object TimestampUtils {
     }
     tzField
   }
-
-  private val UTC_TIMEZONE: TimeZone = TimeZones.getTimeZone(ZoneOffset.UTC)
 
   private val INFINITY: Array[Byte] = "infinity".getBytes(StandardCharsets.UTF_8)
   private val NEGATIVE_INFINITY: Array[Byte] = "-infinity".getBytes(StandardCharsets.UTF_8)
