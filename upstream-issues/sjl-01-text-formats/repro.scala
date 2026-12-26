@@ -15,7 +15,7 @@
 // Run: ./repro.sh   (each program on the JVM, then on Scala Native)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 //> using dep io.github.cquiroz::scala-java-locales::1.6.0
 
 import java.text.{DateFormat, SimpleDateFormat}

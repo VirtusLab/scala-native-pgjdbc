@@ -2,7 +2,7 @@
 // javalib 0.5.12 (java/util/Throwables.scala), so only getBundle is missing.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 class Fixed extends java.util.ResourceBundle:
   def getKeys(): java.util.Enumeration[String] = java.util.Collections.enumeration(java.util.List.of("k"))

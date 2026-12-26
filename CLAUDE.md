@@ -46,6 +46,7 @@ The project is Apache-2.0 (`LICENSE`); `NOTICE` lists the code it derives from. 
 | `scala-native-jdbc-postgres-tests/` | PostgreSQL tests (JVM + Native cross-compiled) |
 | `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
 | `vendor/scala-benchmark/` | JMH-style harness for JVM and Native benchmarks (git submodule, published locally; docs/BENCHMARK.md) |
+| `upstream-issues/` | Problems in other projects that we work around: README.md and a standalone reproducer for each |
 | `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |
 
 ## CLI Toolkit: `pgjdbc-dev`
@@ -108,20 +109,6 @@ Everything else is allowed. `pgjdbc-dev` remains the convenient entry point for 
 - Internal pgjdbc APIs will be reimplemented in this project, so tests that reference them are valid and expected.
 - Test suites must be AS COMPLETE AS POSSIBLE. Never skip a test just because it uses pgjdbc internals — those internals are part of the driver we're building.
 - The only acceptable reason to skip a test is if it requires infrastructure that genuinely cannot exist yet (and even then, leave a TODO).
-
-## Skill Dispatch Rules
-
-Load the relevant skill when working on specific areas:
-
-| Context | Skill to load |
-|---------|---------------|
-| Converting a pgjdbc Java type to Scala | `/guide-conversion` |
-| Source→reimpl class/package renames | `/guide-type-mappings` |
-| Post-conversion verification | `/guide-verification` |
-| sbt build config, module layout | `/arch-build` |
-| Porting a test suite | `/port-test-suite <TestName>` |
-| Verifying a ported test suite | `/verify-ported-suite <TestName>` |
-| Migrating a pgjdbc class end-to-end | `/migrate-class <Type>` |
 
 ## Source Reference
 

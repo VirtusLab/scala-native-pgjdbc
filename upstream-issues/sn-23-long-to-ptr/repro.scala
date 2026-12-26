@@ -12,7 +12,7 @@
 // Run: ./repro.sh   (or: scala-cli run repro.scala)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 import scala.scalanative.unsafe.*
 import scala.scalanative.unsigned.*

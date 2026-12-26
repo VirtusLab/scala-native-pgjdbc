@@ -10,7 +10,7 @@
 // Run: ./repro.sh  (runs with a 256 MB heap: GC_MAXIMUM_HEAP_SIZE=256m on Native, -Xmx256m on the JVM)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 import java.lang.ref.{ReferenceQueue, SoftReference}
 
 object Repro {

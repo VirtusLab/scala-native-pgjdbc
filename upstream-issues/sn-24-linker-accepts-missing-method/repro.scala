@@ -9,7 +9,7 @@
 // Run: ./repro.sh   (or: scala-cli run repro.scala / scala-cli run --platform jvm repro.scala)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 def call(label: String)(f: => Any): Unit =
   try println(s"OK: $label = $f")

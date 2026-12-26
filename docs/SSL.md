@@ -531,7 +531,7 @@ comparison in Scala does that without native state.
   `registerInstantiatableClass` call, and `ObjectFactory` reported `ClassNotFoundException`. A clean compile fixed it
   each time. Experiments showed that repeating the annotation on `WrappedFactory` (and on `SSLSocketFactory`,
   `DbKeyStoreSocketFactory`) keeps the registration through any recompilation, so those three carry it with a
-  `// Scala Native:` comment. The cause (UPSTREAM.md 4.6b): in an incremental run scalac resolves
+  `// Scala Native:` comment. The cause (upstream-issues/README.md 4.6b): in an incremental run scalac resolves
   `javax.net.SocketFactory` from the JDK, whose class has no annotation, instead of from our sources. Applications always
   compile against the JDK's classes, so their own `SocketFactory`, `SSLSocketFactory`, `HostnameVerifier` and
   `CallbackHandler` implementations need the annotation too (README.md, "Differences from pgjdbc"). Check with `strings X.nir | grep registerInstantiatableClass`. Linking needs no

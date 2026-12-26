@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproducer for: @EnableReflectiveInstantiation registration lost on incremental compile.
-# Scala 3.10.1, Scala Native 0.5.13, sbt 1.13.2. Two sub-projects:
+# Scala 3.10.1, Scala Native 0.5.14, sbt 1.13.2. Two sub-projects:
 #   plain  - annotated root example.Base (name not in the JDK), subclass example.Sub
 #   shadow - annotated root is our own javax.net.SocketFactory (also a JDK class name), subclass example.Sub
 # Steps: clean build + run (expect Sub registered), edit only Sub.scala, incremental build + run.

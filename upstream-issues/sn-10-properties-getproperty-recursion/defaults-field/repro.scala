@@ -6,7 +6,7 @@
 // Run: ../repro.sh (part 3)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 class P extends java.util.Properties:
   def setDefaults(d: java.util.Properties): Unit = defaults = d

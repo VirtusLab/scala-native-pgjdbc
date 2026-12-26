@@ -7,7 +7,7 @@ bin="${TMPDIR:-/tmp}/sn10-properties.$$"
 
 echo "== 1+2. JVM =="
 scala-cli run --server=false --platform jvm repro.scala 2>&1 | grep -E '^(OK|BUG|calling)'
-echo "== 1+2. Scala Native 0.5.13 =="
+echo "== 1+2. Scala Native 0.5.14 =="
 scala-cli --power package --server=false repro.scala -o "$bin" -f >/dev/null 2>&1 || { echo "RESULT: INCONCLUSIVE (native build failed)"; exit 0; }
 out=$($TO "$bin" 2>&1); rc=$?
 echo "$out" | head -8

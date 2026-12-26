@@ -18,7 +18,7 @@ import java.util.{Date, TimeZone}
   * and the JDK-accurate copy our tests link (scala-native-jdbc-test-shims). scalac type-checks it against the JDK's
   * class, hence the `override`s.
   */
-// TODO: fix upstream when proven correct (UPSTREAM.md 7.1: scala-java-time's TimeZone)
+// TODO: fix upstream when proven correct (upstream-issues/README.md 7.1: scala-java-time's TimeZone)
 @SerialVersionUID(2653134537216586139L)
 final class RulesTimeZone(id: String, val rules: ZoneRules) extends TimeZone {
   setID(id)

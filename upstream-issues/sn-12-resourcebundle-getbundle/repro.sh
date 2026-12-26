@@ -54,9 +54,9 @@ linkcheck() {
 
 echo "== JVM (references executed) =="
 scala-cli run --server=false --platform jvm repro.scala -- run 2>&1 | grep -E '^(OK|BUG)'
-echo "== Scala Native 0.5.13: MissingResourceException and ResourceBundle subclasses do exist =="
+echo "== Scala Native 0.5.14: MissingResourceException and ResourceBundle subclasses do exist =="
 scala-cli run --server=false exists/repro.scala 2>&1 | grep -E '^(OK|BUG)' || echo "BUG: exists/repro.scala failed on Native"
-echo "== Scala Native 0.5.13: nativeLink =="
+echo "== Scala Native 0.5.14: nativeLink =="
 linkcheck repro.scala
 if [ "$LC_MISSING" -gt 0 ]; then echo "RESULT: REPRODUCED"
 elif [ "$LC_UNKNOWN" -gt 0 ]; then echo "RESULT: INCONCLUSIVE ($LC_UNKNOWN references could not be checked)"

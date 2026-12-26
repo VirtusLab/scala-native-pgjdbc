@@ -1,5 +1,5 @@
 // Title: javalib is missing many java.base classes and members (link-time "Unknown type/method")
-// Status (2026-12-20): the gaps not tracked elsewhere are scala-native#5326 (open); still reproduces on 0.5.13.
+// Status (2026-12-20): the gaps not tracked elsewhere are scala-native#5326 (open). On 0.5.14, 98 of the 111 references are missing; the text below describes 0.5.12.
 // Upstream: Scala Native javalib 0.5.12 (Scala 3.10.1)
 // JDK behaviour: every reference below exists in the JDK (java.base; java.util.logging is in
 //   java.logging), so this file compiles: scalac type-checks java.* against the JDK.
@@ -14,7 +14,7 @@
 // Exactly ONE reference per `ref(...)` line: repro.sh maps linker errors back to line numbers.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 def ref(label: String)(v: Any): Unit = ()
 def nul[T]: T = null.asInstanceOf[T]

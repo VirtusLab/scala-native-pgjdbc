@@ -5,7 +5,7 @@
 // Run: scala-cli run repro-override.scala; scala-cli run --platform jvm repro-override.scala
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 class D extends java.util.Date { override def getYear(): Int = 1 }
 

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 sbtn "jvm/Test/compile; nat/Test/nativeLink" >/dev/null 2>&1   # warm up so the outputs below are only the test runs
 echo "== sbtn jvm/test =="
 jvm_out=$(sbtn "jvm/test" 2>&1); echo "$jvm_out" | grep -E 'MARKER|PrintingSuite|prints|Passed'
-echo "== sbtn nat/test (Scala Native 0.5.13) =="
+echo "== sbtn nat/test (Scala Native 0.5.14) =="
 nat_out=$(sbtn "nat/test" 2>&1); echo "$nat_out" | grep -E 'MARKER|PrintingSuite|prints|Passed'
 sbtn shutdown >/dev/null 2>&1
 jvm_m=$(echo "$jvm_out" | grep -c MARKER); nat_m=$(echo "$nat_out" | grep -c MARKER)

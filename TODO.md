@@ -7,14 +7,14 @@ Open follow-ups that are not tracked as re-scale issues. Remove an entry when it
 Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-21: `0.1.0-SNAPSHOT` from `main`,
 `origin` is `VirtusLab/scala-native-pgjdbc` (lolgab's repository is the `lolgab` remote).
 
-- [x] JDK classes defined twice, by us and by scala-java-time / scala-java-locales (fixed 2026-12-22, UPSTREAM.md
+- [x] JDK classes defined twice, by us and by scala-java-time / scala-java-locales (fixed 2026-12-22, upstream-issues/README.md
       4.9, 7.1, 8.1, 8.2). The published jars no longer define `TimeZone`, `SimpleTimeZone`, `Format`, `DateFormat`,
       `SimpleDateFormat` or `Normalizer`: the driver goes through `org.virtuslab.jdbc.internal.TimeZones` /
       `RulesTimeZone` and `org.virtuslab.jdbc.postgres.internal.Normalizer`; the JDK-accurate copies moved to
       `scala-native-jdbc-test-shims` (tests only). The default zone follows `TimeZone.getDefault()` (README).
       `downstream-check/` links an application with scala-java-time first; on 2026-12-22 it passed all its checks
       against PostgreSQL, and the full Native suite passed (11,366 passed, 0 failed); CI runs both.
-- [x] 20 environment tests broken by Scala Native 0.5.14 (fixed 2026-12-22, UPSTREAM.md 1.2): `getenv(name)` no
+- [x] 20 environment tests broken by Scala Native 0.5.14 (fixed 2026-12-22, upstream-issues/README.md 1.2): `getenv(name)` no
       longer reads the `getenv()` map our Native test helper edited. Instead of editing javalib's memory, the
       driver's environment readers (`OSUtil`, `PgPassParser`, `PgServiceConfParser`) got overloads taking an
       `org.virtuslab.jdbc.postgres.internal.Environment`, and the tests call them through
@@ -102,12 +102,12 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         prints `Cant convert {0} to {1} literal`) and `CopyLargeFileTests` (rethrows failures that pgjdbc swallows).
 - [x] **S3 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same
       day). Mostly workarounds and comments written for Scala Native 0.5.8-0.5.12 that 0.5.14 made obsolete (checked
-      against its sources; UPSTREAM.md section 10 lists some of them):
+      against its sources; upstream-issues/README.md section 10 lists some of them):
   - [x] **`LibPQFactory.ConsoleCallbackHandler`: restore pgjdbc's console prompt.** `System.console()` and
         `java.io.Console` exist since 0.5.14; the port hard-codes "Console is not available". Update README.md
         ("Differences", TLS) and `docs/SSL.md` (5.7, 5.9, 8.3).
   - [x] **`Driver`: load `org/postgresql/driverconfig.properties` again.** Our `getResources` always returns an empty
-        enumeration, so the file is silently ignored; call `cl.getResources(name)` as pgjdbc does (UPSTREAM.md 2.4).
+        enumeration, so the file is silently ignored; call `cl.getResources(name)` as pgjdbc does (upstream-issues/README.md 2.4).
         Add a test.
   - [x] **`PGmoney.isNull` cannot be set**, although it is a public field in pgjdbc: add `isNull_=`, as `PGpoint` has.
   - [x] **Remove obsolete workarounds:** `ExpressionProperties.getRawPropertyValue` (call `super.getProperty(key)`);
@@ -130,7 +130,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
   - [x] **Classes named in `socketFactory`, `sslhostnameverifier` and `sslpasswordcallback` need
         `@EnableReflectiveInstantiation` on the user's class;** without it the connection fails with
         `ClassNotFoundException`. User code compiles against the JDK's `SocketFactory`, `HostnameVerifier` and
-        `CallbackHandler`, which lack our shims' annotation (known upstream limitation, UPSTREAM.md 4.6b).
+        `CallbackHandler`, which lack our shims' annotation (known upstream limitation, upstream-issues/README.md 4.6b).
         `sslfactory` classes that extend `SSLSocketFactory` directly are probably affected too (not tested);
         `AuthenticationPlugin` and `PGobject` subclasses are not. Document it in README.md ("Differences"), say
         so in the error that `ObjectFactory` reports for an unregistered class, and check whether it also explains the
@@ -170,12 +170,12 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         `Calendar` fields. No caches in the driver.
   - [ ] Fixable in our code: SQL parsing (2.2–3.2×), timestamp and `LocalDateTime` to text (3.1× and 2.3×), MD5 auth
         (2.2×), `Bytea.encodeHex` (18–26% slower than on 2026-12-06, still faster than the JVM).
-  - [ ] Scala Native's: `Notify` 5.5–6× on Linux (socket timeout, UPSTREAM.md 2.9, `sn-27`, not filed), UTF-8 encoding
+  - [ ] Scala Native's: `Notify` 5.5–6× on Linux (socket timeout, upstream-issues/README.md 2.9, `sn-27`, not filed), UTF-8 encoding
         of CJK text (about 10×), `BigDecimal` from text (3.2×).
-- [ ] **Repository cleanup before merging.** Done 2026-12-26: the analysis scripts and their outputs, the coverage
+- [x] **Repository cleanup before merging.** Done 2026-12-26: the analysis scripts and their outputs, the coverage
       project, the test lists, `MIGRATION.md`, the old `pgjdbc-dev db` tables and the notes of the translation review
       (`.rescale/manual-review/`), `PLAN.md` and `GC_STALL.md` are deleted; all are in git history at `5b1983b`.
-      Left: `UPSTREAM.md`: move to `upstream-issues/README.md` and fix the stale entries.
+      `UPSTREAM.md` is now `upstream-issues/README.md`, checked against the code and Scala Native 0.5.14.
 
 ## Workarounds fixed upstream (2026-12-21)
 
@@ -186,11 +186,9 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       `LazyCleanerShimTest` ("WeakReference nodes, poll + timed wait": the cleaner uses `PhantomReference` and
       `queue.remove` again since 2026-12-20), `Utf8ShimTest`, `ArraysShimTest`, `TimerShimTest` (they now test
       javalib's classes, not shims). Rename or reword them.
-- [ ] **Fixed in Scala Native 0.5.14** (released 2026-12-20; UPSTREAM.md "Upstream status" still says main-only):
-      1.2 `getenv` (#5395), 1.3 UTF-8 (#5404, shim deleted), 1.4 `Arrays.toString` (#5390, shim deleted), 1.9 `Date`
-      (#5382), 2.1 `Properties` (#5392), 2.4 `ClassLoader` resources (#5408), 2.6 `AclEntry` (#5410, shim deleted),
-      4.1 `asSubclass` (#5406). 2.1, 2.4 and 4.1 are in the S3 findings item above (0.1.0). Remove the
-      remaining workarounds for 1.2 and 1.9, and update UPSTREAM.md and the reproducers.
+- [ ] **Leftovers of workarounds whose upstream fix is released** (upstream-issues/README.md section 10): the `clone`
+      overrides in `java.sql.Date`, `Time` and `Timestamp` (1.9), the `AtomicReference`/`AtomicInteger` fields in place of
+      field updaters (4.3), and `SqlDateTimeSupport.parseInt` (3).
 
 ## Found during Slice 5 (2026-11-17)
 

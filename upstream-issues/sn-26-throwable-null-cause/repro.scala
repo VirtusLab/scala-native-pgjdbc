@@ -8,7 +8,7 @@
 // Run: ./repro.sh
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 object Repro {
   private def check(label: String, t: Throwable): Unit = {

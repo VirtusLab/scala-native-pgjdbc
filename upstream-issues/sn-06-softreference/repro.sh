@@ -3,7 +3,7 @@ set -u
 cd "$(dirname "$0")"
 echo "== JVM (-Xmx256m) =="
 scala-cli run -q --platform jvm --java-opt -Xmx256m repro.scala 2>&1 | grep -E '^(allocated|OK|BUG|INCONCLUSIVE)' | tail -4
-echo "== Scala Native 0.5.13 (GC_MAXIMUM_HEAP_SIZE=256m) =="
+echo "== Scala Native 0.5.14 (GC_MAXIMUM_HEAP_SIZE=256m) =="
 out=$(GC_MAXIMUM_HEAP_SIZE=256m scala-cli run -q repro.scala 2>&1)
 echo "$out" | grep -E '^(allocated|OK|BUG|INCONCLUSIVE)|Out of heap space' | tail -4
 last=$(echo "$out" | grep '^allocated' | tail -1)

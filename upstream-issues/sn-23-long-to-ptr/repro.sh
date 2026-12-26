@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 cd "$(dirname "$0")"
-echo "== Scala Native 0.5.13 =="
+echo "== Scala Native 0.5.14 =="
 out=$(scala-cli run repro.scala 2>&1)
 echo "$out" | grep -E 'OK:|BUG:|error'
 if [ "$(echo "$out" | grep -c 'OK:')" -eq 3 ]; then echo "RESULT: NOT REPRODUCED"

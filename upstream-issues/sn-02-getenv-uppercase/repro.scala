@@ -1,5 +1,5 @@
 // System.getenv(name) upper-cases the name on Unix, so lower/mixed-case variables are invisible
-// Status (2026-12-20): fixed on Scala Native main by #5395 (scala-native#5328), merged after 0.5.13; still reproduces on 0.5.13.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5395 (scala-native#5328); the text below describes 0.5.12.
 // Upstream: Scala Native javalib 0.5.12 (java/lang/System.scala: `envVars.get(key.toUpperCase())`)
 // Expected (JDK): System.getenv("repro_lower_var") == "hello" (Unix env names are case-sensitive).
 // Actual (Native): null, although System.getenv().get("repro_lower_var") == "hello"
@@ -7,7 +7,7 @@
 // Run: ./repro.sh   (it runs the program with repro_lower_var=hello and Repro_Mixed_Var=world)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 object Repro {
   def main(args: Array[String]): Unit =

@@ -25,7 +25,7 @@ import java.util.TimeZone
   * Our tests link a JDK-accurate `java.util.TimeZone` instead (scala-native-jdbc-test-shims), which builds its zones
   * here too.
   */
-// TODO: fix upstream when proven correct (UPSTREAM.md 7.1: scala-java-time's TimeZone)
+// TODO: fix upstream when proven correct (upstream-issues/README.md 7.1: scala-java-time's TimeZone)
 object TimeZones {
 
   private final val GMT_ID = "GMT"

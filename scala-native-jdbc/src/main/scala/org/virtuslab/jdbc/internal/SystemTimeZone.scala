@@ -19,7 +19,7 @@ import scala.util.boundary.break
   *
   * The JDK computes the default zone on first use of `TimeZone.getDefault` (`TimeZone.setDefaultZone` and
   * `TimeZone_md.c`). The driver does not use it: it follows `TimeZone.getDefault()`, which in users' builds is
-  * scala-java-time's (`UTC` on Scala Native before 2.11.0, see UPSTREAM.md 7.1). The JDK-accurate `TimeZone` our
+  * scala-java-time's (`UTC` on Scala Native before 2.11.0, see upstream-issues/README.md 7.1). The JDK-accurate `TimeZone` our
   * tests link (scala-native-jdbc-test-shims) calls [[detect]] through `TimeZones.systemDefault`. Detection order:
   *   1. the `user.timezone` system property, if non-empty;
   *   2. the `TZ` environment variable, if non-empty (a leading `:` and a `posix/` prefix are ignored); if it

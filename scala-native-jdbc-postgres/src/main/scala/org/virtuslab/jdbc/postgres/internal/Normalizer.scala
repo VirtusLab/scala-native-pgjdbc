@@ -24,7 +24,7 @@ import scala.scalanative.unsafe._
   * unpaired surrogates and copies them through unchanged. That split is exact: an unpaired surrogate
   * has canonical combining class 0, has no decomposition and is part of no composition.
   */
-// TODO: fix upstream when proven correct (UPSTREAM.md 8.2: scala-java-locales' Normalizer)
+// TODO: fix upstream when proven correct (upstream-issues/README.md 8.2: scala-java-locales' Normalizer)
 object Normalizer {
 
   enum Form extends java.lang.Enum[Form]:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lists exactly which references in repro.scala are missing on Scala Native 0.5.13.
+# Lists exactly which references in repro.scala are missing on Scala Native 0.5.14.
 # The linker does not report every missing symbol in one run (a missing type is blamed on one line only,
 # and some missing virtual methods, e.g. Runtime.maxMemory(), link silently and throw UndefinedBehaviorError
 # when called), so every line the combined link did not blame is linked and executed on its own.
@@ -58,7 +58,7 @@ linkcheck() {
 
 echo "== JVM: compiles and links (references not executed) =="
 scala-cli run --server=false --platform jvm repro.scala 2>&1 | grep -E '^(OK|BUG)' || echo "(JVM run failed)"
-echo "== Scala Native 0.5.13: nativeLink =="
+echo "== Scala Native 0.5.14: nativeLink =="
 linkcheck repro.scala
 if [ "$LC_UNKNOWN" -gt 0 ]; then echo "RESULT: INCONCLUSIVE ($LC_UNKNOWN references could not be checked)"
 elif [ "$LC_MISSING" -gt 0 ]; then echo "RESULT: REPRODUCED"

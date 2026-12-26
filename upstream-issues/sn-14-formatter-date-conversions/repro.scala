@@ -8,7 +8,7 @@
 // Run: ./repro.sh   (runs on Native and on the JVM)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 @main def run(): Unit =
   val t = java.lang.Long.valueOf(15681600000L) // 1970-07-01T12:00Z

@@ -1,5 +1,5 @@
 // Title: java.nio.file.attribute.AclEntry is an empty class; AclEntryType/Permission/Flag are missing
-// Status (2026-12-20): fixed on Scala Native main by #5410 (scala-native#5340), merged after 0.5.13; still reproduces on 0.5.13.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5410 (scala-native#5340); the text below describes 0.5.12.
 // Upstream: Scala Native javalib 0.5.12 (Scala 3.10.1)
 // JDK: AclEntry has newBuilder()/type()/principal()/permissions()/flags(); AclEntryType,
 //   AclEntryPermission and AclEntryFlag are enums. This compiles because scalac sees the JDK.
@@ -12,7 +12,7 @@
 // Exactly ONE reference per `ref(...)` line: repro.sh maps linker errors back to line numbers.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 import java.nio.file.attribute.*
 
 def ref(label: String)(v: Any): Unit = println(s"OK: $label -> $v")

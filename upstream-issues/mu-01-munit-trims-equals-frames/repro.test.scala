@@ -18,7 +18,7 @@
 //   or: scala-cli test repro.test.scala [--platform jvm] [-- -F]
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 //> using test.dep org.scalameta::munit::1.3.7
 
 final class Weird(val n: Int):

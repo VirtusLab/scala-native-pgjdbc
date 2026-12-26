@@ -5,7 +5,7 @@
 // Exactly ONE reference per `ref(...)` line: ../repro.sh maps linker errors back to line numbers.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 //> using options -deprecation:false
 
 def ref(label: String)(v: Any): Unit = ()

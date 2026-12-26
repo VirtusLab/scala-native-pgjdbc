@@ -1,5 +1,5 @@
 // Title: Properties.getProperty delegation is inverted (getProperty(k) -> getProperty(k, null) -> get(k))
-// Status (2026-12-20): fixed on Scala Native main by #5392 (scala-native#5336), merged after 0.5.13; still reproduces on 0.5.13.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5392 (scala-native#5336); the text below describes 0.5.12.
 // Upstream: Scala Native javalib 0.5.12 (Scala 3.10.1)
 // JDK: getProperty(key) reads the internal map directly (then `defaults`), and
 //   getProperty(key, default) calls getProperty(key). Neither calls the overridable Hashtable.get.
@@ -11,7 +11,7 @@
 // Run: ./repro.sh   (runs on Native and on the JVM)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 class UpperGet extends java.util.Properties:
   override def get(k: Any): AnyRef = "from-get"

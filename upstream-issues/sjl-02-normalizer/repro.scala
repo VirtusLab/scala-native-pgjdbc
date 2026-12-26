@@ -14,7 +14,7 @@
 //                   repro.sh builds from the Debian utf8proc 2.12.0 source tarball into target/)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 //> using dep io.github.cquiroz::scala-java-locales::1.6.0
 
 import java.text.Normalizer

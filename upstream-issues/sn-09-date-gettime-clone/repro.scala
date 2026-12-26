@@ -1,5 +1,5 @@
 // Title: java.util.Date: after/before/compareTo/equals/hashCode ignore an overridden getTime(); clone() loses the subclass
-// Status (2026-12-20): fixed on Scala Native main by #5382 (scala-native#5335), merged after 0.5.13; still reproduces on 0.5.13. The deprecated API (deprecated/) is scala-native#2424, open.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5382 (scala-native#5335); the text below describes 0.5.12. The deprecated API (deprecated/) is scala-native#2424, open.
 // Upstream: Scala Native javalib 0.5.12 (Scala 3.10.1)
 // JDK: for a subclass, after/before/compareTo/equals/hashCode all go through getTime(), and clone()
 //   (Object.clone) returns an instance of the subclass.
@@ -8,7 +8,7 @@
 // Run: ./repro.sh   (runs on Native and on the JVM; also link-checks the deprecated API in deprecated/)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 // A subclass that keeps its time elsewhere (java.sql.Timestamp-style) and reports it via getTime().
 class D(t: Long) extends java.util.Date(0L):

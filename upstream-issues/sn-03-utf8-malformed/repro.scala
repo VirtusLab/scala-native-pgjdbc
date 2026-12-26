@@ -1,5 +1,5 @@
 // UTF-8 decoder: wrong malformed-input length for truncated 3-/4-byte sequences with an
-// Status (2026-12-20): fixed on Scala Native main by #5404 (scala-native#5329), merged after 0.5.13; still reproduces on 0.5.13.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5404 (scala-native#5329); the text below describes 0.5.12.
 // out-of-range second byte, and for truncated F5..F7 leads
 // Upstream: Scala Native javalib 0.5.12 (java/niocharset/UTF_8.scala)
 // Expected (JDK): the second byte must be in the lead-specific range (E0: A0..BF, F0: 90..BF,
@@ -11,7 +11,7 @@
 // Run: ./repro.sh   (or: scala-cli run repro.scala / scala-cli run --platform jvm repro.scala)
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets.UTF_8
 

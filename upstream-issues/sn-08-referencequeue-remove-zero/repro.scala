@@ -11,7 +11,7 @@
 //   The calls run on a worker thread; the main thread is a 10 s watchdog.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 import java.lang.ref.ReferenceQueue
 
 object Repro {

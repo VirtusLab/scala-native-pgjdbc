@@ -1,5 +1,5 @@
 // Arrays.toString takes quadratic time
-// Status (2026-12-20): fixed on Scala Native main by #5390 (scala-native#5330), merged after 0.5.13; still reproduces on 0.5.13.
+// Status (2026-12-26): FIXED in Scala Native 0.5.14 by #5390 (scala-native#5330); the text below describes 0.5.12.
 // Upstream: Scala Native javalib 0.5.12 (java/util/Arrays.scala, toStringImpl:
 //   `result += ", "; result += a(i)` on an immutable String, copying the whole prefix each step)
 // Expected (JDK): linear time (StringBuilder); 64k ints take about a millisecond.
@@ -8,7 +8,7 @@
 //   A watchdog thread stops the program after 60 s.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 
 object Repro {
   def ms(f: => Any): Double = { val t0 = System.nanoTime(); f; (System.nanoTime() - t0) / 1e6 }

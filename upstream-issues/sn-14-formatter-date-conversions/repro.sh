@@ -3,7 +3,7 @@ set -u
 cd "$(dirname "$0")"
 echo "== JVM =="
 scala-cli run --server=false --platform jvm repro.scala 2>&1 | grep -E '^(OK|BUG)'
-echo "== Scala Native 0.5.13 =="
+echo "== Scala Native 0.5.14 =="
 out=$(scala-cli run --server=false repro.scala 2>&1); rc=$?
 echo "$out" | grep -E '^(OK|BUG)'
 if echo "$out" | grep -q '^BUG'; then echo "RESULT: REPRODUCED"

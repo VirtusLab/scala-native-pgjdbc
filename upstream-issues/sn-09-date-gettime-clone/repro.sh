@@ -54,7 +54,7 @@ linkcheck() {
 
 echo "== 1. JVM =="
 scala-cli run --server=false --platform jvm repro.scala 2>&1 | grep -E '^(OK|BUG)'
-echo "== 1. Scala Native 0.5.13 =="
+echo "== 1. Scala Native 0.5.14 =="
 out=$(scala-cli run --server=false repro.scala 2>&1); rc=$?
 echo "$out" | grep -E '^(OK|BUG)' || echo "$out" | tail -20
 

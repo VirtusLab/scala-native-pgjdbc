@@ -54,7 +54,7 @@ linkcheck() {
 
 echo "== JVM (references executed) =="
 scala-cli run --server=false --platform jvm repro.scala -- run 2>&1 | grep -E '^(OK|BUG)'
-echo "== Scala Native 0.5.13: nativeLink =="
+echo "== Scala Native 0.5.14: nativeLink =="
 linkcheck repro.scala
 if [ "$LC_MISSING" -gt 0 ]; then echo "RESULT: REPRODUCED"
 elif [ "$LC_UNKNOWN" -gt 0 ]; then echo "RESULT: INCONCLUSIVE ($LC_UNKNOWN references could not be checked)"

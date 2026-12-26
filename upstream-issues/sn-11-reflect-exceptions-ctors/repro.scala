@@ -9,7 +9,7 @@
 // Exactly ONE reference per `ref(...)` line: repro.sh maps linker errors back to line numbers.
 //> using scala 3.10.1
 //> using platform scala-native
-//> using nativeVersion 0.5.13
+//> using nativeVersion 0.5.14
 import java.lang.reflect.{InvocationTargetException as ITE, UndeclaredThrowableException as UTE}
 
 def ref(label: String)(v: Any): Unit = println(s"OK: $label -> $v")
