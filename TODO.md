@@ -161,7 +161,7 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         1.58× and 1.45 → 1.56×). Since e7584e4 `Calendar.setTimeZone`, which `getTimestamp` calls for every row,
         looked the default zone up in tzdb; it is now looked up only when the calendar computes something. On the Mac
         (fastest of 105 samples, busy machine): binary 342 → 273 µs, text 594 → 530 µs per 1000 rows.
-  - [ ] Rerun `ColumnType`, `Scan`, `ScanMillion`, `LargeResult` and `FetchSize` on the Linux box to confirm it.
+        Confirmed on Linux (`docs/benchmark-results/2026-12-26-linux-timestamptz.md`): 1.24× and 1.38×.
   - [ ] The same lookup still happens per value where the calendar does compute: `timestamp` without a zone and
         `date` when the default zone is not GMT/UTC (not measured; the benchmarks run in UTC). No caches in the driver.
   - [ ] Fixable in our code: SQL parsing (2.2–3.2×), timestamp and `LocalDateTime` to text (3.1× and 2.3×), MD5 auth
