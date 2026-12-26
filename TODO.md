@@ -164,8 +164,10 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
         Confirmed on Linux (`docs/benchmark-results/2026-12-26-linux-timestamptz.md`): 1.24× and 1.38×.
   - [x] The same lookup per value for `timestamp` and `date` columns (573035e): 18-24% faster on Linux where the
         calendar computes (`docs/benchmark-results/2026-12-26-linux-zoned.md`).
-  - [ ] `timestamp` and `date` columns in a default zone with daylight saving time are still 1.7-2.0x the JVM (1.25-1.37x
-        in UTC): `Calendar`'s arithmetic. The headline benchmarks run in UTC and do not show it. No caches in the driver.
+  - [x] Calendar arithmetic for `timestamp` and `date` columns in a default zone with daylight saving time (addbc69):
+        binary 1.85 → 1.13× and 1.99 → 1.18×, text 1.69 → 1.59× and 1.84 → 1.62× (same document).
+  - [ ] Text `timestamp` and `date` in such a zone are still about 1.6× the JVM (1.35× in UTC): they are composed through
+        `Calendar` fields. No caches in the driver.
   - [ ] Fixable in our code: SQL parsing (2.2–3.2×), timestamp and `LocalDateTime` to text (3.1× and 2.3×), MD5 auth
         (2.2×), `Bytea.encodeHex` (18–26% slower than on 2026-12-06, still faster than the JVM).
   - [ ] Scala Native's: `Notify` 5.5–6× on Linux (socket timeout, UPSTREAM.md 2.9, `sn-27`, not filed), UTF-8 encoding

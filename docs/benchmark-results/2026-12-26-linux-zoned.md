@@ -18,6 +18,26 @@ the change is Native's.
 | timestamp, text | Europe/Warsaw | 522.9 ± 8.9 | 1101.7 ± 20.4 | 2.11 | 526.0 ± 7.2 | 888.5 ± 12.8 | **1.69** | -19% |
 | timestamp, text | UTC | 494.2 ± 7.8 | 837.6 ± 14.4 | 1.69 | 479.8 ± 10.3 | 658.6 ± 12.9 | **1.37** | -21% |
 
-A daylight saving zone still costs Native about 460-530 ns more per binary value than UTC, against about 150 ns on the
-JVM: that is our `Calendar`'s arithmetic (field computation and the zone's offset lookups through scala-java-time),
+At 573035e a daylight saving zone still cost Native about 460-530 ns more per binary value than UTC, against about 150 ns on the
+JVM: that was our `Calendar`'s arithmetic (field computation and the zone's offset lookups through scala-java-time),
 not the zone lookup.
+
+## Fewer offset lookups, no calendar fields (addbc69)
+
+Session 20261226-125129, same settings. In a zone with daylight saving time the driver now converts a wall time to an
+instant with two offset lookups unless a clock change is near, and binary values no longer go through `Calendar`
+fields. "Before" is 573035e, the "after" columns above. The JVM's times are this session's.
+
+| Column | Zone | JVM | Native, before | Native, after | Ratio, before | Ratio, after | Native change |
+|---|---|---|---|---|---|---|---|
+| date, binary | Europe/Warsaw | 467.6 ± 8.1 | 936.0 ± 15.2 | 549.8 ± 8.3 | 1.99 | **1.18** | -41% |
+| date, binary | UTC | 335.3 ± 7.3 | 406.0 ± 13.5 | 407.7 ± 10.9 | 1.28 | **1.22** | +0% |
+| date, text | Europe/Warsaw | 469.8 ± 6.1 | 882.0 ± 18.6 | 760.4 ± 13.5 | 1.84 | **1.62** | -14% |
+| date, text | UTC | 435.9 ± 8.3 | 583.0 ± 9.7 | 582.1 ± 6.4 | 1.34 | **1.34** | -0% |
+| timestamp, binary | Europe/Warsaw | 460.8 ± 9.2 | 856.0 ± 12.7 | 518.5 ± 7.5 | 1.85 | **1.13** | -39% |
+| timestamp, binary | UTC | 311.0 ± 5.9 | 391.7 ± 6.3 | 387.8 ± 7.2 | 1.25 | **1.25** | -1% |
+| timestamp, text | Europe/Warsaw | 524.0 ± 14.0 | 888.5 ± 12.8 | 833.2 ± 17.4 | 1.69 | **1.59** | -6% |
+| timestamp, text | UTC | 489.5 ± 7.0 | 658.6 ± 12.9 | 667.8 ± 10.2 | 1.37 | **1.36** | +1% |
+
+Warsaw now costs Native 131 ns more than UTC per binary `timestamp` and 142 ns per binary `date`; the JVM pays 150 and
+132 ns. Text values still go through `Calendar` fields, as in pgjdbc, and pay 165-178 ns against the JVM's 34 ns.
