@@ -1,2 +1,5 @@
 target
 /.bsp
+metals.sbt
+.rescale/data/*.lock
+/tmp/

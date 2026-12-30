@@ -1,0 +1,2 @@
+# Use with `sdk env` (or sdkman_auto_env=true). Temurin (HotSpot), not GraalVM: see docs/BENCHMARK.md.
+java=21.0.5-tem

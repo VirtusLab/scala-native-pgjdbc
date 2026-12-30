@@ -5,35 +5,85 @@ on:
     branches:
       - main
     tags:
-      - "*"
+      - "v*"
   pull_request:
 
+# sbt links the Native test binary in one JVM; with the default heap the link runs out of memory.
+env:
+  SBT_OPTS: -Xmx6G -Xss4M
+
 jobs:
-  build:
+  test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      # Only vendor/pgjdbc is needed: docker-compose.yml mounts its test certificates (certdir/server).
+      - name: Check out vendor/pgjdbc
+        run: git submodule update --init --depth 1 vendor/pgjdbc
       - uses: coursier/cache-action@v6
-      - uses: actions/setup-java@v3
+      - uses: actions/setup-java@v4
         with:
-          java-version: "11"
-          architecture: "x64"
+          java-version: "21"
           distribution: "temurin"
-      - name: Setup sbt launcher
-        uses: sbt/setup-sbt@v1
-      - name: Install duckdb libraries
+      - uses: sbt/setup-sbt@v1
+      # clang and zlib are on the runner image; the driver links OpenSSL libssl and libcrypto.
+      - name: Install OpenSSL development libraries
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev
+      # The test server as in docker-compose.yml: TLS, hstore, max_prepared_transactions and two hot standbys
+      # on 5433/5434 (initdb/03-replicas.sh) for MultiHostsConnectionTests.
+      - name: Start PostgreSQL
         run: |
-          wget https://github.com/duckdb/duckdb/releases/download/v1.2.1/libduckdb-linux-amd64.zip
-          unzip libduckdb-linux-amd64.zip
-          sudo mv libduckdb.so /usr/local/lib/
-      - name: Run test
-        run: sbt test
-      - name: Publish to Sonatype
-        if: startsWith(github.ref, 'refs/tags/')
+          docker compose up -d
+          for port in 5432 5433 5434; do
+            for i in $(seq 1 60); do
+              if docker compose exec -T postgres pg_isready -h localhost -p "$port" -U test >/dev/null 2>&1; then break; fi
+              if [ "$i" = 60 ]; then echo "PostgreSQL on port $port did not start"; docker compose logs; exit 1; fi
+              sleep 2
+            done
+          done
+      - name: Compile
+        run: sbt Test/compile
+      - name: Driver module tests (Native)
+        run: sbt scala-native-jdbc-postgres/test
+      - name: pgjdbc test suites (Native)
+        run: sbt scala-native-jdbc-postgres-testsNative/test
+      # Our tests link JDK-accurate TimeZone/SimpleDateFormat copies (scala-native-jdbc-test-shims); users link
+      # scala-java-time's and scala-java-locales'. downstream-check builds an application that way against the
+      # published jars and runs it against the test server.
+      - uses: coursier/setup-action@v1
+        with:
+          apps: scala-cli
+      - name: Downstream check (scala-java-time and scala-java-locales before the driver)
+        run: |
+          sbt 'set ThisBuild / version := "0.0.0-LOCAL"' scala-native-jdbc/publishLocal scala-native-jdbc-postgres/publishLocal
+          scala-cli run downstream-check
+      - name: PostgreSQL logs
+        if: failure()
+        run: docker compose logs
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # sbt-dynver reads the version from the tags
+          fetch-depth: 0
+      - uses: coursier/cache-action@v6
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+      - uses: sbt/setup-sbt@v1
+      # A tag `v<version>` publishes that release; a push to main publishes 0.1.0-SNAPSHOT (build.sbt).
+      # Only the two library modules are published; naming them keeps sbt from building the others.
+      - name: Publish to Maven Central
         env:
           PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
           PGP_SECRET: ${{ secrets.PGP_SECRET }}
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-        run: |
-          sbt ci-release
+          CI_RELEASE: scala-native-jdbc/publishSigned; scala-native-jdbc-postgres/publishSigned
+          CI_SNAPSHOT_RELEASE: scala-native-jdbc/publish; scala-native-jdbc-postgres/publish
+        run: sbt ci-release

@@ -1,0 +1,120 @@
+# CLAUDE.md
+
+scala-native-jdbc is a Scala Native port of pgjdbc — a **DROP-IN REPLACEMENT**
+that provides the same `org.postgresql.*` package, public API and behavior. pgjdbc is ported
+1:1 **including its own wire-protocol implementation** (`PGStream`, `QueryExecutorImpl`,
+`ConnectionFactoryImpl`, auth). The driver does **not** wrap libpq: that plan was abandoned
+in 2026-10 (libpq was not faster, and its narrower API caused most of the compatibility gaps), and code that still calls or assumes libpq must be re-ported from pgjdbc.
+
+## Build Rules
+
+- Scala **3.3.9**, sbt build
+- JDK: Temurin 21 (`.sdkmanrc`; `sdk env`, or automatic with `sdkman_auto_env=true`). Not GraalVM: the benchmark
+  harness's JVM forks lose compiler blackholes there (docs/BENCHMARK.md). The sbt server keeps the JDK it was
+  started with: run `sbtn shutdown` after switching.
+- Always use `sbtn` instead of `sbt` for faster iteration and lower token usage.
+- If any changes are made to `.sbt` files (build.sbt, project/*.sbt, etc.), run `sbtn reload` before the next command so sbt picks up the changes.
+- **sbt hangs on build.sbt errors**: kill with `pgjdbc-dev proc kill-sbt`, fix, retry
+- **Fix bugs, don't work around them**: when a test reveals a pre-existing bug, fix it in source
+
+## License headers
+
+The project is Apache-2.0 (`LICENSE`); `NOTICE` lists the code it derives from. Every Scala file starts with one of:
+
+- **A port of a pgjdbc file** (main or test): pgjdbc's header copied verbatim from the original (its
+  `Copyright (c) YEAR, PostgreSQL Global Development Group` line(s), and an `Open Cloud Limited` line if the
+  original has one), then the block
+  `Ported to Scala Native by VirtusLab in 2026. pgjdbc's license (BSD-2-Clause) is in LICENSE-pgjdbc.` /
+  `The changes are Copyright (c) 2026 VirtusLab, SPDX-License-Identifier: Apache-2.0.`
+- **A port of an OnGres file** (`com.ongres.*`): OnGres's header verbatim, then the same block naming
+  `OnGres's license (BSD-2-Clause) is in LICENSE-ongres`.
+- **Code from scala-native-jdbc (Lorenzo Gabriele) or Scala Native javalib**: keep their header, add the
+  `Modified by VirtusLab in 2026` block when changing the file.
+- **Anything else (our own code, including JDK-shaped shims written here)**:
+  `/*` / ` * Copyright (c) 2026 VirtusLab` / ` * SPDX-License-Identifier: Apache-2.0` / ` */`.
+  Never put the PostgreSQL Global Development Group header on a file that does not port pgjdbc code.
+
+## Project Structure
+
+| Directory | Purpose |
+|-----------|---------|
+| `scala-native-jdbc/` | Core JDBC API (java.sql types for Scala Native), JDK shims, `org.virtuslab.jdbc` helpers |
+| `scala-native-jdbc-postgres/` | PostgreSQL driver (pgjdbc ported to Scala Native) |
+| `scala-native-jdbc-postgres-bench/` | Benchmark: pgjdbc (JVM) vs our driver (Native) vs raw libpq baseline |
+| `scala-native-libpq/` | libpq bindings — legacy, used only by the benchmark baseline; the driver must not depend on it |
+| `.rescale/data/` | re-scale databases: per-file migration status, audit verdicts, issues |
+| `scala-native-jdbc-postgres-tests/` | PostgreSQL tests (JVM + Native cross-compiled) |
+| `vendor/pgjdbc/` | Reference pgjdbc source (git submodule, not compiled) |
+| `vendor/scala-benchmark/` | JMH-style harness for JVM and Native benchmarks (git submodule, published locally; docs/BENCHMARK.md) |
+| `upstream-issues/` | Problems in other projects that we work around: README.md and a standalone reproducer for each |
+| `scripts/` | `pgjdbc-dev` CLI toolkit (Scala CLI, no sbt) |
+
+## CLI Toolkit: `pgjdbc-dev`
+
+**Use `pgjdbc-dev` commands for development tasks where one fits.** The PreToolUse hook blocks only
+`sbt` and `rm -rf` (see Bash Restrictions).
+
+**It's not `./pgjdbc-dev` — your hooks add `scripts/bin/` to `$PATH`, so just use `pgjdbc-dev` directly.
+It's defined in `scripts/bin/pgjdbc-dev` and delegates to `scala-cli run scripts/src/`.**
+
+| Command | Purpose |
+|---------|---------|
+| `pgjdbc-dev build compile [--jvm/--native/--all] [--module M]` | Compile |
+| `pgjdbc-dev build compile --errors-only` | Compile showing only errors |
+| `pgjdbc-dev build compile-fmt` | Compile, format, compile again |
+| `pgjdbc-dev build fmt` | Scalafmt |
+| `pgjdbc-dev build reload` | Reload sbt build definition |
+| `pgjdbc-dev build kill-sbt` | Kill sbt server |
+| `pgjdbc-dev test unit [--jvm/--native/--all] [--module M] [--only SUITE]` | Unit tests |
+| `pgjdbc-dev test verify` | Full JVM+Native compilation verification |
+| `pgjdbc-dev quality scan [--todo/--java-syntax/--stub/--ignored/--all] [--summary]` | Quality scans |
+| `pgjdbc-dev quality grep <pattern> [--count/--files-only]` | Code search |
+| `pgjdbc-dev compare file <path>` | Show original/reimpl file paths |
+| `pgjdbc-dev compare package <pkg>` | List files in original package |
+| `pgjdbc-dev compare find <pattern>` | Find files in original source |
+| `pgjdbc-dev git status/diff/log/blame/branch/tags` | Git read-only |
+| `pgjdbc-dev git stage/commit/push` | Git write |
+| `pgjdbc-dev git gh pr list/view/diff/checks` | GitHub PR operations |
+| `pgjdbc-dev git gh issue list/view` | GitHub issues |
+| `pgjdbc-dev proc list/kill/kill-sbt` | Process management |
+
+**Porting status is tracked with re-scale** (`re-scale db migration|audit|issues ...`, data in `.rescale/data/`).
+It is the source of truth. Never read or edit the TSV files directly.
+
+## Running Tests
+
+**NATIVE ONLY.** JVM tests are already verified correct (they run against real pgjdbc). Never run JVM tests.
+Only compile and test against Scala Native.
+
+- Compile Native: `sbtn "scala-native-jdbc-postgres-testsNative/compile"`
+- Run all Native tests: `sbtn "scala-native-jdbc-postgres-testsNative/test"`
+- Run a single test class: `sbtn "scala-native-jdbc-postgres-testsNative/testOnly tests.StatementTests"`
+- Run a single test by name: `sbtn "scala-native-jdbc-postgres-testsNative/testOnly tests.StatementTests -- --include-tags=*close*"`
+- Tests require a running PostgreSQL instance. TestUtil will attempt `docker compose up -d` if PG is not reachable.
+- Override connection with env vars: `PG_TEST_URL`, `PG_TEST_USER`, `PG_TEST_PASSWORD`.
+
+## Bash Restrictions
+
+The PreToolUse hook (`scripts/src/hook/RuleEngine.scala`) blocks only two things:
+
+- `sbt`: use `sbtn`
+- `rm` with `-r`/`-f` (`rm -rf` and variants)
+
+Everything else is allowed. `pgjdbc-dev` remains the convenient entry point for builds, tests and process management.
+
+## Test Porting
+
+- This project is a Scala Native reimplementation of pgjdbc. The goal is a DROP-IN REPLACEMENT that is fully compatible with pgjdbc behavior.
+- When porting tests from pgjdbc Java to Scala, port ALL tests — including those that use pgjdbc-internal APIs (PgStatement, PSQLState, SharedTimer, LazyCleaner, PGProperty, StrangeProxyServer, etc.).
+- Internal pgjdbc APIs will be reimplemented in this project, so tests that reference them are valid and expected.
+- Test suites must be AS COMPLETE AS POSSIBLE. Never skip a test just because it uses pgjdbc internals — those internals are part of the driver we're building.
+- The only acceptable reason to skip a test is if it requires infrastructure that genuinely cannot exist yet (and even then, leave a TODO).
+
+## Source Reference
+
+| Original Path | Reimplementation Path |
+|--------------|----------------------|
+| `vendor/pgjdbc/pgjdbc/src/main/java/org/postgresql/` | `scala-native-jdbc-postgres/src/main/scala/org/postgresql/` |
+| `vendor/pgjdbc/pgjdbc/src/test/java/org/postgresql/test/` | `scala-native-jdbc-postgres-tests/src/test/scala/tests/` |
+
+**Never fetch from GitHub** — always use the local `vendor/pgjdbc/` submodule copy.

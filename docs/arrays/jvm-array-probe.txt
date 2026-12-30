@@ -1,0 +1,1488 @@
+A extended int4        Object[]{}             text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A extended int4        String[]{}             text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A extended int4        Integer[]{}            text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A extended int4        Object[]{null}         text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A extended int4        String[]{null}         text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A extended int4        Integer[]{null}        text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A extended int4        Object[]{null,null}    text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A extended int4        String[]{null,null}    text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A extended int4        Integer[]{null,null}   text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A extended int4        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int4        Integer[1][0]          text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A extended int4        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int4        String[1][1]{{null}}   text:integer[] | text:{{NULL}} | int4:2 | int4:1 | _int4:Array[[null]]
+A extended int4        Integer[1][1]{{null}}  text:integer[] | text:{{NULL}} | int4:2 | int4:1 | _int4:Array[[null]]
+A extended int8        Object[]{}             text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A extended int8        String[]{}             text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A extended int8        Integer[]{}            text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A extended int8        Object[]{null}         text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A extended int8        String[]{null}         text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A extended int8        Integer[]{null}        text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A extended int8        Object[]{null,null}    text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A extended int8        String[]{null,null}    text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A extended int8        Integer[]{null,null}   text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A extended int8        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int8        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int8        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int8        String[1][1]{{null}}   text:bigint[] | text:{{NULL}} | int4:2 | int4:1 | _int8:Array[[null]]
+A extended int8        Integer[1][1]{{null}}  text:bigint[] | text:{{NULL}} | int4:2 | int4:1 | _int8:Array[[null]]
+A extended int2        Object[]{}             text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A extended int2        String[]{}             text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A extended int2        Integer[]{}            text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A extended int2        Object[]{null}         text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A extended int2        String[]{null}         text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A extended int2        Integer[]{null}        text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A extended int2        Object[]{null,null}    text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A extended int2        String[]{null,null}    text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A extended int2        Integer[]{null,null}   text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A extended int2        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int2        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int2        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended int2        String[1][1]{{null}}   text:smallint[] | text:{{NULL}} | int4:2 | int4:1 | _int2:Array[[null]]
+A extended int2        Integer[1][1]{{null}}  text:smallint[] | text:{{NULL}} | int4:2 | int4:1 | _int2:Array[[null]]
+A extended float8      Object[]{}             text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A extended float8      String[]{}             text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A extended float8      Integer[]{}            text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A extended float8      Object[]{null}         text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A extended float8      String[]{null}         text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A extended float8      Integer[]{null}        text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A extended float8      Object[]{null,null}    text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A extended float8      String[]{null,null}    text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A extended float8      Integer[]{null,null}   text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A extended float8      String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended float8      Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended float8      Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended float8      String[1][1]{{null}}   text:double precision[] | text:{{NULL}} | int4:2 | int4:1 | _float8:Array[[null]]
+A extended float8      Integer[1][1]{{null}}  text:double precision[] | text:{{NULL}} | int4:2 | int4:1 | _float8:Array[[null]]
+A extended numeric     Object[]{}             text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A extended numeric     String[]{}             text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A extended numeric     Integer[]{}            text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A extended numeric     Object[]{null}         text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A extended numeric     String[]{null}         text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A extended numeric     Integer[]{null}        text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A extended numeric     Object[]{null,null}    text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A extended numeric     String[]{null,null}    text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A extended numeric     Integer[]{null,null}   text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A extended numeric     String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended numeric     Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended numeric     Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended numeric     String[1][1]{{null}}   text:numeric[] | text:{{NULL}} | int4:2 | int4:1 | _numeric:Array[[null]]
+A extended numeric     Integer[1][1]{{null}}  text:numeric[] | text:{{NULL}} | int4:2 | int4:1 | _numeric:Array[[null]]
+A extended bool        Object[]{}             text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A extended bool        String[]{}             text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A extended bool        Integer[]{}            text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A extended bool        Object[]{null}         text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A extended bool        String[]{null}         text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A extended bool        Integer[]{null}        text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A extended bool        Object[]{null,null}    text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A extended bool        String[]{null,null}    text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A extended bool        Integer[]{null,null}   text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A extended bool        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bool        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bool        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bool        String[1][1]{{null}}   text:boolean[] | text:{{NULL}} | int4:2 | int4:1 | _bool:Array[[null]]
+A extended bool        Integer[1][1]{{null}}  text:boolean[] | text:{{NULL}} | int4:2 | int4:1 | _bool:Array[[null]]
+A extended text        Object[]{}             text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A extended text        String[]{}             text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A extended text        Integer[]{}            text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A extended text        Object[]{null}         text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A extended text        String[]{null}         text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A extended text        Integer[]{null}        text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A extended text        Object[]{null,null}    text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A extended text        String[]{null,null}    text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A extended text        Integer[]{null,null}   text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A extended text        String[1][0]           text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A extended text        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended text        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended text        String[1][1]{{null}}   text:text[] | text:{{NULL}} | int4:2 | int4:1 | _text:Array[[null]]
+A extended text        Integer[1][1]{{null}}  text:text[] | text:{{NULL}} | int4:2 | int4:1 | _text:Array[[null]]
+A extended varchar     Object[]{}             text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A extended varchar     String[]{}             text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A extended varchar     Integer[]{}            text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A extended varchar     Object[]{null}         text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A extended varchar     String[]{null}         text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A extended varchar     Integer[]{null}        text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A extended varchar     Object[]{null,null}    text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A extended varchar     String[]{null,null}    text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A extended varchar     Integer[]{null,null}   text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A extended varchar     String[1][0]           text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A extended varchar     Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended varchar     Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended varchar     String[1][1]{{null}}   text:character varying[] | text:{{NULL}} | int4:2 | int4:1 | _varchar:Array[[null]]
+A extended varchar     Integer[1][1]{{null}}  text:character varying[] | text:{{NULL}} | int4:2 | int4:1 | _varchar:Array[[null]]
+A extended bytea       Object[]{}             text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A extended bytea       String[]{}             text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A extended bytea       Integer[]{}            text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A extended bytea       Object[]{null}         text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A extended bytea       String[]{null}         text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A extended bytea       Integer[]{null}        text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A extended bytea       Object[]{null,null}    text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A extended bytea       String[]{null,null}    text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A extended bytea       Integer[]{null,null}   text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A extended bytea       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bytea       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bytea       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended bytea       String[1][1]{{null}}   text:bytea[] | text:{{NULL}} | int4:2 | int4:1 | _bytea:Array[[null]]
+A extended bytea       Integer[1][1]{{null}}  text:bytea[] | text:{{NULL}} | int4:2 | int4:1 | _bytea:Array[[null]]
+A extended date        Object[]{}             text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A extended date        String[]{}             text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A extended date        Integer[]{}            text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A extended date        Object[]{null}         text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A extended date        String[]{null}         text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A extended date        Integer[]{null}        text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A extended date        Object[]{null,null}    text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A extended date        String[]{null,null}    text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A extended date        Integer[]{null,null}   text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A extended date        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended date        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended date        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended date        String[1][1]{{null}}   text:date[] | text:{{NULL}} | int4:2 | int4:1 | _date:Array[[null]]
+A extended date        Integer[1][1]{{null}}  text:date[] | text:{{NULL}} | int4:2 | int4:1 | _date:Array[[null]]
+A extended timestamptz Object[]{}             text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A extended timestamptz String[]{}             text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A extended timestamptz Integer[]{}            text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A extended timestamptz Object[]{null}         text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A extended timestamptz String[]{null}         text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A extended timestamptz Integer[]{null}        text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A extended timestamptz Object[]{null,null}    text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A extended timestamptz String[]{null,null}    text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A extended timestamptz Integer[]{null,null}   text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A extended timestamptz String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended timestamptz Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended timestamptz Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended timestamptz String[1][1]{{null}}   text:timestamp with time zone[] | text:{{NULL}} | int4:2 | int4:1 | _timestamptz:Array[[null]]
+A extended timestamptz Integer[1][1]{{null}}  text:timestamp with time zone[] | text:{{NULL}} | int4:2 | int4:1 | _timestamptz:Array[[null]]
+A extended uuid        Object[]{}             text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A extended uuid        String[]{}             text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A extended uuid        Integer[]{}            text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A extended uuid        Object[]{null}         text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A extended uuid        String[]{null}         text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A extended uuid        Integer[]{null}        text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A extended uuid        Object[]{null,null}    text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A extended uuid        String[]{null,null}    text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A extended uuid        Integer[]{null,null}   text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A extended uuid        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended uuid        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended uuid        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended uuid        String[1][1]{{null}}   text:uuid[] | text:{{NULL}} | int4:2 | int4:1 | _uuid:Array[[null]]
+A extended uuid        Integer[1][1]{{null}}  text:uuid[] | text:{{NULL}} | int4:2 | int4:1 | _uuid:Array[[null]]
+A extended jsonb       Object[]{}             text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A extended jsonb       String[]{}             text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A extended jsonb       Integer[]{}            text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A extended jsonb       Object[]{null}         text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A extended jsonb       String[]{null}         text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A extended jsonb       Integer[]{null}        text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A extended jsonb       Object[]{null,null}    text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A extended jsonb       String[]{null,null}    text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A extended jsonb       Integer[]{null,null}   text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A extended jsonb       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended jsonb       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended jsonb       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended jsonb       String[1][1]{{null}}   text:jsonb[] | text:{{NULL}} | int4:2 | int4:1 | _jsonb:Array[[null]]
+A extended jsonb       Integer[1][1]{{null}}  text:jsonb[] | text:{{NULL}} | int4:2 | int4:1 | _jsonb:Array[[null]]
+A extended point       Object[]{}             text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A extended point       String[]{}             text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A extended point       Integer[]{}            text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A extended point       Object[]{null}         text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A extended point       String[]{null}         text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A extended point       Integer[]{null}        text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A extended point       Object[]{null,null}    text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A extended point       String[]{null,null}    text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A extended point       Integer[]{null,null}   text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A extended point       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended point       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended point       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A extended point       String[1][1]{{null}}   text:point[] | text:{{NULL}} | int4:2 | int4:1 | _point:Array[[null]]
+A extended point       Integer[1][1]{{null}}  text:point[] | text:{{NULL}} | int4:2 | int4:1 | _point:Array[[null]]
+B extended Object[]{}                   C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{}                   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended String[]{}                   C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{}                   C2 insert text[] col       upd=1
+B extended String[]{}                   C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[]{}                   C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{}                   C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[]{}                   C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[]{}                   C7 'a' = any(?)            bool:false
+B extended String[]{}                   C8 select ? (no ctx)       _varchar:Array[]
+B extended String[]{}                   C9 cardinality(?)          int4:0
+B extended String[]{}                   C10 array_length(?,1)      int4:null
+B extended String[]{}                   C11 ?::int[]               _int4:Array[]
+B extended String[]{}                   C12 unnest(?)              int8:0
+B extended String[]{}                   C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[]{}                   C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[]{}                   C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[]{}                   C16 array_to_string(?,',') text:
+B extended Integer[]{}                  C1 insert int[] col        upd=1
+B extended Integer[]{}                  C2 insert text[] col       upd=1
+B extended Integer[]{}                  C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[]{}                  C4 update int[] col        upd=0
+B extended Integer[]{}                  C5 where int_arr = ?       int8:1
+B extended Integer[]{}                  C6 1 = any(?)              bool:false
+B extended Integer[]{}                  C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[]{}                  C8 select ? (no ctx)       _int4:Array[]
+B extended Integer[]{}                  C9 cardinality(?)          int4:0
+B extended Integer[]{}                  C10 array_length(?,1)      int4:null
+B extended Integer[]{}                  C11 ?::int[]               _int4:Array[]
+B extended Integer[]{}                  C12 unnest(?)              int8:0
+B extended Integer[]{}                  C13 int_arr || ?           _int4:Array[1]
+B extended Integer[]{}                  C14 int_arr @> ?           bool:true
+B extended Integer[]{}                  C15 coalesce(int[],?)      _int4:Array[]
+B extended Integer[]{}                  C16 array_to_string(?,',') text:
+B extended Object[]{null}               C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null}               C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended String[]{null}               C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{null}               C2 insert text[] col       upd=1
+B extended String[]{null}               C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[]{null}               C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{null}               C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[]{null}               C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[]{null}               C7 'a' = any(?)            bool:null
+B extended String[]{null}               C8 select ? (no ctx)       _varchar:Array[null]
+B extended String[]{null}               C9 cardinality(?)          int4:1
+B extended String[]{null}               C10 array_length(?,1)      int4:1
+B extended String[]{null}               C11 ?::int[]               _int4:Array[null]
+B extended String[]{null}               C12 unnest(?)              int8:1
+B extended String[]{null}               C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[]{null}               C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[]{null}               C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[]{null}               C16 array_to_string(?,',') text:
+B extended Integer[]{null}              C1 insert int[] col        upd=1
+B extended Integer[]{null}              C2 insert text[] col       upd=1
+B extended Integer[]{null}              C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[]{null}              C4 update int[] col        upd=0
+B extended Integer[]{null}              C5 where int_arr = ?       int8:1
+B extended Integer[]{null}              C6 1 = any(?)              bool:null
+B extended Integer[]{null}              C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[]{null}              C8 select ? (no ctx)       _int4:Array[null]
+B extended Integer[]{null}              C9 cardinality(?)          int4:1
+B extended Integer[]{null}              C10 array_length(?,1)      int4:1
+B extended Integer[]{null}              C11 ?::int[]               _int4:Array[null]
+B extended Integer[]{null}              C12 unnest(?)              int8:1
+B extended Integer[]{null}              C13 int_arr || ?           _int4:Array[1,null]
+B extended Integer[]{null}              C14 int_arr @> ?           bool:false
+B extended Integer[]{null}              C15 coalesce(int[],?)      _int4:Array[null]
+B extended Integer[]{null}              C16 array_to_string(?,',') text:
+B extended Object[]{null,null}          C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{null,null}          C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended String[]{null,null}          C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{null,null}          C2 insert text[] col       upd=1
+B extended String[]{null,null}          C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[]{null,null}          C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{null,null}          C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[]{null,null}          C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[]{null,null}          C7 'a' = any(?)            bool:null
+B extended String[]{null,null}          C8 select ? (no ctx)       _varchar:Array[null,null]
+B extended String[]{null,null}          C9 cardinality(?)          int4:2
+B extended String[]{null,null}          C10 array_length(?,1)      int4:2
+B extended String[]{null,null}          C11 ?::int[]               _int4:Array[null,null]
+B extended String[]{null,null}          C12 unnest(?)              int8:2
+B extended String[]{null,null}          C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[]{null,null}          C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[]{null,null}          C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[]{null,null}          C16 array_to_string(?,',') text:
+B extended Integer[]{null,null}         C1 insert int[] col        upd=1
+B extended Integer[]{null,null}         C2 insert text[] col       upd=1
+B extended Integer[]{null,null}         C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[]{null,null}         C4 update int[] col        upd=0
+B extended Integer[]{null,null}         C5 where int_arr = ?       int8:1
+B extended Integer[]{null,null}         C6 1 = any(?)              bool:null
+B extended Integer[]{null,null}         C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[]{null,null}         C8 select ? (no ctx)       _int4:Array[null,null]
+B extended Integer[]{null,null}         C9 cardinality(?)          int4:2
+B extended Integer[]{null,null}         C10 array_length(?,1)      int4:2
+B extended Integer[]{null,null}         C11 ?::int[]               _int4:Array[null,null]
+B extended Integer[]{null,null}         C12 unnest(?)              int8:2
+B extended Integer[]{null,null}         C13 int_arr || ?           _int4:Array[1,null,null]
+B extended Integer[]{null,null}         C14 int_arr @> ?           bool:false
+B extended Integer[]{null,null}         C15 coalesce(int[],?)      _int4:Array[null,null]
+B extended Integer[]{null,null}         C16 array_to_string(?,',') text:
+B extended String[1][0]                 C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[1][0]                 C2 insert text[] col       upd=1
+B extended String[1][0]                 C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[1][0]                 C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[1][0]                 C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[1][0]                 C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[1][0]                 C7 'a' = any(?)            bool:false
+B extended String[1][0]                 C8 select ? (no ctx)       _varchar:Array[]
+B extended String[1][0]                 C9 cardinality(?)          int4:0
+B extended String[1][0]                 C10 array_length(?,1)      int4:null
+B extended String[1][0]                 C11 ?::int[]               _int4:Array[]
+B extended String[1][0]                 C12 unnest(?)              int8:0
+B extended String[1][0]                 C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[1][0]                 C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[1][0]                 C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[1][0]                 C16 array_to_string(?,',') text:
+B extended Integer[1][0]                C1 insert int[] col        upd=1
+B extended Integer[1][0]                C2 insert text[] col       upd=1
+B extended Integer[1][0]                C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[1][0]                C4 update int[] col        upd=0
+B extended Integer[1][0]                C5 where int_arr = ?       int8:2
+B extended Integer[1][0]                C6 1 = any(?)              bool:false
+B extended Integer[1][0]                C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[1][0]                C8 select ? (no ctx)       _int4:Array[]
+B extended Integer[1][0]                C9 cardinality(?)          int4:0
+B extended Integer[1][0]                C10 array_length(?,1)      int4:null
+B extended Integer[1][0]                C11 ?::int[]               _int4:Array[]
+B extended Integer[1][0]                C12 unnest(?)              int8:0
+B extended Integer[1][0]                C13 int_arr || ?           _int4:Array[1]
+B extended Integer[1][0]                C14 int_arr @> ?           bool:true
+B extended Integer[1][0]                C15 coalesce(int[],?)      _int4:Array[]
+B extended Integer[1][0]                C16 array_to_string(?,',') text:
+B extended Object[1][0]                 C1 insert int[] col        ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C2 insert text[] col       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C3 insert date[] col       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C4 update int[] col        ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C6 1 = any(?)              ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C9 cardinality(?)          ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C11 ?::int[]               ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C12 unnest(?)              ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C13 int_arr || ?           ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended Object[1][0]                 C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B extended String[1][1]{{null}}         C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[1][1]{{null}}         C2 insert text[] col       upd=1
+B extended String[1][1]{{null}}         C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[1][1]{{null}}         C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[1][1]{{null}}         C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[1][1]{{null}}         C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[1][1]{{null}}         C7 'a' = any(?)            bool:null
+B extended String[1][1]{{null}}         C8 select ? (no ctx)       _varchar:Array[[null]]
+B extended String[1][1]{{null}}         C9 cardinality(?)          int4:1
+B extended String[1][1]{{null}}         C10 array_length(?,1)      int4:1
+B extended String[1][1]{{null}}         C11 ?::int[]               _int4:Array[[null]]
+B extended String[1][1]{{null}}         C12 unnest(?)              int8:1
+B extended String[1][1]{{null}}         C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[1][1]{{null}}         C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[1][1]{{null}}         C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[1][1]{{null}}         C16 array_to_string(?,',') text:
+B extended Integer[1][1]{{null}}        C1 insert int[] col        upd=1
+B extended Integer[1][1]{{null}}        C2 insert text[] col       upd=1
+B extended Integer[1][1]{{null}}        C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[1][1]{{null}}        C4 update int[] col        upd=0
+B extended Integer[1][1]{{null}}        C5 where int_arr = ?       int8:1
+B extended Integer[1][1]{{null}}        C6 1 = any(?)              bool:null
+B extended Integer[1][1]{{null}}        C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[1][1]{{null}}        C8 select ? (no ctx)       _int4:Array[[null]]
+B extended Integer[1][1]{{null}}        C9 cardinality(?)          int4:1
+B extended Integer[1][1]{{null}}        C10 array_length(?,1)      int4:1
+B extended Integer[1][1]{{null}}        C11 ?::int[]               _int4:Array[[null]]
+B extended Integer[1][1]{{null}}        C12 unnest(?)              int8:1
+B extended Integer[1][1]{{null}}        C13 int_arr || ?           _int4:Array[[1],[null]]
+B extended Integer[1][1]{{null}}        C14 int_arr @> ?           bool:false
+B extended Integer[1][1]{{null}}        C15 coalesce(int[],?)      _int4:Array[[null]]
+B extended Integer[1][1]{{null}}        C16 array_to_string(?,',') text:
+B extended String[]{a,b}                C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{a,b}                C2 insert text[] col       upd=1
+B extended String[]{a,b}                C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[]{a,b}                C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{a,b}                C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[]{a,b}                C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[]{a,b}                C7 'a' = any(?)            bool:true
+B extended String[]{a,b}                C8 select ? (no ctx)       _varchar:Array[a,b]
+B extended String[]{a,b}                C9 cardinality(?)          int4:2
+B extended String[]{a,b}                C10 array_length(?,1)      int4:2
+B extended String[]{a,b}                C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B extended String[]{a,b}                C12 unnest(?)              int8:2
+B extended String[]{a,b}                C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[]{a,b}                C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[]{a,b}                C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[]{a,b}                C16 array_to_string(?,',') text:a,b
+B extended Integer[]{1,2}               C1 insert int[] col        upd=1
+B extended Integer[]{1,2}               C2 insert text[] col       upd=1
+B extended Integer[]{1,2}               C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[]{1,2}               C4 update int[] col        upd=0
+B extended Integer[]{1,2}               C5 where int_arr = ?       int8:1
+B extended Integer[]{1,2}               C6 1 = any(?)              bool:true
+B extended Integer[]{1,2}               C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[]{1,2}               C8 select ? (no ctx)       _int4:Array[1,2]
+B extended Integer[]{1,2}               C9 cardinality(?)          int4:2
+B extended Integer[]{1,2}               C10 array_length(?,1)      int4:2
+B extended Integer[]{1,2}               C11 ?::int[]               _int4:Array[1,2]
+B extended Integer[]{1,2}               C12 unnest(?)              int8:2
+B extended Integer[]{1,2}               C13 int_arr || ?           _int4:Array[1,1,2]
+B extended Integer[]{1,2}               C14 int_arr @> ?           bool:false
+B extended Integer[]{1,2}               C15 coalesce(int[],?)      _int4:Array[1,2]
+B extended Integer[]{1,2}               C16 array_to_string(?,',') text:1,2
+B extended Object[]{a,b} (Strings)      C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,b} (Strings)      C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{1,2} (Integers)     C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended Object[]{a,1} (mixed)        C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B extended String[]{a,null}             C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{a,null}             C2 insert text[] col       upd=1
+B extended String[]{a,null}             C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[]{a,null}             C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[]{a,null}             C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[]{a,null}             C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[]{a,null}             C7 'a' = any(?)            bool:true
+B extended String[]{a,null}             C8 select ? (no ctx)       _varchar:Array[a,null]
+B extended String[]{a,null}             C9 cardinality(?)          int4:2
+B extended String[]{a,null}             C10 array_length(?,1)      int4:2
+B extended String[]{a,null}             C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B extended String[]{a,null}             C12 unnest(?)              int8:2
+B extended String[]{a,null}             C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[]{a,null}             C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[]{a,null}             C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[]{a,null}             C16 array_to_string(?,',') text:a
+B extended int[]{1,2}                   C1 insert int[] col        upd=1
+B extended int[]{1,2}                   C2 insert text[] col       upd=1
+B extended int[]{1,2}                   C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended int[]{1,2}                   C4 update int[] col        upd=0
+B extended int[]{1,2}                   C5 where int_arr = ?       int8:2
+B extended int[]{1,2}                   C6 1 = any(?)              bool:true
+B extended int[]{1,2}                   C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended int[]{1,2}                   C8 select ? (no ctx)       _int4:Array[1,2]
+B extended int[]{1,2}                   C9 cardinality(?)          int4:2
+B extended int[]{1,2}                   C10 array_length(?,1)      int4:2
+B extended int[]{1,2}                   C11 ?::int[]               _int4:Array[1,2]
+B extended int[]{1,2}                   C12 unnest(?)              int8:2
+B extended int[]{1,2}                   C13 int_arr || ?           _int4:Array[1,1,2]
+B extended int[]{1,2}                   C14 int_arr @> ?           bool:false
+B extended int[]{1,2}                   C15 coalesce(int[],?)      _int4:Array[1,2]
+B extended int[]{1,2}                   C16 array_to_string(?,',') text:1,2
+B extended int[][]{{1,2}}               C1 insert int[] col        upd=1
+B extended int[][]{{1,2}}               C2 insert text[] col       upd=1
+B extended int[][]{{1,2}}               C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended int[][]{{1,2}}               C4 update int[] col        upd=0
+B extended int[][]{{1,2}}               C5 where int_arr = ?       int8:1
+B extended int[][]{{1,2}}               C6 1 = any(?)              bool:true
+B extended int[][]{{1,2}}               C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended int[][]{{1,2}}               C8 select ? (no ctx)       _int4:Array[[1,2]]
+B extended int[][]{{1,2}}               C9 cardinality(?)          int4:2
+B extended int[][]{{1,2}}               C10 array_length(?,1)      int4:1
+B extended int[][]{{1,2}}               C11 ?::int[]               _int4:Array[[1,2]]
+B extended int[][]{{1,2}}               C12 unnest(?)              int8:2
+B extended int[][]{{1,2}}               C13 int_arr || ?           ERR 2202E cannot concatenate incompatible arrays   Detail: Arrays with differing dimensions are not 
+B extended int[][]{{1,2}}               C14 int_arr @> ?           bool:false
+B extended int[][]{{1,2}}               C15 coalesce(int[],?)      _int4:Array[[1,2]]
+B extended int[][]{{1,2}}               C16 array_to_string(?,',') text:1,2
+B extended Integer[][]{{1,2}}           C1 insert int[] col        upd=1
+B extended Integer[][]{{1,2}}           C2 insert text[] col       upd=1
+B extended Integer[][]{{1,2}}           C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type integer[]
+B extended Integer[][]{{1,2}}           C4 update int[] col        upd=0
+B extended Integer[][]{{1,2}}           C5 where int_arr = ?       int8:2
+B extended Integer[][]{{1,2}}           C6 1 = any(?)              bool:true
+B extended Integer[][]{{1,2}}           C7 'a' = any(?)            ERR 22P02 invalid input syntax for type integer: "a"
+B extended Integer[][]{{1,2}}           C8 select ? (no ctx)       _int4:Array[[1,2]]
+B extended Integer[][]{{1,2}}           C9 cardinality(?)          int4:2
+B extended Integer[][]{{1,2}}           C10 array_length(?,1)      int4:1
+B extended Integer[][]{{1,2}}           C11 ?::int[]               _int4:Array[[1,2]]
+B extended Integer[][]{{1,2}}           C12 unnest(?)              int8:2
+B extended Integer[][]{{1,2}}           C13 int_arr || ?           ERR 2202E cannot concatenate incompatible arrays   Detail: Arrays with differing dimensions are not 
+B extended Integer[][]{{1,2}}           C14 int_arr @> ?           bool:false
+B extended Integer[][]{{1,2}}           C15 coalesce(int[],?)      _int4:Array[[1,2]]
+B extended Integer[][]{{1,2}}           C16 array_to_string(?,',') text:1,2
+B extended String[][]{{a}}              C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[][]{{a}}              C2 insert text[] col       upd=1
+B extended String[][]{{a}}              C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type character varying[]
+B extended String[][]{{a}}              C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type character varying[]
+B extended String[][]{{a}}              C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = character varying[]
+B extended String[][]{{a}}              C6 1 = any(?)              ERR 42883 operator does not exist: integer = character varying
+B extended String[][]{{a}}              C7 'a' = any(?)            bool:true
+B extended String[][]{{a}}              C8 select ? (no ctx)       _varchar:Array[[a]]
+B extended String[][]{{a}}              C9 cardinality(?)          int4:1
+B extended String[][]{{a}}              C10 array_length(?,1)      int4:1
+B extended String[][]{{a}}              C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B extended String[][]{{a}}              C12 unnest(?)              int8:1
+B extended String[][]{{a}}              C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || character varying[]
+B extended String[][]{{a}}              C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> character varying[]
+B extended String[][]{{a}}              C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type character varying[] to integer[]
+B extended String[][]{{a}}              C16 array_to_string(?,',') text:a
+B extended byte[][]{{1}}                C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type bytea[]
+B extended byte[][]{{1}}                C2 insert text[] col       upd=1
+B extended byte[][]{{1}}                C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type bytea[]
+B extended byte[][]{{1}}                C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type bytea[]
+B extended byte[][]{{1}}                C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = bytea[]
+B extended byte[][]{{1}}                C6 1 = any(?)              ERR 42883 operator does not exist: integer = bytea
+B extended byte[][]{{1}}                C7 'a' = any(?)            bool:false
+B extended byte[][]{{1}}                C8 select ? (no ctx)       _bytea:Array[bytes(1)]
+B extended byte[][]{{1}}                C9 cardinality(?)          int4:1
+B extended byte[][]{{1}}                C10 array_length(?,1)      int4:1
+B extended byte[][]{{1}}                C11 ?::int[]               ERR 42846 cannot cast type bytea[] to integer[]
+B extended byte[][]{{1}}                C12 unnest(?)              int8:1
+B extended byte[][]{{1}}                C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || bytea[]
+B extended byte[][]{{1}}                C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> bytea[]
+B extended byte[][]{{1}}                C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type bytea[] to integer[]
+B extended byte[][]{{1}}                C16 array_to_string(?,',') text:\x01
+B extended Long[]{1}                    C1 insert int[] col        upd=1
+B extended Long[]{1}                    C2 insert text[] col       upd=1
+B extended Long[]{1}                    C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type bigint[]
+B extended Long[]{1}                    C4 update int[] col        upd=0
+B extended Long[]{1}                    C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = bigint[]
+B extended Long[]{1}                    C6 1 = any(?)              bool:true
+B extended Long[]{1}                    C7 'a' = any(?)            ERR 22P02 invalid input syntax for type bigint: "a"
+B extended Long[]{1}                    C8 select ? (no ctx)       _int8:Array[1]
+B extended Long[]{1}                    C9 cardinality(?)          int4:1
+B extended Long[]{1}                    C10 array_length(?,1)      int4:1
+B extended Long[]{1}                    C11 ?::int[]               _int4:Array[1]
+B extended Long[]{1}                    C12 unnest(?)              int8:1
+B extended Long[]{1}                    C13 int_arr || ?           _int8:Array[1,1]
+B extended Long[]{1}                    C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> bigint[]
+B extended Long[]{1}                    C15 coalesce(int[],?)      _int8:Array[1]
+B extended Long[]{1}                    C16 array_to_string(?,',') text:1
+B extended Double[]{1.5}                C1 insert int[] col        upd=1
+B extended Double[]{1.5}                C2 insert text[] col       upd=1
+B extended Double[]{1.5}                C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type double precision[]
+B extended Double[]{1.5}                C4 update int[] col        upd=0
+B extended Double[]{1.5}                C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = double precision[]
+B extended Double[]{1.5}                C6 1 = any(?)              bool:false
+B extended Double[]{1.5}                C7 'a' = any(?)            ERR 22P02 invalid input syntax for type double precision: "a"
+B extended Double[]{1.5}                C8 select ? (no ctx)       _float8:Array[1.5]
+B extended Double[]{1.5}                C9 cardinality(?)          int4:1
+B extended Double[]{1.5}                C10 array_length(?,1)      int4:1
+B extended Double[]{1.5}                C11 ?::int[]               _int4:Array[2]
+B extended Double[]{1.5}                C12 unnest(?)              int8:1
+B extended Double[]{1.5}                C13 int_arr || ?           _float8:Array[1.0,1.5]
+B extended Double[]{1.5}                C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> double precision[]
+B extended Double[]{1.5}                C15 coalesce(int[],?)      _float8:Array[1.5]
+B extended Double[]{1.5}                C16 array_to_string(?,',') text:1.5
+B extended Boolean[]{true}              C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type boolean[]
+B extended Boolean[]{true}              C2 insert text[] col       upd=1
+B extended Boolean[]{true}              C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type boolean[]
+B extended Boolean[]{true}              C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type boolean[]
+B extended Boolean[]{true}              C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = boolean[]
+B extended Boolean[]{true}              C6 1 = any(?)              ERR 42883 operator does not exist: integer = boolean
+B extended Boolean[]{true}              C7 'a' = any(?)            ERR 22P02 invalid input syntax for type boolean: "a"
+B extended Boolean[]{true}              C8 select ? (no ctx)       _bool:Array[true]
+B extended Boolean[]{true}              C9 cardinality(?)          int4:1
+B extended Boolean[]{true}              C10 array_length(?,1)      int4:1
+B extended Boolean[]{true}              C11 ?::int[]               _int4:Array[1]
+B extended Boolean[]{true}              C12 unnest(?)              int8:1
+B extended Boolean[]{true}              C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || boolean[]
+B extended Boolean[]{true}              C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> boolean[]
+B extended Boolean[]{true}              C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type boolean[] to integer[]
+B extended Boolean[]{true}              C16 array_to_string(?,',') text:t
+B extended java.sql.Date[]              C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type date[]
+B extended java.sql.Date[]              C2 insert text[] col       upd=1
+B extended java.sql.Date[]              C3 insert date[] col       upd=1
+B extended java.sql.Date[]              C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type date[]
+B extended java.sql.Date[]              C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = date[]
+B extended java.sql.Date[]              C6 1 = any(?)              ERR 42883 operator does not exist: integer = date
+B extended java.sql.Date[]              C7 'a' = any(?)            ERR 22007 invalid input syntax for type date: "a"
+B extended java.sql.Date[]              C8 select ? (no ctx)       _date:Array[2024-01-02]
+B extended java.sql.Date[]              C9 cardinality(?)          int4:1
+B extended java.sql.Date[]              C10 array_length(?,1)      int4:1
+B extended java.sql.Date[]              C11 ?::int[]               ERR 42846 cannot cast type date[] to integer[]
+B extended java.sql.Date[]              C12 unnest(?)              int8:1
+B extended java.sql.Date[]              C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || date[]
+B extended java.sql.Date[]              C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> date[]
+B extended java.sql.Date[]              C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type date[] to integer[]
+B extended java.sql.Date[]              C16 array_to_string(?,',') text:2024-01-02
+B extended java.sql.Timestamp[]         C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type timestamp with time zone[]
+B extended java.sql.Timestamp[]         C2 insert text[] col       upd=1
+B extended java.sql.Timestamp[]         C3 insert date[] col       upd=1
+B extended java.sql.Timestamp[]         C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type timestamp with time zone[]
+B extended java.sql.Timestamp[]         C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = timestamp with time zone[]
+B extended java.sql.Timestamp[]         C6 1 = any(?)              ERR 42883 operator does not exist: integer = timestamp with time zone
+B extended java.sql.Timestamp[]         C7 'a' = any(?)            ERR 22007 invalid input syntax for type timestamp with time zone: "a"
+B extended java.sql.Timestamp[]         C8 select ? (no ctx)       _timestamptz:Array[2024-01-02 03:04:05.0]
+B extended java.sql.Timestamp[]         C9 cardinality(?)          int4:1
+B extended java.sql.Timestamp[]         C10 array_length(?,1)      int4:1
+B extended java.sql.Timestamp[]         C11 ?::int[]               ERR 42846 cannot cast type timestamp with time zone[] to integer[]
+B extended java.sql.Timestamp[]         C12 unnest(?)              int8:1
+B extended java.sql.Timestamp[]         C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || timestamp with time zone[]
+B extended java.sql.Timestamp[]         C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> timestamp with time zone[]
+B extended java.sql.Timestamp[]         C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type timestamp with time zone[] to integer[]
+B extended java.sql.Timestamp[]         C16 array_to_string(?,',') text:2024-01-02 03:04:05+01
+B extended BigDecimal[]                 C1 insert int[] col        upd=1
+B extended BigDecimal[]                 C2 insert text[] col       upd=1
+B extended BigDecimal[]                 C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type numeric[]
+B extended BigDecimal[]                 C4 update int[] col        upd=0
+B extended BigDecimal[]                 C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = numeric[]
+B extended BigDecimal[]                 C6 1 = any(?)              bool:false
+B extended BigDecimal[]                 C7 'a' = any(?)            ERR 22P02 invalid input syntax for type numeric: "a"
+B extended BigDecimal[]                 C8 select ? (no ctx)       _numeric:Array[1.25]
+B extended BigDecimal[]                 C9 cardinality(?)          int4:1
+B extended BigDecimal[]                 C10 array_length(?,1)      int4:1
+B extended BigDecimal[]                 C11 ?::int[]               _int4:Array[1]
+B extended BigDecimal[]                 C12 unnest(?)              int8:1
+B extended BigDecimal[]                 C13 int_arr || ?           _numeric:Array[1,1.25]
+B extended BigDecimal[]                 C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> numeric[]
+B extended BigDecimal[]                 C15 coalesce(int[],?)      _numeric:Array[1.25]
+B extended BigDecimal[]                 C16 array_to_string(?,',') text:1.25
+B extended UUID[]                       C1 insert int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type uuid[]
+B extended UUID[]                       C2 insert text[] col       upd=1
+B extended UUID[]                       C3 insert date[] col       ERR 42804 column "date_arr" is of type date[] but expression is of type uuid[]
+B extended UUID[]                       C4 update int[] col        ERR 42804 column "int_arr" is of type integer[] but expression is of type uuid[]
+B extended UUID[]                       C5 where int_arr = ?       ERR 42883 operator does not exist: integer[] = uuid[]
+B extended UUID[]                       C6 1 = any(?)              ERR 42883 operator does not exist: integer = uuid
+B extended UUID[]                       C7 'a' = any(?)            ERR 22P02 invalid input syntax for type uuid: "a"
+B extended UUID[]                       C8 select ? (no ctx)       _uuid:Array[a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11]
+B extended UUID[]                       C9 cardinality(?)          int4:1
+B extended UUID[]                       C10 array_length(?,1)      int4:1
+B extended UUID[]                       C11 ?::int[]               ERR 42846 cannot cast type uuid[] to integer[]
+B extended UUID[]                       C12 unnest(?)              int8:1
+B extended UUID[]                       C13 int_arr || ?           ERR 42883 operator does not exist: integer[] || uuid[]
+B extended UUID[]                       C14 int_arr @> ?           ERR 42883 operator does not exist: integer[] @> uuid[]
+B extended UUID[]                       C15 coalesce(int[],?)      ERR 42846 COALESCE could not convert type uuid[] to integer[]
+B extended UUID[]                       C16 array_to_string(?,',') text:a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+B extended java.util.Date[]{Timestamp}  C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended java.util.Date[]{Timestamp}  C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B extended Number[]{1,2}                C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B extended Number[]{1,2}                C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+D extended objCopy setObject(.., ARRAY)     ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+D extended objCopy setObject(..)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+D extended strArray setObject(..)           ok upd=1
+D extended strArray setObject(.., ARRAY)    ok upd=1
+A simple   int4        Object[]{}             text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A simple   int4        String[]{}             text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A simple   int4        Integer[]{}            text:integer[] | text:{} | int4:null | int4:0 | _int4:Array[]
+A simple   int4        Object[]{null}         text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A simple   int4        String[]{null}         text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A simple   int4        Integer[]{null}        text:integer[] | text:{NULL} | int4:1 | int4:1 | _int4:Array[null]
+A simple   int4        Object[]{null,null}    text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A simple   int4        String[]{null,null}    text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A simple   int4        Integer[]{null,null}   text:integer[] | text:{NULL,NULL} | int4:1 | int4:2 | _int4:Array[null,null]
+A simple   int4        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int4        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int4        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int4        String[1][1]{{null}}   text:integer[] | text:{{NULL}} | int4:2 | int4:1 | _int4:Array[[null]]
+A simple   int4        Integer[1][1]{{null}}  text:integer[] | text:{{NULL}} | int4:2 | int4:1 | _int4:Array[[null]]
+A simple   int8        Object[]{}             text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A simple   int8        String[]{}             text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A simple   int8        Integer[]{}            text:bigint[] | text:{} | int4:null | int4:0 | _int8:Array[]
+A simple   int8        Object[]{null}         text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A simple   int8        String[]{null}         text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A simple   int8        Integer[]{null}        text:bigint[] | text:{NULL} | int4:1 | int4:1 | _int8:Array[null]
+A simple   int8        Object[]{null,null}    text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A simple   int8        String[]{null,null}    text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A simple   int8        Integer[]{null,null}   text:bigint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int8:Array[null,null]
+A simple   int8        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int8        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int8        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int8        String[1][1]{{null}}   text:bigint[] | text:{{NULL}} | int4:2 | int4:1 | _int8:Array[[null]]
+A simple   int8        Integer[1][1]{{null}}  text:bigint[] | text:{{NULL}} | int4:2 | int4:1 | _int8:Array[[null]]
+A simple   int2        Object[]{}             text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A simple   int2        String[]{}             text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A simple   int2        Integer[]{}            text:smallint[] | text:{} | int4:null | int4:0 | _int2:Array[]
+A simple   int2        Object[]{null}         text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A simple   int2        String[]{null}         text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A simple   int2        Integer[]{null}        text:smallint[] | text:{NULL} | int4:1 | int4:1 | _int2:Array[null]
+A simple   int2        Object[]{null,null}    text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A simple   int2        String[]{null,null}    text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A simple   int2        Integer[]{null,null}   text:smallint[] | text:{NULL,NULL} | int4:1 | int4:2 | _int2:Array[null,null]
+A simple   int2        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int2        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int2        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   int2        String[1][1]{{null}}   text:smallint[] | text:{{NULL}} | int4:2 | int4:1 | _int2:Array[[null]]
+A simple   int2        Integer[1][1]{{null}}  text:smallint[] | text:{{NULL}} | int4:2 | int4:1 | _int2:Array[[null]]
+A simple   float8      Object[]{}             text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A simple   float8      String[]{}             text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A simple   float8      Integer[]{}            text:double precision[] | text:{} | int4:null | int4:0 | _float8:Array[]
+A simple   float8      Object[]{null}         text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A simple   float8      String[]{null}         text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A simple   float8      Integer[]{null}        text:double precision[] | text:{NULL} | int4:1 | int4:1 | _float8:Array[null]
+A simple   float8      Object[]{null,null}    text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A simple   float8      String[]{null,null}    text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A simple   float8      Integer[]{null,null}   text:double precision[] | text:{NULL,NULL} | int4:1 | int4:2 | _float8:Array[null,null]
+A simple   float8      String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   float8      Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   float8      Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   float8      String[1][1]{{null}}   text:double precision[] | text:{{NULL}} | int4:2 | int4:1 | _float8:Array[[null]]
+A simple   float8      Integer[1][1]{{null}}  text:double precision[] | text:{{NULL}} | int4:2 | int4:1 | _float8:Array[[null]]
+A simple   numeric     Object[]{}             text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A simple   numeric     String[]{}             text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A simple   numeric     Integer[]{}            text:numeric[] | text:{} | int4:null | int4:0 | _numeric:Array[]
+A simple   numeric     Object[]{null}         text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A simple   numeric     String[]{null}         text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A simple   numeric     Integer[]{null}        text:numeric[] | text:{NULL} | int4:1 | int4:1 | _numeric:Array[null]
+A simple   numeric     Object[]{null,null}    text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A simple   numeric     String[]{null,null}    text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A simple   numeric     Integer[]{null,null}   text:numeric[] | text:{NULL,NULL} | int4:1 | int4:2 | _numeric:Array[null,null]
+A simple   numeric     String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   numeric     Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   numeric     Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   numeric     String[1][1]{{null}}   text:numeric[] | text:{{NULL}} | int4:2 | int4:1 | _numeric:Array[[null]]
+A simple   numeric     Integer[1][1]{{null}}  text:numeric[] | text:{{NULL}} | int4:2 | int4:1 | _numeric:Array[[null]]
+A simple   bool        Object[]{}             text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A simple   bool        String[]{}             text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A simple   bool        Integer[]{}            text:boolean[] | text:{} | int4:null | int4:0 | _bool:Array[]
+A simple   bool        Object[]{null}         text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A simple   bool        String[]{null}         text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A simple   bool        Integer[]{null}        text:boolean[] | text:{NULL} | int4:1 | int4:1 | _bool:Array[null]
+A simple   bool        Object[]{null,null}    text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A simple   bool        String[]{null,null}    text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A simple   bool        Integer[]{null,null}   text:boolean[] | text:{NULL,NULL} | int4:1 | int4:2 | _bool:Array[null,null]
+A simple   bool        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bool        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bool        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bool        String[1][1]{{null}}   text:boolean[] | text:{{NULL}} | int4:2 | int4:1 | _bool:Array[[null]]
+A simple   bool        Integer[1][1]{{null}}  text:boolean[] | text:{{NULL}} | int4:2 | int4:1 | _bool:Array[[null]]
+A simple   text        Object[]{}             text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A simple   text        String[]{}             text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A simple   text        Integer[]{}            text:text[] | text:{} | int4:null | int4:0 | _text:Array[]
+A simple   text        Object[]{null}         text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A simple   text        String[]{null}         text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A simple   text        Integer[]{null}        text:text[] | text:{NULL} | int4:1 | int4:1 | _text:Array[null]
+A simple   text        Object[]{null,null}    text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A simple   text        String[]{null,null}    text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A simple   text        Integer[]{null,null}   text:text[] | text:{NULL,NULL} | int4:1 | int4:2 | _text:Array[null,null]
+A simple   text        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   text        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   text        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   text        String[1][1]{{null}}   text:text[] | text:{{NULL}} | int4:2 | int4:1 | _text:Array[[null]]
+A simple   text        Integer[1][1]{{null}}  text:text[] | text:{{NULL}} | int4:2 | int4:1 | _text:Array[[null]]
+A simple   varchar     Object[]{}             text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A simple   varchar     String[]{}             text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A simple   varchar     Integer[]{}            text:character varying[] | text:{} | int4:null | int4:0 | _varchar:Array[]
+A simple   varchar     Object[]{null}         text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A simple   varchar     String[]{null}         text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A simple   varchar     Integer[]{null}        text:character varying[] | text:{NULL} | int4:1 | int4:1 | _varchar:Array[null]
+A simple   varchar     Object[]{null,null}    text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A simple   varchar     String[]{null,null}    text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A simple   varchar     Integer[]{null,null}   text:character varying[] | text:{NULL,NULL} | int4:1 | int4:2 | _varchar:Array[null,null]
+A simple   varchar     String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   varchar     Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   varchar     Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   varchar     String[1][1]{{null}}   text:character varying[] | text:{{NULL}} | int4:2 | int4:1 | _varchar:Array[[null]]
+A simple   varchar     Integer[1][1]{{null}}  text:character varying[] | text:{{NULL}} | int4:2 | int4:1 | _varchar:Array[[null]]
+A simple   bytea       Object[]{}             text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A simple   bytea       String[]{}             text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A simple   bytea       Integer[]{}            text:bytea[] | text:{} | int4:null | int4:0 | _bytea:Array[]
+A simple   bytea       Object[]{null}         text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A simple   bytea       String[]{null}         text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A simple   bytea       Integer[]{null}        text:bytea[] | text:{NULL} | int4:1 | int4:1 | _bytea:Array[null]
+A simple   bytea       Object[]{null,null}    text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A simple   bytea       String[]{null,null}    text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A simple   bytea       Integer[]{null,null}   text:bytea[] | text:{NULL,NULL} | int4:1 | int4:2 | _bytea:Array[null,null]
+A simple   bytea       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bytea       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bytea       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   bytea       String[1][1]{{null}}   text:bytea[] | text:{{NULL}} | int4:2 | int4:1 | _bytea:Array[[null]]
+A simple   bytea       Integer[1][1]{{null}}  text:bytea[] | text:{{NULL}} | int4:2 | int4:1 | _bytea:Array[[null]]
+A simple   date        Object[]{}             text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A simple   date        String[]{}             text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A simple   date        Integer[]{}            text:date[] | text:{} | int4:null | int4:0 | _date:Array[]
+A simple   date        Object[]{null}         text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A simple   date        String[]{null}         text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A simple   date        Integer[]{null}        text:date[] | text:{NULL} | int4:1 | int4:1 | _date:Array[null]
+A simple   date        Object[]{null,null}    text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A simple   date        String[]{null,null}    text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A simple   date        Integer[]{null,null}   text:date[] | text:{NULL,NULL} | int4:1 | int4:2 | _date:Array[null,null]
+A simple   date        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   date        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   date        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   date        String[1][1]{{null}}   text:date[] | text:{{NULL}} | int4:2 | int4:1 | _date:Array[[null]]
+A simple   date        Integer[1][1]{{null}}  text:date[] | text:{{NULL}} | int4:2 | int4:1 | _date:Array[[null]]
+A simple   timestamptz Object[]{}             text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A simple   timestamptz String[]{}             text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A simple   timestamptz Integer[]{}            text:timestamp with time zone[] | text:{} | int4:null | int4:0 | _timestamptz:Array[]
+A simple   timestamptz Object[]{null}         text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A simple   timestamptz String[]{null}         text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A simple   timestamptz Integer[]{null}        text:timestamp with time zone[] | text:{NULL} | int4:1 | int4:1 | _timestamptz:Array[null]
+A simple   timestamptz Object[]{null,null}    text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A simple   timestamptz String[]{null,null}    text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A simple   timestamptz Integer[]{null,null}   text:timestamp with time zone[] | text:{NULL,NULL} | int4:1 | int4:2 | _timestamptz:Array[null,null]
+A simple   timestamptz String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   timestamptz Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   timestamptz Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   timestamptz String[1][1]{{null}}   text:timestamp with time zone[] | text:{{NULL}} | int4:2 | int4:1 | _timestamptz:Array[[null]]
+A simple   timestamptz Integer[1][1]{{null}}  text:timestamp with time zone[] | text:{{NULL}} | int4:2 | int4:1 | _timestamptz:Array[[null]]
+A simple   uuid        Object[]{}             text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A simple   uuid        String[]{}             text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A simple   uuid        Integer[]{}            text:uuid[] | text:{} | int4:null | int4:0 | _uuid:Array[]
+A simple   uuid        Object[]{null}         text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A simple   uuid        String[]{null}         text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A simple   uuid        Integer[]{null}        text:uuid[] | text:{NULL} | int4:1 | int4:1 | _uuid:Array[null]
+A simple   uuid        Object[]{null,null}    text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A simple   uuid        String[]{null,null}    text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A simple   uuid        Integer[]{null,null}   text:uuid[] | text:{NULL,NULL} | int4:1 | int4:2 | _uuid:Array[null,null]
+A simple   uuid        String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   uuid        Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   uuid        Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   uuid        String[1][1]{{null}}   text:uuid[] | text:{{NULL}} | int4:2 | int4:1 | _uuid:Array[[null]]
+A simple   uuid        Integer[1][1]{{null}}  text:uuid[] | text:{{NULL}} | int4:2 | int4:1 | _uuid:Array[[null]]
+A simple   jsonb       Object[]{}             text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A simple   jsonb       String[]{}             text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A simple   jsonb       Integer[]{}            text:jsonb[] | text:{} | int4:null | int4:0 | _jsonb:Array[]
+A simple   jsonb       Object[]{null}         text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A simple   jsonb       String[]{null}         text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A simple   jsonb       Integer[]{null}        text:jsonb[] | text:{NULL} | int4:1 | int4:1 | _jsonb:Array[null]
+A simple   jsonb       Object[]{null,null}    text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A simple   jsonb       String[]{null,null}    text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A simple   jsonb       Integer[]{null,null}   text:jsonb[] | text:{NULL,NULL} | int4:1 | int4:2 | _jsonb:Array[null,null]
+A simple   jsonb       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   jsonb       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   jsonb       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   jsonb       String[1][1]{{null}}   text:jsonb[] | text:{{NULL}} | int4:2 | int4:1 | _jsonb:Array[[null]]
+A simple   jsonb       Integer[1][1]{{null}}  text:jsonb[] | text:{{NULL}} | int4:2 | int4:1 | _jsonb:Array[[null]]
+A simple   point       Object[]{}             text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A simple   point       String[]{}             text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A simple   point       Integer[]{}            text:point[] | text:{} | int4:null | int4:0 | _point:Array[]
+A simple   point       Object[]{null}         text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A simple   point       String[]{null}         text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A simple   point       Integer[]{null}        text:point[] | text:{NULL} | int4:1 | int4:1 | _point:Array[null]
+A simple   point       Object[]{null,null}    text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A simple   point       String[]{null,null}    text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A simple   point       Integer[]{null,null}   text:point[] | text:{NULL,NULL} | int4:1 | int4:2 | _point:Array[null,null]
+A simple   point       String[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   point       Integer[1][0]          ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   point       Object[1][0]           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+A simple   point       String[1][1]{{null}}   text:point[] | text:{{NULL}} | int4:2 | int4:1 | _point:Array[[null]]
+A simple   point       Integer[1][1]{{null}}  text:point[] | text:{{NULL}} | int4:2 | int4:1 | _point:Array[[null]]
+B simple   Object[]{}                   C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{}                   C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   String[]{}                   C1 insert int[] col        upd=1
+B simple   String[]{}                   C2 insert text[] col       upd=1
+B simple   String[]{}                   C3 insert date[] col       upd=1
+B simple   String[]{}                   C4 update int[] col        upd=0
+B simple   String[]{}                   C5 where int_arr = ?       int8:1
+B simple   String[]{}                   C6 1 = any(?)              bool:false
+B simple   String[]{}                   C7 'a' = any(?)            bool:false
+B simple   String[]{}                   C8 select ? (no ctx)       text:{}
+B simple   String[]{}                   C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{}                   C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{}                   C11 ?::int[]               _int4:Array[]
+B simple   String[]{}                   C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[]{}                   C13 int_arr || ?           _int4:Array[1]
+B simple   String[]{}                   C14 int_arr @> ?           bool:true
+B simple   String[]{}                   C15 coalesce(int[],?)      _int4:Array[]
+B simple   String[]{}                   C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{}                  C1 insert int[] col        upd=1
+B simple   Integer[]{}                  C2 insert text[] col       upd=1
+B simple   Integer[]{}                  C3 insert date[] col       upd=1
+B simple   Integer[]{}                  C4 update int[] col        upd=0
+B simple   Integer[]{}                  C5 where int_arr = ?       int8:2
+B simple   Integer[]{}                  C6 1 = any(?)              bool:false
+B simple   Integer[]{}                  C7 'a' = any(?)            bool:false
+B simple   Integer[]{}                  C8 select ? (no ctx)       text:{}
+B simple   Integer[]{}                  C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{}                  C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{}                  C11 ?::int[]               _int4:Array[]
+B simple   Integer[]{}                  C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[]{}                  C13 int_arr || ?           _int4:Array[1]
+B simple   Integer[]{}                  C14 int_arr @> ?           bool:true
+B simple   Integer[]{}                  C15 coalesce(int[],?)      _int4:Array[]
+B simple   Integer[]{}                  C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Object[]{null}               C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null}               C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   String[]{null}               C1 insert int[] col        upd=1
+B simple   String[]{null}               C2 insert text[] col       upd=1
+B simple   String[]{null}               C3 insert date[] col       upd=1
+B simple   String[]{null}               C4 update int[] col        upd=0
+B simple   String[]{null}               C5 where int_arr = ?       int8:1
+B simple   String[]{null}               C6 1 = any(?)              bool:null
+B simple   String[]{null}               C7 'a' = any(?)            bool:null
+B simple   String[]{null}               C8 select ? (no ctx)       text:{NULL}
+B simple   String[]{null}               C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{null}               C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{null}               C11 ?::int[]               _int4:Array[null]
+B simple   String[]{null}               C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[]{null}               C13 int_arr || ?           _int4:Array[1,null]
+B simple   String[]{null}               C14 int_arr @> ?           bool:false
+B simple   String[]{null}               C15 coalesce(int[],?)      _int4:Array[null]
+B simple   String[]{null}               C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null}              C1 insert int[] col        upd=1
+B simple   Integer[]{null}              C2 insert text[] col       upd=1
+B simple   Integer[]{null}              C3 insert date[] col       upd=1
+B simple   Integer[]{null}              C4 update int[] col        upd=0
+B simple   Integer[]{null}              C5 where int_arr = ?       int8:2
+B simple   Integer[]{null}              C6 1 = any(?)              bool:null
+B simple   Integer[]{null}              C7 'a' = any(?)            bool:null
+B simple   Integer[]{null}              C8 select ? (no ctx)       text:{NULL}
+B simple   Integer[]{null}              C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null}              C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null}              C11 ?::int[]               _int4:Array[null]
+B simple   Integer[]{null}              C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[]{null}              C13 int_arr || ?           _int4:Array[1,null]
+B simple   Integer[]{null}              C14 int_arr @> ?           bool:false
+B simple   Integer[]{null}              C15 coalesce(int[],?)      _int4:Array[null]
+B simple   Integer[]{null}              C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Object[]{null,null}          C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{null,null}          C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   String[]{null,null}          C1 insert int[] col        upd=1
+B simple   String[]{null,null}          C2 insert text[] col       upd=1
+B simple   String[]{null,null}          C3 insert date[] col       upd=1
+B simple   String[]{null,null}          C4 update int[] col        upd=0
+B simple   String[]{null,null}          C5 where int_arr = ?       int8:1
+B simple   String[]{null,null}          C6 1 = any(?)              bool:null
+B simple   String[]{null,null}          C7 'a' = any(?)            bool:null
+B simple   String[]{null,null}          C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   String[]{null,null}          C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{null,null}          C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{null,null}          C11 ?::int[]               _int4:Array[null,null]
+B simple   String[]{null,null}          C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[]{null,null}          C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   String[]{null,null}          C14 int_arr @> ?           bool:false
+B simple   String[]{null,null}          C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   String[]{null,null}          C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null,null}         C1 insert int[] col        upd=1
+B simple   Integer[]{null,null}         C2 insert text[] col       upd=1
+B simple   Integer[]{null,null}         C3 insert date[] col       upd=1
+B simple   Integer[]{null,null}         C4 update int[] col        upd=0
+B simple   Integer[]{null,null}         C5 where int_arr = ?       int8:2
+B simple   Integer[]{null,null}         C6 1 = any(?)              bool:null
+B simple   Integer[]{null,null}         C7 'a' = any(?)            bool:null
+B simple   Integer[]{null,null}         C8 select ? (no ctx)       text:{NULL,NULL}
+B simple   Integer[]{null,null}         C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null,null}         C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{null,null}         C11 ?::int[]               _int4:Array[null,null]
+B simple   Integer[]{null,null}         C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[]{null,null}         C13 int_arr || ?           _int4:Array[1,null,null]
+B simple   Integer[]{null,null}         C14 int_arr @> ?           bool:false
+B simple   Integer[]{null,null}         C15 coalesce(int[],?)      _int4:Array[null,null]
+B simple   Integer[]{null,null}         C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[1][0]                 C1 insert int[] col        ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C2 insert text[] col       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C3 insert date[] col       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C4 update int[] col        ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C5 where int_arr = ?       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C6 1 = any(?)              ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C7 'a' = any(?)            ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C8 select ? (no ctx)       text:{{}}
+B simple   String[1][0]                 C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[1][0]                 C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[1][0]                 C11 ?::int[]               ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[1][0]                 C13 int_arr || ?           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C14 int_arr @> ?           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C15 coalesce(int[],?)      ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   String[1][0]                 C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][0]                C1 insert int[] col        ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C2 insert text[] col       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C3 insert date[] col       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C4 update int[] col        ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C5 where int_arr = ?       ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C6 1 = any(?)              ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C7 'a' = any(?)            ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C8 select ? (no ctx)       text:{{}}
+B simple   Integer[1][0]                C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][0]                C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][0]                C11 ?::int[]               ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[1][0]                C13 int_arr || ?           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C14 int_arr @> ?           ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C15 coalesce(int[],?)      ERR 22P02 malformed array literal: "{{}}"   Detail: Unexpected "}" character.
+B simple   Integer[1][0]                C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Object[1][0]                 C1 insert int[] col        ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C2 insert text[] col       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C3 insert date[] col       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C4 update int[] col        ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C6 1 = any(?)              ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C9 cardinality(?)          ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C11 ?::int[]               ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C12 unnest(?)              ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C13 int_arr || ?           ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[1][0]                 C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [[Ljava.lang.Object; to type Types.ARRAY
+B simple   String[1][1]{{null}}         C1 insert int[] col        upd=1
+B simple   String[1][1]{{null}}         C2 insert text[] col       upd=1
+B simple   String[1][1]{{null}}         C3 insert date[] col       upd=1
+B simple   String[1][1]{{null}}         C4 update int[] col        upd=0
+B simple   String[1][1]{{null}}         C5 where int_arr = ?       int8:1
+B simple   String[1][1]{{null}}         C6 1 = any(?)              bool:null
+B simple   String[1][1]{{null}}         C7 'a' = any(?)            bool:null
+B simple   String[1][1]{{null}}         C8 select ? (no ctx)       text:{{NULL}}
+B simple   String[1][1]{{null}}         C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[1][1]{{null}}         C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[1][1]{{null}}         C11 ?::int[]               _int4:Array[[null]]
+B simple   String[1][1]{{null}}         C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[1][1]{{null}}         C13 int_arr || ?           _int4:Array[[1],[null]]
+B simple   String[1][1]{{null}}         C14 int_arr @> ?           bool:false
+B simple   String[1][1]{{null}}         C15 coalesce(int[],?)      _int4:Array[[null]]
+B simple   String[1][1]{{null}}         C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][1]{{null}}        C1 insert int[] col        upd=1
+B simple   Integer[1][1]{{null}}        C2 insert text[] col       upd=1
+B simple   Integer[1][1]{{null}}        C3 insert date[] col       upd=1
+B simple   Integer[1][1]{{null}}        C4 update int[] col        upd=0
+B simple   Integer[1][1]{{null}}        C5 where int_arr = ?       int8:2
+B simple   Integer[1][1]{{null}}        C6 1 = any(?)              bool:null
+B simple   Integer[1][1]{{null}}        C7 'a' = any(?)            bool:null
+B simple   Integer[1][1]{{null}}        C8 select ? (no ctx)       text:{{NULL}}
+B simple   Integer[1][1]{{null}}        C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][1]{{null}}        C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[1][1]{{null}}        C11 ?::int[]               _int4:Array[[null]]
+B simple   Integer[1][1]{{null}}        C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[1][1]{{null}}        C13 int_arr || ?           _int4:Array[[1],[null]]
+B simple   Integer[1][1]{{null}}        C14 int_arr @> ?           bool:false
+B simple   Integer[1][1]{{null}}        C15 coalesce(int[],?)      _int4:Array[[null]]
+B simple   Integer[1][1]{{null}}        C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{a,b}                C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C2 insert text[] col       upd=1
+B simple   String[]{a,b}                C3 insert date[] col       ERR 22007 invalid input syntax for type date: "a"
+B simple   String[]{a,b}                C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C7 'a' = any(?)            bool:true
+B simple   String[]{a,b}                C8 select ? (no ctx)       text:{"a","b"}
+B simple   String[]{a,b}                C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{a,b}                C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{a,b}                C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[]{a,b}                C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,b}                C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{1,2}               C1 insert int[] col        upd=1
+B simple   Integer[]{1,2}               C2 insert text[] col       upd=1
+B simple   Integer[]{1,2}               C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   Integer[]{1,2}               C4 update int[] col        upd=0
+B simple   Integer[]{1,2}               C5 where int_arr = ?       int8:1
+B simple   Integer[]{1,2}               C6 1 = any(?)              bool:true
+B simple   Integer[]{1,2}               C7 'a' = any(?)            bool:false
+B simple   Integer[]{1,2}               C8 select ? (no ctx)       text:{"1","2"}
+B simple   Integer[]{1,2}               C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{1,2}               C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[]{1,2}               C11 ?::int[]               _int4:Array[1,2]
+B simple   Integer[]{1,2}               C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[]{1,2}               C13 int_arr || ?           _int4:Array[1,1,2]
+B simple   Integer[]{1,2}               C14 int_arr @> ?           bool:false
+B simple   Integer[]{1,2}               C15 coalesce(int[],?)      _int4:Array[1,2]
+B simple   Integer[]{1,2}               C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Object[]{a,b} (Strings)      C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,b} (Strings)      C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{1,2} (Integers)     C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   Object[]{a,1} (mixed)        C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+B simple   String[]{a,null}             C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C2 insert text[] col       upd=1
+B simple   String[]{a,null}             C3 insert date[] col       ERR 22007 invalid input syntax for type date: "a"
+B simple   String[]{a,null}             C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C7 'a' = any(?)            bool:true
+B simple   String[]{a,null}             C8 select ? (no ctx)       text:{"a",NULL}
+B simple   String[]{a,null}             C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{a,null}             C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[]{a,null}             C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[]{a,null}             C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[]{a,null}             C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[]{1,2}                   C1 insert int[] col        upd=1
+B simple   int[]{1,2}                   C2 insert text[] col       upd=1
+B simple   int[]{1,2}                   C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   int[]{1,2}                   C4 update int[] col        upd=0
+B simple   int[]{1,2}                   C5 where int_arr = ?       int8:2
+B simple   int[]{1,2}                   C6 1 = any(?)              bool:true
+B simple   int[]{1,2}                   C7 'a' = any(?)            bool:false
+B simple   int[]{1,2}                   C8 select ? (no ctx)       text:{1,2}
+B simple   int[]{1,2}                   C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[]{1,2}                   C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[]{1,2}                   C11 ?::int[]               _int4:Array[1,2]
+B simple   int[]{1,2}                   C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   int[]{1,2}                   C13 int_arr || ?           _int4:Array[1,1,2]
+B simple   int[]{1,2}                   C14 int_arr @> ?           bool:false
+B simple   int[]{1,2}                   C15 coalesce(int[],?)      _int4:Array[1,2]
+B simple   int[]{1,2}                   C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[][]{{1,2}}               C1 insert int[] col        upd=1
+B simple   int[][]{{1,2}}               C2 insert text[] col       upd=1
+B simple   int[][]{{1,2}}               C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   int[][]{{1,2}}               C4 update int[] col        upd=0
+B simple   int[][]{{1,2}}               C5 where int_arr = ?       int8:1
+B simple   int[][]{{1,2}}               C6 1 = any(?)              bool:true
+B simple   int[][]{{1,2}}               C7 'a' = any(?)            bool:false
+B simple   int[][]{{1,2}}               C8 select ? (no ctx)       text:{{1,2}}
+B simple   int[][]{{1,2}}               C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[][]{{1,2}}               C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   int[][]{{1,2}}               C11 ?::int[]               _int4:Array[[1,2]]
+B simple   int[][]{{1,2}}               C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   int[][]{{1,2}}               C13 int_arr || ?           ERR 2202E cannot concatenate incompatible arrays   Detail: Arrays with differing dimensions are not 
+B simple   int[][]{{1,2}}               C14 int_arr @> ?           bool:false
+B simple   int[][]{{1,2}}               C15 coalesce(int[],?)      _int4:Array[[1,2]]
+B simple   int[][]{{1,2}}               C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[][]{{1,2}}           C1 insert int[] col        upd=1
+B simple   Integer[][]{{1,2}}           C2 insert text[] col       upd=1
+B simple   Integer[][]{{1,2}}           C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   Integer[][]{{1,2}}           C4 update int[] col        upd=0
+B simple   Integer[][]{{1,2}}           C5 where int_arr = ?       int8:2
+B simple   Integer[][]{{1,2}}           C6 1 = any(?)              bool:true
+B simple   Integer[][]{{1,2}}           C7 'a' = any(?)            bool:false
+B simple   Integer[][]{{1,2}}           C8 select ? (no ctx)       text:{{"1","2"}}
+B simple   Integer[][]{{1,2}}           C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[][]{{1,2}}           C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Integer[][]{{1,2}}           C11 ?::int[]               _int4:Array[[1,2]]
+B simple   Integer[][]{{1,2}}           C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Integer[][]{{1,2}}           C13 int_arr || ?           ERR 2202E cannot concatenate incompatible arrays   Detail: Arrays with differing dimensions are not 
+B simple   Integer[][]{{1,2}}           C14 int_arr @> ?           bool:false
+B simple   Integer[][]{{1,2}}           C15 coalesce(int[],?)      _int4:Array[[1,2]]
+B simple   Integer[][]{{1,2}}           C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[][]{{a}}              C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C2 insert text[] col       upd=1
+B simple   String[][]{{a}}              C3 insert date[] col       ERR 22007 invalid input syntax for type date: "a"
+B simple   String[][]{{a}}              C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C7 'a' = any(?)            bool:true
+B simple   String[][]{{a}}              C8 select ? (no ctx)       text:{{"a"}}
+B simple   String[][]{{a}}              C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[][]{{a}}              C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   String[][]{{a}}              C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   String[][]{{a}}              C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "a"
+B simple   String[][]{{a}}              C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   byte[][]{{1}}                C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C2 insert text[] col       upd=1
+B simple   byte[][]{{1}}                C3 insert date[] col       ERR 22007 invalid input syntax for type date: "\x01"
+B simple   byte[][]{{1}}                C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C7 'a' = any(?)            bool:false
+B simple   byte[][]{{1}}                C8 select ? (no ctx)       text:{"\\x01"}
+B simple   byte[][]{{1}}                C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   byte[][]{{1}}                C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   byte[][]{{1}}                C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   byte[][]{{1}}                C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "\x01"
+B simple   byte[][]{{1}}                C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Long[]{1}                    C1 insert int[] col        upd=1
+B simple   Long[]{1}                    C2 insert text[] col       upd=1
+B simple   Long[]{1}                    C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   Long[]{1}                    C4 update int[] col        upd=0
+B simple   Long[]{1}                    C5 where int_arr = ?       int8:1
+B simple   Long[]{1}                    C6 1 = any(?)              bool:true
+B simple   Long[]{1}                    C7 'a' = any(?)            bool:false
+B simple   Long[]{1}                    C8 select ? (no ctx)       text:{"1"}
+B simple   Long[]{1}                    C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Long[]{1}                    C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Long[]{1}                    C11 ?::int[]               _int4:Array[1]
+B simple   Long[]{1}                    C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Long[]{1}                    C13 int_arr || ?           _int4:Array[1,1]
+B simple   Long[]{1}                    C14 int_arr @> ?           bool:true
+B simple   Long[]{1}                    C15 coalesce(int[],?)      _int4:Array[1]
+B simple   Long[]{1}                    C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Double[]{1.5}                C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C2 insert text[] col       upd=1
+B simple   Double[]{1.5}                C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1.5"
+B simple   Double[]{1.5}                C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C7 'a' = any(?)            bool:false
+B simple   Double[]{1.5}                C8 select ? (no ctx)       text:{"1.5"}
+B simple   Double[]{1.5}                C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Double[]{1.5}                C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Double[]{1.5}                C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Double[]{1.5}                C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "1.5"
+B simple   Double[]{1.5}                C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Boolean[]{true}              C1 insert int[] col        upd=1
+B simple   Boolean[]{true}              C2 insert text[] col       upd=1
+B simple   Boolean[]{true}              C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1"
+B simple   Boolean[]{true}              C4 update int[] col        upd=0
+B simple   Boolean[]{true}              C5 where int_arr = ?       int8:2
+B simple   Boolean[]{true}              C6 1 = any(?)              bool:true
+B simple   Boolean[]{true}              C7 'a' = any(?)            bool:false
+B simple   Boolean[]{true}              C8 select ? (no ctx)       text:{1}
+B simple   Boolean[]{true}              C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Boolean[]{true}              C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   Boolean[]{true}              C11 ?::int[]               _int4:Array[1]
+B simple   Boolean[]{true}              C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   Boolean[]{true}              C13 int_arr || ?           _int4:Array[1,1]
+B simple   Boolean[]{true}              C14 int_arr @> ?           bool:true
+B simple   Boolean[]{true}              C15 coalesce(int[],?)      _int4:Array[1]
+B simple   Boolean[]{true}              C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Date[]              C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C2 insert text[] col       upd=1
+B simple   java.sql.Date[]              C3 insert date[] col       upd=1
+B simple   java.sql.Date[]              C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C7 'a' = any(?)            bool:false
+B simple   java.sql.Date[]              C8 select ? (no ctx)       text:{"2024-01-02"}
+B simple   java.sql.Date[]              C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Date[]              C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Date[]              C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   java.sql.Date[]              C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "2024-01-02"
+B simple   java.sql.Date[]              C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Timestamp[]         C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C2 insert text[] col       upd=1
+B simple   java.sql.Timestamp[]         C3 insert date[] col       upd=1
+B simple   java.sql.Timestamp[]         C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C7 'a' = any(?)            bool:false
+B simple   java.sql.Timestamp[]         C8 select ? (no ctx)       text:{"2024-01-02 03:04:05.0"}
+B simple   java.sql.Timestamp[]         C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Timestamp[]         C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.sql.Timestamp[]         C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   java.sql.Timestamp[]         C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "2024-01-02 03:04:05.0"
+B simple   java.sql.Timestamp[]         C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   BigDecimal[]                 C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C2 insert text[] col       upd=1
+B simple   BigDecimal[]                 C3 insert date[] col       ERR 22007 invalid input syntax for type date: "1.25"
+B simple   BigDecimal[]                 C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C7 'a' = any(?)            bool:false
+B simple   BigDecimal[]                 C8 select ? (no ctx)       text:{"1.25"}
+B simple   BigDecimal[]                 C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   BigDecimal[]                 C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   BigDecimal[]                 C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   BigDecimal[]                 C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "1.25"
+B simple   BigDecimal[]                 C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   UUID[]                       C1 insert int[] col        ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C2 insert text[] col       upd=1
+B simple   UUID[]                       C3 insert date[] col       ERR 22007 invalid input syntax for type date: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C4 update int[] col        ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C5 where int_arr = ?       ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C6 1 = any(?)              ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C7 'a' = any(?)            bool:false
+B simple   UUID[]                       C8 select ? (no ctx)       text:{"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"}
+B simple   UUID[]                       C9 cardinality(?)          ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   UUID[]                       C10 array_length(?,1)      ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   UUID[]                       C11 ?::int[]               ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C12 unnest(?)              ERR 42725 function unnest(unknown) is not unique
+B simple   UUID[]                       C13 int_arr || ?           ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C14 int_arr @> ?           ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C15 coalesce(int[],?)      ERR 22P02 invalid input syntax for type integer: "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+B simple   UUID[]                       C16 array_to_string(?,',') ERR 42804 could not determine polymorphic type because input has type unknown
+B simple   java.util.Date[]{Timestamp}  C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   java.util.Date[]{Timestamp}  C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.util.Date; to type Types.ARRAY
+B simple   Number[]{1,2}                C1 insert int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C2 insert text[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C3 insert date[] col       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C4 update int[] col        ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C5 where int_arr = ?       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C6 1 = any(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C7 'a' = any(?)            ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C8 select ? (no ctx)       ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C9 cardinality(?)          ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C10 array_length(?,1)      ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C11 ?::int[]               ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C12 unnest(?)              ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C13 int_arr || ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C14 int_arr @> ?           ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C15 coalesce(int[],?)      ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+B simple   Number[]{1,2}                C16 array_to_string(?,',') ERR 07006 Cannot cast an instance of [Ljava.lang.Number; to type Types.ARRAY
+D simple   objCopy setObject(.., ARRAY)     ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+D simple   objCopy setObject(..)            ERR 07006 Cannot cast an instance of [Ljava.lang.Object; to type Types.ARRAY
+D simple   strArray setObject(..)           ok upd=1
+D simple   strArray setObject(.., ARRAY)    ok upd=1

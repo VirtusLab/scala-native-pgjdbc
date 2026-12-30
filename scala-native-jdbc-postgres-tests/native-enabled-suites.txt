@@ -1,0 +1,243 @@
+# Suites compiled and linked into the Native test binary (one *Tests file base name per line).
+# The Native binary links every compiled suite, so suites whose slice is not ported yet are left out
+# until then. Widen this list per slice. The JVM build always compiles every suite.
+# Non-suite helpers (TestUtil, BaseTest, SmokeTest, StrangeProxyServer) are always included.
+
+# Slice 1: protocol core
+MiscTests
+ServerErrorTests
+NotifyTests
+ParameterStatusTests
+ClientInfoTests
+DateStyleTests
+SocketTimeoutTests
+NetworkTimeoutTests
+LoginTimeoutTests
+ConnectTimeoutTests
+QueryExecutorTests
+DriverTests
+CompositeQueryParseTests
+SqlCommandParseTests
+EncodingTests
+TimestampUtilsTests
+UtilTests
+
+# Slice 1 follow-up: suites that need no unported files (runtime coverage, 2026-11-16)
+FixedLengthOutputStreamTests
+JavaVersionTests
+NativeQueryBindLengthTests
+AbortTests
+ConnectionValidTimeoutTests
+ClientEncodingTests
+JBuilderTests
+OptionsPropertyTests
+SendRecvBufferSizeTests
+
+# Slice 2: prepared statements
+AdaptiveFetchSizeTests
+AutoRollbackTests
+BatchFailureTests
+BatchedInsertReWriteEnabledTests
+BinaryStreamTests
+BinaryTests
+CharacterStreamTests
+CloseOnCompletionTests
+ColumnSanitiserDisabledTests
+ColumnSanitiserEnabledTests
+ConcurrentStatementFetchTests
+ConnectionTests
+CursorFetchTests
+CustomTypeWithBinaryTransferTests
+DatabaseEncodingTests
+DateTests
+EnumTests
+GeneratedKeysTests
+GetObject310Tests
+GetObject310InfinityTests
+TimezoneCachingTests
+GetXXXTests
+IntervalTests
+IsValidTests
+Jdbc3SavepointTests
+JsonbTests
+LargeCountJdbc42Tests
+LogServerMessagePropertyTests
+NumericTransfer2Tests
+NumericTransferTests
+OuterJoinSyntaxTests
+PreparedStatement64KBindsTests
+QuotationTests
+ReplaceProcessingTests
+SchemaTests
+SearchPathLookupTests
+ServerCursorTests
+ServerPreparedStmtTests
+SetObject310InfinityTests
+SetObject310Tests
+StatementTests
+StringTypeParameterTests
+TestReturningTests
+TimeTests
+TimestampTests
+TimezoneTests
+UUIDTests
+UpsertTests
+
+# Slice 3: data sources and suites whose files were already ported
+BaseDataSourceTests
+BaseDataSourceFailoverUrlsTests
+CaseOptimiserDataSourceTests
+PGPropertyTests
+PGTimeTests
+PGTimestampTests
+ParameterMetaDataTests
+SimpleDataSourceTests
+SimpleDataSourceWithSetURLTests
+SimpleDataSourceWithUrlTests
+WrapperTests
+
+# Slice 4: database metadata
+BatchExecuteTests
+CleanupSavepointsWithFastpathTests
+DatabaseMetaDataCacheTests
+DatabaseMetaDataHideUnprivilegedObjectsTests
+DatabaseMetaDataPropertiesTests
+DatabaseMetaDataTests
+DatabaseMetaDataTransactionIsolationTests
+ResultSetMetaDataTests
+ResultSetRefreshTests
+ResultSetTests
+SimpleJdbc42Tests
+TypeCacheDLLStressTests
+UpdateableResultTests
+
+# Slice 5: callable statements, blobs and clobs
+BlobTests
+BlobTransactionTests
+CallableStmtTests
+CustomizeDefaultFetchSizeTests
+EscapeSyntaxCallModeTests
+Jdbc3BlobTests
+Jdbc3CallableStatementTests
+Jdbc42CallableStatementTests
+ProcedureTransactionTests
+RefCursorFetchTests
+RefCursorTests
+TypesTests
+
+# Slice 6: arrays and geometric types (docs/ARRAYS.md)
+ArrayTests
+ArrayInferenceTests
+ArraysTests
+ArrayEncoderInferenceTests
+BigDecimalObjectArraysTests
+BooleanArraysTests
+BooleanObjectArraysTests
+ByteaArraysTests
+DoubleArraysTests
+DoubleObjectArraysTests
+FloatArraysTests
+FloatObjectArraysTests
+IntArraysTests
+IntegerObjectArraysTests
+LongArraysTests
+LongObjectArraysTests
+ShortArraysTests
+ShortObjectArraysTests
+StringArraysTests
+UUIDArrayTests
+GeometricTests
+CompositeTests
+StringTypeUnspecifiedArrayTests
+PGObjectGetTests
+PGObjectSetTests
+
+# Slice 7: small pickups (pooling, SourceStreamIOException)
+PreparedStatementTests
+ConnectionPoolTests
+PoolingDataSourceTests
+
+# Slice 8: COPY
+CopyTests
+CopyLargeFileTests
+PGCopyInputStreamTests
+
+# Slice 8 follow-up
+GetObjectTests
+
+# SSL slice (docs/SSL.md): TLS over OpenSSL; the test server runs with ssl=on (docker-compose.yml)
+SslTests
+SingleCertValidatingFactoryTests
+PEMKeyManagerTests
+PKCS12KeyTests
+PKCS12KeyManagerTests
+LibPQFactoryHostNameTests
+CommonNameVerifierTests
+
+# Slice 10: the remaining pgjdbc test classes (core parsers and utilities)
+AsciiStringInternerTests
+CommandCompleteParserTests
+CommandCompleteParserNegativeTests
+OidToStringTests
+OidValueOfTests
+OidValuesCorrectnessTests
+ParserTests
+ReturningParserTests
+BigDecimalByteConverterTests
+UnusualBigDecimalByteConverterTests
+IntSetTests
+IntListTests
+NumberParserTests
+OSUtilTests
+PGbyteaTests
+PGPropertyUtilTests
+PGtokenizerTests
+# Slice 10: arrays and bit fields
+UUIDArrayTests
+BitFieldTests
+# Slice 10: authentication, extensions, host choosing (hstore and the standbys on 5433/5434: initdb/)
+ScramTests
+HStoreTests
+MultiHostsConnectionTests
+AuthenticationPluginTests
+SocksProxyTests
+PasswordUtilTests
+# Slice 10: jdbc features (ConnectionValidTests needs port 9009 free)
+AdaptiveFetchCacheTests
+DeepBatchedInsertStatementTests
+LargeObjectManagerTests
+NoColumnMetadataIssue1613Tests
+ParameterInjectionTests
+ConnectionValidTests
+# Slice 10: streams, cleaner, resource lock, object factory, pgpass / pg_service.conf
+LazyCleanerTests
+ReaderInputStreamTests
+PgBufferedOutputStreamTests
+ResourceLockTests
+ObjectFactoryTests
+ByteStreamWriterTests
+ByteBufferByteStreamWriterTests
+PgPassParserTests
+PgServiceConfParserTests
+# XA slice: two-phase commit (needs max_prepared_transactions > 0 on the server)
+XADataSourceTests
+# Slice: XML without a parser (the tests that need one are ignored)
+XmlTests
+PgSQLXMLTests
+PublicNullFieldTests
+# pgjdbc tests without a port (review of 2026-12-23)
+V3ParameterListTests
+ACLTests
+SocketFactoryTests
+Jdbc3DatabaseMetaDataTests
+Jdbc4DatabaseMetaDataTests
+Jdbc42DatabaseMetaDataTests
+Jdbc42PreparedStatementTests
+# Replication
+LogSequenceNumberTests
+CopyBothResponseTests
+ReplicationConnectionTests
+ReplicationSlotTests
+LogicalReplicationTests
+LogicalReplicationStatusTests
+PhysicalReplicationTests

@@ -1,157 +1,215 @@
-ThisBuild / scalaVersion := "3.3.4"
-// ThisBuild / versionScheme := Some("early-semver")
+ThisBuild / scalaVersion := "3.3.9"
+ThisBuild / versionScheme := Some("early-semver")
+// sbt-dynver derives the version from git tags: a release is a `v<version>` tag (the tag's version is used as is).
+// Every other commit is the next planned release's snapshot, not dynver's `<last tag>+N-<sha>-SNAPSHOT`.
+ThisBuild / version := {
+  val tagged = dynverGitDescribeOutput.value.exists(_.isCleanAfterTag)
+  if (tagged) (ThisBuild / version).value else "0.1.0-SNAPSHOT"
+}
 
-ThisBuild / organization := "com.github.lolgab"
-ThisBuild / homepage := Some(url("https://github.com/lolgab/scala-native-jdbc"))
+ThisBuild / organization := "org.virtuslab"
+ThisBuild / homepage := Some(url("https://github.com/VirtusLab/scala-native-pgjdbc"))
+ThisBuild / scmInfo := Some(
+  ScmInfo(
+    url("https://github.com/VirtusLab/scala-native-pgjdbc"),
+    "scm:git:https://github.com/VirtusLab/scala-native-pgjdbc.git",
+    "scm:git:git@github.com:VirtusLab/scala-native-pgjdbc.git"
+  )
+)
 ThisBuild / licenses := List(
   "Apache-2.0" -> url("http://www.apache.org/licenses/LICENSE-2.0")
 )
 ThisBuild / developers := List(
   Developer(
-    "lolgab",
-    "Lorenzo Gabriele",
-    "lorenzolespaul@gmail.com",
-    url("https://github.com/lolgab")
+    "lbialy",
+    "Łukasz Biały",
+    "lbialy@virtuslab.com",
+    url("https://github.com/lbialy")
   )
 )
+
+// scala-java-time 2.8.0 and later (and scala-java-locales 1.6.0) are built with Scala 3.9: they would move users
+// off the 3.3 LTS line, so stay on the last 3.3-built releases. The tzdb artifact must match scala-java-time.
+val scalaJavaTimeVersion = "2.7.0"
+val munitVersion = "1.3.7"
 
 lazy val `scala-native-jdbc` = project
   .in(file("scala-native-jdbc"))
   .settings(
     name := "scala-native-jdbc",
-    Compile / packageBin / mappings ~= {
-      _.filter { case (_, path) =>
-        !path.endsWith(".class") || !path.endsWith(".tasty")
-      }
+    libraryDependencies ++= Seq(
+      "io.github.cquiroz" %%% "scala-java-time" % scalaJavaTimeVersion,
+      "io.github.cquiroz" %%% "scala-java-locales" % "1.5.4"
+    ),
+    jdkShimsNirOnly,
+    licenseMappings
+  )
+  .enablePlugins(ScalaNativePlugin)
+
+// JDK-accurate java.util.TimeZone/SimpleTimeZone and java.text.Format/DateFormat/SimpleDateFormat for our tests
+// only. The published modules leave these classes to scala-java-time and scala-java-locales (users get whichever
+// copy comes first on their classpath, and a second copy of ours would win or lose depending on dependency order);
+// the driver goes through org.virtuslab.jdbc.internal.TimeZones, which works with either. Our tests call these
+// classes directly (pgjdbc's tests use TimeZone.getTimeZone("GMT+8:00"), SimpleDateFormat, ...), so they link
+// these copies: internal dependencies come before library jars on the classpath. Never published.
+lazy val `scala-native-jdbc-test-shims` = project
+  .in(file("scala-native-jdbc-test-shims"))
+  .enablePlugins(ScalaNativePlugin)
+  .settings(
+    name := "scala-native-jdbc-test-shims",
+    noPublishSettings
+  )
+  .dependsOn(`scala-native-jdbc`)
+
+lazy val `scala-native-libpq` = project
+  .in(file("scala-native-libpq"))
+  .enablePlugins(ScalaNativePlugin, VcpkgNativePlugin)
+  .settings(
+    name := "scala-native-libpq",
+    // legacy bindings, used only by the benchmark's raw-libpq baseline: never published
+    noPublishSettings,
+    vcpkgDependencies := VcpkgDependencies("libpq"),
+    libraryDependencies ++= Seq(
+      "org.scalameta" %%% "munit" % munitVersion % Test
+    ),
+    testFrameworks += new TestFramework("munit.Framework")
+  )
+
+// Library search path for OpenSSL libcrypto and libssl (needed by every Native binary that
+// links scala-native-jdbc-postgres). Try pkg-config, then Homebrew's openssl@3;
+// if neither is available rely on the linker's default path (Linux distros).
+lazy val opensslLinkingOptions: Seq[String] = {
+  import scala.sys.process._
+  def run(cmd: String*): Option[String] =
+    scala.util
+      .Try(cmd.!!(ProcessLogger(_ => ())))
+      .toOption
+      .map(_.trim)
+      .filter(_.nonEmpty)
+  run("pkg-config", "--libs-only-L", "libcrypto")
+    .map(_.split("\\s+").toSeq)
+    .orElse(
+      run("brew", "--prefix", "openssl@3")
+        .map(prefix => file(prefix) / "lib")
+        .filter(_.isDirectory)
+        .map(lib => Seq(s"-L$lib"))
+    )
+    .getOrElse(Nil)
+}
+
+lazy val `scala-native-jdbc-postgres` = project
+  .in(file("scala-native-jdbc-postgres"))
+  .enablePlugins(ScalaNativePlugin)
+  .settings(
+    // published as org.virtuslab::scala-native-pgjdbc (the sbt project keeps its id)
+    name := "scala-native-pgjdbc",
+    libraryDependencies ++= Seq(
+      // IANA time-zone rules for java.time (ZoneId.of("Europe/Warsaw") etc.);
+      // must match the scala-java-time version used by scala-native-jdbc
+      "io.github.cquiroz" %%% "scala-java-time-tzdb" % scalaJavaTimeVersion,
+      "org.scalameta" %%% "munit" % munitVersion % Test
+    ),
+    testFrameworks += new TestFramework("munit.Framework"),
+    jdkShimsNirOnly,
+    licenseMappings,
+    // java.security/javax.crypto/javax.net.ssl shims bind OpenSSL libcrypto and libssl (@link("crypto"), @link("ssl"))
+    nativeConfig ~= { c =>
+      c.withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
     }
   )
-  .enablePlugins(ScalaNativePlugin)
+  // no libpq: the driver ports pgjdbc's own wire protocol (only the benchmark baseline uses libpq)
+  .dependsOn(`scala-native-jdbc`, `scala-native-jdbc-test-shims` % Test)
 
-lazy val `scala-native-jdbc-sqlite` = project
-  .in(file("scala-native-jdbc-sqlite"))
-  .settings(
-    name := "scala-native-jdbc-sqlite",
-    Compile / resourceGenerators += Def.task {
-      val url = "https://sqlite.org/2026/sqlite-amalgamation-3510200.zip"
-      val targetDir =
-        (Compile / resourceManaged).value / "scala-native" / "sqlite"
-      val tempDir = IO.createTemporaryDirectory
-
-      try {
-        // Download and extract to temp directory
-        val tempZip = tempDir / "sqlite.zip"
-        sbt.io.Using.urlInputStream(new URL(url)) { inputStream =>
-          IO.transfer(inputStream, tempZip)
-        }
-        IO.unzip(tempZip, tempDir)
-
-        // Create target directory and copy only sqlite3.c
-        targetDir.mkdirs()
-        val sqlite3File =
-          tempDir / "sqlite-amalgamation-3510200" / "sqlite3.c"
-        IO.copyFile(sqlite3File, targetDir / "sqlite3.c")
-        Seq(targetDir / "sqlite3.c")
-      } finally {
-        // Cleanup
-        IO.delete(tempDir)
-      }
-    }.taskValue,
-    Test / test := {}
-  )
-  .enablePlugins(ScalaNativePlugin)
-  .dependsOn(`scala-native-jdbc`)
-
-lazy val `scala-native-jdbc-duckdb` = project
-  .in(file("scala-native-jdbc-duckdb"))
-  .settings(
-    name := "scala-native-jdbc-duckdb",
-    Compile / resourceGenerators += Def.task {
-      val url =
-        "https://raw.githubusercontent.com/duckdb/duckdb/refs/tags/v1.2.1/src/include/duckdb.h"
-      val targetDir =
-        (Compile / resourceManaged).value / "scala-native" / "duckdb"
-      val tempDir = IO.createTemporaryDirectory
-
-      // Create target directory
-      targetDir.mkdirs()
-
-      // Download  to temp directory
-      val tempHeader = tempDir / "duckdb.h"
-      sbt.io.Using.urlInputStream(new URL(url)) { inputStream =>
-        IO.transfer(inputStream, targetDir / "duckdb.h")
-      }
-      Seq(targetDir / "duckdb.h")
-    }.taskValue,
-    Test / test := {}
-  )
-  .enablePlugins(ScalaNativePlugin)
-  .dependsOn(`scala-native-jdbc`)
-
-lazy val `scala-native-jdbc-sqlite-tests` =
-  crossProject(JVMPlatform, NativePlatform)
-    .crossType(CrossType.Pure)
-    .in(file("scala-native-jdbc-sqlite-tests"))
-    .settings(
-      name := "scala-native-jdbc-sqlite-tests",
-      noPublishSettings,
-      libraryDependencies ++= Seq(
-        "org.scalameta" %%% "munit" % "1.0.0" % Test
-      )
-    )
-    .nativeSettings(
-      nativeConfig ~= { c =>
-        c.withServiceProviders(
-          Map(
-            "java.sql.Driver" -> Seq(
-              "com.github.lolgab.jdbc.sqlite.SQLiteDriver"
-            )
-          )
-        )
-      }
-    )
-    .nativeConfigure(
-      _.dependsOn(`scala-native-jdbc-sqlite`)
-    )
-    .jvmSettings(
-      Test / fork := true,
-      libraryDependencies ++= Seq(
-        "org.xerial" % "sqlite-jdbc" % "3.51.2.0"
-      )
-    )
-
-lazy val `scala-native-jdbc-duckdb-tests` = crossProject(
+lazy val `scala-native-jdbc-postgres-tests` = crossProject(
   JVMPlatform,
   NativePlatform
 )
   .crossType(CrossType.Pure)
-  .in(file("scala-native-jdbc-duckdb-tests"))
+  .in(file("scala-native-jdbc-postgres-tests"))
   .settings(
-    name := "scala-native-jdbc-duckdb-tests",
+    name := "scala-native-jdbc-postgres-tests",
     noPublishSettings,
     libraryDependencies ++= Seq(
-      "org.scalameta" %%% "munit" % "1.0.0" % Test
+      "org.scalameta" %%% "munit" % munitVersion % Test
     )
   )
   .nativeSettings(
+    // pgjdbc's suites share one database (fixed table and schema names, SchemaTests creates a
+    // schema named after the user, which captures every unqualified CREATE TABLE while it exists),
+    // so suites must run one at a time, as they do in the single forked JVM.
+    Test / parallelExecution := false,
+    // The test server runs with ssl=on (docker-compose.yml, docs/SSL.md), so the SSL suites run
+    // (pgjdbc gates them on the same variable / its enable_ssl_tests property).
+    Test / envVars ++= Map("PG_SSL_TESTS_ENABLED" -> sys.env.getOrElse("PG_SSL_TESTS_ENABLED", "true")),
+    // SingleCertValidatingFactoryTests reads the server's root certificate from this variable, as in pgjdbc
+    Test / envVars ++= {
+      val cert = (LocalRootProject / baseDirectory).value / "vendor" / "pgjdbc" / "certdir" / "goodroot.crt"
+      sys.env.get("DATASOURCE_SSL_CERT").orElse(if (cert.exists) Some(IO.read(cert)) else None)
+        .map("DATASOURCE_SSL_CERT" -> _).toMap
+    },
+    // Slice gating: only the suites listed in native-enabled-suites.txt are compiled for Native
+    // (the binary links every compiled suite, so unported slices would block linking).
+    Test / unmanagedSources / excludeFilter := {
+      val listFile = (LocalRootProject / baseDirectory).value / "scala-native-jdbc-postgres-tests" / "native-enabled-suites.txt"
+      val enabled = IO.readLines(listFile).map(_.trim).filter(l => l.nonEmpty && !l.startsWith("#")).toSet
+      (Test / unmanagedSources / excludeFilter).value ||
+        new SimpleFileFilter(f => f.getName.endsWith("Tests.scala") && !enabled(f.getName.stripSuffix(".scala")))
+    },
     nativeConfig ~= { c =>
-      // Assumes libduckdb.dylib is in /usr/local/lib on Mac OS
-      c.withLinkingOptions(c.linkingOptions ++ Seq("-rpath", "/usr/local/lib"))
-        .withServiceProviders(
-          Map(
-            "java.sql.Driver" -> Seq(
-              "com.github.lolgab.jdbc.duckdb.DuckDBDriver"
-            )
+      c.withServiceProviders(
+        Map(
+          "java.sql.Driver" -> Seq(
+            "org.postgresql.Driver"
           )
         )
+      ).withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
+        // Scala Native: Class.getResourceAsStream only sees resources embedded at link time
+        // (BlobTests reads /test-file.xml from src/test/resources, as pgjdbc's BlobTest does).
+        .withEmbedResources(true)
     }
   )
   .nativeConfigure(
-    _.dependsOn(`scala-native-jdbc-duckdb`)
+    _.dependsOn(`scala-native-jdbc-postgres`, `scala-native-jdbc-test-shims` % Test)
   )
   .jvmSettings(
     Test / fork := true,
     libraryDependencies ++= Seq(
-      "org.duckdb" % "duckdb_jdbc" % "1.2.1"
+      "org.postgresql" % "postgresql" % "42.7.10"
+    )
+  )
+
+// JVM-vs-Native benchmarks on scala-benchmark (JMH API, vendor/scala-benchmark, published locally): the same
+// benchmarks run pgjdbc on the JVM and our driver on Native, plus a raw-libpq baseline on Native. Plan and
+// method: docs/BENCHMARK.md; run with scala-native-jdbc-postgres-bench/scripts/bench.sh (outside sbt: the
+// harness forks fresh processes, and measurements must not share a JVM with sbt).
+lazy val `scala-native-jdbc-postgres-bench` = crossProject(
+  JVMPlatform,
+  NativePlatform
+)
+  .crossType(CrossType.Full)
+  .in(file("scala-native-jdbc-postgres-bench"))
+  .settings(
+    name := "scala-native-jdbc-postgres-bench",
+    noPublishSettings,
+    Compile / mainClass := Some("bench.Main"),
+    libraryDependencies += "io.github.wojciechmazur" %%% "scala-benchmark" % "0.1.0-SNAPSHOT"
+  )
+  .nativeSettings(
+    // release-full: measure fully optimised code (the harness warns on debug builds); multithreading: the
+    // harness stops each iteration from a timer thread
+    nativeConfig ~= { c =>
+      c.withMode(scala.scalanative.build.Mode.releaseFull)
+        .withMultithreading(true)
+        .withLinkingOptions(c.linkingOptions ++ opensslLinkingOptions)
+    }
+  )
+  .nativeConfigure(
+    // scala-native-libpq: only for the raw-libpq baseline (bench/Platform.scala)
+    _.dependsOn(`scala-native-jdbc-postgres`, `scala-native-libpq`)
+  )
+  .jvmSettings(
+    libraryDependencies ++= Seq(
+      "org.postgresql" % "postgresql" % "42.7.10"
     )
   )
 
@@ -163,14 +221,32 @@ lazy val root = project
   )
   .aggregate(
     `scala-native-jdbc`,
-    `scala-native-jdbc-sqlite`,
-    `scala-native-jdbc-duckdb`,
-    `scala-native-jdbc-sqlite-tests`.jvm,
-    `scala-native-jdbc-sqlite-tests`.native,
-    `scala-native-jdbc-duckdb-tests`.jvm,
-    `scala-native-jdbc-duckdb-tests`.native
+    `scala-native-jdbc-test-shims`,
+    `scala-native-libpq`,
+    `scala-native-jdbc-postgres`,
+    `scala-native-jdbc-postgres-tests`.jvm,
+    `scala-native-jdbc-postgres-tests`.native
   )
+
+// The java.*, javax.* and org.w3c.* shims ship as NIR only, like Scala Native's javalib: users' code type-checks
+// against the JDK's classes and links against the shims. With their .class/.tasty files in the jar, which
+// definition the compiler sees would depend on classpath order.
+lazy val jdkShimsNirOnly: Setting[_] =
+  Compile / packageBin / mappings ~= {
+    _.filterNot { case (_, path) =>
+      val jdkPackage = path.startsWith("java/") || path.startsWith("javax/") || path.startsWith("org/w3c/")
+      jdkPackage && (path.endsWith(".class") || path.endsWith(".tasty"))
+    }
+  }
 
 lazy val noPublishSettings = Seq(
   publish / skip := true
 )
+
+// The license and the notices of the code this project derives from (NOTICE), in META-INF of every
+// published jar and sources jar (Apache-2.0 section 4; the BSD-2-Clause licenses of pgjdbc and OnGres).
+lazy val licenseFiles = Seq("LICENSE", "NOTICE", "LICENSE-pgjdbc", "LICENSE-ongres")
+lazy val licenseMappings: Seq[Setting[_]] =
+  Seq(Compile / packageBin, Compile / packageSrc).map { task =>
+    task / mappings ++= licenseFiles.map(f => ((LocalRootProject / baseDirectory).value / f) -> s"META-INF/$f")
+  }
