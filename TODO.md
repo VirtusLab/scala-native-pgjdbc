@@ -32,8 +32,6 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       one built from the README's scala-cli lines work against it). Sonatype Central namespace `org.virtuslab` and the secrets `PGP_PASSPHRASE`,
       `PGP_SECRET`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` in `VirtusLab/scala-native-pgjdbc`; enable SNAPSHOT
       publishing for the namespace in the Central Portal. The release itself is the tag `v0.1.0`.
-- [ ] **After tagging `v0.1.0`:** raise the snapshot version in `build.sbt` (`0.1.0-SNAPSHOT`), or `main` keeps
-      publishing snapshots of a version that is already released.
 - [x] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
   - [x] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
         `ensureInitialized`), `getString`/`setString`, the binary and character streams, `StreamSource`/`StreamResult`
