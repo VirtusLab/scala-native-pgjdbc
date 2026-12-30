@@ -7,7 +7,7 @@ suites are ported with it and run on Scala Native.
 
 ## Status
 
-The first release will be 0.1.0. Until then, every commit to `main` is published as `0.1.0-SNAPSHOT`.
+The latest release is 0.1.0, on Maven Central.
 
 - Scala 3.3 (LTS) or newer, Scala Native 0.5.14 or newer.
 - Tested on macOS (arm64) and Linux (x86_64, aarch64) against PostgreSQL 16. Windows is not tested.
@@ -19,16 +19,16 @@ The first release will be 0.1.0. Until then, every commit to `main` is published
 sbt:
 
 ```scala
-resolvers += Resolver.sonatypeCentralSnapshots // only for -SNAPSHOT versions
-libraryDependencies += "org.virtuslab" %%% "scala-native-pgjdbc" % "0.1.0-SNAPSHOT"
+libraryDependencies += "org.virtuslab" %%% "scala-native-pgjdbc" % "0.1.0"
 ```
 
 scala-cli:
 
 ```scala
 //> using platform scala-native
-//> using repository https://central.sonatype.com/repository/maven-snapshots
-//> using dep org.virtuslab::scala-native-pgjdbc::0.1.0-SNAPSHOT
+// 0.5.14 or newer: scala-cli's default can be older, and then linking fails
+//> using nativeVersion 0.5.14
+//> using dep org.virtuslab::scala-native-pgjdbc::0.1.0
 ```
 
 The driver also brings `scala-native-jdbc` (the `java.sql` and `javax.sql` API for Scala Native) and

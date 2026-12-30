@@ -26,12 +26,14 @@ Release blockers and follow-ups that are not tracked elsewhere. Updated 2026-12-
       (javalib has them since 0.5.13/0.5.14). `GT` no longer calls `getBundle`; the logging shim uses
       `java.util.logging.ResourceBundles`. No shim class overlaps javalib 0.5.14 now; recheck on every Scala Native
       upgrade (compare the NIR file names in both jars).
-- [ ] **CI** (rewritten 2026-12-21, not run yet): PostgreSQL from `docker-compose.yml`, OpenSSL dev libraries, the
-      driver module's tests and the pgjdbc suites on Native; publishing on `main` (snapshot) and `v*` tags. Check the
-      first run, in particular that the hot standbys are up for `MultiHostsConnectionTests`.
-- [ ] **Release mechanics.** Sonatype Central namespace `org.virtuslab` and the secrets `PGP_PASSPHRASE`,
+- [x] **CI** (rewritten 2026-12-21, first runs 2026-12-26 and 2026-12-30, both green): PostgreSQL from `docker-compose.yml`, OpenSSL dev libraries, the
+      driver module's tests and the pgjdbc suites on Native; publishing on `main` (snapshot) and `v*` tags.
+- [x] **Release mechanics** (2026-12-30: `0.1.0-SNAPSHOT` published from `main`; `downstream-check`'s application and
+      one built from the README's scala-cli lines work against it). Sonatype Central namespace `org.virtuslab` and the secrets `PGP_PASSPHRASE`,
       `PGP_SECRET`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` in `VirtusLab/scala-native-pgjdbc`; enable SNAPSHOT
-      publishing for the namespace in the Central Portal. Then push, and tag `v0.1.0` for the release.
+      publishing for the namespace in the Central Portal. The release itself is the tag `v0.1.0`.
+- [ ] **After tagging `v0.1.0`:** raise the snapshot version in `build.sbt` (`0.1.0-SNAPSHOT`), or `main` keeps
+      publishing snapshots of a version that is already released.
 - [x] **S0 findings of the translation review** (2026-12-23, `.rescale/manual-review/SUMMARY.md`; scope agreed the same day):
   - [x] **Port the parts of `PgSQLXML` that need no XML parser:** the state machine (`free`, `checkFreed`, `initialize`,
         `ensureInitialized`), `getString`/`setString`, the binary and character streams, `StreamSource`/`StreamResult`
