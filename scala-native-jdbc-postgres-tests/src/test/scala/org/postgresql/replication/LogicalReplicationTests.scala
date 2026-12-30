@@ -121,6 +121,8 @@ class LogicalReplicationTests extends munit.FunSuite {
               .withSlotName(SLOT_NAME)
               .withStartPosition(lsn)
               .withSlotOption("include-xids", false)
+              // Scala Native: not in pgjdbc's test; without it, a background transaction (autovacuum) adds BEGIN and COMMIT
+              .withSlotOption("skip-empty-xacts", true)
               .start()
 
       val result = group(receiveMessage(stream, 3))
@@ -469,6 +471,8 @@ class LogicalReplicationTests extends munit.FunSuite {
               .logical()
               .withSlotName(SLOT_NAME)
               .withStartPosition(getCurrentLSN())
+              // Scala Native: not in pgjdbc's test; without it, a background transaction (autovacuum) is a pending BEGIN
+              .withSlotOption("skip-empty-xacts", true)
               .start()
 
       val result = stream.readPending()
