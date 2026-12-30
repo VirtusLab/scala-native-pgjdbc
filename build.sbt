@@ -4,7 +4,7 @@ ThisBuild / versionScheme := Some("early-semver")
 // Every other commit is the next planned release's snapshot, not dynver's `<last tag>+N-<sha>-SNAPSHOT`.
 ThisBuild / version := {
   val tagged = dynverGitDescribeOutput.value.exists(_.isCleanAfterTag)
-  if (tagged) (ThisBuild / version).value else "0.1.0-SNAPSHOT"
+  if (tagged) (ThisBuild / version).value else "0.2.0-SNAPSHOT"
 }
 
 ThisBuild / organization := "org.virtuslab"

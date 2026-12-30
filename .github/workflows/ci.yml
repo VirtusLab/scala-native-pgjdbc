@@ -76,7 +76,7 @@ jobs:
           java-version: "21"
           distribution: "temurin"
       - uses: sbt/setup-sbt@v1
-      # A tag `v<version>` publishes that release; a push to main publishes 0.1.0-SNAPSHOT (build.sbt).
+      # A tag `v<version>` publishes that release; a push to main publishes the snapshot version set in build.sbt.
       # Only the two library modules are published; naming them keeps sbt from building the others.
       - name: Publish to Maven Central
         env:
